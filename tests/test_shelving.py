@@ -1,8 +1,10 @@
+import pytest
 from homeassistant.components.select import ATTR_OPTION, SERVICE_SELECT_OPTION
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.vinyl_library.const import DOMAIN
+from custom_components.vinyl_library.families import FamilyConfig
 
 from .discogs_fixtures import release_item
 from .helpers import add_account, call_ws, mock_collection
@@ -177,6 +179,15 @@ def _genre_items(genre: str, styles_per_record: list[list[str]], start: int = 0)
     ]
 
 
+@pytest.fixture(autouse=True)
+def no_groups(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests are about shelving what no group claims; the groups have their own tests."""
+    monkeypatch.setattr(
+        "custom_components.vinyl_library.library.default_config",
+        lambda: FamilyConfig("custom", ()),
+    )
+
+
 async def _shelve_genres(
     hass,
     aioclient_mock,
@@ -192,101 +203,6 @@ async def _shelve_genres(
     await _select(hass, "genre")
     hass.config.language = language  # section names follow it, entity ids must not
     return await _shelving(hass)
-
-
-def _members(shelving: dict, label: str) -> set[str]:
-    section = next(s for s in shelving["sections"] if s["label"] == label)
-    return {r["title"] for r in section["records"]}
-
-
-ROCK = [
-    # classic & roots
-    ["Blues Rock", "Classic Rock"],
-    ["Hard Rock"],
-    ["Rockabilly"],
-    ["Mod"],
-    ["Beat"],
-    ["Folk Rock", "Soft Rock"],
-    ["Psychedelic Rock"],
-    ["Prog Rock"],
-    # alternative, indie, new wave & punk (win over classic when both match)
-    ["Alternative Rock", "New Wave"],
-    ["Indie Rock"],
-    ["Punk"],
-    ["Ska"],
-    ["Blues Rock", "New Wave"],
-    ["Parody", "Europop", "Punk", "Classic Rock"],
-    # chanson & pop rock (chanson wins over everything, pop rock loses to the rest)
-    ["Chanson", "Pop Rock"],
-    ["Blues Rock", "Chanson"],
-    ["Alternative Rock", "Chanson"],
-    ["Pop Rock"],
-    ["Soft Rock"],
-    # nothing the families know
-    [],
-]
-
-
-async def test_a_heavy_rock_genre_is_grouped_into_a_few_families_not_one_section_per_style(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    items = _genre_items("Rock", ROCK) + _filler(20)  # 20 of 40 = 50 % rock
-
-    shelving = await _shelve_genres(
-        hass, aioclient_mock, items, language="fr", ws=hass_ws_client, preset="rock_only"
-    )
-
-    rock = [s for s in shelving["sections"] if s["group"] == "Rock"]
-    assert [s["label"] for s in rock] == [
-        "Rock classique & racines",
-        "Alternatif, indie, new wave & punk",
-        "Pop rock & chanson française",
-        "Rock › Autre",
-    ]
-    assert _members(shelving, "Rock classique & racines") == {
-        "Rock 0",
-        "Rock 1",
-        "Rock 2",
-        "Rock 3",
-        "Rock 4",
-        "Rock 5",
-        "Rock 6",
-        "Rock 7",
-    }
-    assert _members(shelving, "Alternatif, indie, new wave & punk") == {
-        "Rock 8",
-        "Rock 9",
-        "Rock 10",
-        "Rock 11",
-        "Rock 12",
-        "Rock 13",
-    }
-    assert _members(shelving, "Pop rock & chanson française") == {
-        "Rock 14",
-        "Rock 15",
-        "Rock 16",
-        "Rock 17",
-        "Rock 18",
-    }
-    assert _members(shelving, "Rock › Autre") == {"Rock 19"}
-
-
-async def test_family_names_follow_the_language_of_the_instance(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    items = _genre_items("Rock", ROCK) + _filler(20)
-
-    shelving = await _shelve_genres(
-        hass, aioclient_mock, items, language="en", ws=hass_ws_client, preset="rock_only"
-    )
-
-    labels = [s["label"] for s in shelving["sections"] if s["group"] == "Rock"]
-    assert labels == [
-        "Classic & roots rock",
-        "Alternative, indie, new wave & punk",
-        "Pop rock & French chanson",
-        "Rock › Other",
-    ]
 
 
 async def test_a_genre_without_families_is_split_by_its_main_styles_and_the_rest_is_merged(
@@ -354,7 +270,9 @@ async def test_a_big_genre_in_a_tiny_library_is_not_split(
 async def test_other_modes_are_not_affected_by_the_genre_rule(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    mock_collection(aioclient_mock, _genre_items("Rock", ROCK) + _filler(20))
+    mock_collection(
+        aioclient_mock, _genre_items("Rock", [["Blues Rock"]] * 12 + [["Punk"]] * 6) + _filler(20)
+    )
     await add_account(hass)
     await _select(hass, "year")
 

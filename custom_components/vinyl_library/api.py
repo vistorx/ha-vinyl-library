@@ -417,7 +417,7 @@ def ws_apply_preset(
     {
         vol.Required("type"): f"{DOMAIN}/set_families",
         vol.Required("families"): list,
-        vol.Required("heavy_only"): bool,
+        vol.Optional("heavy_only"): bool,  # sent by panels older than 0.3; ignored
     }
 )
 @websocket_api.require_admin
@@ -426,7 +426,7 @@ def ws_set_families(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
 ) -> None:
     library = _library(hass)
-    library.set_families(msg["families"], msg["heavy_only"])
+    library.set_families(msg["families"])
     connection.send_result(msg["id"], library.families_overview())
 
 

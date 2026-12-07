@@ -18,6 +18,7 @@ from .coordinator import VinylLibraryConfigEntry, scope_key_of_entry
 from .discogs import DiscogsAuthError, DiscogsError
 from .families import (
     CUSTOM,
+    DISCOGS_GENRES,
     FamilyConfig,
     classify,
     config_from_data,
@@ -572,7 +573,7 @@ class Library:
         self._save_families()
 
     @callback
-    def set_families(self, raw_families: list, heavy_only: bool) -> None:
+    def set_families(self, raw_families: list) -> None:
         try:
             families = parse_families(raw_families, self.families.by_id())
         except ValueError as err:
@@ -583,7 +584,7 @@ class Library:
             ) from err
         ids = {f.id for f in families}
         overrides = {k: v for k, v in self.families.overrides.items() if v in ids}
-        self.families = FamilyConfig(CUSTOM, heavy_only, families, overrides)
+        self.families = FamilyConfig(CUSTOM, families, overrides)
         self._save_families()
 
     @callback
@@ -625,5 +626,6 @@ class Library:
                 for style, count in sorted(unclassified.items(), key=lambda kv: (-kv[1], kv[0]))
             ],
             "presets": presets(),
+            "discogs_genres": list(DISCOGS_GENRES),
             "records": len(everything),
         }

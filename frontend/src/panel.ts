@@ -46,7 +46,6 @@ export class VinylLibraryPanel extends LitElement {
     _families: { state: true },
     _choices: { state: true },
     _draft: { state: true },
-    _heavyOnly: { state: true },
     _stats: { state: true },
     _results: { state: true },
     _chosen: { state: true },
@@ -79,7 +78,6 @@ export class VinylLibraryPanel extends LitElement {
   declare _families: FamiliesOverview | null;
   declare _choices: Family[];
   declare _draft: Family[];
-  declare _heavyOnly: boolean;
   declare _stats: Stats | null;
   declare _results: SearchResult[];
   declare _chosen: SearchResult | null;
@@ -114,7 +112,6 @@ export class VinylLibraryPanel extends LitElement {
     this._families = null;
     this._choices = [];
     this._draft = [];
-    this._heavyOnly = false;
     this._stats = null;
     this._results = [];
     this._chosen = null;
@@ -214,7 +211,6 @@ export class VinylLibraryPanel extends LitElement {
   private _adopt(overview: FamiliesOverview) {
     this._families = overview;
     this._draft = overview.families.map((f) => ({ ...f, styles: [...f.styles] }));
-    this._heavyOnly = overview.heavy_only;
   }
 
   private async _toggleFamilies() {
@@ -264,6 +260,13 @@ export class VinylLibraryPanel extends LitElement {
     ];
   }
 
+  private _toggleGenre(id: string, genre: string, on: boolean) {
+    const family = this._draft.find((f) => f.id === id);
+    if (!family) return;
+    const rest = family.genres.filter((g) => g !== genre);
+    this._patchFamily(id, { genres: on ? [...rest, genre].sort() : rest });
+  }
+
   private _fileStyle(style: string, familyId: string) {
     if (!familyId) return;
     const target = this._draft.find((f) => f.id === familyId);
@@ -278,7 +281,7 @@ export class VinylLibraryPanel extends LitElement {
   private async _saveFamilies() {
     await this._run(async () => {
       const families = this._draft.map(({ count: _count, ...f }) => f);
-      this._adopt(await this.api.setFamilies(families, this._heavyOnly));
+      this._adopt(await this.api.setFamilies(families));
       await this._loadShelving();
       this._message = this.t("familiesSaved");
     });
@@ -747,15 +750,6 @@ export class VinylLibraryPanel extends LitElement {
             )}
           </select>
         </label>
-        <label class="inline">
-          <input
-            id="heavy-only"
-            type="checkbox"
-            .checked=${this._heavyOnly}
-            @change=${(e: Event) => (this._heavyOnly = (e.target as HTMLInputElement).checked)}
-          />
-          ${t("familiesHeavyOnly")}
-        </label>
         ${this._draft.map(
           (f, index) => html`<div class="family" data-family=${f.id}>
             <label class="inline">
@@ -782,6 +776,21 @@ export class VinylLibraryPanel extends LitElement {
                 @change=${(e: Event) => this._patchFamily(f.id, { priority: Number((e.target as HTMLInputElement).value) })}
               />
             </label>
+            <fieldset class="genres">
+              <legend>${t("familyGenres")}</legend>
+              ${overview.discogs_genres.map(
+                (g) => html`<label class="inline">
+                  <input
+                    type="checkbox"
+                    class="f-genre"
+                    data-genre=${g}
+                    .checked=${f.genres.includes(g)}
+                    @change=${(e: Event) => this._toggleGenre(f.id, g, (e.target as HTMLInputElement).checked)}
+                  />
+                  ${this._genreName(g)}
+                </label>`,
+              )}
+            </fieldset>
             <label>${t("familyStyles")}
               <textarea
                 class="f-styles"
@@ -921,6 +930,7 @@ export class VinylLibraryPanel extends LitElement {
     form { display: grid; gap: 8px; max-width: 480px; }
     label { display: grid; gap: 4px; }
     .family { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; gap: 6px; }
+    fieldset.genres { display: flex; flex-wrap: wrap; gap: 4px 14px; border: 1px solid var(--divider-color, #ccc); border-radius: 8px; }
     label.inline { display: flex; align-items: center; gap: 6px; }
     .error { color: var(--error-color, #b00020); }
     .message { color: var(--success-color, #2e7d32); }

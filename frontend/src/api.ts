@@ -46,7 +46,7 @@ export interface Family {
 
 export interface FamiliesOverview {
   preset: string;
-  heavy_only: boolean;
+  discogs_genres: string[];
   families: Family[];
   unclassified: { style: string; count: number }[];
   presets: { id: string; names: Record<string, string> }[];
@@ -145,8 +145,7 @@ export class Api {
     this.call<ShelvingResult>("shelving", { scope, ...(mode && { mode }) });
   families = () => this.call<FamiliesOverview>("families");
   applyPreset = (preset: string) => this.call<FamiliesOverview>("apply_preset", { preset });
-  setFamilies = (families: Family[], heavy_only: boolean) =>
-    this.call<FamiliesOverview>("set_families", { families, heavy_only });
+  setFamilies = (families: Family[]) => this.call<FamiliesOverview>("set_families", { families });
   setFamilyOverride = (record: string, family: string | null) =>
     this.call("set_family_override", { record, family });
   setSetting = (scope: string, name: string, value: string | number) =>

@@ -46,7 +46,7 @@ function makeHass(options: { admin?: boolean; language?: string; handlers?: Reco
     "vinyl_library/log_play": () => ({}),
     "vinyl_library/families": () => ({
       preset: "cross_genre",
-      heavy_only: false,
+      discogs_genres: [],
       families: [],
       unclassified: [],
       presets: [],
@@ -478,19 +478,19 @@ describe("shelving all accounts together", () => {
 
 describe("shelving families", () => {
   const family = (id: string, name: string, styles: string[], count: number, enabled = true, priority = 1) => ({
-    id, name, names: {}, styles, genres: [], enabled, priority, count,
+    id, name, names: {}, styles, genres: [] as string[], enabled, priority, count,
   });
   const overview = (over: Record<string, unknown> = {}) => ({
-    preset: "cross_genre",
-    heavy_only: false,
+    preset: "genre_groups",
+    discogs_genres: ["Blues", "Jazz", "Pop", "Reggae", "Rock"],
     families: [
       family("chanson", "French chanson", ["Chanson"], 16),
       family("classic", "Classic rock", ["Blues Rock"], 27, true, 3),
     ],
     unclassified: [{ style: "Modal", count: 24 }],
     presets: [
-      { id: "cross_genre", names: { en: "Across genres", fr: "Transversales" } },
-      { id: "rock_only", names: { en: "Rock only", fr: "Rock seulement" } },
+      { id: "genre_groups", names: { en: "Groups", fr: "Groupes" } },
+      { id: "discogs_genres", names: { en: "Discogs genres", fr: "Genres Discogs" } },
     ],
     records: 105,
     ...over,
@@ -499,7 +499,7 @@ describe("shelving families", () => {
     "vinyl_library/shelving": () => ({ mode: "genre", total: 0, sections: [] }),
     "vinyl_library/families": () => overview(),
     "vinyl_library/set_families": () => overview(),
-    "vinyl_library/apply_preset": () => overview({ preset: "rock_only" }),
+    "vinyl_library/apply_preset": () => overview({ preset: "discogs_genres" }),
     ...extra,
   });
   async function openEditor(hass: Hass) {
@@ -512,7 +512,7 @@ describe("shelving families", () => {
   }
   const lastSaved = (calls: Record<string, unknown>[]) =>
     calls.filter((c) => c.type === "vinyl_library/set_families").at(-1) as
-      | { families: { id: string; enabled: boolean; styles: string[]; name: string; priority: number }[]; heavy_only: boolean }
+      | { families: { id: string; enabled: boolean; styles: string[]; genres: string[]; name: string; priority: number }[] }
       | undefined;
 
   it("is for administrators only", async () => {
@@ -582,6 +582,35 @@ describe("shelving families", () => {
     expect(lastSaved(calls)!.families.find((f) => f.id === "classic")!.styles).toContain("Modal");
   });
 
+  it("composes a group from Discogs genres with check boxes", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    const jazz = $<HTMLInputElement>(panel, '[data-family="classic"] input[data-genre="Jazz"]')!;
+    expect(jazz.checked).toBe(false);
+    jazz.checked = true;
+    jazz.dispatchEvent(new Event("change"));
+    await settle(panel);
+    const rock = $<HTMLInputElement>(panel, '[data-family="classic"] input[data-genre="Rock"]')!;
+    rock.checked = true;
+    rock.dispatchEvent(new Event("change"));
+    await settle(panel);
+    rock.checked = false;
+    rock.dispatchEvent(new Event("change"));
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#families-save")!.click();
+    await settle(panel);
+
+    expect(lastSaved(calls)!.families.find((f) => f.id === "classic")!.genres).toEqual(["Jazz"]);
+  });
+
+  it("no longer offers the old 'only cut a big genre' option", async () => {
+    const { hass } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    expect($(panel, "#heavy-only")).toBeNull();
+  });
+
   it("adds, renames, reorders and deletes families", async () => {
     const { hass, calls } = makeHass({ admin: true, handlers: base() });
     const panel = await openEditor(hass);
@@ -622,13 +651,13 @@ describe("shelving families", () => {
     const panel = await openEditor(hass);
 
     const select = $<HTMLSelectElement>(panel, "#preset")!;
-    expect(select.value).toBe("cross_genre");
-    select.value = "rock_only";
+    expect(select.value).toBe("genre_groups");
+    select.value = "discogs_genres";
     select.dispatchEvent(new Event("change"));
     await settle(panel);
 
     expect(calls.filter((c) => c.type === "vinyl_library/apply_preset").at(-1)).toMatchObject({
-      preset: "rock_only",
+      preset: "discogs_genres",
     });
     vi.unstubAllGlobals();
   });

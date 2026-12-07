@@ -286,7 +286,7 @@ qe.elementStyles = [], qe.shadowRootOptions = { mode: "open" }, qe[vt("elementPr
  */
 const pt = globalThis, Br = (r) => r, Pt = pt.trustedTypes, Fr = Pt ? Pt.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Tn = "$lit$", Le = `lit$${Math.random().toFixed(9).slice(2)}$`, Dn = "?" + Le, fi = `<${Dn}>`, Ze = document, xt = () => Ze.createComment(""), yt = (r) => r === null || typeof r != "object" && typeof r != "function", Er = Array.isArray, ui = (r) => Er(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", Zt = `[ 	
 \f\r]`, st = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Lr = /-->/g, kr = />/g, Ve = RegExp(`>|${Zt}(?:([^\\s"'>=/]+)(${Zt}*=${Zt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), $r = /'/g, Ur = /"/g, Nn = /^(?:script|style|textarea|title)$/i, ci = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), R = ci(1), rt = Symbol.for("lit-noChange"), B = Symbol.for("lit-nothing"), Vr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), $r = /'/g, Ur = /"/g, Nn = /^(?:script|style|textarea|title)$/i, ci = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), D = ci(1), rt = Symbol.for("lit-noChange"), B = Symbol.for("lit-nothing"), Vr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
 function Rn(r, e) {
   if (!Er(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Fr !== void 0 ? Fr.createHTML(e) : e;
@@ -563,7 +563,7 @@ const ur = [
 ], Hr = ["Generic", "No Cover", ...ur], yi = ["artist", "genre", "style", "year"];
 class Gr {
   constructor(e) {
-    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, n) => this.call("shelving", { scope: t, ...n && { mode: n } }), this.families = () => this.call("families"), this.applyPreset = (t) => this.call("apply_preset", { preset: t }), this.setFamilies = (t, n) => this.call("set_families", { families: t, heavy_only: n }), this.setFamilyOverride = (t, n) => this.call("set_family_override", { record: t, family: n }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
+    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, n) => this.call("shelving", { scope: t, ...n && { mode: n } }), this.families = () => this.call("families"), this.applyPreset = (t) => this.call("apply_preset", { preset: t }), this.setFamilies = (t) => this.call("set_families", { families: t }), this.setFamilyOverride = (t, n) => this.call("set_family_override", { record: t, family: n }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
   }
   call(e, t = {}) {
     return this.hass.callWS({ type: `vinyl_library/${e}`, ...t });
@@ -608,11 +608,12 @@ const _i = {
   shelvingMode: "Shelving mode",
   allAccounts: "All accounts together",
   familiesTitle: "Shelving families",
-  familiesHelp: "A family groups Discogs styles on one shelf, whatever the genre. The family with the lowest priority number claims a record first.",
+  familiesHelp: "A group gathers Discogs styles and genres on one shelf. A record goes to the first group (lowest priority number) that lists one of its styles; if none does, to the first group that lists one of its genres.",
   familiesToggle: "Shelving families",
   familyEnabled: "On",
   familyName: "Name",
-  familyStyles: "Styles (comma-separated)",
+  familyGenres: "Discogs genres (used when no style matches)",
+  familyStyles: "Styles (comma-separated, checked first)",
   familyPriority: "Priority",
   familyUp: "Up",
   familyDown: "Down",
@@ -620,7 +621,6 @@ const _i = {
   familyAdd: "Add a family",
   familyNew: "New family",
   familyRecords: "records",
-  familiesHeavyOnly: "Only cut a genre that holds over 30% of the library",
   familiesPreset: "Preset",
   presetCustom: "Custom",
   confirmPreset: "Replace your families with this preset?",
@@ -696,11 +696,12 @@ const _i = {
   shelvingMode: "Mode de rangement",
   allAccounts: "Tous les comptes ensemble",
   familiesTitle: "Familles de rangement",
-  familiesHelp: "Une famille regroupe des styles Discogs sur une même étagère, quel que soit le genre. La famille au numéro de priorité le plus bas prend un disque en premier.",
+  familiesHelp: "Un groupe réunit des styles et des genres Discogs sur une même étagère. Un disque va dans le premier groupe (numéro de priorité le plus bas) qui contient l'un de ses styles; sinon, dans le premier groupe qui contient l'un de ses genres.",
   familiesToggle: "Familles de rangement",
   familyEnabled: "Active",
   familyName: "Nom",
-  familyStyles: "Styles (séparés par des virgules)",
+  familyGenres: "Genres Discogs (utilisés si aucun style ne correspond)",
+  familyStyles: "Styles (séparés par des virgules, vérifiés en premier)",
   familyPriority: "Priorité",
   familyUp: "Monter",
   familyDown: "Descendre",
@@ -708,7 +709,6 @@ const _i = {
   familyAdd: "Ajouter une famille",
   familyNew: "Nouvelle famille",
   familyRecords: "disques",
-  familiesHeavyOnly: "Ne découper qu'un genre qui dépasse 30 % de la bibliothèque",
   familiesPreset: "Préréglage",
   presetCustom: "Personnalisé",
   confirmPreset: "Remplacer vos familles par ce préréglage ?",
@@ -857,7 +857,7 @@ var Ci = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), N = (
+})(), R = (
   /** @class */
   (function(r) {
     bi(e, r);
@@ -871,7 +871,7 @@ var Ci = /* @__PURE__ */ (function() {
   (function() {
     function r(e) {
       if (this.binarizer = e, e === null)
-        throw new N("Binarizer must be non-null.");
+        throw new R("Binarizer must be non-null.");
     }
     return r.prototype.getWidth = function() {
       return this.binarizer.getWidth();
@@ -1027,7 +1027,7 @@ var Ci = /* @__PURE__ */ (function() {
         e[a] = i;
     }, r.rangeCheck = function(e, t, n) {
       if (t > n)
-        throw new N("fromIndex(" + t + ") > toIndex(" + n + ")");
+        throw new R("fromIndex(" + t + ") > toIndex(" + n + ")");
       if (t < 0)
         throw new Xr(t);
       if (n > e)
@@ -1182,7 +1182,7 @@ var Ci = /* @__PURE__ */ (function() {
       this.bits[Math.floor(e / 32)] = t;
     }, r.prototype.setRange = function(e, t) {
       if (t < e || e < 0 || t > this.size)
-        throw new N();
+        throw new R();
       if (t !== e) {
         t--;
         for (var n = Math.floor(e / 32), i = Math.floor(t / 32), a = this.bits, o = n; o <= i; o++) {
@@ -1195,7 +1195,7 @@ var Ci = /* @__PURE__ */ (function() {
         t[n] = 0;
     }, r.prototype.isRange = function(e, t, n) {
       if (t < e || e < 0 || t > this.size)
-        throw new N();
+        throw new R();
       if (t === e)
         return !0;
       t--;
@@ -1209,7 +1209,7 @@ var Ci = /* @__PURE__ */ (function() {
       this.ensureCapacity(this.size + 1), e && (this.bits[Math.floor(this.size / 32)] |= 1 << (this.size & 31)), this.size++;
     }, r.prototype.appendBits = function(e, t) {
       if (t < 0 || t > 32)
-        throw new N("Num bits must be between 0 and 32");
+        throw new R("Num bits must be between 0 and 32");
       this.ensureCapacity(this.size + t);
       for (var n = t; n > 0; n--)
         this.appendBit((e >> n - 1 & 1) === 1);
@@ -1220,7 +1220,7 @@ var Ci = /* @__PURE__ */ (function() {
         this.appendBit(e.get(n));
     }, r.prototype.xor = function(e) {
       if (this.size !== e.size)
-        throw new N("Sizes don't match");
+        throw new R("Sizes don't match");
       for (var t = this.bits, n = 0, i = t.length; n < i; n++)
         t[n] ^= e.bits[n];
     }, r.prototype.toBytes = function(e, t, n, i) {
@@ -1531,7 +1531,7 @@ var se = (
   (function() {
     function r(e, t, n, i) {
       if (this.width = e, this.height = t, this.rowSize = n, this.bits = i, t == null && (t = e), this.height = t, e < 1 || t < 1)
-        throw new N("Both dimensions must be greater than 0");
+        throw new R("Both dimensions must be greater than 0");
       n == null && (n = Math.floor((e + 31) / 32)), this.rowSize = n, i == null && (this.bits = new Int32Array(this.rowSize * this.height));
     }
     return r.parseFromBooleanArray = function(e) {
@@ -1541,7 +1541,7 @@ var se = (
       return i;
     }, r.parseFromString = function(e, t, n) {
       if (e === null)
-        throw new N("stringRepresentation cannot be null");
+        throw new R("stringRepresentation cannot be null");
       for (var i = new Array(e.length), a = 0, o = 0, s = -1, f = 0, u = 0; u < e.length; )
         if (e.charAt(u) === `
 ` || e.charAt(u) === "\r") {
@@ -1549,7 +1549,7 @@ var se = (
             if (s === -1)
               s = a - o;
             else if (a - o !== s)
-              throw new N("row lengths do not match");
+              throw new R("row lengths do not match");
             o = a, f++;
           }
           u++;
@@ -1558,12 +1558,12 @@ var se = (
         else if (e.substring(u, u + n.length) === n)
           u += n.length, i[a] = !1, a++;
         else
-          throw new N("illegal character encountered: " + e.substring(u));
+          throw new R("illegal character encountered: " + e.substring(u));
       if (a > o) {
         if (s === -1)
           s = a - o;
         else if (a - o !== s)
-          throw new N("row lengths do not match");
+          throw new R("row lengths do not match");
         f++;
       }
       for (var c = new r(s, f), l = 0; l < a; l++)
@@ -1583,7 +1583,7 @@ var se = (
       this.bits[n] ^= 1 << (e & 31) & 4294967295;
     }, r.prototype.xor = function(e) {
       if (this.width !== e.getWidth() || this.height !== e.getHeight() || this.rowSize !== e.getRowSize())
-        throw new N("input matrix dimensions do not match");
+        throw new R("input matrix dimensions do not match");
       for (var t = new he(Math.floor(this.width / 32) + 1), n = this.rowSize, i = this.bits, a = 0, o = this.height; a < o; a++)
         for (var s = a * n, f = e.getRow(a, t).getBitArray(), u = 0; u < n; u++)
           i[s + u] ^= f[u];
@@ -1592,12 +1592,12 @@ var se = (
         e[n] = 0;
     }, r.prototype.setRegion = function(e, t, n, i) {
       if (t < 0 || e < 0)
-        throw new N("Left and top must be nonnegative");
+        throw new R("Left and top must be nonnegative");
       if (i < 1 || n < 1)
-        throw new N("Height and width must be at least 1");
+        throw new R("Height and width must be at least 1");
       var a = e + n, o = t + i;
       if (o > this.height || a > this.width)
-        throw new N("The region must fit inside the matrix");
+        throw new R("The region must fit inside the matrix");
       for (var s = this.rowSize, f = this.bits, u = t; u < o; u++)
         for (var c = u * s, l = e; l < a; l++)
           f[c + Math.floor(l / 32)] |= 1 << (l & 31) & 4294967295;
@@ -2001,7 +2001,7 @@ var se = (
       return o;
     }, e.prototype.getRow = function(t, n) {
       if (t < 0 || t >= this.getHeight())
-        throw new N("Requested row is outside the image: " + t);
+        throw new R("Requested row is outside the image: " + t);
       var i = this.getWidth(), a = t * i;
       return n === null ? n = this.buffer.slice(a, a + i) : (n.length < i && (n = new Uint8ClampedArray(i)), n.set(this.buffer.slice(a, a + i))), n;
     }, e.prototype.getMatrix = function() {
@@ -2679,7 +2679,7 @@ var se = (
 (function(r) {
   r[r.AZTEC = 0] = "AZTEC", r[r.CODABAR = 1] = "CODABAR", r[r.CODE_39 = 2] = "CODE_39", r[r.CODE_93 = 3] = "CODE_93", r[r.CODE_128 = 4] = "CODE_128", r[r.DATA_MATRIX = 5] = "DATA_MATRIX", r[r.EAN_8 = 6] = "EAN_8", r[r.EAN_13 = 7] = "EAN_13", r[r.ITF = 8] = "ITF", r[r.MAXICODE = 9] = "MAXICODE", r[r.PDF_417 = 10] = "PDF_417", r[r.QR_CODE = 11] = "QR_CODE", r[r.RSS_14 = 12] = "RSS_14", r[r.RSS_EXPANDED = 13] = "RSS_EXPANDED", r[r.UPC_A = 14] = "UPC_A", r[r.UPC_E = 15] = "UPC_E", r[r.UPC_EAN_EXTENSION = 16] = "UPC_EAN_EXTENSION";
 })(lr || (lr = {}));
-const D = lr;
+const N = lr;
 var hr;
 (function(r) {
   r[r.OTHER = 0] = "OTHER", r[r.ORIENTATION = 1] = "ORIENTATION", r[r.BYTE_SEGMENTS = 2] = "BYTE_SEGMENTS", r[r.ERROR_CORRECTION_LEVEL = 3] = "ERROR_CORRECTION_LEVEL", r[r.ISSUE_NUMBER = 4] = "ISSUE_NUMBER", r[r.SUGGESTED_PRICE = 5] = "SUGGESTED_PRICE", r[r.POSSIBLE_COUNTRY = 6] = "POSSIBLE_COUNTRY", r[r.UPC_EAN_EXTENSION = 7] = "UPC_EAN_EXTENSION", r[r.PDF417_EXTRA_METADATA = 8] = "PDF417_EXTRA_METADATA", r[r.STRUCTURED_APPEND_SEQUENCE = 9] = "STRUCTURED_APPEND_SEQUENCE", r[r.STRUCTURED_APPEND_PARITY = 10] = "STRUCTURED_APPEND_PARITY";
@@ -2732,7 +2732,7 @@ var Gt = (
       return this.expTable[e];
     }, r.prototype.log = function(e) {
       if (e === 0)
-        throw new N();
+        throw new R();
       return this.logTable[e];
     }, r.addOrSubtract = function(e, t) {
       return e ^ t;
@@ -2743,7 +2743,7 @@ var Gt = (
   (function() {
     function r(e, t) {
       if (t.length === 0)
-        throw new N();
+        throw new R();
       this.field = e;
       var n = t.length;
       if (n > 1 && t[0] === 0) {
@@ -2779,7 +2779,7 @@ var Gt = (
       return n;
     }, r.prototype.addOrSubtract = function(e) {
       if (!this.field.equals(e.field))
-        throw new N("GenericGFPolys do not have same GenericGF field");
+        throw new R("GenericGFPolys do not have same GenericGF field");
       if (this.isZero())
         return e;
       if (e.isZero())
@@ -2796,7 +2796,7 @@ var Gt = (
       return new r(this.field, a);
     }, r.prototype.multiply = function(e) {
       if (!this.field.equals(e.field))
-        throw new N("GenericGFPolys do not have same GenericGF field");
+        throw new R("GenericGFPolys do not have same GenericGF field");
       if (this.isZero() || e.isZero())
         return this.field.getZero();
       for (var t = this.coefficients, n = t.length, i = e.coefficients, a = i.length, o = new Int32Array(n + a - 1), s = this.field, f = 0; f < n; f++)
@@ -2813,7 +2813,7 @@ var Gt = (
       return new r(n, i);
     }, r.prototype.multiplyByMonomial = function(e, t) {
       if (e < 0)
-        throw new N();
+        throw new R();
       if (t === 0)
         return this.field.getZero();
       for (var n = this.coefficients, i = n.length, a = new Int32Array(i + e), o = this.field, s = 0; s < i; s++)
@@ -2821,9 +2821,9 @@ var Gt = (
       return new r(o, a);
     }, r.prototype.divide = function(e) {
       if (!this.field.equals(e.field))
-        throw new N("GenericGFPolys do not have same GenericGF field");
+        throw new R("GenericGFPolys do not have same GenericGF field");
       if (e.isZero())
-        throw new N("Divide by 0");
+        throw new R("Divide by 0");
       for (var t = this.field, n = t.getZero(), i = this, a = e.getCoefficient(e.getDegree()), o = t.inverse(a); i.getDegree() >= e.getDegree() && !i.isZero(); ) {
         var s = i.getDegree() - e.getDegree(), f = t.multiply(i.getCoefficient(i.getDegree()), o), u = e.multiplyByMonomial(s, f), c = t.buildMonomial(s, f);
         n = n.addOrSubtract(c), i = i.addOrSubtract(u);
@@ -2902,7 +2902,7 @@ var Gt = (
       return this.one;
     }, e.prototype.buildMonomial = function(t, n) {
       if (t < 0)
-        throw new N();
+        throw new R();
       if (n === 0)
         return this.zero;
       var i = new Int32Array(t + 1);
@@ -3832,7 +3832,7 @@ var Wr = (
         } catch (l) {
           throw n ?? l;
         }
-      var f = new xe(o.getText(), o.getRawBytes(), o.getNumBits(), a, D.AZTEC, Y.currentTimeMillis()), u = o.getByteSegments();
+      var f = new xe(o.getText(), o.getRawBytes(), o.getNumBits(), a, N.AZTEC, Y.currentTimeMillis()), u = o.getByteSegments();
       u != null && f.putMetadata(pe.BYTE_SEGMENTS, u);
       var c = o.getECLevel();
       return c != null && f.putMetadata(pe.ERROR_CORRECTION_LEVEL, c), f;
@@ -4136,7 +4136,7 @@ var ue = (
       for (var te = (o[1] + o[0]) / 2, $ = v + M / 2, Q = u.length, Ce = new Uint8Array(Q), Pe = 0; Pe < Q; Pe++)
         Ce[Pe] = u[Pe];
       var Wt = [new T(te, t), new T($, t)];
-      return new xe(d, Ce, 0, Wt, D.CODE_128, (/* @__PURE__ */ new Date()).getTime());
+      return new xe(d, Ce, 0, Wt, N.CODE_128, (/* @__PURE__ */ new Date()).getTime());
     }, e.CODE_PATTERNS = [
       Int32Array.from([2, 1, 2, 2, 2, 2]),
       Int32Array.from([2, 2, 2, 1, 2, 2]),
@@ -4337,7 +4337,7 @@ var ue = (
       var P;
       this.extendedMode ? P = e.decodeExtended(this.decodeRowResult) : P = this.decodeRowResult;
       var te = (c[1] + c[0]) / 2, $ = v + A / 2;
-      return new xe(P, null, 0, [new T(te, t), new T($, t)], D.CODE_39, (/* @__PURE__ */ new Date()).getTime());
+      return new xe(P, null, 0, [new T(te, t), new T($, t)], N.CODE_39, (/* @__PURE__ */ new Date()).getTime());
     }, e.findAsteriskPattern = function(t, n) {
       for (var i = t.getSize(), a = t.getNextSet(0), o = 0, s = a, f = !1, u = n.length, c = a; c < i; c++)
         if (t.get(c) !== f)
@@ -4571,7 +4571,7 @@ var ue = (
         throw new E();
       this.checkChecksums(this.decodeRowResult), this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 2);
       var S = this.decodeExtended(this.decodeRowResult), I = (u[1] + u[0]) / 2, b = v + A / 2;
-      return new xe(S, null, 0, [new T(I, t), new T(b, t)], D.CODE_93, (/* @__PURE__ */ new Date()).getTime());
+      return new xe(S, null, 0, [new T(I, t), new T(b, t)], N.CODE_93, (/* @__PURE__ */ new Date()).getTime());
     }, e.prototype.findAsteriskPattern = function(t) {
       var n = t.getSize(), i = t.getNextSet(0);
       this.counters.fill(0);
@@ -4797,7 +4797,7 @@ var ue = (
         // no natural byte representation for these barcodes
         0,
         y,
-        D.ITF,
+        N.ITF,
         (/* @__PURE__ */ new Date()).getTime()
       );
       return A;
@@ -5015,7 +5015,7 @@ var ue = (
       var i = this.decodeRowStringBuffer, a = this.decodeMiddle(t, n, i), o = i.toString(), s = r.parseExtensionString(o), f = [
         new T((n[0] + n[1]) / 2, e),
         new T(a, e)
-      ], u = new xe(o, null, 0, f, D.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
+      ], u = new xe(o, null, 0, f, N.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
       return s != null && u.putAllMetadata(s), u;
     }, r.prototype.decodeMiddle = function(e, t, n) {
       var i, a, o = this.decodeMiddleCounters;
@@ -5109,7 +5109,7 @@ var ue = (
       var i = this.decodeRowStringBuffer, a = this.decodeMiddle(t, n, i), o = i.toString(), s = r.parseExtensionString(o), f = [
         new T((n[0] + n[1]) / 2, e),
         new T(a, e)
-      ], u = new xe(o, null, 0, f, D.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
+      ], u = new xe(o, null, 0, f, N.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
       return s != null && u.putAllMetadata(s), u;
     }, r.prototype.decodeMiddle = function(e, t, n) {
       var i, a, o = this.decodeMiddleCounters;
@@ -5230,7 +5230,7 @@ var ue = (
         if (!M)
           throw new E();
       }
-      return A === D.EAN_13 || D.UPC_A, C;
+      return A === N.EAN_13 || N.UPC_A, C;
     }, e.checkChecksum = function(t) {
       return e.checkStandardUPCEANChecksum(t);
     }, e.checkStandardUPCEANChecksum = function(t) {
@@ -5335,7 +5335,7 @@ var ue = (
       }
       return { rowOffset: l, resultString: i };
     }, e.prototype.getBarcodeFormat = function() {
-      return D.EAN_13;
+      return N.EAN_13;
     }, e.determineFirstDigit = function(t, n) {
       for (var i = 0; i < 10; i++)
         if (n === this.FIRST_DIGIT_ENCODINGS[i])
@@ -5418,7 +5418,7 @@ var ue = (
       }
       return { rowOffset: l, resultString: i };
     }, e.prototype.getBarcodeFormat = function() {
-      return D.EAN_8;
+      return N.EAN_8;
     }, e;
   })(oe)
 ), ga = /* @__PURE__ */ (function() {
@@ -5445,7 +5445,7 @@ var ue = (
       return t.ean13Reader = new pr(), t;
     }
     return e.prototype.getBarcodeFormat = function() {
-      return D.UPC_A;
+      return N.UPC_A;
     }, e.prototype.decode = function(t, n) {
       return this.maybeReturnResult(this.ean13Reader.decode(t));
     }, e.prototype.decodeRow = function(t, n, i) {
@@ -5455,7 +5455,7 @@ var ue = (
     }, e.prototype.maybeReturnResult = function(t) {
       var n = t.getText();
       if (n.charAt(0) === "0") {
-        var i = new xe(n.substring(1), null, null, t.getResultPoints(), D.UPC_A);
+        var i = new xe(n.substring(1), null, null, t.getResultPoints(), N.UPC_A);
         return t.getResultMetadata() != null && i.putAllMetadata(t.getResultMetadata()), i;
       } else
         throw new E();
@@ -5540,7 +5540,7 @@ var ue = (
           }
       throw E.getNotFoundInstance();
     }, e.prototype.getBarcodeFormat = function() {
-      return D.UPC_E;
+      return N.UPC_E;
     }, e.convertUPCEtoUPCA = function(t) {
       var n = t.slice(1, 7).split("").map(function(o) {
         return o.charCodeAt(0);
@@ -5601,7 +5601,7 @@ var ue = (
     _a(e, r);
     function e(t) {
       var n = r.call(this) || this, i = t == null ? null : t.get(Z.POSSIBLE_FORMATS), a = [];
-      return i != null && (i.indexOf(D.EAN_13) > -1 && a.push(new pr()), i.indexOf(D.UPC_A) > -1 && a.push(new en()), i.indexOf(D.EAN_8) > -1 && a.push(new Jr()), i.indexOf(D.UPC_E) > -1 && a.push(new tn())), a.length === 0 && (a.push(new pr()), a.push(new en()), a.push(new Jr()), a.push(new tn())), n.readers = a, n;
+      return i != null && (i.indexOf(N.EAN_13) > -1 && a.push(new pr()), i.indexOf(N.UPC_A) > -1 && a.push(new en()), i.indexOf(N.EAN_8) > -1 && a.push(new Jr()), i.indexOf(N.UPC_E) > -1 && a.push(new tn())), a.length === 0 && (a.push(new pr()), a.push(new en()), a.push(new Jr()), a.push(new tn())), n.readers = a, n;
     }
     return e.prototype.decodeRow = function(t, n, i) {
       var a, o;
@@ -5609,9 +5609,9 @@ var ue = (
         for (var s = rn(this.readers), f = s.next(); !f.done; f = s.next()) {
           var u = f.value;
           try {
-            var c = u.decodeRow(t, n, i), l = c.getBarcodeFormat() === D.EAN_13 && c.getText().charAt(0) === "0", h = i == null ? null : i.get(Z.POSSIBLE_FORMATS), d = h == null || h.includes(D.UPC_A);
+            var c = u.decodeRow(t, n, i), l = c.getBarcodeFormat() === N.EAN_13 && c.getText().charAt(0) === "0", h = i == null ? null : i.get(Z.POSSIBLE_FORMATS), d = h == null || h.includes(N.UPC_A);
             if (l && d) {
-              var v = c.getRawBytes(), g = new xe(c.getText().substring(1), v, v ? v.length : null, c.getResultPoints(), D.UPC_A);
+              var v = c.getRawBytes(), g = new xe(c.getText().substring(1), v, v ? v.length : null, c.getResultPoints(), N.UPC_A);
               return g.putAllMetadata(c.getResultMetadata()), g;
             }
             return c;
@@ -5697,7 +5697,7 @@ var ue = (
       var o = this.codaBarDecodeRow(a.row);
       if (!o)
         throw new E();
-      return new xe(o, null, 0, [new T(a.left, t), new T(a.right, t)], D.CODABAR, (/* @__PURE__ */ new Date()).getTime());
+      return new xe(o, null, 0, [new T(a.left, t), new T(a.right, t)], N.CODABAR, (/* @__PURE__ */ new Date()).getTime());
     }, e.prototype.getValidRowData = function(t) {
       var n = t.toArray(), i = n.indexOf(!0);
       if (i === -1)
@@ -7202,7 +7202,7 @@ var nn = (
       return this.rows;
     }, e.constructResult = function(t) {
       var n = Sa.buildBitArray(t), i = za(n), a = i.parseInformation(), o = t[0].getFinderPattern().getResultPoints(), s = t[t.length - 1].getFinderPattern().getResultPoints(), f = [o[0], o[1], s[0], s[1]];
-      return new xe(a, null, null, f, D.RSS_EXPANDED, null);
+      return new xe(a, null, null, f, N.RSS_EXPANDED, null);
     }, e.prototype.checkChecksum = function() {
       var t = this.pairs.get(0), n = t.getLeftChar(), i = t.getRightChar();
       if (i === null)
@@ -7635,7 +7635,7 @@ var nn = (
       }
       f = 10 - f % 10, f === 10 && (f = 0), o.append(f.toString());
       var c = t.getFinderPattern().getResultPoints(), l = n.getFinderPattern().getResultPoints();
-      return new xe(o.toString(), null, 0, [c[0], c[1], l[0], l[1]], D.RSS_14, (/* @__PURE__ */ new Date()).getTime());
+      return new xe(o.toString(), null, 0, [c[0], c[1], l[0], l[1]], N.RSS_14, (/* @__PURE__ */ new Date()).getTime());
     }, e.checkChecksum = function(t, n) {
       var i = (t.getChecksumPortion() + 16 * n.getChecksumPortion()) % 79, a = 9 * t.getFinderPattern().getValue() + n.getFinderPattern().getValue();
       return a > 72 && a--, a > 8 && a--, i === a;
@@ -7791,7 +7791,7 @@ var nn = (
       var n = r.call(this) || this;
       n.readers = [];
       var i = t ? t.get(Z.POSSIBLE_FORMATS) : null, a = t && t.get(Z.ASSUME_CODE_39_CHECK_DIGIT) !== void 0, o = t && t.get(Z.ENABLE_CODE_39_EXTENDED_MODE) !== void 0;
-      return i && ((i.includes(D.EAN_13) || i.includes(D.UPC_A) || i.includes(D.EAN_8) || i.includes(D.UPC_E)) && n.readers.push(new er(t)), i.includes(D.CODE_39) && n.readers.push(new Yr(a, o)), i.includes(D.CODE_93) && n.readers.push(new Zr()), i.includes(D.CODE_128) && n.readers.push(new jr()), i.includes(D.ITF) && n.readers.push(new Kr()), i.includes(D.CODABAR) && n.readers.push(new Aa()), i.includes(D.RSS_14) && n.readers.push(new an()), i.includes(D.RSS_EXPANDED) && (console.warn("RSS Expanded reader IS NOT ready for production yet! use at your own risk."), n.readers.push(new Za()))), n.readers.length === 0 && (n.readers.push(new er(t)), n.readers.push(new Yr()), n.readers.push(new Zr()), n.readers.push(new er(t)), n.readers.push(new jr()), n.readers.push(new Kr()), n.readers.push(new an())), n;
+      return i && ((i.includes(N.EAN_13) || i.includes(N.UPC_A) || i.includes(N.EAN_8) || i.includes(N.UPC_E)) && n.readers.push(new er(t)), i.includes(N.CODE_39) && n.readers.push(new Yr(a, o)), i.includes(N.CODE_93) && n.readers.push(new Zr()), i.includes(N.CODE_128) && n.readers.push(new jr()), i.includes(N.ITF) && n.readers.push(new Kr()), i.includes(N.CODABAR) && n.readers.push(new Aa()), i.includes(N.RSS_14) && n.readers.push(new an()), i.includes(N.RSS_EXPANDED) && (console.warn("RSS Expanded reader IS NOT ready for production yet! use at your own risk."), n.readers.push(new Za()))), n.readers.length === 0 && (n.readers.push(new er(t)), n.readers.push(new Yr()), n.readers.push(new Zr()), n.readers.push(new er(t)), n.readers.push(new jr()), n.readers.push(new Kr()), n.readers.push(new an())), n;
     }
     return e.prototype.decodeRow = function(t, n, i) {
       for (var a = 0; a < this.readers.length; a++)
@@ -8015,7 +8015,7 @@ var on = function(r) {
     }, r.prototype.extractDataRegion = function(e) {
       var t = this.version.getSymbolSizeRows(), n = this.version.getSymbolSizeColumns();
       if (e.getHeight() !== t)
-        throw new N("Dimension of bitMatrix must match the version size");
+        throw new R("Dimension of bitMatrix must match the version size");
       for (var i = this.version.getDataRegionSizeRows(), a = this.version.getDataRegionSizeColumns(), o = t / i | 0, s = n / a | 0, f = o * i, u = s * a, c = new Re(u, f), l = 0; l < o; ++l)
         for (var h = l * i, d = 0; d < s; ++d)
           for (var v = d * a, g = 0; g < i; ++g)
@@ -8087,7 +8087,7 @@ var on = function(r) {
           d[$].codewords[Q] = e[I++];
         }
       if (I !== e.length)
-        throw new N();
+        throw new R();
       return d;
     }, r.prototype.getNumDataCodewords = function() {
       return this.numDataCodewords;
@@ -8107,7 +8107,7 @@ var on = function(r) {
       return this.byteOffset;
     }, r.prototype.readBits = function(e) {
       if (e < 1 || e > 32 || e > this.available())
-        throw new N("" + e);
+        throw new R("" + e);
       var t = 0, n = this.bitOffset, i = this.byteOffset, a = this.bytes;
       if (n > 0) {
         var o = 8 - n, s = e < o ? e : o, f = o - s, u = 255 >> 8 - s << f;
@@ -8662,7 +8662,7 @@ var io = (
         var o = new so(e.getBlackMatrix()).detect();
         n = this.decoder.decode(o.getBits()), i = o.getPoints();
       }
-      var s = n.getRawBytes(), f = new xe(n.getText(), s, 8 * s.length, i, D.DATA_MATRIX, Y.currentTimeMillis()), u = n.getByteSegments();
+      var s = n.getRawBytes(), f = new xe(n.getText(), s, 8 * s.length, i, N.DATA_MATRIX, Y.currentTimeMillis()), u = n.getByteSegments();
       u != null && f.putMetadata(pe.BYTE_SEGMENTS, u);
       var c = n.getECLevel();
       return c != null && f.putMetadata(pe.ERROR_CORRECTION_LEVEL, c), f;
@@ -8750,7 +8750,7 @@ var uo = (
       return this.value === t.value;
     }, r.forBits = function(e) {
       if (e < 0 || e >= r.FOR_BITS.size)
-        throw new N();
+        throw new R();
       return r.FOR_BITS.get(e);
     }, r.FOR_BITS = /* @__PURE__ */ new Map(), r.FOR_VALUE = /* @__PURE__ */ new Map(), r.L = new r(et.L, "L", 1), r.M = new r(et.M, "M", 0), r.Q = new r(et.Q, "Q", 3), r.H = new r(et.H, "H", 2), r;
   })()
@@ -8948,7 +8948,7 @@ var uo = (
       }
     }, r.getVersionForNumber = function(e) {
       if (e < 1 || e > 40)
-        throw new N();
+        throw new R();
       return r.VERSIONS[e - 1];
     }, r.decodeVersionInformation = function(e) {
       for (var t = Number.MAX_SAFE_INTEGER, n = 0, i = 0; i < r.VERSION_DECODE_INFO.length; i++) {
@@ -9205,7 +9205,7 @@ var fn = (
     return r.getDataBlocks = function(e, t, n) {
       var i, a, o, s;
       if (e.length !== t.getTotalCodewords())
-        throw new N();
+        throw new R();
       var f = t.getECBlocksForLevel(n), u = 0, c = f.getECBlocks();
       try {
         for (var l = un(c), h = l.next(); !h.done; h = l.next()) {
@@ -9274,7 +9274,7 @@ var q = (
     return r.forBits = function(e) {
       var t = r.FOR_BITS.get(e);
       if (t === void 0)
-        throw new N();
+        throw new R();
       return t;
     }, r.prototype.getCharacterCountBits = function(e) {
       var t = e.getVersionNumber(), n;
@@ -10211,7 +10211,7 @@ var q = (
         n = this.decoder.decodeBitMatrix(o.getBits(), t), i = o.getPoints();
       }
       n.getOther() instanceof Hn && n.getOther().applyMirroredCorrection(i);
-      var s = new xe(n.getText(), n.getRawBytes(), void 0, i, D.QR_CODE, void 0), f = n.getByteSegments();
+      var s = new xe(n.getText(), n.getRawBytes(), void 0, i, N.QR_CODE, void 0), f = n.getByteSegments();
       f !== null && s.putMetadata(pe.BYTE_SEGMENTS, f);
       var u = n.getECLevel();
       return u !== null && s.putMetadata(pe.ERROR_CORRECTION_LEVEL, u), n.hasStructuredAppend() && (s.putMetadata(pe.STRUCTURED_APPEND_SEQUENCE, n.getStructuredAppendSequenceNumber()), s.putMetadata(pe.STRUCTURED_APPEND_PARITY, n.getStructuredAppendParity())), s;
@@ -16038,7 +16038,7 @@ var q = (
   (function() {
     function r(e, t) {
       if (t.length === 0)
-        throw new N();
+        throw new R();
       this.field = e;
       var n = (
         /*int*/
@@ -16098,7 +16098,7 @@ var q = (
       return f;
     }, r.prototype.add = function(e) {
       if (!this.field.equals(e.field))
-        throw new N("ModulusPolys do not have same ModulusGF field");
+        throw new R("ModulusPolys do not have same ModulusGF field");
       if (this.isZero())
         return e;
       if (e.isZero())
@@ -16118,13 +16118,13 @@ var q = (
       return new r(this.field, a);
     }, r.prototype.subtract = function(e) {
       if (!this.field.equals(e.field))
-        throw new N("ModulusPolys do not have same ModulusGF field");
+        throw new R("ModulusPolys do not have same ModulusGF field");
       return e.isZero() ? this : this.add(e.negative());
     }, r.prototype.multiply = function(e) {
       return e instanceof r ? this.multiplyOther(e) : this.multiplyScalar(e);
     }, r.prototype.multiplyOther = function(e) {
       if (!this.field.equals(e.field))
-        throw new N("ModulusPolys do not have same ModulusGF field");
+        throw new R("ModulusPolys do not have same ModulusGF field");
       if (this.isZero() || e.isZero())
         return new r(this.field, new Int32Array([0]));
       for (var t = this.coefficients, n = (
@@ -16160,7 +16160,7 @@ var q = (
       return new r(this.field, n);
     }, r.prototype.multiplyByMonomial = function(e, t) {
       if (e < 0)
-        throw new N();
+        throw new R();
       if (t === 0)
         return new r(this.field, new Int32Array([0]));
       for (var n = (
@@ -16195,7 +16195,7 @@ var q = (
       return this.expTable[e];
     }, r.prototype.log = function(e) {
       if (e === 0)
-        throw new N();
+        throw new R();
       return this.logTable[e];
     }, r.prototype.inverse = function(e) {
       if (e === 0)
@@ -16246,7 +16246,7 @@ var q = (
       return this.one;
     }, e.prototype.buildMonomial = function(t, n) {
       if (t < 0)
-        throw new N();
+        throw new R();
       if (n === 0)
         return this.zero;
       var i = new Int32Array(t + 1);
@@ -17106,7 +17106,7 @@ var q = (
       t === void 0 && (t = 32);
       var n = r.call(this) || this;
       if (n.count = 0, t < 0)
-        throw new N("Negative initial size: " + t);
+        throw new R("Negative initial size: " + t);
       return n.buf = new Uint8Array(t), n;
     }
     return e.prototype.ensureCapacity = function(t) {
@@ -17905,7 +17905,7 @@ var ts = (
       var i, a, o = new Array(), s = Do.detectMultiple(e, t, n);
       try {
         for (var f = ns(s.getPoints()), u = f.next(); !u.done; u = f.next()) {
-          var c = u.value, l = rs.decode(s.getBits(), c[4], c[5], c[6], c[7], r.getMinCodewordWidth(c), r.getMaxCodewordWidth(c)), h = new xe(l.getText(), l.getRawBytes(), void 0, c, D.PDF_417);
+          var c = u.value, l = rs.decode(s.getBits(), c[4], c[5], c[6], c[7], r.getMinCodewordWidth(c), r.getMaxCodewordWidth(c)), h = new xe(l.getText(), l.getRawBytes(), void 0, c, N.PDF_417);
           h.putMetadata(pe.ERROR_CORRECTION_LEVEL, l.getECLevel());
           var d = l.getOther();
           d != null && h.putMetadata(pe.PDF417_EXTRA_METADATA, d), o.push(h);
@@ -17980,9 +17980,9 @@ var ts = (
       var t = e != null && e.get(Z.TRY_HARDER) !== void 0, n = e == null ? null : e.get(Z.POSSIBLE_FORMATS), i = new Array();
       if (n != null) {
         var a = n.some(function(o) {
-          return o === D.UPC_A || o === D.UPC_E || o === D.EAN_13 || o === D.EAN_8 || o === D.CODABAR || o === D.CODE_39 || o === D.CODE_93 || o === D.CODE_128 || o === D.ITF || o === D.RSS_14 || o === D.RSS_EXPANDED;
+          return o === N.UPC_A || o === N.UPC_E || o === N.EAN_13 || o === N.EAN_8 || o === N.CODABAR || o === N.CODE_39 || o === N.CODE_93 || o === N.CODE_128 || o === N.ITF || o === N.RSS_14 || o === N.RSS_EXPANDED;
         });
-        a && !t && i.push(new Je(e)), n.includes(D.QR_CODE) && i.push(new Lt()), n.includes(D.DATA_MATRIX) && i.push(new Ft()), n.includes(D.AZTEC) && i.push(new Mt()), n.includes(D.PDF_417) && i.push(new kt()), a && t && i.push(new Je(e));
+        a && !t && i.push(new Je(e)), n.includes(N.QR_CODE) && i.push(new Lt()), n.includes(N.DATA_MATRIX) && i.push(new Ft()), n.includes(N.AZTEC) && i.push(new Mt()), n.includes(N.PDF_417) && i.push(new kt()), a && t && i.push(new Je(e));
       }
       i.length === 0 && (t || i.push(new Je(e)), i.push(new Lt()), i.push(new Ft()), i.push(new Mt()), i.push(new kt()), t && i.push(new Je(e))), this.readers = i;
     }, r.prototype.reset = function() {
@@ -18122,10 +18122,10 @@ var zn = (
       return t[e];
     }, r.prototype.encode = function(e, t) {
       if (t === 0)
-        throw new N("No error correction bytes");
+        throw new R("No error correction bytes");
       var n = e.length - t;
       if (n <= 0)
-        throw new N("No data bytes provided");
+        throw new R("No data bytes provided");
       var i = this.buildGenerator(t), a = new Int32Array(n);
       Y.arraycopy(e, 0, a, 0, n);
       var o = new $e(this.field, a);
@@ -18202,7 +18202,7 @@ var zn = (
           a = n * t, i = a % 3 + (n + t & 1) & 1;
           break;
         default:
-          throw new N("Invalid mask pattern: " + e);
+          throw new R("Invalid mask pattern: " + e);
       }
       return i === 0;
     }, r.applyMaskPenaltyRule1Internal = function(e, t) {
@@ -18418,7 +18418,7 @@ var zn = (
       return 32 - L.numberOfLeadingZeros(e);
     }, r.calculateBCHCode = function(e, t) {
       if (t === 0)
-        throw new N("0 polynomial");
+        throw new R("0 polynomial");
       var n = r.findMSBSet(t);
       for (e <<= n - 1; r.findMSBSet(e) >= n; )
         e ^= t << r.findMSBSet(e) - n;
@@ -18951,12 +18951,12 @@ var hs = /* @__PURE__ */ (function() {
   function e(t, n, i, a, o, s, f, u) {
     var c = r.call(this, s, f) || this;
     if (c.yuvData = t, c.dataWidth = n, c.dataHeight = i, c.left = a, c.top = o, a + s > n || o + f > i)
-      throw new N("Crop rectangle does not fit within image data.");
+      throw new R("Crop rectangle does not fit within image data.");
     return u && c.reverseHorizontal(s, f), c;
   }
   return e.prototype.getRow = function(t, n) {
     if (t < 0 || t >= this.getHeight())
-      throw new N("Requested row is outside the image: " + t);
+      throw new R("Requested row is outside the image: " + t);
     var i = this.getWidth();
     (n == null || n.length < i) && (n = new Uint8ClampedArray(i));
     var a = (t + this.top) * this.dataWidth + this.left;
@@ -19030,12 +19030,12 @@ var ds = /* @__PURE__ */ (function() {
     } else
       u.luminances = t;
     if (a === void 0 && (u.dataWidth = n), o === void 0 && (u.dataHeight = i), s === void 0 && (u.left = 0), f === void 0 && (u.top = 0), u.left + n > u.dataWidth || u.top + i > u.dataHeight)
-      throw new N("Crop rectangle does not fit within image data.");
+      throw new R("Crop rectangle does not fit within image data.");
     return u;
   }
   return e.prototype.getRow = function(t, n) {
     if (t < 0 || t >= this.getHeight())
-      throw new N("Requested row is outside the image: " + t);
+      throw new R("Requested row is outside the image: " + t);
     var i = this.getWidth();
     (n == null || n.length < i) && (n = new Uint8ClampedArray(i));
     var a = (t + this.top) * this.dataWidth + this.left;
@@ -20586,18 +20586,18 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
     var i = new r1(e).encode(), a = L.truncDivision(i.getSize() * t, 100) + 11, o = i.getSize() + a, s, f, u, c, l;
     if (n !== r.DEFAULT_AZTEC_LAYERS) {
       if (s = n < 0, f = Math.abs(n), f > (s ? r.MAX_NB_BITS_COMPACT : r.MAX_NB_BITS))
-        throw new N(k.format("Illegal value %s for layers", n));
+        throw new R(k.format("Illegal value %s for layers", n));
       u = r.totalBitsInLayer(f, s), c = r.WORD_SIZE[f];
       var h = u - u % c;
       if (l = r.stuffBits(i, c), l.getSize() + a > h)
-        throw new N("Data to large for user specified layer");
+        throw new R("Data to large for user specified layer");
       if (s && l.getSize() > c * 64)
-        throw new N("Data to large for user specified layer");
+        throw new R("Data to large for user specified layer");
     } else {
       c = 0, l = null;
       for (var d = 0; ; d++) {
         if (d > r.MAX_NB_BITS)
-          throw new N("Data too large for an Aztec code");
+          throw new R("Data too large for an Aztec code");
         if (s = d <= 3, f = s ? d + 1 : d, u = r.totalBitsInLayer(f, s), !(o > u)) {
           (l == null || c !== r.WORD_SIZE[f]) && (c = r.WORD_SIZE[f], l = r.stuffBits(i, c));
           var h = u - u % c;
@@ -20695,7 +20695,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
       case 12:
         return me.AZTEC_DATA_12;
       default:
-        throw new N("Unsupported word size " + e);
+        throw new R("Unsupported word size " + e);
     }
   }, r.stuffBits = function(e, t) {
     for (var n = new he(), i = e.getSize(), a = (1 << t) - 2, o = 0; o < i; o += t) {
@@ -20792,7 +20792,7 @@ var i1 = /* @__PURE__ */ (function() {
       return a;
     }, e.prototype.getRow = function(t, n) {
       if (t < 0 || t >= this.getHeight())
-        throw new N("Requested row is outside the image: " + t);
+        throw new R("Requested row is outside the image: " + t);
       var i = this.getWidth(), a = t * i;
       return n === null ? n = this.buffer.slice(a, a + i) : (n.length < i && (n = new Uint8ClampedArray(i)), n.set(this.buffer.slice(a, a + i))), n;
     }, e.prototype.getMatrix = function() {
@@ -21770,7 +21770,7 @@ const bt = 50, Ut = class Ut extends gt {
   constructor() {
     super(), this._booted = !1, this._setScope = async (e) => {
       this._scope = e.target.value, this._offset = 0, this._picked = null, this._selected = null, await this._run(() => this._refreshCurrentTab());
-    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._draft = [], this._heavyOnly = !1, this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
+    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._draft = [], this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
   }
   get api() {
     return this._api ?? (this._api = new Gr(this.hass)), this._api;
@@ -21837,7 +21837,7 @@ const bt = 50, Ut = class Ut extends gt {
   }
   // ---------- families
   _adopt(e) {
-    this._families = e, this._draft = e.families.map((t) => ({ ...t, styles: [...t.styles] })), this._heavyOnly = e.heavy_only;
+    this._families = e, this._draft = e.families.map((t) => ({ ...t, styles: [...t.styles] }));
   }
   async _toggleFamilies() {
     if (this._families) {
@@ -21879,6 +21879,12 @@ const bt = 50, Ut = class Ut extends gt {
       }
     ];
   }
+  _toggleGenre(e, t, n) {
+    const i = this._draft.find((o) => o.id === e);
+    if (!i) return;
+    const a = i.genres.filter((o) => o !== t);
+    this._patchFamily(e, { genres: n ? [...a, t].sort() : a });
+  }
   _fileStyle(e, t) {
     if (!t) return;
     const n = this._draft.find((i) => i.id === t);
@@ -21892,7 +21898,7 @@ const bt = 50, Ut = class Ut extends gt {
   async _saveFamilies() {
     await this._run(async () => {
       const e = this._draft.map(({ count: t, ...n }) => n);
-      this._adopt(await this.api.setFamilies(e, this._heavyOnly)), await this._loadShelving(), this._message = this.t("familiesSaved");
+      this._adopt(await this.api.setFamilies(e)), await this._loadShelving(), this._message = this.t("familiesSaved");
     });
   }
   async _applyPreset(e) {
@@ -22017,13 +22023,13 @@ const bt = 50, Ut = class Ut extends gt {
   // ---------- rendering
   render() {
     const e = this.t;
-    return R`
+    return D`
       <div class="page">
         <header>
           <h1>${e("title")}</h1>
-          ${this._scopes.length > 1 ? R`<select id="scope" @change=${this._setScope}>
+          ${this._scopes.length > 1 ? D`<select id="scope" @change=${this._setScope}>
                 ${this._scopes.map(
-      (t) => R`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
+      (t) => D`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
     )}
               </select>` : B}
         </header>
@@ -22033,8 +22039,8 @@ const bt = 50, Ut = class Ut extends gt {
           ${this._tabButton("stats", "tabStats")}
           ${this.admin ? this._tabButton("add", "tabAdd") : B}
         </nav>
-        ${this._error ? R`<p class="error">${this._error}</p>` : B}
-        ${this._message ? R`<p class="message">${this._message}</p>` : B}
+        ${this._error ? D`<p class="error">${this._error}</p>` : B}
+        ${this._message ? D`<p class="message">${this._message}</p>` : B}
         ${this._tab === "collection" ? this._renderCollection() : B}
         ${this._tab === "pick" ? this._renderPick() : B}
         ${this._tab === "shelving" ? this._renderShelving() : B}
@@ -22044,7 +22050,7 @@ const bt = 50, Ut = class Ut extends gt {
     `;
   }
   _tabButton(e, t) {
-    return R`<button
+    return D`<button
       class="tab ${this._tab === e ? "active" : ""}"
       data-tab=${e}
       @click=${() => this._goTab(e)}
@@ -22054,7 +22060,7 @@ const bt = 50, Ut = class Ut extends gt {
   }
   _renderCollection() {
     const e = this.t;
-    return this._selected ? this._renderDetail(this._selected) : R`
+    return this._selected ? this._renderDetail(this._selected) : D`
       <div class="filters">
         <input
           id="search"
@@ -22091,10 +22097,10 @@ const bt = 50, Ut = class Ut extends gt {
         />
       </div>
       <p class="count">${this._total} ${e("records")}</p>
-      ${this._records.length === 0 ? R`<p>${e("noRecords")}</p>` : R`<ul class="records">
+      ${this._records.length === 0 ? D`<p>${e("noRecords")}</p>` : D`<ul class="records">
             ${this._records.map(
-      (t) => R`<li class="record-row" data-key=${t.key} @click=${() => this._openRecord(t.key)}>
-                ${t.thumb_url ? R`<img src=${t.thumb_url} alt="" />` : R`<div class="thumb"></div>`}
+      (t) => D`<li class="record-row" data-key=${t.key} @click=${() => this._openRecord(t.key)}>
+                ${t.thumb_url ? D`<img src=${t.thumb_url} alt="" />` : D`<div class="thumb"></div>`}
                 <div class="meta">
                   <strong>${t.title}</strong>
                   <span>${t.artist} · ${t.year || e("none")}</span>
@@ -22115,23 +22121,23 @@ const bt = 50, Ut = class Ut extends gt {
     this._offset = Math.max(0, this._offset + e), this._run(() => this._loadRecords());
   }
   _gradeOptions(e, t) {
-    return R`<option value=""></option>${e.map(
-      (n) => R`<option value=${n} ?selected=${n === t}>${n}</option>`
+    return D`<option value=""></option>${e.map(
+      (n) => D`<option value=${n} ?selected=${n === t}>${n}</option>`
     )}`;
   }
   _renderDetail(e) {
     const t = this.t;
-    return R`
+    return D`
       <button class="back" @click=${() => this._selected = null}>← ${t("close")}</button>
       <section class="detail">
-        ${e.cover_url ? R`<img class="cover" src=${e.cover_url} alt="" />` : B}
+        ${e.cover_url ? D`<img class="cover" src=${e.cover_url} alt="" />` : B}
         <div>
           <h2>${e.title}</h2>
           <p>${e.artist} · ${e.year || t("none")}</p>
           <p>${[...e.genres.map((n) => this._genreName(n)), ...e.styles].join(" · ")}</p>
           <p>${e.labels.join(", ")}</p>
           <p>${t("owner")}: ${e.owner}</p>
-          ${e.shelf ? R`<p>${t("shelfPosition")}: ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : B}
+          ${e.shelf ? D`<p>${t("shelfPosition")}: ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : B}
           <p>
             ${t("plays")}: ${e.play_count} · ${t("lastPlayed")}:
             ${e.last_played ? new Date(e.last_played).toLocaleDateString(this.hass.language) : t("never")}
@@ -22149,7 +22155,7 @@ const bt = 50, Ut = class Ut extends gt {
           </button>
         </div>
       </section>
-      ${this.admin ? R`<form id="edit" @submit=${this._saveRecord}>
+      ${this.admin ? D`<form id="edit" @submit=${this._saveRecord}>
             <label>${t("mediaCondition")}
               <select name="media_condition">${this._gradeOptions(ur, e.media_condition)}</select>
             </label>
@@ -22161,7 +22167,7 @@ const bt = 50, Ut = class Ut extends gt {
             <button type="button" class="danger" id="remove" @click=${() => this._removeRecord(e.key)}>
               ${t("remove")}
             </button>
-          </form>` : R`<dl>
+          </form>` : D`<dl>
             <dt>${t("mediaCondition")}</dt><dd>${e.media_condition ?? t("none")}</dd>
             <dt>${t("sleeveCondition")}</dt><dd>${e.sleeve_condition ?? t("none")}</dd>
             <dt>${t("notes")}</dt><dd>${e.notes || t("none")}</dd>
@@ -22170,7 +22176,7 @@ const bt = 50, Ut = class Ut extends gt {
       <h3>${t("plays")}</h3>
       <ul class="plays">
         ${this._plays.map(
-      (n) => R`<li>
+      (n) => D`<li>
             ${new Date(n.played_at).toLocaleString(this.hass.language)}
             <button class="delete-play" @click=${() => this._deletePlay(n.id, e.key)}>${t("deletePlay")}</button>
           </li>`
@@ -22179,11 +22185,11 @@ const bt = 50, Ut = class Ut extends gt {
     `;
   }
   _renderOverride(e) {
-    return R`<label class="override">${this.t("familyOverride")}
+    return D`<label class="override">${this.t("familyOverride")}
       <select id="family-override" @change=${this._setOverride}>
         <option value="" ?selected=${!e.family_override}>${this.t("familyAuto")}</option>
         ${this._choices.map(
-      (t) => R`<option value=${t.id} ?selected=${t.id === e.family_override}>${this._familyLabel(t)}</option>`
+      (t) => D`<option value=${t.id} ?selected=${t.id === e.family_override}>${this._familyLabel(t)}</option>`
     )}
       </select>
     </label>`;
@@ -22198,7 +22204,7 @@ const bt = 50, Ut = class Ut extends gt {
       const s = o.target.value, f = { ...this._pickFilters };
       s === "" ? delete f[i] : f[i] = a ? Number(s) : s, this._pickFilters = f;
     }, n = this._picked;
-    return R`
+    return D`
       <div class="filters">
         <input id="pick-genre" placeholder=${e("genre")} @change=${t("genre")} />
         <input id="pick-style" placeholder=${e("style")} @change=${t("style")} />
@@ -22211,13 +22217,13 @@ const bt = 50, Ut = class Ut extends gt {
         </button>
         <button id="rediscover" @click=${() => this._pick(!0)}>${e("rediscover")}</button>
       </div>
-      ${n ? R`<section class="detail picked">
-            ${n.cover_url ? R`<img class="cover" src=${n.cover_url} alt="" />` : B}
+      ${n ? D`<section class="detail picked">
+            ${n.cover_url ? D`<img class="cover" src=${n.cover_url} alt="" />` : B}
             <div>
               <h2>${n.title}</h2>
               <p>${n.artist} · ${n.year || e("none")}</p>
               <p>${e("owner")}: ${n.owner}</p>
-              ${n.shelf ? R`<p>${e("shelfPosition")}: ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : B}
+              ${n.shelf ? D`<p>${e("shelfPosition")}: ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : B}
               <button id="picked-was-played" @click=${() => this._wasPlayed(n.key)}>${e("wasPlayed")}</button>
             </div>
           </section>` : B}
@@ -22226,25 +22232,25 @@ const bt = 50, Ut = class Ut extends gt {
   _renderShelving() {
     var a, o;
     const e = this.t, t = this._scopes.find((s) => s.key === this._scope), n = ((a = this._shelving) == null ? void 0 : a.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", i = (s) => e(`mode${s[0].toUpperCase()}${s.slice(1)}`);
-    return R`
-      ${this._scopes.length > 1 ? R`<label class="all">
+    return D`
+      ${this._scopes.length > 1 ? D`<label class="all">
             <input id="all-accounts" type="checkbox" .checked=${this._allTogether} @change=${this._toggleAll} />
             ${e("allAccounts")}
           </label>` : B}
       <label class="mode">${e("shelvingMode")}
         <select id="mode" ?disabled=${!this.admin && !this._allTogether} @change=${this._setMode}>
-          ${yi.map((s) => R`<option value=${s} ?selected=${s === n}>${i(s)}</option>`)}
+          ${yi.map((s) => D`<option value=${s} ?selected=${s === n}>${i(s)}</option>`)}
         </select>
       </label>
       ${this.admin ? this._renderFamilies() : B}
       ${(((o = this._shelving) == null ? void 0 : o.sections) ?? []).map(
-      (s) => R`<section class="shelf">
+      (s) => D`<section class="shelf">
           <h3>${s.label} <small>(${s.count} · ${s.first_rank}–${s.last_rank})</small></h3>
           <ol start=${s.first_rank}>
             ${s.records.map(
-        (f) => R`<li>
+        (f) => D`<li>
                 ${f.title} — ${f.artist}
-                ${this._allTogether ? R`<small>(${this._accountName(f.account_id)})</small>` : B}
+                ${this._allTogether ? D`<small>(${this._accountName(f.account_id)})</small>` : B}
               </li>`
       )}
           </ol>
@@ -22253,12 +22259,12 @@ const bt = 50, Ut = class Ut extends gt {
     `;
   }
   _renderFamilies() {
-    const e = this.t, t = this._families, n = R`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
+    const e = this.t, t = this._families, n = D`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
       ${e("familiesToggle")}
     </button>`;
-    if (!t) return R`<div class="actions">${n}</div>`;
+    if (!t) return D`<div class="actions">${n}</div>`;
     const i = (a) => a.names[this.hass.language.split("-")[0]] ?? a.names.en;
-    return R`
+    return D`
       <div class="actions">${n}</div>
       <section id="families" class="families">
         <h3>${e("familiesTitle")}</h3>
@@ -22267,21 +22273,12 @@ const bt = 50, Ut = class Ut extends gt {
           <select id="preset" @change=${this._applyPreset}>
             <option value="custom" ?selected=${t.preset === "custom"} disabled>${e("presetCustom")}</option>
             ${t.presets.map(
-      (a) => R`<option value=${a.id} ?selected=${a.id === t.preset}>${i(a)}</option>`
+      (a) => D`<option value=${a.id} ?selected=${a.id === t.preset}>${i(a)}</option>`
     )}
           </select>
         </label>
-        <label class="inline">
-          <input
-            id="heavy-only"
-            type="checkbox"
-            .checked=${this._heavyOnly}
-            @change=${(a) => this._heavyOnly = a.target.checked}
-          />
-          ${e("familiesHeavyOnly")}
-        </label>
         ${this._draft.map(
-      (a, o) => R`<div class="family" data-family=${a.id}>
+      (a, o) => D`<div class="family" data-family=${a.id}>
             <label class="inline">
               <input
                 class="f-enabled"
@@ -22306,6 +22303,21 @@ const bt = 50, Ut = class Ut extends gt {
                 @change=${(s) => this._patchFamily(a.id, { priority: Number(s.target.value) })}
               />
             </label>
+            <fieldset class="genres">
+              <legend>${e("familyGenres")}</legend>
+              ${t.discogs_genres.map(
+        (s) => D`<label class="inline">
+                  <input
+                    type="checkbox"
+                    class="f-genre"
+                    data-genre=${s}
+                    .checked=${a.genres.includes(s)}
+                    @change=${(f) => this._toggleGenre(a.id, s, f.target.checked)}
+                  />
+                  ${this._genreName(s)}
+                </label>`
+      )}
+            </fieldset>
             <label>${e("familyStyles")}
               <textarea
                 class="f-styles"
@@ -22327,14 +22339,14 @@ const bt = 50, Ut = class Ut extends gt {
           <button id="family-add" @click=${() => this._addFamily()}>${e("familyAdd")}</button>
           <button id="families-save" @click=${() => this._saveFamilies()}>${e("familiesSave")}</button>
         </div>
-        ${this._unclassified().length ? R`<h4>${e("familiesUnclassified")}</h4>
+        ${this._unclassified().length ? D`<h4>${e("familiesUnclassified")}</h4>
               <ul class="unclassified">
                 ${this._unclassified().map(
-      (a) => R`<li data-style=${a.style}>
+      (a) => D`<li data-style=${a.style}>
                     ${a.style} <small>(${a.count})</small>
                     <select @change=${(o) => this._fileStyle(a.style, o.target.value)}>
                       <option value="">${e("familiesAddTo")}</option>
-                      ${this._draft.map((o) => R`<option value=${o.id}>${this._familyLabel(o)}</option>`)}
+                      ${this._draft.map((o) => D`<option value=${o.id}>${this._familyLabel(o)}</option>`)}
                     </select>
                   </li>`
     )}
@@ -22345,11 +22357,11 @@ const bt = 50, Ut = class Ut extends gt {
   _renderStats() {
     const e = this.t, t = this._stats;
     if (!t) return B;
-    const n = (i, a) => R`
+    const n = (i, a) => D`
       <h3>${e(i)}</h3>
-      <ol>${a.map((o) => R`<li>${o.name} <small>(${o.plays})</small></li>`)}</ol>
+      <ol>${a.map((o) => D`<li>${o.name} <small>(${o.plays})</small></li>`)}</ol>
     `;
-    return R`
+    return D`
       <dl class="figures">
         <dt>${e("statsRecords")}</dt><dd id="stat-records">${t.records}</dd>
         <dt>${e("statsNever")}</dt><dd>${t.never_played_share} %</dd>
@@ -22366,7 +22378,7 @@ const bt = 50, Ut = class Ut extends gt {
     const e = this.t, t = this._scopes.find((i) => i.key === this._scope), n = (i) => (a) => {
       this._search = { ...this._search, [i]: a.target.value };
     };
-    return R`
+    return D`
       <div class="filters">
         <input id="add-query" placeholder=${e("titleQuery")} .value=${this._search.query} @input=${n("query")} />
         <input id="add-barcode" placeholder=${e("barcode")} .value=${this._search.barcode} @input=${n("barcode")} />
@@ -22374,16 +22386,16 @@ const bt = 50, Ut = class Ut extends gt {
         <button id="add-search" @click=${() => this._runSearch()}>${e("searchBtn")}</button>
       </div>
       <div class="actions">
-        ${p1() ? R`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : B}
+        ${p1() ? D`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : B}
         <label class="photo">${e("takePhoto")}
           <input id="photo" type="file" accept="image/*" capture="environment" @change=${this._photo} />
         </label>
       </div>
-      ${this._scanning ? R`<p>${e("scanning")}</p><video playsinline muted></video>` : B}
+      ${this._scanning ? D`<p>${e("scanning")}</p><video playsinline muted></video>` : B}
       <ul class="records">
         ${this._results.map(
-      (i) => R`<li class="result-row" @click=${() => this._chosen = i}>
-            ${i.thumb_url ? R`<img src=${i.thumb_url} alt="" />` : R`<div class="thumb"></div>`}
+      (i) => D`<li class="result-row" @click=${() => this._chosen = i}>
+            ${i.thumb_url ? D`<img src=${i.thumb_url} alt="" />` : D`<div class="thumb"></div>`}
             <div class="meta">
               <strong>${i.title}</strong>
               <span>${i.artist} · ${i.year ?? e("none")} · ${i.labels.join(", ")} ${i.catno}</span>
@@ -22391,11 +22403,11 @@ const bt = 50, Ut = class Ut extends gt {
           </li>`
     )}
       </ul>
-      ${this._chosen ? R`<form id="add-form" @submit=${this._addChosen}>
+      ${this._chosen ? D`<form id="add-form" @submit=${this._addChosen}>
             <h3>${this._chosen.title} — ${this._chosen.artist}</h3>
-            ${t && t.accounts.length > 1 ? R`<label>${e("account")}
+            ${t && t.accounts.length > 1 ? D`<label>${e("account")}
                   <select name="config_entry_id">
-                    ${t.accounts.map((i) => R`<option value=${i.entry_id}>${i.username}</option>`)}
+                    ${t.accounts.map((i) => D`<option value=${i.entry_id}>${i.username}</option>`)}
                   </select>
                 </label>` : B}
             <label>${e("mediaCondition")}<select name="media_condition">${this._gradeOptions(ur, null)}</select></label>
@@ -22430,7 +22442,6 @@ Ut.properties = {
   _families: { state: !0 },
   _choices: { state: !0 },
   _draft: { state: !0 },
-  _heavyOnly: { state: !0 },
   _stats: { state: !0 },
   _results: { state: !0 },
   _chosen: { state: !0 },
@@ -22460,6 +22471,7 @@ Ut.properties = {
     form { display: grid; gap: 8px; max-width: 480px; }
     label { display: grid; gap: 4px; }
     .family { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; gap: 6px; }
+    fieldset.genres { display: flex; flex-wrap: wrap; gap: 4px 14px; border: 1px solid var(--divider-color, #ccc); border-radius: 8px; }
     label.inline { display: flex; align-items: center; gap: 6px; }
     .error { color: var(--error-color, #b00020); }
     .message { color: var(--success-color, #2e7d32); }

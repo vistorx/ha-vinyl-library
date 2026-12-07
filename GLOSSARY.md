@@ -41,7 +41,7 @@ The rule used to order **Records** for storage (for example by artist or by genr
 _Avoid_: Sort order, shelf layout
 
 **Family**:
-A named group of Discogs styles shelved together, whatever the genre Discogs gives the **Record** (for example every _Chanson_). A **Family** can be switched off, reordered and edited; the first enabled one, by priority, that matches a **Record** claims it. One list of **Families** is shared by the whole installation, and a **Record** can be forced into one. In genre **Shelving mode**, **Families** come before the genres.
+A named group of Discogs **styles** and **genres**, shown as a "group" in the panel; one list is shared by the whole installation. In genre **Shelving mode** a **Record** goes to the first **Family**, by priority, that lists one of its styles; if none does, to the first that lists one of its genres. The order Discogs lists a **Record**'s genres in carries no meaning and is never used. A **Record** can be forced into a **Family**.
 _Avoid_: Category, bucket, tag
 
 **Pick**:

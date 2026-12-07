@@ -51,39 +51,6 @@ def _other(language: str) -> str:
     return OTHER_NAMES.get(language.split("-")[0], OTHER_NAMES["en"])
 
 
-def _applies(config: FamilyConfig, genre: str) -> bool:
-    return any(f.enabled and (not f.genres or genre in f.genres) for f in config.families)
-
-
-def _split_by_families(
-    genre: str, records: list[Record], config: FamilyConfig, language: str
-) -> Plan:
-    """Cut one heavy genre into the families that really separate it."""
-    first_position: dict[str, int] = {}
-    for position, family in enumerate(config.families):
-        first_position.setdefault(family.label(language), position)
-    chosen = {r.key: classify(r, config) for r in records}
-    sizes = Counter(f.label(language) for f in chosen.values() if f is not None)
-    big = {label for label, size in sizes.items() if size >= MIN_SECTION_SIZE}
-    if len(big) < 2:
-        return {}
-    shown = display_genre(genre, language)
-    other = f"{shown}{SEPARATOR}{_other(language)}"
-    plan: Plan = {}
-    for record in records:
-        family = chosen[record.key]
-        if family is not None and family.label(language) in big:
-            plan[record.key] = (
-                1,
-                first_position[family.label(language)],
-                family.label(language),
-                shown,
-            )
-        else:
-            plan[record.key] = (1, len(config.families), other, shown)
-    return plan
-
-
 def _split_by_styles(genre: str, records: list[Record], language: str) -> Plan:
     """Main styles become sections; small ones are merged, and the section count is capped."""
     sizes = Counter(r.styles[0] for r in records if r.styles)
@@ -105,25 +72,16 @@ def _split_by_styles(genre: str, records: list[Record], language: str) -> Plan:
 
 
 def _genre_plan(records: list[Record], language: str, config: FamilyConfig) -> Plan:
-    """Families first, then the biggest genres no family covers are cut by style."""
+    """Groups first; what no group claims keeps its genre, a heavy one being cut by style."""
     plan: Plan = {}
-    total = len(records)
-    covered: set[str] = set()
-    if config.heavy_only:
-        for genre in heavy_genres(records):
-            if _applies(config, genre):
-                covered.add(genre)
-                members = [r for r in records if _genre_of(r) == genre]
-                plan.update(_split_by_families(genre, members, config, language))
-    else:
-        order = {f.id: i for i, f in enumerate(config.families)}
-        for record in records:
-            family = classify(record, config)
-            if family is not None:
-                label = family.label(language)
-                plan[record.key] = (0, order[family.id], label, label)
+    order = {f.id: i for i, f in enumerate(config.families)}
+    for record in records:
+        family = classify(record, config)
+        if family is not None:
+            label = family.label(language)
+            plan[record.key] = (0, order[family.id], label, label)
     remaining = [r for r in records if r.key not in plan]
-    for genre in heavy_genres(remaining, total) - covered:
+    for genre in heavy_genres(remaining, len(records)):
         members = [r for r in remaining if _genre_of(r) == genre]
         plan.update(_split_by_styles(genre, members, language))
     return plan
