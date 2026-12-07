@@ -92,18 +92,15 @@ _CLASSIC_STYLES = {
     "Rhythm & Blues",
     "Avantgarde",
 }
-_ALTERNATIVE_STYLES = {
-    "Alternative Rock",
-    "Indie Rock",
-    "Indie Pop",
-    "New Wave",
-    "Post-Punk",
-    "Punk",
-    "Ska",
-    "Hardcore",
-    "Grunge",
-    "Shoegaze",
-}
+_ALTERNATIVE_BASE = {
+    "Alternative Rock", "Indie Rock", "Indie Pop", "New Wave", "Post-Punk", "Punk",
+    "Hardcore", "Grunge", "Shoegaze",
+}  # fmt: skip
+# Ska is reggae's cousin on the shelf; it only sat with punk in the 0.1.3 "rock only" behaviour.
+_ALTERNATIVE_STYLES = _ALTERNATIVE_BASE | {"Nu Metal"}
+_ALTERNATIVE_STYLES_0_1_3 = _ALTERNATIVE_BASE | {"Ska"}
+_SOUL_STYLES = {"Soul", "Smooth Jazz", "Jazzdance", "Disco", "Gospel"}
+_REGGAE_STYLES = {"Roots Reggae", "Reggae", "Reggae-Pop", "Dub", "Ska", "Rocksteady", "Calypso"}
 
 CROSS_GENRE = "cross_genre"
 ROCK_ONLY = "rock_only"
@@ -132,7 +129,7 @@ def preset_config(preset: str) -> FamilyConfig:
                 _fam("classic", "Classic & roots rock", "Rock classique & racines",
                      _CLASSIC_STYLES, 3, rock),
                 _fam("alternative", "Alternative, indie, new wave & punk",
-                     "Alternatif, indie, new wave & punk", _ALTERNATIVE_STYLES, 2, rock),
+                     "Alternatif, indie, new wave & punk", _ALTERNATIVE_STYLES_0_1_3, 2, rock),
                 _fam("chanson", pop_en, pop_fr, {"Chanson"}, 1, rock),
                 _fam("pop_rock", pop_en, pop_fr,
                      {"Pop Rock", "Soft Rock", "Art Rock", "Europop", "Synth-pop"}, 4, rock),
@@ -147,6 +144,8 @@ def preset_config(preset: str) -> FamilyConfig:
                  "Alternatif, indie, new wave & punk", _ALTERNATIVE_STYLES, 2),
             _fam("pop_rock", "Pop rock", "Pop rock", {"Pop Rock", "Soft Rock", "Art Rock"}, 4),
             _fam("chanson", "French chanson", "Chanson française", {"Chanson"}, 1),
+            _fam("soul", "Soul & smooth jazz", "Soul & smooth jazz", _SOUL_STYLES, 5),
+            _fam("reggae", "Reggae, ska & dub", "Reggae, ska & dub", _REGGAE_STYLES, 5),
         ),
     )  # fmt: skip
 
@@ -209,8 +208,17 @@ def parse_families(raw: Any, previous: dict[str, Family] | None = None) -> tuple
 
 
 def config_from_data(data: dict[str, Any]) -> FamilyConfig:
-    """Rebuild a stored configuration; anything unreadable falls back to the default."""
+    """Rebuild a stored configuration; anything unreadable falls back to the default.
+
+    A preset is never frozen in storage: it is rebuilt from the code, so an update that improves
+    a preset reaches everybody who uses it. Only a custom list is read back as it was saved.
+    """
     try:
+        preset = str(data.get("preset", CUSTOM))
+        if preset in _PRESET_NAMES:
+            ids = {f.id for f in preset_config(preset).families}
+            overrides = {k: v for k, v in dict(data.get("overrides", {})).items() if v in ids}
+            return replace(preset_config(preset), overrides=overrides)
         families = parse_families(data["families"])
         known = {f.id: f for f in preset_config(data.get("preset", CROSS_GENRE)).families}
         families = tuple(

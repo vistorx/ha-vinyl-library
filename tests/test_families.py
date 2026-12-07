@@ -31,6 +31,8 @@ def _library() -> list[dict]:
         _item(9, "Reggae", ["Roots Reggae", "Chanson"], "Gainsbourg"),
         _item(10, "Jazz", ["Modal"], "Kind of Blue"),
         _item(11, "Reggae", ["Roots Reggae"], "Marley"),
+        _item(12, "Electronic", ["Soul", "Jazzdance"], "Sade Smooth Operator"),
+        _item(13, "Rock", ["Ska"], "Offenders"),
     ]
 
 
@@ -65,7 +67,9 @@ async def test_by_default_families_cut_across_genres_and_chanson_stands_on_its_o
     assert sections["Chanson française"] == {"Dutronc", "Renaud", "Daho", "Gainsbourg"}
     # What no family covers keeps one section per genre.
     assert sections["Jazz"] == {"Kind of Blue"}
-    assert sections["Reggae"] == {"Marley"}
+    # Sade is soul and smooth jazz, not electronic; Ska sits with reggae, not with punk.
+    assert sections["Soul & smooth jazz"] == {"Sade Smooth Operator"}
+    assert sections["Reggae, ska & dub"] == {"Marley", "Offenders"}
 
 
 async def test_family_sections_come_first_in_their_own_order_then_the_genres(
@@ -80,8 +84,9 @@ async def test_family_sections_come_first_in_their_own_order_then_the_genres(
         "Alternatif, indie, new wave & punk",
         "Pop rock",
         "Chanson française",
+        "Soul & smooth jazz",
+        "Reggae, ska & dub",
         "Jazz",
-        "Reggae",
     ]
 
 
@@ -92,11 +97,13 @@ async def test_names_of_the_preset_families_follow_the_language(
 
     labels = [s["label"] for s in (await _shelving(hass, hass_ws_client, "en"))["sections"]]
 
-    assert labels[:4] == [
+    assert labels[:6] == [
         "Classic & roots rock",
         "Alternative, indie, new wave & punk",
         "Pop rock",
         "French chanson",
+        "Soul & smooth jazz",
+        "Reggae, ska & dub",
     ]
 
 
@@ -147,7 +154,7 @@ async def test_families_can_be_created_renamed_and_filled_with_styles_by_the_use
 ) -> None:
     await _setup(hass, aioclient_mock)
     config = (await call_ws(hass_ws_client, hass, {"type": "vinyl_library/families"}))["result"]
-    families = config["families"] + [
+    families = [f for f in config["families"] if f["id"] != "reggae"] + [
         {
             "id": "dub",
             "name": "Reggae & dub",
@@ -179,9 +186,16 @@ async def test_the_overview_counts_each_family_and_lists_the_styles_nobody_claim
     overview = (await call_ws(hass_ws_client, hass, {"type": "vinyl_library/families"}))["result"]
 
     counts = {f["id"]: f["count"] for f in overview["families"]}
-    assert counts == {"classic": 2, "alternative": 2, "pop_rock": 1, "chanson": 4}
+    assert counts == {
+        "classic": 2,
+        "alternative": 2,
+        "pop_rock": 1,
+        "chanson": 4,
+        "soul": 1,
+        "reggae": 2,
+    }
     unclaimed = {u["style"]: u["count"] for u in overview["unclassified"]}
-    assert unclaimed == {"Modal": 1, "Roots Reggae": 1}
+    assert unclaimed == {"Modal": 1}
     assert {p["id"] for p in overview["presets"]} == {"cross_genre", "rock_only"}
 
 
@@ -350,3 +364,103 @@ async def test_a_stored_choice_is_loaded_at_startup(
     await _setup(hass, aioclient_mock)
 
     assert "Mon rock" in _sections(await _shelving(hass, hass_ws_client))
+
+
+async def test_a_preset_is_not_frozen_so_an_update_brings_its_new_families(
+    hass: HomeAssistant, hass_ws_client, hass_storage, aioclient_mock: AiohttpClientMocker
+) -> None:
+    # What an older version stored when the preset only had one family.
+    hass_storage["vinyl_library.families"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": "vinyl_library.families",
+        "data": {
+            "preset": "cross_genre",
+            "heavy_only": False,
+            "overrides": {},
+            "families": [
+                {
+                    "id": "chanson",
+                    "name": "French chanson",
+                    "styles": ["Chanson"],
+                    "genres": [],
+                    "enabled": True,
+                    "priority": 1,
+                }
+            ],
+        },
+    }
+
+    await _setup(hass, aioclient_mock)
+
+    overview = (await call_ws(hass_ws_client, hass, {"type": "vinyl_library/families"}))["result"]
+    assert [f["id"] for f in overview["families"]][-2:] == ["soul", "reggae"]
+
+
+async def test_a_custom_list_is_kept_exactly_as_the_user_made_it(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    await _setup(hass, aioclient_mock)
+    config = (await call_ws(hass_ws_client, hass, {"type": "vinyl_library/families"}))["result"]
+    mine = [f for f in config["families"] if f["id"] == "chanson"]
+    await call_ws(
+        hass_ws_client,
+        hass,
+        {"type": "vinyl_library/set_families", "families": mine, "heavy_only": False},
+    )
+
+    after = (await call_ws(hass_ws_client, hass, {"type": "vinyl_library/families"}))["result"]
+
+    assert [f["id"] for f in after["families"]] == ["chanson"]
+    assert after["preset"] == "custom"
+
+
+async def test_the_misfiled_records_end_up_where_the_owner_says(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    def rel(i, genres, styles, title, artist):
+        return release_item(i, 200 + i, title, artist, genres=genres, styles=styles)
+
+    await _setup(
+        hass,
+        aioclient_mock,
+        [
+            rel(
+                1, ["Jazz", "Pop"], ["Chanson", "Easy Listening"], "Succès 2 Disques", "Gainsbourg"
+            ),
+            rel(
+                2,
+                ["Electronic", "Pop"],
+                ["Chanson", "Synth-pop"],
+                "Pour Nos Vies Martiennes",
+                "Daho",
+            ),
+            rel(3, ["Rock", "Pop"], ["Soft Rock"], "Alchemy - Dire Straits Live", "Dire Straits"),
+            rel(4, ["Electronic", "Jazz"], ["Soul", "Jazzdance"], "Smooth Operator", "Sade"),
+            rel(5, ["Jazz", "Pop"], ["Smooth Jazz"], "Is It A Crime?", "Sade"),
+            rel(
+                6, ["Electronic", "Rock"], ["New Wave", "Synth-pop"], "The Head On The Door", "Cure"
+            ),
+            rel(7, ["Rock"], ["Ska"], "Sounds From Underground", "The Offenders"),
+        ],
+    )
+
+    sections = _sections(await _shelving(hass, hass_ws_client))
+
+    assert sections["Chanson française"] == {"Succès 2 Disques", "Pour Nos Vies Martiennes"}
+    assert sections["Soul & smooth jazz"] == {"Smooth Operator", "Is It A Crime?"}
+    assert sections["Alternatif, indie, new wave & punk"] == {"The Head On The Door"}
+    assert sections["Reggae, ska & dub"] == {"Sounds From Underground"}
+    # Soft Rock cannot tell Dire Straits from Vanessa Paradis: that one is a per-record choice.
+    assert sections["Pop rock"] == {"Alchemy - Dire Straits Live"}
+    await call_ws(
+        hass_ws_client,
+        hass,
+        {
+            "type": "vinyl_library/set_family_override",
+            "record": f"{USER_ID}:3",
+            "family": "classic",
+        },
+    )
+    shelved = _sections(await _shelving(hass, hass_ws_client))
+    assert "Alchemy - Dire Straits Live" in shelved["Rock classique & racines"]

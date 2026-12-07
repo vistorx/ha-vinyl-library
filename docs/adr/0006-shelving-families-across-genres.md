@@ -20,3 +20,9 @@ stored in one list for the whole installation.
 - **Presets:** *Families across genres* (default) and *Rock only* (the 0.1.3 behaviour, families
   applied only inside a genre over 30 %).
 - **Not changed:** a heavy genre no family covers is still cut by its main styles.
+- **Presets are rebuilt from the code, never frozen in storage:** an update that improves a
+  preset (new families, fixed styles) reaches everybody who uses it. Only a *Custom* list is stored
+  and kept as the user saved it.
+- **Limit that stays:** two records with the same styles land in the same family
+  (Dire Straits *Alchemy* and Vanessa Paradis are both only "Soft Rock"). Telling them apart is what
+  the per-record override is for.
