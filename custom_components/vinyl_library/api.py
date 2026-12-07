@@ -7,7 +7,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
@@ -28,6 +28,10 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_stats)
     websocket_api.async_register_command(hass, ws_shelving)
     websocket_api.async_register_command(hass, ws_set_setting)
+    websocket_api.async_register_command(hass, ws_update_record)
+    websocket_api.async_register_command(hass, ws_search_releases)
+    websocket_api.async_register_command(hass, ws_add_record)
+    websocket_api.async_register_command(hass, ws_remove_record)
 
 
 def _library(hass: HomeAssistant) -> Library:
@@ -260,4 +264,111 @@ def ws_set_setting(
         connection.send_error(msg["id"], "invalid_format", "Unknown shelving mode")
         return
     library.set_setting(msg["scope"], msg["name"], msg["value"])
+    connection.send_result(msg["id"], {})
+
+
+def _failing(func):
+    """Async handlers: report Library failures as WebSocket errors."""
+
+    async def wrapper(
+        hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+    ) -> None:
+        try:
+            await func(hass, connection, msg)
+        except ServiceValidationError as err:
+            connection.send_error(msg["id"], err.translation_key or "invalid", str(err))
+        except HomeAssistantError as err:
+            connection.send_error(msg["id"], "unknown_error", str(err))
+
+    return websocket_api.async_response(wrapper)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/update_record",
+        vol.Required("record"): str,
+        vol.Optional("media_condition"): str,
+        vol.Optional("sleeve_condition"): str,
+        vol.Optional("notes"): str,
+    }
+)
+@websocket_api.require_admin
+@_failing
+async def ws_update_record(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    record = await _library(hass).update_record(
+        msg["record"], msg.get("media_condition"), msg.get("sleeve_condition"), msg.get("notes")
+    )
+    connection.send_result(msg["id"], record.as_dict())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/search_releases",
+        vol.Optional("scope"): str,
+        vol.Optional("query"): str,
+        vol.Optional("barcode"): str,
+        vol.Optional("catno"): str,
+    }
+)
+@websocket_api.require_admin
+@_failing
+async def ws_search_releases(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    library = _library(hass)
+    scope_key = _scope_key(library, msg)
+    if scope_key is None:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+    results = await library.search_releases(
+        scope_key, query=msg.get("query"), barcode=msg.get("barcode"), catno=msg.get("catno")
+    )
+    connection.send_result(msg["id"], results)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/add_record",
+        vol.Optional("scope"): str,
+        vol.Optional("config_entry_id"): str,
+        vol.Required("release_id"): vol.All(int, vol.Range(min=1)),
+        vol.Optional("media_condition"): str,
+        vol.Optional("sleeve_condition"): str,
+        vol.Optional("notes"): str,
+    }
+)
+@websocket_api.require_admin
+@_failing
+async def ws_add_record(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    library = _library(hass)
+    scope_key = _scope_key(library, msg)
+    if scope_key is None:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+    record = await library.add_record(
+        msg["release_id"],
+        scope_key,
+        msg.get("config_entry_id"),
+        msg.get("media_condition"),
+        msg.get("sleeve_condition"),
+        msg.get("notes"),
+    )
+    connection.send_result(msg["id"], record.as_dict() if record else None)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/remove_record",
+        vol.Required("record"): str,
+        vol.Required("confirm"): bool,
+    }
+)
+@websocket_api.require_admin
+@_failing
+async def ws_remove_record(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    await _library(hass).remove_record(msg["record"], msg["confirm"])
     connection.send_result(msg["id"], {})

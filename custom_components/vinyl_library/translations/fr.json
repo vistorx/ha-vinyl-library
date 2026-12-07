@@ -157,6 +157,90 @@
           "description": "Le compte ou le groupe."
         }
       }
+    },
+    "update_record": {
+      "name": "Modifier un disque",
+      "description": "Changer les états et les notes d'un disque. Écrit dans Discogs. Réservé aux administrateurs.",
+      "fields": {
+        "record": {
+          "name": "Disque",
+          "description": "La clé du disque."
+        },
+        "media_condition": {
+          "name": "État du disque",
+          "description": "L'état Discogs du vinyle."
+        },
+        "sleeve_condition": {
+          "name": "État de la pochette",
+          "description": "L'état Discogs de la pochette."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Notes libres."
+        }
+      }
+    },
+    "search_releases": {
+      "name": "Chercher des éditions",
+      "description": "Chercher dans le catalogue Discogs par code-barres, numéro de catalogue ou titre. Réservé aux administrateurs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Le compte ou le groupe."
+        },
+        "query": {
+          "name": "Titre ou artiste",
+          "description": "Texte libre."
+        },
+        "barcode": {
+          "name": "Code-barres",
+          "description": "Le code-barres."
+        },
+        "catno": {
+          "name": "Numéro de catalogue",
+          "description": "Le numéro de catalogue."
+        }
+      }
+    },
+    "add_record": {
+      "name": "Ajouter un disque",
+      "description": "Ajouter une édition à une collection (dossier Uncategorized). Réservé aux administrateurs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Le compte où ajouter. Par défaut : le premier du groupe."
+        },
+        "release_id": {
+          "name": "Édition",
+          "description": "L'identifiant de l'édition Discogs."
+        },
+        "media_condition": {
+          "name": "État du disque",
+          "description": "L'état Discogs du vinyle."
+        },
+        "sleeve_condition": {
+          "name": "État de la pochette",
+          "description": "L'état Discogs de la pochette."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Notes libres."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Retirer un disque",
+      "description": "Supprimer un disque de Discogs. Ses écoutes sont conservées. Réservé aux administrateurs.",
+      "fields": {
+        "record": {
+          "name": "Disque",
+          "description": "La clé du disque."
+        },
+        "confirm": {
+          "name": "Confirmer",
+          "description": "Doit être activé, sinon rien n'est supprimé."
+        }
+      }
     }
   },
   "options": {
@@ -191,6 +275,15 @@
     },
     "unknown_scope": {
       "message": "Ce compte ne fait pas partie de Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Cet état n'est pas un état Discogs."
+    },
+    "confirm_required": {
+      "message": "Mettez confirm à vrai pour retirer un disque de Discogs."
+    },
+    "search_needs_input": {
+      "message": "Indiquez un code-barres, un numéro de catalogue ou un titre."
     }
   }
 }

@@ -2,20 +2,28 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_GROUP, DOMAIN
+from .const import CONF_GROUP, CONF_USERNAME, DOMAIN
 from .coordinator import VinylLibraryConfigEntry
-from .models import Record
+from .discogs import DiscogsError
+from .models import (
+    FIELD_MEDIA_CONDITION,
+    FIELD_NOTES,
+    FIELD_SLEEVE_CONDITION,
+    MEDIA_GRADES,
+    SLEEVE_GRADES,
+    Record,
+)
 from .picking import pick_record
 from .plays import Play, PlayLog
 from .shelving import shelve
@@ -282,3 +290,153 @@ class Library:
                     "of": item["of"],
                 }
         return ranks
+
+    # ----- writes to Discogs (administrators only, enforced by the callers)
+    @callback
+    def _entry_of(self, account_id: str) -> VinylLibraryConfigEntry:
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if entry.unique_id == account_id and self._coordinator(entry) is not None:
+                return entry
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+
+    def _owned(self, record_key: str) -> tuple[Record, VinylLibraryConfigEntry]:
+        record = self.find_record(record_key)
+        if record is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unknown_record"
+            )
+        return record, self._entry_of(record.account_id)
+
+    @staticmethod
+    def _check_grade(value: str | None, allowed: tuple[str, ...]) -> None:
+        if value is not None and value not in allowed:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="invalid_grade")
+
+    async def _write_fields(
+        self,
+        entry: VinylLibraryConfigEntry,
+        record: Record,
+        media_condition: str | None,
+        sleeve_condition: str | None,
+        notes: str | None,
+    ) -> None:
+        coordinator = entry.runtime_data
+        username = entry.data[CONF_USERNAME]
+        for field_id, value in (
+            (FIELD_MEDIA_CONDITION, media_condition),
+            (FIELD_SLEEVE_CONDITION, sleeve_condition),
+            (FIELD_NOTES, notes),
+        ):
+            if value is not None:
+                await coordinator.client.async_set_field(username, record, field_id, value)
+
+    async def update_record(
+        self,
+        record_key: str,
+        media_condition: str | None = None,
+        sleeve_condition: str | None = None,
+        notes: str | None = None,
+    ) -> Record:
+        self._check_grade(media_condition, MEDIA_GRADES)
+        self._check_grade(sleeve_condition, SLEEVE_GRADES)
+        record, entry = self._owned(record_key)
+        try:
+            await self._write_fields(entry, record, media_condition, sleeve_condition, notes)
+        except DiscogsError as err:
+            raise HomeAssistantError(str(err)) from err
+        updated = replace(
+            record,
+            media_condition=media_condition
+            if media_condition is not None
+            else record.media_condition,
+            sleeve_condition=sleeve_condition
+            if sleeve_condition is not None
+            else record.sleeve_condition,
+            notes=notes if notes is not None else record.notes,
+        )
+        coordinator = entry.runtime_data
+        coordinator.async_set_updated_data(
+            [updated if r.key == record.key else r for r in coordinator.data]
+        )
+        return updated
+
+    async def add_record(
+        self,
+        release_id: int,
+        scope_key: str,
+        config_entry_id: str | None = None,
+        media_condition: str | None = None,
+        sleeve_condition: str | None = None,
+        notes: str | None = None,
+    ) -> Record | None:
+        """Add a Release to a Collection; the Account defaults to the Group's first."""
+        self._check_grade(media_condition, MEDIA_GRADES)
+        self._check_grade(sleeve_condition, SLEEVE_GRADES)
+        scope = self.scopes()[scope_key]
+        entry = (
+            self.hass.config_entries.async_get_entry(config_entry_id)
+            if config_entry_id
+            else scope.entries[0]
+        )
+        if entry is None or entry not in scope.entries or self._coordinator(entry) is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+        coordinator = entry.runtime_data
+        username = entry.data[CONF_USERNAME]
+        try:
+            instance_id = await coordinator.client.async_add_release(username, release_id)
+            stub = Record(
+                account_id=str(entry.unique_id),
+                instance_id=instance_id,
+                release_id=release_id,
+                folder_id=1,
+                title="",
+                artists=(),
+                year=0,
+                labels=(),
+                genres=(),
+                styles=(),
+                media_condition=None,
+                sleeve_condition=None,
+                notes="",
+                date_added="",
+                cover_url=None,
+                thumb_url=None,
+            )
+            await self._write_fields(entry, stub, media_condition, sleeve_condition, notes)
+        except DiscogsError as err:
+            raise HomeAssistantError(str(err)) from err
+        await coordinator.async_refresh()
+        return next((r for r in coordinator.data if r.instance_id == instance_id), None)
+
+    async def remove_record(self, record_key: str, confirm: bool) -> None:
+        """Delete a Record on Discogs. Its Plays are kept."""
+        if confirm is not True:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="confirm_required"
+            )
+        record, entry = self._owned(record_key)
+        try:
+            await entry.runtime_data.client.async_remove_record(entry.data[CONF_USERNAME], record)
+        except DiscogsError as err:
+            raise HomeAssistantError(str(err)) from err
+        await entry.runtime_data.async_refresh()
+
+    async def search_releases(
+        self,
+        scope_key: str,
+        *,
+        query: str | None = None,
+        barcode: str | None = None,
+        catno: str | None = None,
+    ) -> list[dict]:
+        if not (query or barcode or catno):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="search_needs_input"
+            )
+        entry = self.scopes()[scope_key].entries[0]
+        try:
+            return await entry.runtime_data.client.async_search_releases(
+                query=query, barcode=barcode, catno=catno
+            )
+        except DiscogsError as err:
+            raise HomeAssistantError(str(err)) from err

@@ -5,13 +5,22 @@ from __future__ import annotations
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
 from .library import LIBRARY_KEY, Library
 
 SCOPE = {vol.Optional("config_entry_id"): cv.string}
+
+
+async def _require_admin(hass: HomeAssistant, call: ServiceCall) -> None:
+    """Only administrators may change Discogs data; automations and scripts have no user."""
+    if call.context.user_id is None:
+        return
+    user = await hass.auth.async_get_user(call.context.user_id)
+    if user is None or not user.is_admin:
+        raise Unauthorized(context=call.context)
 
 
 def _library(hass: HomeAssistant) -> Library:
@@ -55,6 +64,45 @@ def async_register_services(hass: HomeAssistant) -> None:
         library = _library(hass)
         return library.shelving(library.resolve_scope(call.data.get("config_entry_id")))
 
+    async def update_record(call: ServiceCall) -> ServiceResponse:
+        await _require_admin(hass, call)
+        record = await _library(hass).update_record(
+            call.data["record"],
+            call.data.get("media_condition"),
+            call.data.get("sleeve_condition"),
+            call.data.get("notes"),
+        )
+        return {"record": record.as_dict()}
+
+    async def search_releases(call: ServiceCall) -> ServiceResponse:
+        await _require_admin(hass, call)
+        library = _library(hass)
+        results = await library.search_releases(
+            library.resolve_scope(call.data.get("config_entry_id")),
+            query=call.data.get("query"),
+            barcode=call.data.get("barcode"),
+            catno=call.data.get("catno"),
+        )
+        return {"results": results}
+
+    async def add_record(call: ServiceCall) -> ServiceResponse:
+        await _require_admin(hass, call)
+        library = _library(hass)
+        scope = library.resolve_scope(call.data.get("config_entry_id"))
+        record = await library.add_record(
+            call.data["release_id"],
+            scope,
+            call.data.get("config_entry_id"),
+            call.data.get("media_condition"),
+            call.data.get("sleeve_condition"),
+            call.data.get("notes"),
+        )
+        return {"record": record.as_dict() if record else None}
+
+    async def remove_record(call: ServiceCall) -> None:
+        await _require_admin(hass, call)
+        await _library(hass).remove_record(call.data["record"], call.data["confirm"])
+
     hass.services.async_register(DOMAIN, "sync_now", sync_now, schema=vol.Schema(SCOPE))
     hass.services.async_register(
         DOMAIN,
@@ -90,4 +138,53 @@ def async_register_services(hass: HomeAssistant) -> None:
         get_shelving,
         schema=vol.Schema(SCOPE),
         supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "update_record",
+        update_record,
+        schema=vol.Schema(
+            {
+                vol.Required("record"): cv.string,
+                vol.Optional("media_condition"): cv.string,
+                vol.Optional("sleeve_condition"): cv.string,
+                vol.Optional("notes"): cv.string,
+            }
+        ),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "search_releases",
+        search_releases,
+        schema=vol.Schema(
+            {
+                **SCOPE,
+                vol.Optional("query"): cv.string,
+                vol.Optional("barcode"): cv.string,
+                vol.Optional("catno"): cv.string,
+            }
+        ),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "add_record",
+        add_record,
+        schema=vol.Schema(
+            {
+                **SCOPE,
+                vol.Required("release_id"): vol.All(int, vol.Range(min=1)),
+                vol.Optional("media_condition"): cv.string,
+                vol.Optional("sleeve_condition"): cv.string,
+                vol.Optional("notes"): cv.string,
+            }
+        ),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "remove_record",
+        remove_record,
+        schema=vol.Schema({vol.Required("record"): cv.string, vol.Required("confirm"): cv.boolean}),
     )

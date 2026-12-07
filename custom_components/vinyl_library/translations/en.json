@@ -157,6 +157,90 @@
           "description": "The account or group."
         }
       }
+    },
+    "update_record": {
+      "name": "Update a record",
+      "description": "Change the grades and notes of a record. Written to Discogs. Administrators only.",
+      "fields": {
+        "record": {
+          "name": "Record",
+          "description": "The record key."
+        },
+        "media_condition": {
+          "name": "Media condition",
+          "description": "The Discogs grade of the vinyl."
+        },
+        "sleeve_condition": {
+          "name": "Sleeve condition",
+          "description": "The Discogs grade of the sleeve."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Free notes."
+        }
+      }
+    },
+    "search_releases": {
+      "name": "Search releases",
+      "description": "Search the Discogs catalogue by barcode, catalogue number or title. Administrators only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The account or group."
+        },
+        "query": {
+          "name": "Title or artist",
+          "description": "Free text."
+        },
+        "barcode": {
+          "name": "Barcode",
+          "description": "The barcode."
+        },
+        "catno": {
+          "name": "Catalogue number",
+          "description": "The catalogue number."
+        }
+      }
+    },
+    "add_record": {
+      "name": "Add a record",
+      "description": "Add a release to a collection (Uncategorized folder). Administrators only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The account to add to. Default: the first of the group."
+        },
+        "release_id": {
+          "name": "Release",
+          "description": "The Discogs release id."
+        },
+        "media_condition": {
+          "name": "Media condition",
+          "description": "The Discogs grade of the vinyl."
+        },
+        "sleeve_condition": {
+          "name": "Sleeve condition",
+          "description": "The Discogs grade of the sleeve."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Free notes."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Remove a record",
+      "description": "Delete a record from Discogs. Its plays are kept. Administrators only.",
+      "fields": {
+        "record": {
+          "name": "Record",
+          "description": "The record key."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be on, or nothing is deleted."
+        }
+      }
     }
   },
   "options": {
@@ -191,6 +275,15 @@
     },
     "unknown_scope": {
       "message": "This account is not part of Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "This grade is not one of the Discogs grades."
+    },
+    "confirm_required": {
+      "message": "Set confirm to true to remove a record from Discogs."
+    },
+    "search_needs_input": {
+      "message": "Give a barcode, a catalogue number or a title."
     }
   }
 }

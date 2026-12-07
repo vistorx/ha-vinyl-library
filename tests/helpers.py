@@ -39,9 +39,9 @@ async def add_account(
     return entry
 
 
-async def call_ws(hass_ws_client, hass: HomeAssistant, payload: dict) -> dict:
+async def call_ws(hass_ws_client, hass: HomeAssistant, payload: dict, token=None) -> dict:
     """Send one WebSocket command and return the whole answer."""
-    client = await hass_ws_client(hass)
+    client = await hass_ws_client(hass, token) if token else await hass_ws_client(hass)
     await client.send_json_auto_id(payload)
     return await client.receive_json()
 
