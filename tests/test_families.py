@@ -12,10 +12,21 @@ from .helpers import add_account, call_ws, mock_collection
 SELECT = "select.testuser_shelving_mode"
 
 
-def _item(i: int, genres: str | list[str], styles: list[str], title: str | None = None) -> dict:
+def _item(
+    i: int,
+    genres: str | list[str],
+    styles: list[str],
+    title: str | None = None,
+    artist: str | None = None,
+) -> dict:
     genres = [genres] if isinstance(genres, str) else genres
     return release_item(
-        i, 100 + i, title or f"{genres[0]} {i}", f"Artist {i:02d}", genres=genres, styles=styles
+        i,
+        100 + i,
+        title or f"{genres[0]} {i}",
+        artist or f"Artist {i:02d}",
+        genres=genres,
+        styles=styles,
     )
 
 
@@ -40,61 +51,71 @@ async def _overview(hass, ws) -> dict:
     return (await call_ws(ws, hass, {"type": "vinyl_library/families"}))["result"]
 
 
-async def _save(hass, ws, families) -> dict:
-    return await call_ws(ws, hass, {"type": "vinyl_library/set_families", "families": families})
+async def _switch(hass, ws, rayon: str, on: bool = True, **kw) -> dict:
+    return await call_ws(
+        ws, hass, {"type": "vinyl_library/set_rayon", "rayon": rayon, "enabled": on}, **kw
+    )
 
 
-# ---------------------------------------------------------------- how a record finds its group
+# ------------------------------------------------ out of the box: Discogs genres, nothing to set
 
 
-async def test_a_style_wins_over_the_genres_listed_on_the_record(
+async def test_out_of_the_box_each_record_goes_to_the_genre_its_styles_belong_to(
     hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     await _setup(
         hass,
         aioclient_mock,
         [
-            _item(1, ["Jazz", "Pop"], ["Chanson", "Easy Listening"], "Gainsbourg"),
+            _item(1, ["Jazz", "Pop", "Stage & Screen"], ["Chanson", "Soundtrack"], "Gainsbourg"),
             _item(2, ["Electronic", "Pop"], ["Chanson", "Synth-pop"], "Daho"),
-            _item(3, ["Electronic", "Jazz", "Funk / Soul"], ["Soul", "Jazzdance"], "Sade"),
-            _item(4, ["Rock"], ["Ska"], "Offenders"),
+            _item(3, ["Electronic", "Jazz", "Funk / Soul"], ["Soul", "Jazzdance"], "Sade One"),
+            _item(4, ["Jazz", "Pop"], ["Smooth Jazz"], "Sade Two"),
             _item(5, ["Electronic", "Rock"], ["New Wave", "Synth-pop"], "Cure"),
+            _item(6, ["Rock"], ["Ska"], "Offenders"),
+            _item(7, ["Electronic", "Hip Hop", "Reggae"], ["Dub"], "Biga Ranx"),
+            _item(8, ["Jazz", "Funk / Soul"], ["Fusion", "Jazz-Funk"], "Spectrum"),
+            _item(9, ["Jazz", "Rock"], ["Blues Rock"], "Tom Waits"),
         ],
     )
 
-    sections = _sections(await _shelving(hass, hass_ws_client))
+    sections = _sections(await _shelving(hass, hass_ws_client, "en"))
 
-    assert sections["Chanson française"] == {"Gainsbourg", "Daho"}
-    assert sections["Soul & smooth jazz"] == {"Sade"}
-    assert sections["Reggae, ska & dub"] == {"Offenders"}
-    assert sections["Alternatif, indie, new wave & punk"] == {"Cure"}
+    assert sections == {
+        "Funk / Soul": {"Sade One"},
+        "Jazz": {"Sade Two", "Spectrum"},
+        "Pop": {"Gainsbourg", "Daho"},
+        "Reggae": {"Biga Ranx"},
+        "Rock": {"Cure", "Offenders", "Tom Waits"},
+    }
 
 
-async def test_without_a_matching_style_any_listed_genre_counts_and_the_group_order_decides(
+async def test_a_style_pointing_to_a_genre_the_record_does_not_have_is_ignored(
     hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    # The order Discogs lists the genres in carries no meaning: both orders end up in Jazz,
-    # because the Jazz group ranks before the Pop one.
+    # "Soul" belongs to Funk / Soul, but Discogs did not list that genre: stay with what it lists.
+    await _setup(hass, aioclient_mock, [_item(1, ["Jazz"], ["Soul"], "Odd one")])
+
+    assert _sections(await _shelving(hass, hass_ws_client, "en")) == {"Jazz": {"Odd one"}}
+
+
+async def test_without_any_known_style_the_genres_discogs_lists_are_all_candidates(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    # The order Discogs lists genres in means nothing: both orders land on the same shelf.
     await _setup(
         hass,
         aioclient_mock,
         [
-            _item(1, ["Pop", "Jazz"], ["Swing"], "Dance Bands"),
-            _item(2, ["Jazz", "Pop"], ["Swing"], "Dance Bands 2"),
-            _item(3, ["Folk, World, & Country", "Jazz"], ["African"], "Bonga"),
-            _item(4, ["Classical", "Stage & Screen"], ["Score"], "Hisaishi"),
-            _item(5, ["Electronic", "Stage & Screen"], ["Ambient"], "C418"),
+            _item(1, ["Pop", "Jazz"], ["Unheard Of"], "One"),
+            _item(2, ["Jazz", "Pop"], [], "Two"),
         ],
     )
 
-    sections = _sections(await _shelving(hass, hass_ws_client))
-
-    assert sections["Jazz"] == {"Dance Bands", "Dance Bands 2", "Bonga"}
-    assert sections["Classique"] == {"Hisaishi"}
-    assert sections["Électronique"] == {"C418"}
+    assert _sections(await _shelving(hass, hass_ws_client, "en")) == {"Jazz": {"One", "Two"}}
 
 
-async def test_every_genre_discogs_has_a_home_by_default(
+async def test_every_discogs_genre_has_its_own_shelf_in_alphabetical_order(
     hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     genres = [
@@ -104,11 +125,14 @@ async def test_every_genre_discogs_has_a_home_by_default(
     ]  # fmt: skip
     await _setup(hass, aioclient_mock, [_item(i, g, [], g) for i, g in enumerate(genres, 1)])
 
-    sections = _sections(await _shelving(hass, hass_ws_client, "en"))
+    labels = [s["label"] for s in (await _shelving(hass, hass_ws_client, "en"))["sections"]]
 
-    placed = set().union(*sections.values())
+    assert labels == [
+        "Blues", "Classical", "Electronic", "Folk, World, & Country", "Funk / Soul", "Hip Hop",
+        "Jazz", "Latin", "Pop", "Reggae", "Rock", "Stage & Screen", "Other",
+    ]  # fmt: skip
+    placed = set().union(*_sections(await _shelving(hass, hass_ws_client, "en")).values())
     assert placed == set(genres)
-    assert sections["Other"] >= {"Non-Music", "Latin", "Stage & Screen"}
 
 
 async def test_a_record_with_no_genre_at_all_goes_last_as_unknown(
@@ -123,129 +147,92 @@ async def test_a_record_with_no_genre_at_all_goes_last_as_unknown(
     assert labels == ["Jazz", "Unknown"]
 
 
-async def test_groups_come_in_their_own_order_and_names_follow_the_language(
+async def test_a_long_shelf_says_which_artists_it_runs_from_and_to(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    names = ["Abba", "Beck", "Cher", "Dido", "Enya", "Foo", "Gaga", "Hole", "Iggy", "Joel"]
+    items = [_item(i, "Rock", [], f"R{i}", names[i - 1]) for i in range(1, 11)]
+    await _setup(hass, aioclient_mock, items)
+
+    shelf = (await _shelving(hass, hass_ws_client))["sections"][0]
+
+    assert shelf["span"] == "A–J"
+
+
+# ------------------------------------------------ the optional shelves, one switch each
+
+
+async def test_all_the_optional_shelves_are_off_by_default_and_say_how_many_records_they_would_take(
     hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     await _setup(
         hass,
         aioclient_mock,
         [
-            _item(1, "Jazz", ["Modal"], "a"),
-            _item(2, "Rock", ["Chanson"], "b"),
-            _item(3, "Rock", ["Blues Rock"], "c"),
-            _item(4, "Electronic", [], "d"),
-        ],
-    )
-
-    fr = [s["label"] for s in (await _shelving(hass, hass_ws_client, "fr"))["sections"]]
-    en = [s["label"] for s in (await _shelving(hass, hass_ws_client, "en"))["sections"]]
-
-    assert fr == ["Rock classique & racines", "Chanson française", "Jazz", "Électronique"]
-    assert en == ["Classic & roots rock", "French chanson", "Jazz", "Electronic"]
-
-
-# ---------------------------------------------------------------- configuring the groups
-
-
-async def test_a_disabled_group_hands_its_records_to_the_next_one(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    await _setup(hass, aioclient_mock, [_item(1, ["Jazz", "Pop"], ["Chanson"], "Gainsbourg")])
-    families = (await _overview(hass, hass_ws_client))["families"]
-    next(f for f in families if f["id"] == "chanson")["enabled"] = False
-
-    saved = await _save(hass, hass_ws_client, families)
-    sections = _sections(await _shelving(hass, hass_ws_client))
-
-    assert saved["success"], saved
-    assert sections == {"Jazz": {"Gainsbourg"}}  # Jazz ranks before Pop
-
-
-async def test_priority_not_shelf_position_decides_which_group_claims_a_record(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    await _setup(
-        hass, aioclient_mock, [_item(1, "Rock", ["Alternative Rock", "Chanson"], "Renaud")]
-    )
-    families = (await _overview(hass, hass_ws_client))["families"]
-    by_id = {f["id"]: f for f in families}
-    assert _sections(await _shelving(hass, hass_ws_client)) == {"Chanson française": {"Renaud"}}
-
-    by_id["alternative"]["priority"] = 0
-    await _save(hass, hass_ws_client, families)
-
-    assert (
-        "Renaud"
-        in _sections(await _shelving(hass, hass_ws_client))["Alternatif, indie, new wave & punk"]
-    )
-
-
-async def test_groups_can_be_composed_from_discogs_genres_and_styles(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    await _setup(
-        hass,
-        aioclient_mock,
-        [
-            _item(1, "Jazz", ["Modal"], "Kind of Blue"),
-            _item(2, "Funk / Soul", ["Soul"], "Sam"),
-            _item(3, "Reggae", ["Roots Reggae"], "Marley"),
-            _item(4, "Rock", [], "Plain rock"),
-        ],
-    )
-    families = (await _overview(hass, hass_ws_client))["families"]
-    families.insert(
-        0,
-        {
-            "id": "black_music",
-            "name": "Musiques noires",
-            "styles": [],
-            "genres": ["Jazz", "Funk / Soul", "Reggae"],
-            "enabled": True,
-            "priority": 0,
-        },
-    )
-
-    saved = await _save(hass, hass_ws_client, families)
-    sections = _sections(await _shelving(hass, hass_ws_client))
-    after = await _overview(hass, hass_ws_client)
-
-    assert saved["success"], saved
-    assert sections["Musiques noires"] == {"Kind of Blue"}
-    # A style is more precise than a genre: even a group with a better priority does not take
-    # what a style group claims. To take them, edit or switch off those style groups.
-    assert sections["Soul & smooth jazz"] == {"Sam"}
-    assert sections["Reggae, ska & dub"] == {"Marley"}
-    assert sections["Rock"] == {"Plain rock"}
-    assert after["preset"] == "custom"
-
-
-async def test_the_overview_counts_each_group_lists_genres_and_styles_nobody_claims(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    await _setup(
-        hass,
-        aioclient_mock,
-        [
-            _item(1, "Rock", ["Blues Rock"], "a"),
-            _item(2, ["Jazz", "Pop"], ["Chanson"], "b"),
-            _item(3, "Jazz", ["Modal"], "c"),
+            _item(1, ["Rock", "Pop"], ["Chanson"], "a"),
+            _item(2, "Rock", ["Nu Metal"], "b"),
+            _item(3, "Rock", ["Nu Metal", "Thrash"], "c"),
         ],
     )
 
     overview = await _overview(hass, hass_ws_client)
 
-    counts = {f["id"]: f["count"] for f in overview["families"]}
-    assert counts["classic"] == 1
-    assert counts["chanson"] == 1
-    assert counts["jazz"] == 1
-    assert "Jazz" in next(f for f in overview["families"] if f["id"] == "jazz")["genres"]
-    assert overview["unclassified"] == []
-    assert len(overview["discogs_genres"]) == 15
-    assert {p["id"] for p in overview["presets"]} == {"genre_groups", "discogs_genres"}
+    optional = {f["id"]: f for f in overview["families"] if f["optional"]}
+    assert len(optional) >= 15
+    assert not any(f["enabled"] for f in optional.values())
+    assert optional["chanson"]["count"] == 1
+    assert optional["metal"]["count"] == 2
+    assert overview["preset"] == "genre_groups"
 
 
-async def test_the_pure_discogs_genres_preset_shelves_one_group_per_genre_and_nothing_else(
+@pytest.mark.parametrize(
+    ("rayon", "genres", "styles", "label"),
+    [
+        ("chanson", ["Jazz", "Pop"], ["Chanson"], "Chanson française"),
+        ("metal", ["Rock"], ["Nu Metal"], "Metal"),
+        ("reggae", ["Rock"], ["Ska"], "Reggae, ska & dub"),
+        ("soul", ["Electronic", "Jazz"], ["Soul", "Jazzdance"], "Soul & smooth jazz"),
+        ("classic", ["Rock"], ["Blues Rock"], "Rock blues, folk, hard, psyché & prog"),
+        ("alternative", ["Rock"], ["New Wave"], "Alternatif, indie, new wave & punk"),
+        ("pop_rock", ["Rock"], ["Soft Rock"], "Pop rock"),
+        ("funk_disco", ["Funk / Soul"], ["Funk"], "Funk & disco"),
+        ("jazz_bop", ["Jazz"], ["Hard Bop"], "Jazz bop, hard bop & post bop"),
+        ("jazz_fusion", ["Jazz", "Rock"], ["Fusion"], "Jazz fusion & jazz-rock"),
+        ("jazz_free", ["Jazz"], ["Free Jazz"], "Free jazz & improvisation"),
+        ("jazz_swing", ["Jazz"], ["Swing"], "Jazz swing & classique"),
+        ("jazz_latin", ["Jazz", "Latin"], ["Latin Jazz"], "Jazz latin & bossa"),
+        ("screen", ["Electronic"], ["Video Game Music"], "Bandes originales & jeux vidéo"),
+        ("dance", ["Electronic"], ["House"], "House, techno & dance"),
+        ("ambient", ["Electronic"], ["Ambient"], "Ambient & expérimental"),
+        ("spoken", ["Non-Music"], ["Comedy"], "Humour & parlé"),
+        ("blues", ["Blues"], ["Delta Blues"], "Blues traditionnel"),
+        ("world", ["Funk / Soul"], ["Afrobeat"], "Afrique & monde"),
+    ],
+)
+async def test_each_optional_shelf_takes_its_records_when_switched_on_and_gives_them_back_off(
+    hass: HomeAssistant,
+    hass_ws_client,
+    aioclient_mock: AiohttpClientMocker,
+    rayon,
+    genres,
+    styles,
+    label,
+) -> None:
+    await _setup(hass, aioclient_mock, [_item(1, genres, styles, "The record")])
+    before = _sections(await _shelving(hass, hass_ws_client))
+    assert label not in before
+
+    on = await _switch(hass, hass_ws_client, rayon)
+    during = _sections(await _shelving(hass, hass_ws_client))
+    await _switch(hass, hass_ws_client, rayon, False)
+    after = _sections(await _shelving(hass, hass_ws_client))
+
+    assert on["success"], on
+    assert during == {label: {"The record"}}
+    assert after == before
+
+
+async def test_a_switched_on_shelf_sits_next_to_its_genre_not_at_the_start(
     hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     await _setup(
@@ -253,31 +240,136 @@ async def test_the_pure_discogs_genres_preset_shelves_one_group_per_genre_and_no
         aioclient_mock,
         [
             _item(1, ["Jazz", "Pop"], ["Chanson"], "Gainsbourg"),
-            _item(2, "Rock", ["Blues Rock"], "Led"),
-            _item(3, "Non-Music", [], "Talk"),
+            _item(2, "Rock", ["Punk"], "Punk"),
+            _item(3, "Jazz", ["Modal"], "Kind"),
+            _item(4, "Electronic", [], "Beat"),
         ],
     )
+    await _switch(hass, hass_ws_client, "chanson")
 
-    await call_ws(
-        hass_ws_client, hass, {"type": "vinyl_library/apply_preset", "preset": "discogs_genres"}
-    )
-    shelving = await _shelving(hass, hass_ws_client)
+    labels = [s["label"] for s in (await _shelving(hass, hass_ws_client))["sections"]]
 
-    assert [s["label"] for s in shelving["sections"]] == ["Jazz", "Rock", "Autre"]
-    assert (await _overview(hass, hass_ws_client))["preset"] == "discogs_genres"
+    assert labels == ["Électronique", "Jazz", "Chanson française", "Rock"]
 
 
-async def test_a_record_can_be_forced_into_a_group_and_released_again(
+async def test_when_several_shelves_could_take_a_record_the_more_specific_one_wins(
     hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     await _setup(
         hass,
         aioclient_mock,
         [
-            _item(5, "Rock", ["Soft Rock"], "Alchemy"),
-            _item(6, "Rock", ["Soft Rock", "Pop Rock"], "Vanessa"),
+            _item(1, "Rock", ["Alternative Rock", "Chanson"], "Renaud"),
+            _item(2, "Rock", ["Heavy Metal", "Hard Rock"], "Paranoid"),
+            _item(3, "Rock", ["Hard Rock"], "Back in Black"),
+            _item(4, "Rock", ["Punk", "Hardcore"], "Bad Brains"),
         ],
     )
+    for rayon in ("chanson", "metal", "classic", "alternative"):
+        await _switch(hass, hass_ws_client, rayon)
+
+    sections = _sections(await _shelving(hass, hass_ws_client))
+
+    assert sections["Chanson française"] == {"Renaud"}
+    assert sections["Metal"] == {"Paranoid"}
+    assert sections["Rock blues, folk, hard, psyché & prog"] == {"Back in Black"}
+    assert sections["Alternatif, indie, new wave & punk"] == {"Bad Brains"}
+
+
+async def test_switching_is_for_administrators_only_but_anybody_can_look(
+    hass: HomeAssistant, hass_ws_client, hass_read_only_access_token, aioclient_mock
+) -> None:
+    await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
+
+    refused = await _switch(hass, hass_ws_client, "chanson", token=hass_read_only_access_token)
+    read = await call_ws(
+        hass_ws_client, hass, {"type": "vinyl_library/families"}, token=hass_read_only_access_token
+    )
+
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "unauthorized"
+    assert read["success"]
+
+
+async def test_switching_an_unknown_shelf_is_refused(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
+
+    assert (await _switch(hass, hass_ws_client, "nope"))["success"] is False
+
+
+async def test_the_switches_survive_a_restart_and_an_update_of_the_shelves(
+    hass: HomeAssistant, hass_ws_client, hass_storage, freezer, aioclient_mock
+) -> None:
+    await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
+    await _switch(hass, hass_ws_client, "chanson")
+    freezer.tick(timedelta(seconds=5))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    stored = hass_storage["vinyl_library.families"]["data"]
+
+    assert stored["toggles"] == {"chanson": True}
+    assert stored["preset"] == "genre_groups"
+
+
+def _stored(preset: str, families: list[dict], toggles: dict | None = None, overrides=None) -> dict:
+    return {
+        "version": 1,
+        "minor_version": 1,
+        "key": "vinyl_library.families",
+        "data": {
+            "preset": preset,
+            "families": families,
+            "toggles": toggles or {},
+            "overrides": overrides or {},
+        },
+    }
+
+
+async def test_stored_switches_apply_to_the_current_shelves_and_unknown_ones_are_dropped(
+    hass: HomeAssistant, hass_ws_client, hass_storage, aioclient_mock: AiohttpClientMocker
+) -> None:
+    hass_storage["vinyl_library.families"] = _stored(
+        "genre_groups", [{"id": "old"}], {"chanson": True, "gone": True}
+    )
+
+    await _setup(hass, aioclient_mock, [_item(1, ["Jazz", "Pop"], ["Chanson"], "Gainsbourg")])
+
+    assert _sections(await _shelving(hass, hass_ws_client)) == {"Chanson française": {"Gainsbourg"}}
+    overview = await _overview(hass, hass_ws_client)
+    assert "gone" not in overview["toggles"]
+
+
+@pytest.mark.parametrize("legacy", ["cross_genre", "rock_only", "discogs_genres"])
+async def test_shelves_of_earlier_versions_become_the_default_and_keep_the_record_choices(
+    hass: HomeAssistant, hass_ws_client, hass_storage, aioclient_mock, legacy
+) -> None:
+    hass_storage["vinyl_library.families"] = _stored(
+        legacy, [], overrides={f"{USER_ID}:1": "classic"}
+    )
+
+    await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
+
+    overview = await _overview(hass, hass_ws_client)
+    assert overview["preset"] == "genre_groups"
+    assert overview["overrides"] == {f"{USER_ID}:1": "classic"}
+
+
+# ------------------------------------------------ one record on another shelf
+
+
+async def test_a_record_can_be_put_on_any_shelf_and_released_again(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    await _setup(
+        hass,
+        aioclient_mock,
+        [_item(5, "Rock", ["Soft Rock"], "Alchemy"), _item(6, "Rock", ["Soft Rock"], "Vanessa")],
+    )
+    for rayon in ("pop_rock", "classic"):
+        await _switch(hass, hass_ws_client, rayon)
     alchemy = f"{USER_ID}:5"
     assert _sections(await _shelving(hass, hass_ws_client))["Pop rock"] == {"Alchemy", "Vanessa"}
 
@@ -288,7 +380,7 @@ async def test_a_record_can_be_forced_into_a_group_and_released_again(
     )
     sections = _sections(await _shelving(hass, hass_ws_client))
     assert forced["success"]
-    assert sections["Rock classique & racines"] == {"Alchemy"}
+    assert sections["Rock blues, folk, hard, psyché & prog"] == {"Alchemy"}
     assert sections["Pop rock"] == {"Vanessa"}
     record = await call_ws(hass_ws_client, hass, {"type": "vinyl_library/record", "key": alchemy})
     assert record["result"]["family_override"] == "classic"
@@ -301,7 +393,48 @@ async def test_a_record_can_be_forced_into_a_group_and_released_again(
     assert _sections(await _shelving(hass, hass_ws_client))["Pop rock"] == {"Alchemy", "Vanessa"}
 
 
+async def test_a_record_forced_onto_a_shelf_that_is_off_stays_where_it_is(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    await _setup(hass, aioclient_mock, [_item(1, "Rock", ["Soft Rock"], "Alchemy")])
+    await call_ws(
+        hass_ws_client,
+        hass,
+        {"type": "vinyl_library/set_family_override", "record": f"{USER_ID}:1", "family": "metal"},
+    )
+
+    # A choice made for one record is always honoured, even for a shelf that is switched off.
+    assert _sections(await _shelving(hass, hass_ws_client)) == {"Metal": {"Alchemy"}}
+
+
+# ------------------------------------------------ advanced: your own list
+
+
 _GOOD = {"id": "a", "name": "A", "styles": [], "genres": [], "enabled": True, "priority": 1}
+
+
+async def test_an_advanced_custom_list_replaces_the_shelves_and_can_be_reset(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    await _setup(
+        hass, aioclient_mock, [_item(1, "Jazz", ["Modal"], "Kind"), _item(2, "Rock", [], "r")]
+    )
+    mine = [{**_GOOD, "id": "black", "name": "Musiques noires", "genres": ["Jazz", "Funk / Soul"]}]
+
+    saved = await call_ws(
+        hass_ws_client, hass, {"type": "vinyl_library/set_families", "families": mine}
+    )
+    custom = _sections(await _shelving(hass, hass_ws_client))
+    assert saved["success"], saved
+    assert custom == {"Musiques noires": {"Kind"}, "Rock": {"r"}}
+    assert (await _overview(hass, hass_ws_client))["preset"] == "custom"
+
+    reset = await call_ws(
+        hass_ws_client, hass, {"type": "vinyl_library/apply_preset", "preset": "genre_groups"}
+    )
+    assert reset["success"]
+    assert (await _overview(hass, hass_ws_client))["preset"] == "genre_groups"
+    assert set(_sections(await _shelving(hass, hass_ws_client))) == {"Jazz", "Rock"}
 
 
 @pytest.mark.parametrize(
@@ -315,34 +448,32 @@ _GOOD = {"id": "a", "name": "A", "styles": [], "genres": [], "enabled": True, "p
         [{**_GOOD, "priority": "first"}],
     ],
 )
-async def test_invalid_group_lists_are_refused_and_change_nothing(
+async def test_invalid_custom_lists_are_refused_and_change_nothing(
     hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker, bad
 ) -> None:
     await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
 
-    answer = await _save(hass, hass_ws_client, bad)
+    answer = await call_ws(
+        hass_ws_client, hass, {"type": "vinyl_library/set_families", "families": bad}
+    )
 
     assert answer["success"] is False
     assert (await _overview(hass, hass_ws_client))["preset"] == "genre_groups"
 
 
-async def test_only_administrators_can_change_the_groups_but_anybody_can_read_them(
+async def test_only_administrators_can_edit_or_reset_the_shelves(
     hass: HomeAssistant, hass_ws_client, hass_read_only_access_token, aioclient_mock
 ) -> None:
     await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
 
     for payload in (
-        {"type": "vinyl_library/apply_preset", "preset": "discogs_genres"},
+        {"type": "vinyl_library/apply_preset", "preset": "genre_groups"},
         {"type": "vinyl_library/set_families", "families": []},
         {"type": "vinyl_library/set_family_override", "record": f"{USER_ID}:1", "family": None},
     ):
         answer = await call_ws(hass_ws_client, hass, payload, token=hass_read_only_access_token)
         assert answer["success"] is False
         assert answer["error"]["code"] == "unauthorized"
-    read = await call_ws(
-        hass_ws_client, hass, {"type": "vinyl_library/families"}, token=hass_read_only_access_token
-    )
-    assert read["success"]
 
 
 async def test_an_older_panel_that_still_sends_heavy_only_keeps_working(
@@ -358,116 +489,3 @@ async def test_an_older_panel_that_still_sends_heavy_only_keeps_working(
     )
 
     assert answer["success"], answer
-
-
-# ---------------------------------------------------------------- storage and updates
-
-
-async def test_the_choice_is_stored_so_it_survives_a_restart(
-    hass: HomeAssistant, hass_ws_client, hass_storage, freezer, aioclient_mock: AiohttpClientMocker
-) -> None:
-    await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
-
-    await call_ws(
-        hass_ws_client, hass, {"type": "vinyl_library/apply_preset", "preset": "discogs_genres"}
-    )
-    freezer.tick(timedelta(seconds=5))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
-
-    assert hass_storage["vinyl_library.families"]["data"]["preset"] == "discogs_genres"
-
-
-def _stored(preset: str, families: list[dict], overrides: dict | None = None) -> dict:
-    return {
-        "version": 1,
-        "minor_version": 1,
-        "key": "vinyl_library.families",
-        "data": {"preset": preset, "overrides": overrides or {}, "families": families},
-    }
-
-
-async def test_a_stored_custom_list_is_loaded_exactly_as_saved(
-    hass: HomeAssistant, hass_ws_client, hass_storage, aioclient_mock: AiohttpClientMocker
-) -> None:
-    hass_storage["vinyl_library.families"] = _stored(
-        "custom", [{**_GOOD, "id": "mine", "name": "Mon rock", "genres": ["Rock"]}]
-    )
-
-    await _setup(hass, aioclient_mock, [_item(1, "Rock", [], "a"), _item(2, "Jazz", [], "b")])
-
-    sections = _sections(await _shelving(hass, hass_ws_client))
-    assert sections["Mon rock"] == {"a"}
-    assert sections["Jazz"] == {"b"}  # nobody claims it: it keeps its own genre section
-
-
-async def test_a_stored_preset_is_rebuilt_from_the_code_so_updates_reach_it(
-    hass: HomeAssistant, hass_ws_client, hass_storage, aioclient_mock: AiohttpClientMocker
-) -> None:
-    hass_storage["vinyl_library.families"] = _stored(
-        "genre_groups", [{**_GOOD, "id": "chanson", "name": "old"}], {f"{USER_ID}:1": "chanson"}
-    )
-
-    await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
-
-    overview = await _overview(hass, hass_ws_client)
-    assert len(overview["families"]) > 5
-    assert overview["overrides"] == {f"{USER_ID}:1": "chanson"}  # the user's choices are kept
-
-
-@pytest.mark.parametrize("legacy", ["cross_genre", "rock_only"])
-async def test_presets_of_earlier_versions_become_the_default_and_keep_the_overrides(
-    hass: HomeAssistant, hass_ws_client, hass_storage, aioclient_mock, legacy
-) -> None:
-    hass_storage["vinyl_library.families"] = _stored(legacy, [], {f"{USER_ID}:1": "classic"})
-
-    await _setup(hass, aioclient_mock, [_item(1, "Jazz", [], "a")])
-
-    overview = await _overview(hass, hass_ws_client)
-    assert overview["preset"] == "genre_groups"
-    assert overview["overrides"] == {f"{USER_ID}:1": "classic"}
-
-
-# ---------------------------------------------------------------- the records that were misfiled
-
-
-async def test_the_misfiled_records_end_up_where_the_owner_says(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    def rel(i, genres, styles, title):
-        return _item(i, genres, styles, title)
-
-    await _setup(
-        hass,
-        aioclient_mock,
-        [
-            rel(
-                1,
-                ["Jazz", "Pop", "Stage & Screen"],
-                ["Chanson", "Easy Listening"],
-                "Succès 2 Disques",
-            ),
-            rel(2, ["Electronic", "Pop"], ["Chanson", "Synth-pop"], "Pour Nos Vies Martiennes"),
-            rel(3, ["Rock", "Pop"], ["Soft Rock"], "Alchemy"),
-            rel(
-                4,
-                ["Electronic", "Jazz", "Latin", "Funk / Soul", "Pop"],
-                ["Soul", "Jazzdance"],
-                "Smooth Operator",
-            ),
-            rel(5, ["Jazz", "Pop"], ["Smooth Jazz"], "Is It A Crime?"),
-            rel(6, ["Electronic", "Rock"], ["New Wave", "Synth-pop"], "The Head On The Door"),
-            rel(7, ["Rock"], ["Ska"], "Sounds From Underground"),
-            rel(8, ["Rock", "Pop"], ["Soft Rock", "Pop Rock"], "Vanessa Paradis"),
-            rel(9, ["Jazz", "Funk / Soul"], ["Fusion", "Jazz-Funk"], "Spectrum"),
-        ],
-    )
-
-    sections = _sections(await _shelving(hass, hass_ws_client))
-
-    assert sections["Chanson française"] == {"Succès 2 Disques", "Pour Nos Vies Martiennes"}
-    assert sections["Soul & smooth jazz"] == {"Smooth Operator", "Is It A Crime?"}
-    assert sections["Alternatif, indie, new wave & punk"] == {"The Head On The Door"}
-    assert sections["Reggae, ska & dub"] == {"Sounds From Underground"}
-    assert sections["Pop rock"] == {"Alchemy", "Vanessa Paradis"}  # Alchemy: forced per record
-    assert sections["Jazz"] == {"Spectrum"}

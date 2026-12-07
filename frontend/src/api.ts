@@ -42,10 +42,12 @@ export interface Family {
   enabled: boolean;
   priority: number;
   count?: number;
+  optional?: boolean;
 }
 
 export interface FamiliesOverview {
   preset: string;
+  toggles: Record<string, boolean>;
   discogs_genres: string[];
   families: Family[];
   unclassified: { style: string; count: number }[];
@@ -68,6 +70,7 @@ export interface ShelvingResult {
     count: number;
     first_rank: number;
     last_rank: number;
+    span?: string | null;
     records: {
       key: string;
       account_id: string;
@@ -143,6 +146,8 @@ export class Api {
   stats = (scope: string) => this.call<Stats>("stats", { scope });
   shelving = (scope: string, mode?: string) =>
     this.call<ShelvingResult>("shelving", { scope, ...(mode && { mode }) });
+  setRayon = (rayon: string, enabled: boolean) =>
+    this.call<FamiliesOverview>("set_rayon", { rayon, enabled });
   families = () => this.call<FamiliesOverview>("families");
   applyPreset = (preset: string) => this.call<FamiliesOverview>("apply_preset", { preset });
   setFamilies = (families: Family[]) => this.call<FamiliesOverview>("set_families", { families });

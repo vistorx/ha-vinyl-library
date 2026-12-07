@@ -477,14 +477,16 @@ describe("shelving all accounts together", () => {
 });
 
 describe("shelving families", () => {
-  const family = (id: string, name: string, styles: string[], count: number, enabled = true, priority = 1) => ({
-    id, name, names: {}, styles, genres: [] as string[], enabled, priority, count,
-  });
+  const family = (
+    id: string, name: string, styles: string[], count: number, enabled = true, priority = 1, optional = false,
+  ) => ({ id, name, names: {}, styles, genres: [] as string[], enabled, priority, count, optional });
   const overview = (over: Record<string, unknown> = {}) => ({
     preset: "genre_groups",
     discogs_genres: ["Blues", "Jazz", "Pop", "Reggae", "Rock"],
+    toggles: {},
     families: [
-      family("chanson", "French chanson", ["Chanson"], 16),
+      family("chanson", "French chanson", ["Chanson"], 16, false, 1, true),
+      family("metal", "Metal", ["Nu Metal"], 2, true, 2, true),
       family("classic", "Classic rock", ["Blues Rock"], 27, true, 3),
     ],
     unclassified: [{ style: "Modal", count: 24 }],
@@ -499,7 +501,8 @@ describe("shelving families", () => {
     "vinyl_library/shelving": () => ({ mode: "genre", total: 0, sections: [] }),
     "vinyl_library/families": () => overview(),
     "vinyl_library/set_families": () => overview(),
-    "vinyl_library/apply_preset": () => overview({ preset: "discogs_genres" }),
+    "vinyl_library/apply_preset": () => overview(),
+    "vinyl_library/set_rayon": () => overview(),
     ...extra,
   });
   async function openEditor(hass: Hass) {
@@ -515,19 +518,85 @@ describe("shelving families", () => {
       | { families: { id: string; enabled: boolean; styles: string[]; genres: string[]; name: string; priority: number }[] }
       | undefined;
 
-  it("is for administrators only", async () => {
-    const { hass, calls } = makeHass({ admin: false, handlers: base() });
+  it("keeps the technical editor for administrators and the switches read-only for the others", async () => {
+    const { hass } = makeHass({ admin: false, handlers: base() });
     const panel = await openEditor(hass);
 
     expect($(panel, "#families-toggle")).toBeNull();
-    expect(calls.some((c) => c.type === "vinyl_library/families")).toBe(false);
+    const box = $<HTMLInputElement>(panel, '[data-rayon="chanson"]')!;
+    expect(box.disabled).toBe(true);
+  });
+
+  it("lists the optional shelves with how many records each holds, off by default", async () => {
+    const { hass } = makeHass({ admin: true, handlers: base() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+
+    expect($$(panel, ".rayon")).toHaveLength(2); // the genre-less "classic" is not optional
+    const chanson = $<HTMLInputElement>(panel, '[data-rayon="chanson"]')!;
+    expect(chanson.checked).toBe(false);
+    expect(chanson.disabled).toBe(false);
+    expect($<HTMLInputElement>(panel, '[data-rayon="metal"]')!.checked).toBe(true);
+    expect(panel.shadowRoot!.textContent).toContain("16");
+  });
+
+  it("switches an optional shelf on with one click and reloads the shelving", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    const before = calls.filter((c) => c.type === "vinyl_library/shelving").length;
+
+    const box = $<HTMLInputElement>(panel, '[data-rayon="chanson"]')!;
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    expect(calls.filter((c) => c.type === "vinyl_library/set_rayon").at(-1)).toMatchObject({
+      rayon: "chanson",
+      enabled: true,
+    });
+    expect(calls.filter((c) => c.type === "vinyl_library/shelving").length).toBeGreaterThan(before);
+  });
+
+  it("only offers the optional shelves in genre mode", async () => {
+    const { hass } = makeHass({
+      admin: true,
+      handlers: base({ "vinyl_library/shelving": () => ({ mode: "artist", total: 0, sections: [] }) }),
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+
+    expect($$(panel, ".rayon")).toHaveLength(0);
+  });
+
+  it("shows where a long shelf starts and stops", async () => {
+    const records = Array.from({ length: 9 }, (_, i) => ({
+      key: `1:${i}`, account_id: "1", title: `T${i}`, artist: `A${i}`, rank: i + 1, of: 9,
+    }));
+    const { hass } = makeHass({
+      handlers: base({
+        "vinyl_library/shelving": () => ({
+          mode: "genre",
+          total: 9,
+          sections: [{ label: "Rock", group: "Rock", count: 9, first_rank: 1, last_rank: 9, span: "A–M", records }],
+        }),
+      }),
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+
+    expect(panel.shadowRoot!.textContent).toContain("A–M");
   });
 
   it("lists each family with how many records it holds and the styles nobody claims", async () => {
     const { hass } = makeHass({ admin: true, handlers: base() });
     const panel = await openEditor(hass);
 
-    expect($$(panel, ".family")).toHaveLength(2);
+    expect($$(panel, ".family")).toHaveLength(3);
     const text = panel.shadowRoot!.textContent!;
     expect(text).toContain("16");
     expect(text).toContain("Modal");
@@ -617,8 +686,8 @@ describe("shelving families", () => {
 
     $<HTMLButtonElement>(panel, "#family-add")!.click();
     await settle(panel);
-    expect($$(panel, ".family")).toHaveLength(3);
-    const added = $$(panel, ".family")[2] as HTMLElement;
+    expect($$(panel, ".family")).toHaveLength(4);
+    const added = $$(panel, ".family")[3] as HTMLElement;
     const name = added.querySelector<HTMLInputElement>(".f-name")!;
     name.value = "Dub";
     name.dispatchEvent(new Event("change"));
@@ -630,7 +699,7 @@ describe("shelving families", () => {
     await settle(panel);
 
     const names = lastSaved(calls)!.families.map((f) => f.name);
-    expect(names).toEqual(["French chanson", "Dub"]);
+    expect(names).toEqual(["French chanson", "Metal", "Dub"]);
   });
 
   it("moves a family up the shelf", async () => {
@@ -642,22 +711,19 @@ describe("shelving families", () => {
     $<HTMLButtonElement>(panel, "#families-save")!.click();
     await settle(panel);
 
-    expect(lastSaved(calls)!.families.map((f) => f.id)).toEqual(["classic", "chanson"]);
+    expect(lastSaved(calls)!.families.map((f) => f.id)).toEqual(["chanson", "classic", "metal"]);
   });
 
-  it("applies a preset after confirmation and shows the one that is active", async () => {
+  it("goes back to the default shelves after confirmation", async () => {
     vi.stubGlobal("confirm", () => true);
     const { hass, calls } = makeHass({ admin: true, handlers: base() });
     const panel = await openEditor(hass);
 
-    const select = $<HTMLSelectElement>(panel, "#preset")!;
-    expect(select.value).toBe("genre_groups");
-    select.value = "discogs_genres";
-    select.dispatchEvent(new Event("change"));
+    $<HTMLButtonElement>(panel, "#preset-reset")!.click();
     await settle(panel);
 
     expect(calls.filter((c) => c.type === "vinyl_library/apply_preset").at(-1)).toMatchObject({
-      preset: "discogs_genres",
+      preset: "genre_groups",
     });
     vi.unstubAllGlobals();
   });

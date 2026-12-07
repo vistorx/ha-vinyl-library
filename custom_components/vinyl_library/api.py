@@ -31,6 +31,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_set_setting)
     websocket_api.async_register_command(hass, ws_families)
     websocket_api.async_register_command(hass, ws_apply_preset)
+    websocket_api.async_register_command(hass, ws_set_rayon)
     websocket_api.async_register_command(hass, ws_set_families)
     websocket_api.async_register_command(hass, ws_set_family_override)
     websocket_api.async_register_command(hass, ws_update_record)
@@ -445,3 +446,20 @@ def ws_set_family_override(
     library = _library(hass)
     library.set_family_override(msg["record"], msg["family"])
     connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_rayon",
+        vol.Required("rayon"): str,
+        vol.Required("enabled"): bool,
+    }
+)
+@websocket_api.require_admin
+@_guarded
+def ws_set_rayon(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    library = _library(hass)
+    library.set_rayon(msg["rayon"], msg["enabled"])
+    connection.send_result(msg["id"], library.families_overview())

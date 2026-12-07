@@ -45,6 +45,7 @@ export class VinylLibraryPanel extends LitElement {
     _allTogether: { state: true },
     _families: { state: true },
     _choices: { state: true },
+    _editing: { state: true },
     _draft: { state: true },
     _stats: { state: true },
     _results: { state: true },
@@ -77,6 +78,7 @@ export class VinylLibraryPanel extends LitElement {
   declare _allTogether: boolean;
   declare _families: FamiliesOverview | null;
   declare _choices: Family[];
+  declare _editing: boolean;
   declare _draft: Family[];
   declare _stats: Stats | null;
   declare _results: SearchResult[];
@@ -111,6 +113,7 @@ export class VinylLibraryPanel extends LitElement {
     this._allTogether = false;
     this._families = null;
     this._choices = [];
+    this._editing = false;
     this._draft = [];
     this._stats = null;
     this._results = [];
@@ -200,6 +203,9 @@ export class VinylLibraryPanel extends LitElement {
     this._shelving = this._allTogether
       ? await this.api.shelving("all", mode ?? this._shelving?.mode ?? this._currentMode())
       : await this.api.shelving(this._scope, mode);
+    const overview = await this.api.families();
+    this._families = overview;
+    if (!this._editing) this._draft = overview.families.map((f) => ({ ...f, styles: [...f.styles] }));
   }
 
   private async _toggleAll(event: Event) {
@@ -213,12 +219,17 @@ export class VinylLibraryPanel extends LitElement {
     this._draft = overview.families.map((f) => ({ ...f, styles: [...f.styles] }));
   }
 
-  private async _toggleFamilies() {
-    if (this._families) {
-      this._families = null;
-      return;
-    }
-    await this._run(async () => this._adopt(await this.api.families()));
+  private _toggleFamilies() {
+    this._editing = !this._editing;
+    if (this._editing && this._families) this._adopt(this._families);
+  }
+
+  private async _setRayon(id: string, enabled: boolean) {
+    await this._run(async () => {
+      const overview = await this.api.setRayon(id, enabled);
+      this._families = overview;
+      await this._loadShelving();
+    });
   }
 
   private _patchFamily(id: string, patch: Partial<Family>) {
@@ -287,15 +298,10 @@ export class VinylLibraryPanel extends LitElement {
     });
   }
 
-  private async _applyPreset(event: Event) {
-    const preset = (event.target as HTMLSelectElement).value;
-    if (!preset) return;
-    if (this._families?.preset === "custom" && !window.confirm(this.t("confirmPreset"))) {
-      (event.target as HTMLSelectElement).value = this._families.preset;
-      return;
-    }
+  private async _resetShelves() {
+    if (!window.confirm(this.t("confirmReset"))) return;
     await this._run(async () => {
-      this._adopt(await this.api.applyPreset(preset));
+      this._adopt(await this.api.applyPreset("genre_groups"));
       await this._loadShelving();
     });
   }
@@ -640,9 +646,11 @@ export class VinylLibraryPanel extends LitElement {
     return html`<label class="override">${this.t("familyOverride")}
       <select id="family-override" @change=${this._setOverride}>
         <option value="" ?selected=${!r.family_override}>${this.t("familyAuto")}</option>
-        ${this._choices.map(
-          (f) => html`<option value=${f.id} ?selected=${f.id === r.family_override}>${this._familyLabel(f)}</option>`,
-        )}
+        ${this._choices
+          .filter((f) => f.enabled || f.id === r.family_override)
+          .map(
+            (f) => html`<option value=${f.id} ?selected=${f.id === r.family_override}>${this._familyLabel(f)}</option>`,
+          )}
       </select>
     </label>`;
   }
@@ -711,10 +719,14 @@ export class VinylLibraryPanel extends LitElement {
           ${SHELVING_MODES.map((m) => html`<option value=${m} ?selected=${m === mode}>${modeLabel(m)}</option>`)}
         </select>
       </label>
+      ${this._renderRayons(mode)}
       ${this.admin ? this._renderFamilies() : nothing}
       ${(this._shelving?.sections ?? []).map(
         (s) => html`<section class="shelf">
-          <h3>${s.label} <small>(${s.count} · ${s.first_rank}–${s.last_rank})</small></h3>
+          <h3>
+            ${s.label}
+            <small>(${s.count} · ${s.first_rank}–${s.last_rank}${s.span && s.count >= 8 ? html` · ${s.span}` : nothing})</small>
+          </h3>
           <ol start=${s.first_rank}>
             ${s.records.map(
               (r) => html`<li>
@@ -728,28 +740,44 @@ export class VinylLibraryPanel extends LitElement {
     `;
   }
 
+  private _renderRayons(mode: string) {
+    const overview = this._families;
+    if (mode !== "genre" || !overview || overview.preset === "custom") return nothing;
+    const t = this.t;
+    const rayons = overview.families.filter((f) => f.optional);
+    return html`<section id="rayons" class="rayons">
+      <h3>${t("rayonsTitle")}</h3>
+      <p><small>${t("rayonsHelp")}</small></p>
+      ${rayons.map(
+        (f) => html`<label class="rayon inline">
+          <input
+            type="checkbox"
+            data-rayon=${f.id}
+            .checked=${f.enabled}
+            ?disabled=${!this.admin}
+            @change=${(e: Event) => this._setRayon(f.id, (e.target as HTMLInputElement).checked)}
+          />
+          ${this._familyLabel(f)} <small>(${f.count ?? 0} ${t("familyRecords")})</small>
+        </label>`,
+      )}
+    </section>`;
+  }
+
   private _renderFamilies() {
     const t = this.t;
     const overview = this._families;
     const toggle = html`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
       ${t("familiesToggle")}
     </button>`;
-    if (!overview) return html`<div class="actions">${toggle}</div>`;
-    const presetName = (p: { id: string; names: Record<string, string> }) =>
-      p.names[this.hass.language.split("-")[0]] ?? p.names.en;
+    if (!overview || !this._editing) return html`<div class="actions">${toggle}</div>`;
     return html`
       <div class="actions">${toggle}</div>
       <section id="families" class="families">
         <h3>${t("familiesTitle")}</h3>
         <p><small>${t("familiesHelp")}</small></p>
-        <label>${t("familiesPreset")}
-          <select id="preset" @change=${this._applyPreset}>
-            <option value="custom" ?selected=${overview.preset === "custom"} disabled>${t("presetCustom")}</option>
-            ${overview.presets.map(
-              (p) => html`<option value=${p.id} ?selected=${p.id === overview.preset}>${presetName(p)}</option>`,
-            )}
-          </select>
-        </label>
+        <div class="actions">
+          <button id="preset-reset" @click=${() => this._resetShelves()}>${t("resetShelves")}</button>
+        </div>
         ${this._draft.map(
           (f, index) => html`<div class="family" data-family=${f.id}>
             <label class="inline">

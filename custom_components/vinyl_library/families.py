@@ -1,14 +1,18 @@
-"""Groups of Discogs genres and styles: how a Record finds its section in genre shelving.
+"""Shelves for genre shelving: the Discogs genres, plus optional shelves you switch on.
 
-A **Family** (shown as a group in the panel) is a named set of Discogs *styles* and *genres*.
-A Record is claimed in two passes, so that precise information beats broad information:
+Out of the box every Record goes to one of the Discogs genres, nothing to set. On top of that there
+are optional shelves ("rayons": French chanson, metal, jazz by period, ...), each an on/off switch.
+Both are *Families*: a named set of Discogs styles and genres.
 
-1. the first group, by priority, that lists one of the Record's **styles**;
-2. otherwise the first group, by priority, that lists **any** of the Record's **genres**.
+A Record is claimed in two steps, precise before broad:
 
-The order Discogs lists a Record's genres in carries no meaning, so it is never used: the
-priority of the groups decides. Groups are shelved in list order. One list is shared by the whole
-installation; it can be a preset, or edited freely (a custom list), group by group.
+1. the first switched-on shelf, by priority, that lists one of the Record's **styles**;
+2. otherwise the shelf of its **genre**: the genre its styles point to (see `taxonomy`), or, when
+   no style says, the best-ranked of the genres Discogs lists. The order Discogs lists genres in
+   carries no meaning and is never used.
+
+An advanced user can replace everything by a custom list. A record can also be put on a shelf by
+hand, whatever the rules say.
 """
 
 from __future__ import annotations
@@ -17,14 +21,13 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from .genres import display_genre, is_shown_last
 from .models import Record
+from .taxonomy import primary_genre
 
 CUSTOM = "custom"
 GENRE_GROUPS = "genre_groups"
-DISCOGS_GENRES_PRESET = "discogs_genres"
-LEGACY_PRESETS = frozenset({"cross_genre", "rock_only"})  # presets of 0.2.0 and 0.2.1
-MAX_FAMILIES = 30
+LEGACY_PRESETS = frozenset({"cross_genre", "rock_only", "discogs_genres"})  # earlier versions
+MAX_FAMILIES = 40
 MAX_STYLES = 80
 MAX_GENRES = 15
 MAX_NAME = 60
@@ -47,19 +50,21 @@ class Family:
     enabled: bool = True
     priority: int = 100  # lower claims first; ties are broken by shelf order
     names: dict[str, str] = field(default_factory=dict)  # preset translations, by language
+    optional: bool = False  # an optional shelf is off until switched on
 
     def label(self, language: str) -> str:
         return self.names.get(language.split("-")[0]) or self.name
 
-    def as_dict(self) -> dict[str, Any]:
+    def as_dict(self, enabled: bool | None = None) -> dict[str, Any]:
         return {
             "id": self.id,
             "name": self.name,
             "names": dict(self.names),
             "styles": sorted(self.styles),
             "genres": sorted(self.genres),
-            "enabled": self.enabled,
+            "enabled": self.enabled if enabled is None else enabled,
             "priority": self.priority,
+            "optional": self.optional,
         }
 
 
@@ -68,97 +73,141 @@ class FamilyConfig:
     preset: str
     families: tuple[Family, ...]  # shelf order
     overrides: dict[str, str] = field(default_factory=dict)  # record key -> family id
+    toggles: dict[str, bool] = field(default_factory=dict)  # optional family id -> switched on
+
+    def is_on(self, family: Family) -> bool:
+        return self.toggles.get(family.id, family.enabled)
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "preset": self.preset,
-            "families": [f.as_dict() for f in self.families],
+            "families": [f.as_dict(self.is_on(f)) for f in self.families],
             "overrides": dict(self.overrides),
+            "toggles": dict(self.toggles),
         }
+
+    def to_storage(self) -> dict[str, Any]:
+        """A preset is rebuilt from the code, so only a custom list needs its families saved."""
+        data = {
+            "preset": self.preset,
+            "overrides": dict(self.overrides),
+            "toggles": dict(self.toggles),
+        }
+        data["families"] = (
+            [f.as_dict(self.is_on(f)) for f in self.families] if self.preset == CUSTOM else []
+        )
+        return data
 
     def by_id(self) -> dict[str, Family]:
         return {f.id: f for f in self.families}
 
 
-# ---------------------------------------------------------------- presets
+# ---------------------------------------------------------------- the shelves
 
-_CLASSIC_STYLES = {
-    "Blues Rock", "Hard Rock", "Classic Rock", "Rockabilly", "Rock & Roll", "Mod", "Beat",
-    "Folk Rock", "Country Rock", "Psychedelic Rock", "Prog Rock", "Rock Opera", "Symphonic Rock",
-    "Arena Rock", "Garage Rock", "Southern Rock", "Rhythm & Blues", "Avantgarde",
+# Which broad genre claims a Record when no style says: lower first.
+_GENRE_RANK = {
+    "Reggae": 1, "Rock": 2, "Jazz": 3, "Funk / Soul": 4, "Pop": 5, "Classical": 6,
+    "Electronic": 7, "Hip Hop": 8,
 }  # fmt: skip
-_ALTERNATIVE_STYLES = {
-    "Alternative Rock", "Indie Rock", "Indie Pop", "New Wave", "Post-Punk", "Punk", "Hardcore",
-    "Grunge", "Shoegaze", "Nu Metal",
-}  # fmt: skip
-_POP_ROCK_STYLES = {"Pop Rock", "Soft Rock", "Art Rock"}
-_SOUL_STYLES = {"Soul", "Smooth Jazz", "Jazzdance", "Disco", "Gospel"}
-_REGGAE_STYLES = {"Roots Reggae", "Reggae", "Reggae-Pop", "Dub", "Ska", "Rocksteady", "Calypso"}
+_GENRE_FR = {"Classical": "Classique", "Electronic": "Électronique"}
+_OTHER_GENRES = ("Non-Music", "Children's", "Brass & Military")
 
-# Which broad genre claims a Record that no style placed: lower first. Jazz ranks before Pop and
-# Funk / Soul so that a Jazz record also filed under Pop stays on the jazz shelf.
-_GENRE_PRIORITY = {
-    "Reggae": 5, "Rock": 6, "Jazz": 7, "Funk / Soul": 9, "Pop": 10, "Classical": 11,
-    "Electronic": 12, "Hip Hop": 13,
-}  # fmt: skip
-_OTHER_PRIORITY = 14
-_OTHER_GENRES = {"Blues", "Brass & Military", "Children's", "Folk, World, & Country", "Latin"} | {
-    "Non-Music",
-    "Stage & Screen",
-}
+# (shelf of genre, id, English name, French name, priority, styles). Optional shelves, in the
+# order they sit on the shelf: next to their genre. Priority: the more specific, the lower.
+_RAYONS: tuple[tuple[str, str, str, str, int, set[str]], ...] = (
+    ("Blues", "blues", "Traditional blues", "Blues traditionnel", 17,
+     {"Delta Blues", "Country Blues", "Electric Blues", "Chicago Blues", "Texas Blues"}),
+    ("Electronic", "dance", "House, techno & dance", "House, techno & dance", 10,
+     {"House", "Techno", "Electro House", "Progressive House", "Trance", "Deep House",
+      "Tech House", "Jungle", "Drum n Bass", "Breakbeat", "New Beat"}),
+    ("Electronic", "ambient", "Ambient & experimental", "Ambient & expérimental", 11,
+     {"Ambient", "Drone", "Experimental", "Noise", "IDM", "Abstract", "Chiptune"}),
+    ("Folk, World, & Country", "world", "Africa & world", "Afrique & monde", 18,
+     {"Afrobeat", "African", "Highlife", "Raï", "Soukous"}),
+    ("Funk / Soul", "soul", "Soul & smooth jazz", "Soul & smooth jazz", 6,
+     {"Soul", "Smooth Jazz", "Jazzdance", "Gospel"}),
+    ("Funk / Soul", "funk_disco", "Funk & disco", "Funk & disco", 7,
+     {"Funk", "Disco", "Boogie", "P.Funk"}),
+    ("Jazz", "jazz_swing", "Jazz: swing & classic", "Jazz swing & classique", 12,
+     {"Swing", "Big Band", "Dixieland", "Ragtime"}),
+    ("Jazz", "jazz_bop", "Jazz: bop, hard bop & post bop", "Jazz bop, hard bop & post bop", 14,
+     {"Bop", "Hard Bop", "Post Bop", "Cool Jazz", "Modal"}),
+    ("Jazz", "jazz_fusion", "Jazz: fusion & jazz-rock", "Jazz fusion & jazz-rock", 15,
+     {"Fusion", "Jazz-Rock", "Jazz-Funk", "Contemporary Jazz"}),
+    ("Jazz", "jazz_free", "Jazz: free & improvisation", "Free jazz & improvisation", 13,
+     {"Free Jazz", "Free Improvisation", "Avant-garde Jazz"}),
+    ("Jazz", "jazz_latin", "Jazz: latin & bossa", "Jazz latin & bossa", 16,
+     {"Latin Jazz", "Bossa Nova", "Afro-Cuban Jazz"}),
+    ("Pop", "chanson", "French chanson", "Chanson française", 1, {"Chanson"}),
+    ("Reggae", "reggae", "Reggae, ska & dub", "Reggae, ska & dub", 5,
+     {"Roots Reggae", "Reggae", "Reggae-Pop", "Dub", "Ska", "Rocksteady", "Calypso"}),
+    ("Rock", "metal", "Metal", "Metal", 2,
+     {"Heavy Metal", "Black Metal", "Death Metal", "Doom Metal", "Funk Metal", "Nu Metal",
+      "Speed Metal", "Viking Metal", "Thrash", "Grindcore", "Metalcore", "Power Metal",
+      "Progressive Metal", "Sludge Metal"}),
+    ("Rock", "alternative", "Alternative, indie, new wave & punk",
+     "Alternatif, indie, new wave & punk", 3,
+     {"Alternative Rock", "Indie Rock", "Indie Pop", "New Wave", "Post-Punk", "Punk", "Hardcore",
+      "Grunge", "Shoegaze"}),
+    ("Rock", "classic", "Blues, folk, hard & prog rock", "Rock blues, folk, hard, psyché & prog", 4,
+     {"Blues Rock", "Hard Rock", "Classic Rock", "Rockabilly", "Rock & Roll", "Mod", "Beat",
+      "Folk Rock", "Country Rock", "Psychedelic Rock", "Prog Rock", "Rock Opera",
+      "Symphonic Rock", "Arena Rock", "Garage Rock", "Southern Rock", "Rhythm & Blues",
+      "Avantgarde"}),
+    ("Rock", "pop_rock", "Pop rock", "Pop rock", 5, {"Pop Rock", "Soft Rock", "Art Rock"}),
+    ("Stage & Screen", "screen", "Soundtracks & video games", "Bandes originales & jeux vidéo", 9,
+     {"Soundtrack", "Score", "Musical", "Theme", "Anison", "Video Game Music"}),
+    ("Non-Music", "spoken", "Comedy & spoken word", "Humour & parlé", 8,
+     {"Comedy", "Spoken Word", "Audiobook", "Dialogue", "Monolog", "Interview"}),
+)  # fmt: skip
 
 PRESET_NAMES = {
     GENRE_GROUPS: {
-        "en": "Groups of Discogs genres and styles (recommended)",
-        "fr": "Groupes de genres et styles Discogs (recommandé)",
-    },
-    DISCOGS_GENRES_PRESET: {
-        "en": "Discogs genres only, one shelf each",
-        "fr": "Genres Discogs seuls, une étagère chacun",
+        "en": "Discogs genres, with optional shelves",
+        "fr": "Genres Discogs, avec rayons en option",
     },
 }
 
 
-def _fam(id_, en, fr, priority, styles=(), genres=()) -> Family:
+def _slug(genre: str) -> str:
+    return "genre_" + re.sub(r"[^a-z0-9]+", "_", genre.casefold()).strip("_")
+
+
+def _genre_family(genre: str, genres: tuple[str, ...]) -> Family:
+    other = genre == "Non-Music"
+    en = "Other" if other else genre
+    fr = "Autre" if other else _GENRE_FR.get(genre, genre)
     return Family(
-        id_, en, frozenset(styles), frozenset(genres), True, priority, {"en": en, "fr": fr}
+        "genre_other" if other else _slug(genre),
+        en,
+        frozenset(),
+        frozenset(genres),
+        True,
+        100 + _GENRE_RANK.get(genre, 20),
+        {"en": en, "fr": fr},
     )
 
 
-def _genre_group(genre: str) -> Family:
-    slug = re.sub(r"[^a-z0-9]+", "_", genre.casefold()).strip("_")
-    priority = _GENRE_PRIORITY.get(genre, _OTHER_PRIORITY)
-    return _fam(
-        slug, display_genre(genre, "en"), display_genre(genre, "fr"), priority, genres={genre}
-    )
-
-
-def preset_config(preset: str) -> FamilyConfig:
-    if preset == DISCOGS_GENRES_PRESET:
-        ordered = sorted(DISCOGS_GENRES, key=lambda g: (is_shown_last(g), g.casefold()))
-        return FamilyConfig(DISCOGS_GENRES_PRESET, tuple(_genre_group(g) for g in ordered))
-    return FamilyConfig(
-        GENRE_GROUPS,
-        (
-            _fam("classic", "Classic & roots rock", "Rock classique & racines", 3,
-                 _CLASSIC_STYLES),
-            _fam("alternative", "Alternative, indie, new wave & punk",
-                 "Alternatif, indie, new wave & punk", 2, _ALTERNATIVE_STYLES),
-            _fam("pop_rock", "Pop rock", "Pop rock", 4, _POP_ROCK_STYLES),
-            _fam("chanson", "French chanson", "Chanson française", 1, {"Chanson"}),
-            _fam("soul", "Soul & smooth jazz", "Soul & smooth jazz", 9, _SOUL_STYLES,
-                 {"Funk / Soul"}),
-            _fam("reggae", "Reggae, ska & dub", "Reggae, ska & dub", 5, _REGGAE_STYLES,
-                 {"Reggae"}),
-            _fam("rock", "Rock", "Rock", 6, genres={"Rock"}),
-            _fam("jazz", "Jazz", "Jazz", 7, genres={"Jazz"}),
-            _fam("pop", "Pop", "Pop", 10, genres={"Pop"}),
-            _fam("classical", "Classical", "Classique", 11, genres={"Classical"}),
-            _fam("electronic", "Electronic", "Électronique", 12, genres={"Electronic"}),
-            _fam("hip_hop", "Hip Hop", "Hip Hop", 13, genres={"Hip Hop"}),
-            _fam("other", "Other", "Autre", _OTHER_PRIORITY, genres=_OTHER_GENRES),
-        ),
-    )  # fmt: skip
+def preset_config(preset: str = GENRE_GROUPS) -> FamilyConfig:
+    by_genre: dict[str, list[Family]] = {}
+    for home, id_, en, fr, priority, styles in _RAYONS:
+        by_genre.setdefault(home, []).append(
+            Family(
+                id_, en, frozenset(styles), frozenset(), False, priority, {"en": en, "fr": fr}, True
+            )
+        )
+    # One shelf per Discogs genre, alphabetical; the catch-all "Other" (Non-Music, Children's,
+    # Brass & Military) goes last. Optional shelves come right before their genre.
+    real = [g for g in DISCOGS_GENRES if g not in _OTHER_GENRES]
+    ordered = sorted(real, key=lambda g: g.casefold())
+    families: list[Family] = []
+    for genre in ordered:
+        families += by_genre.pop(genre, [])
+        families.append(_genre_family(genre, (genre,)))
+    families += by_genre.pop("Non-Music", [])
+    families.append(_genre_family("Non-Music", _OTHER_GENRES))
+    assert not by_genre, by_genre
+    return FamilyConfig(GENRE_GROUPS, tuple(families))
 
 
 def presets() -> list[dict[str, Any]]:
@@ -166,7 +215,7 @@ def presets() -> list[dict[str, Any]]:
 
 
 def default_config() -> FamilyConfig:
-    return preset_config(GENRE_GROUPS)
+    return preset_config()
 
 
 # ---------------------------------------------------------------- user input and storage
@@ -182,22 +231,22 @@ def _text_list(value: Any, limit: int, what: str) -> frozenset[str]:
 
 
 def parse_families(raw: Any, previous: dict[str, Family] | None = None) -> tuple[Family, ...]:
-    """Validate a list of groups coming from the user; raises ValueError."""
+    """Validate a list of shelves coming from the user; raises ValueError."""
     if not isinstance(raw, list) or len(raw) > MAX_FAMILIES:
-        raise ValueError(f"at most {MAX_FAMILIES} groups")
+        raise ValueError(f"at most {MAX_FAMILIES} shelves")
     previous = previous or {}
     families: list[Family] = []
     seen: set[str] = set()
     for item in raw:
         if not isinstance(item, dict):
-            raise ValueError("a group must be an object")
+            raise ValueError("a shelf must be an object")
         id_ = str(item.get("id", ""))
         if not _ID.match(id_) or id_ in seen:
-            raise ValueError(f"invalid or duplicate group id: {id_!r}")
+            raise ValueError(f"invalid or duplicate shelf id: {id_!r}")
         seen.add(id_)
         name = str(item.get("name", "")).strip()
         if not name or len(name) > MAX_NAME:
-            raise ValueError("a group needs a name of at most 60 characters")
+            raise ValueError("a shelf needs a name of at most 60 characters")
         priority = item.get("priority", 100)
         if isinstance(priority, bool) or not isinstance(priority, int):
             raise ValueError("priority must be a whole number")
@@ -224,21 +273,27 @@ def parse_families(raw: Any, previous: dict[str, Family] | None = None) -> tuple
 def config_from_data(data: dict[str, Any]) -> FamilyConfig:
     """Rebuild a stored configuration; anything unreadable falls back to the default.
 
-    A preset is never frozen in storage: it is rebuilt from the code, so an update that improves
-    a preset reaches everybody who uses it. Only a custom list is read back as it was saved.
-    The record-by-record choices are kept whatever happens, as long as their group still exists.
+    A preset is never frozen in storage: it is rebuilt from the code, so an update that adds or
+    improves a shelf reaches everybody. Only a custom list is read back as it was saved. The
+    switches and the record-by-record choices are kept as long as their shelf still exists.
     """
     try:
         preset = str(data.get("preset", CUSTOM))
-        stored = dict(data.get("overrides", {}))
         if preset in LEGACY_PRESETS:
             preset = GENRE_GROUPS
-        if preset in PRESET_NAMES:
-            config = preset_config(preset)
-        else:
+        if preset == CUSTOM:
             config = FamilyConfig(CUSTOM, parse_families(data["families"]))
+        else:
+            config = preset_config()
         ids = {f.id for f in config.families}
-        return replace(config, overrides={k: v for k, v in stored.items() if v in ids})
+        optional = {f.id for f in config.families if f.optional}
+        stored = dict(data.get("overrides", {}))
+        toggles = {k: bool(v) for k, v in dict(data.get("toggles", {})).items() if k in optional}
+        return replace(
+            config,
+            overrides={k: v for k, v in stored.items() if v in ids},
+            toggles=toggles if preset != CUSTOM else {},
+        )
     except KeyError, TypeError, ValueError:
         return default_config()
 
@@ -247,17 +302,19 @@ def config_from_data(data: dict[str, Any]) -> FamilyConfig:
 
 
 def classify(record: Record, config: FamilyConfig) -> Family | None:
-    """The group that claims a Record: a forced one, else by style, else by genre."""
+    """The shelf that claims a Record: a chosen one, else by style, else by genre."""
     by_id = config.by_id()
     forced = by_id.get(config.overrides.get(record.key, ""))
-    if forced is not None and forced.enabled:
-        return forced
+    if forced is not None:
+        return forced  # a choice made for one record is always honoured
     order = {f.id: i for i, f in enumerate(config.families)}
-    enabled = [f for f in config.families if f.enabled]
-    for matches in (
-        [f for f in enabled if f.styles & set(record.styles)],
-        [f for f in enabled if f.genres & set(record.genres)],
-    ):
-        if matches:
-            return min(matches, key=lambda f: (f.priority, order[f.id]))
+    on = [f for f in config.families if config.is_on(f)]
+    by_style = [f for f in on if f.styles & set(record.styles)]
+    if by_style:
+        return min(by_style, key=lambda f: (f.priority, order[f.id]))
+    primary = primary_genre(record.styles, record.genres)
+    for wanted in ({primary} if primary else set(), set(record.genres)):
+        by_genre = [f for f in on if f.genres & wanted]
+        if by_genre:
+            return min(by_genre, key=lambda f: (f.priority, order[f.id]))
     return None

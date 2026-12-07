@@ -140,11 +140,19 @@ def shelve(
             else:
                 group = label
             sections.append(
-                {"label": label, "group": group, "count": 0, "first_rank": rank, "records": []}
+                {
+                    "label": label,
+                    "group": group,
+                    "count": 0,
+                    "first_rank": rank,
+                    "first_artist": record.artist,
+                    "records": [],
+                }
             )
         section = sections[-1]
         section["count"] += 1
         section["last_rank"] = rank
+        section["last_artist"] = record.artist
         section["records"].append(
             {
                 "key": record.key,
@@ -155,4 +163,18 @@ def shelve(
                 "of": total,
             }
         )
+    for section in sections:
+        first, last = section.pop("first_artist"), section.pop("last_artist")
+        # Where a long shelf starts and stops, to find an artist without reading it all.
+        section["span"] = _span(first, last) if mode in ("genre", "style") else None
     return {"mode": mode, "total": total, "sections": sections}
+
+
+def _initial(name: str) -> str:
+    letter = _sort_name(name)[:1].upper()
+    return letter if letter.isalpha() else "#"
+
+
+def _span(first: str, last: str) -> str:
+    a, b = _initial(first), _initial(last)
+    return a if a == b else f"{a}–{b}"

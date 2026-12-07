@@ -560,16 +560,27 @@ class Library:
     # ----- families (one list for the whole installation)
     @callback
     def _save_families(self) -> None:
-        self._families_store.async_delay_save(self.families.as_dict, 1)
+        self._families_store.async_delay_save(self.families.to_storage, 1)
         self.notify()
 
     @callback
     def apply_preset(self, preset: str) -> None:
+        """Back to the shelves as they come out of the box (the record choices are kept)."""
         if preset not in {p["id"] for p in presets()}:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="invalid_setting"
             )
-        self.families = replace(preset_config(preset), overrides=dict(self.families.overrides))
+        self.families = replace(preset_config(), overrides=dict(self.families.overrides))
+        self._save_families()
+
+    @callback
+    def set_rayon(self, rayon_id: str, enabled: bool) -> None:
+        family = self.families.by_id().get(rayon_id)
+        if family is None or not family.optional:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="invalid_setting"
+            )
+        self.families = replace(self.families, toggles={**self.families.toggles, rayon_id: enabled})
         self._save_families()
 
     @callback
@@ -607,7 +618,7 @@ class Library:
 
     @callback
     def families_overview(self) -> dict[str, Any]:
-        """The families with how many Records each claims, and the styles no family claims."""
+        """The shelves, how many records each holds (or would take, if off), what no shelf has."""
         everything = [r for scope in self.scopes() for r in self.records(scope)]
         counts: dict[str, int] = {f.id: 0 for f in self.families.families}
         unclassified: dict[str, int] = {}
@@ -618,9 +629,19 @@ class Library:
                 continue
             for style in record.styles:
                 unclassified[style] = unclassified.get(style, 0) + 1
+        for family in self.families.families:
+            if family.optional and not self.families.is_on(family):
+                counts[family.id] = sum(
+                    1
+                    for r in everything
+                    if family.styles & set(r.styles) or family.genres & set(r.genres)
+                )
         return {
             **self.families.as_dict(),
-            "families": [{**f.as_dict(), "count": counts[f.id]} for f in self.families.families],
+            "families": [
+                {**f.as_dict(self.families.is_on(f)), "count": counts[f.id]}
+                for f in self.families.families
+            ],
             "unclassified": [
                 {"style": style, "count": count}
                 for style, count in sorted(unclassified.items(), key=lambda kv: (-kv[1], kv[0]))

@@ -1,34 +1,30 @@
-# Shelving groups are composed of Discogs genres and styles
+# Genre shelving: Discogs genres by default, optional shelves on top
 
-Genre shelving first used the first genre Discogs lists on a Record. That is unreliable: Discogs
-returns a *set* of genres with no meaningful order (29 % of the Records of the owner's two
-collections have several genres, and for 11 of those 41 the first genre contradicts the genre of
-the first style). It misfiled Gainsbourg under Jazz, Sade and Daho under Electronic, The Cure under
-Electronic, and so on.
+Shelving by "the first genre Discogs lists" is unreliable: Discogs returns a *set* of genres with no
+meaningful order (29 % of the owner's records have several, and for 11 of those 41 the first genre
+contradicts the genre of the first style). It misfiled Gainsbourg under Jazz, Sade and Daho under
+Electronic, The Cure under Electronic.
 
-We stay inside the Discogs vocabulary (its 15 genres and its styles) but let the owner **compose
-groups** from it, in the panel, and we classify in two passes:
+The extension must work for anybody with no setup, so:
 
-1. the first group, by priority, that lists one of the Record's **styles**;
-2. otherwise the first group, by priority, that lists **any** of the Record's **genres**.
-
-- **Why two passes:** a style is precise and a genre is broad. Sade is `Soul` + `Jazzdance` but
-  carries the genres Electronic, Jazz, Latin, Funk / Soul and Pop. One pass with a single priority
-  cannot send Sade to soul and Billy Cobham (Jazz + Funk / Soul, styles Fusion and Jazz-Funk) to
-  jazz at the same time.
-- **Why the listed order of genres is never used:** it carries no meaning. The priority of the
-  groups decides instead, and the owner can change it.
-- **Consequence to know:** a style group beats a genre group even if the genre group has a better
-  priority. To take its records, edit or switch off the style group.
-- **One list for the installation:** the physical shelf is one thing; per-group lists would give
-  contradictory orders for the same records.
-- **Presets are rebuilt from the code, never frozen in storage:** an update that improves a
-  preset reaches everybody who uses it. Only a *Custom* list is stored, as the user saved it.
-  Presets: *Groups of Discogs genres and styles* (default) and *Discogs genres only* (one shelf per
-  genre, the closest to Discogs). The 0.2 presets *Families across genres* and *Rock only* were
-  replaced; their per-record choices are kept.
-- **Per-record override:** two records with the same styles land in the same group
-  (Dire Straits *Alchemy* and Vanessa Paradis are both "Soft Rock"). Discogs has no field for
-  telling them apart, so the choice is stored locally by record key, like Plays (ADR 0002).
-- **What no group claims** keeps its own genre section, and a heavy one is still cut by its main
-  styles.
+- **Default: the Discogs genres, nothing to configure.** One shelf per genre, alphabetical, artists
+  A–Z inside, with the first and last letter of a long shelf. Non-Music, Children's and Brass &
+  Military share an "Other" shelf shown last.
+- **The right genre for a record comes from its styles** (`taxonomy.py`). A style points to the
+  genre it belongs to, and is only used to *choose among the genres Discogs already lists*, never to
+  add one. With no usable style, the best-ranked listed genre wins. A wrong or missing entry
+  therefore cannot put a record on a shelf it was not filed under.
+- **Optional shelves, one switch each** (about 20): French chanson, metal, jazz by period, ... They
+  take precedence over the genre shelves, the more specific first. Each shelf sits next to its genre
+  and shows how many records it would take, so that switching it on is an informed choice. Taste is
+  never imposed: they are all off for a new installation.
+- **Per-record choice:** two records with the same styles land on the same shelf (Dire Straits
+  *Alchemy* and Vanessa Paradis are both only "Soft Rock"). Discogs has no field to tell them apart,
+  so the choice is stored locally by record key (like Plays, ADR 0002) and always honoured.
+- **Advanced:** an administrator can replace everything by a custom list (name, genres, styles,
+  priority). Styles are checked before genres.
+- **Storage:** only the switches, the record choices and a custom list are stored. The shelves
+  themselves are rebuilt from the code, so an update that adds or improves one reaches everybody.
+- **Known limit:** the first style that points to a listed genre decides, so a record whose first
+  style belongs to a minor genre can land there (The Clash, *Sandinista!*, starts with Dub:
+  Reggae). The shelf switches or the per-record choice fix it.
