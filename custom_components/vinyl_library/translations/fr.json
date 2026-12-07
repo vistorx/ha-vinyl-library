@@ -296,7 +296,7 @@
       "message": "Ce n'est pas une date et une heure valides."
     },
     "invalid_families": {
-      "message": "Les familles ne sont pas valides : {reason}"
+      "message": "Les étagères ne sont pas valides : {reason}"
     }
   }
 }

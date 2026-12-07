@@ -87,7 +87,7 @@
   "services": {
     "sync_now": {
       "name": "Sync now",
-      "description": "Refresh the Collection from Discogs immediately.",
+      "description": "Refresh the collection from Discogs immediately.",
       "fields": {
         "config_entry_id": {
           "name": "Account",
@@ -151,7 +151,7 @@
     },
     "get_shelving": {
       "name": "Get shelving",
-      "description": "Return the Collection ordered in sections for the active shelving mode.",
+      "description": "Return the collection ordered in sections for the active shelving mode.",
       "fields": {
         "config_entry_id": {
           "name": "Account",
@@ -248,7 +248,7 @@
     "step": {
       "init": {
         "title": "Group",
-        "description": "Accounts sharing the same Group name have their Collections combined. Leave empty to keep this Account on its own.",
+        "description": "Accounts that share a group name have their collections combined. Leave it empty to keep this account on its own.",
         "data": {
           "group": "Group name"
         }
@@ -260,7 +260,7 @@
       "message": "No record matches."
     },
     "unknown_record": {
-      "message": "This record is not in the Collection."
+      "message": "This record is not in the collection."
     },
     "future_play": {
       "message": "A play cannot be in the future."
@@ -296,7 +296,7 @@
       "message": "This is not a valid date and time."
     },
     "invalid_families": {
-      "message": "The families are not valid: {reason}"
+      "message": "The shelves are not valid: {reason}"
     }
   }
 }

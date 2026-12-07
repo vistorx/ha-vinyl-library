@@ -20,6 +20,7 @@ import { canScanLive, decodePhoto, startLiveScan } from "./scanner";
 
 type Tab = "collection" | "pick" | "shelving" | "stats" | "add";
 const PAGE = 50;
+const SHEET_MARK = "vinylSheet";
 
 export class VinylLibraryPanel extends LitElement {
   static properties = {
@@ -146,9 +147,90 @@ export class VinylLibraryPanel extends LitElement {
     }
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    // A page reload keeps the marker of a sheet that no longer exists: forget it.
+    if (history.state?.[SHEET_MARK]) history.replaceState(null, "");
+    window.addEventListener("popstate", this._onPopState);
+    window.addEventListener("keydown", this._onKey);
+  }
+
   disconnectedCallback() {
     this._stopScan?.();
+    window.removeEventListener("popstate", this._onPopState);
+    window.removeEventListener("keydown", this._onKey);
     super.disconnectedCallback();
+  }
+
+  // ---------- navigation: a record sheet is a step in the browser history, so that the back
+  // button (browser, phone, Home Assistant app) closes it instead of leaving the panel, and the
+  // list under it stays where it was.
+  private _sheetPushed = false;
+  private _savedScroll: [HTMLElement, number][] = [];
+
+  private _onPopState = (event: PopStateEvent) => {
+    const key = event.state?.[SHEET_MARK] as string | undefined;
+    if (key && !this._selected) {
+      // Forward: reopen the sheet that back had closed.
+      this._sheetPushed = true;
+      void this._showRecord(key);
+    } else if (this._selected && this._sheetPushed) {
+      this._sheetPushed = false;
+      void this._hideSheet();
+    }
+  };
+
+  private _onKey = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && this._selected) this._closeRecord();
+  };
+
+  /** Everything that scrolls around the panel: the page, or a container Home Assistant gives us. */
+  private _scrollers(): HTMLElement[] {
+    const found: HTMLElement[] = [];
+    let node: Node | null = this;
+    while (node) {
+      if (node instanceof HTMLElement && node.scrollHeight > node.clientHeight) {
+        if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) found.push(node);
+      }
+      node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null;
+    }
+    const page = document.scrollingElement as HTMLElement | null;
+    if (page && page.scrollHeight > page.clientHeight && !found.includes(page)) found.push(page);
+    return found;
+  }
+
+  private _rememberScroll() {
+    this._savedScroll = this._scrollers().map((el) => [el, el.scrollTop]);
+  }
+
+  private _restoreScroll() {
+    for (const [el, top] of this._savedScroll) el.scrollTop = top;
+    this._savedScroll = [];
+  }
+
+  /** Close the sheet the way the user would: through the history, so both stay in step. */
+  private async _closeRecord() {
+    if (this._sheetPushed) history.back();
+    else await this._hideSheet();
+  }
+
+  /** Close the sheet without touching the history (it is already popped, or never pushed). */
+  private async _hideSheet() {
+    this._selected = null;
+    await this.updateComplete;
+    this._restoreScroll();
+    // The list is shown at once as it was; what the sheet may have changed is fetched quietly.
+    if (this._tab === "shelving") void this._run(() => this._loadShelving());
+  }
+
+  /** Leave the sheet because something else takes over (tab, account, removal). */
+  private _dropSheet() {
+    this._selected = null;
+    this._savedScroll = [];
+    if (this._sheetPushed) {
+      this._sheetPushed = false;
+      history.back();
+    }
   }
 
   // ---------- data
@@ -188,7 +270,7 @@ export class VinylLibraryPanel extends LitElement {
     this._scope = (event.target as HTMLSelectElement).value;
     this._offset = 0;
     this._picked = null;
-    this._selected = null;
+    this._dropSheet();
     await this._run(() => this._refreshCurrentTab());
   };
 
@@ -237,6 +319,11 @@ export class VinylLibraryPanel extends LitElement {
 
   private _patchFamily(id: string, patch: Partial<Family>) {
     this._draft = this._draft.map((f) => (f.id === id ? { ...f, ...patch } : f));
+  }
+
+  /** A label followed by its colon: French puts a non-breaking space before it. */
+  private _field(key: Key): string {
+    return this.t(key) + (this.hass?.language?.startsWith("fr") ? "\u00a0:" : ":");
   }
 
   private _familyLabel(f: Family): string {
@@ -319,17 +406,26 @@ export class VinylLibraryPanel extends LitElement {
 
   private _goTab(tab: Tab) {
     this._tab = tab;
-    this._selected = null;
+    this._dropSheet();
     this._message = "";
     void this._run(() => this._refreshCurrentTab());
   }
 
-  private async _closeRecord() {
-    this._selected = null;
-    if (this._tab === "shelving") await this._run(() => this._loadShelving());
+  private async _openRecord(key: string) {
+    const opening = this._selected === null;
+    if (opening) this._rememberScroll();
+    await this._showRecord(key);
+    if (opening && this._selected && !this._sheetPushed) {
+      history.pushState({ [SHEET_MARK]: key }, "");
+      this._sheetPushed = true;
+    }
+    if (opening && this._selected) {
+      await this.updateComplete;
+      for (const [el] of this._savedScroll) el.scrollTop = 0; // the sheet starts at its top
+    }
   }
 
-  private async _openRecord(key: string) {
+  private async _showRecord(key: string) {
     await this._run(async () => {
       this._selected = await this.api.record(key);
       this._plays = await this.api.plays(key);
@@ -389,7 +485,7 @@ export class VinylLibraryPanel extends LitElement {
     if (!window.confirm(this.t("confirmRemove"))) return;
     await this._run(async () => {
       await this.api.remove(key);
-      this._selected = null;
+      this._dropSheet();
       await this._loadRecords();
     });
   }
@@ -591,7 +687,7 @@ export class VinylLibraryPanel extends LitElement {
   private _renderDetail(r: VRecord) {
     const t = this.t;
     return html`
-      <button class="back" @click=${() => this._closeRecord()}>← ${t("close")}</button>
+      <button class="back" @click=${() => this._closeRecord()}>← ${t("back")}</button>
       <section class="detail">
         ${r.cover_url ? html`<img class="cover" src=${r.cover_url} alt="" />` : nothing}
         <div>
@@ -599,12 +695,12 @@ export class VinylLibraryPanel extends LitElement {
           <p>${r.artist} · ${r.year || t("none")}</p>
           <p>${[...r.genres.map((g) => this._genreName(g)), ...r.styles].join(" · ")}</p>
           <p>${r.labels.join(", ")}</p>
-          <p>${t("owner")}: ${r.owner}</p>
+          <p>${this._field("owner")} ${r.owner}</p>
           ${r.shelf
-            ? html`<p>${t("shelfPosition")}: ${r.shelf.section} (${r.shelf.rank}/${r.shelf.of})</p>`
+            ? html`<p>${this._field("shelfPosition")} ${r.shelf.section} (${r.shelf.rank}/${r.shelf.of})</p>`
             : nothing}
           <p>
-            ${t("plays")}: ${r.play_count} · ${t("lastPlayed")}:
+            ${this._field("plays")} ${r.play_count} · ${this._field("lastPlayed")}
             ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
           </p>
           <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
@@ -629,7 +725,7 @@ export class VinylLibraryPanel extends LitElement {
             </label>
             <label>${t("notes")}<textarea name="notes" .value=${r.notes}></textarea></label>
             <button type="submit">${t("save")}</button>
-            <button type="button" class="danger" id="remove" @click=${() => this._removeRecord(r.key)}>
+            <button type="button" class="danger" id="remove-record" @click=${() => this._removeRecord(r.key)}>
               ${t("remove")}
             </button>
           </form>`
@@ -700,9 +796,9 @@ export class VinylLibraryPanel extends LitElement {
             <div>
               <h2>${picked.title}</h2>
               <p>${picked.artist} · ${picked.year || t("none")}</p>
-              <p>${t("owner")}: ${picked.owner}</p>
+              <p>${this._field("owner")} ${picked.owner}</p>
               ${picked.shelf
-                ? html`<p>${t("shelfPosition")}: ${picked.shelf.section} (${picked.shelf.rank}/${picked.shelf.of})</p>`
+                ? html`<p>${this._field("shelfPosition")} ${picked.shelf.section} (${picked.shelf.rank}/${picked.shelf.of})</p>`
                 : nothing}
               <button id="picked-was-played" @click=${() => this._wasPlayed(picked.key)}>${t("wasPlayed")}</button>
             </div>

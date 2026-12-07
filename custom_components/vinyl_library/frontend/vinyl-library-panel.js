@@ -3,8 +3,8 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Tt = globalThis, Ar = Tt.ShadowRoot && (Tt.ShadyCSS === void 0 || Tt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, mr = Symbol(), Rr = /* @__PURE__ */ new WeakMap();
-let On = class {
+const Tt = globalThis, Er = Tt.ShadowRoot && (Tt.ShadyCSS === void 0 || Tt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, mr = Symbol(), Nr = /* @__PURE__ */ new WeakMap();
+let bn = class {
   constructor(e, t, n) {
     if (this._$cssResult$ = !0, n !== mr) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = e, this.t = t;
@@ -12,9 +12,9 @@ let On = class {
   get styleSheet() {
     let e = this.o;
     const t = this.t;
-    if (Ar && e === void 0) {
+    if (Er && e === void 0) {
       const n = t !== void 0 && t.length === 1;
-      n && (e = Rr.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), n && Rr.set(t, e));
+      n && (e = Nr.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), n && Nr.set(t, e));
     }
     return e;
   }
@@ -22,33 +22,33 @@ let On = class {
     return this.cssText;
   }
 };
-const Qn = (r) => new On(typeof r == "string" ? r : r + "", void 0, mr), Jn = (r, ...e) => {
+const Jn = (r) => new bn(typeof r == "string" ? r : r + "", void 0, mr), ei = (r, ...e) => {
   const t = r.length === 1 ? r[0] : e.reduce((n, i, a) => n + ((o) => {
     if (o._$cssResult$ === !0) return o.cssText;
     if (typeof o == "number") return o;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(i) + r[a + 1], r[0]);
-  return new On(t, r, mr);
-}, ei = (r, e) => {
-  if (Ar) r.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
+  return new bn(t, r, mr);
+}, ti = (r, e) => {
+  if (Er) r.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
   else for (const t of e) {
     const n = document.createElement("style"), i = Tt.litNonce;
     i !== void 0 && n.setAttribute("nonce", i), n.textContent = t.cssText, r.appendChild(n);
   }
-}, Nr = Ar ? (r) => r : (r) => r instanceof CSSStyleSheet ? ((e) => {
+}, Pr = Er ? (r) => r : (r) => r instanceof CSSStyleSheet ? ((e) => {
   let t = "";
   for (const n of e.cssRules) t += n.cssText;
-  return Qn(t);
+  return Jn(t);
 })(r) : r;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ti, defineProperty: ri, getOwnPropertyDescriptor: ni, getOwnPropertyNames: ii, getOwnPropertySymbols: ai, getPrototypeOf: oi } = Object, ke = globalThis, Pr = ke.trustedTypes, si = Pr ? Pr.emptyScript : "", Yt = ke.reactiveElementPolyfillSupport, vt = (r, e) => r, fr = { toAttribute(r, e) {
+const { is: ri, defineProperty: ni, getOwnPropertyDescriptor: ii, getOwnPropertyNames: ai, getOwnPropertySymbols: oi, getPrototypeOf: si } = Object, ke = globalThis, Mr = ke.trustedTypes, fi = Mr ? Mr.emptyScript : "", Yt = ke.reactiveElementPolyfillSupport, vt = (r, e) => r, ur = { toAttribute(r, e) {
   switch (e) {
     case Boolean:
-      r = r ? si : null;
+      r = r ? fi : null;
       break;
     case Object:
     case Array:
@@ -73,7 +73,7 @@ const { is: ti, defineProperty: ri, getOwnPropertyDescriptor: ni, getOwnProperty
       }
   }
   return t;
-} }, bn = (r, e) => !ti(r, e), Mr = { attribute: !0, type: String, converter: fr, reflect: !1, useDefault: !1, hasChanged: bn };
+} }, Tn = (r, e) => !ri(r, e), Br = { attribute: !0, type: String, converter: ur, reflect: !1, useDefault: !1, hasChanged: Tn };
 Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), ke.litPropertyMetadata ?? (ke.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 let qe = class extends HTMLElement {
   static addInitializer(e) {
@@ -82,14 +82,14 @@ let qe = class extends HTMLElement {
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, t = Mr) {
+  static createProperty(e, t = Br) {
     if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
       const n = Symbol(), i = this.getPropertyDescriptor(e, n, t);
-      i !== void 0 && ri(this.prototype, e, i);
+      i !== void 0 && ni(this.prototype, e, i);
     }
   }
   static getPropertyDescriptor(e, t, n) {
-    const { get: i, set: a } = ni(this.prototype, e) ?? { get() {
+    const { get: i, set: a } = ii(this.prototype, e) ?? { get() {
       return this[t];
     }, set(o) {
       this[t] = o;
@@ -100,17 +100,17 @@ let qe = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? Mr;
+    return this.elementProperties.get(e) ?? Br;
   }
   static _$Ei() {
     if (this.hasOwnProperty(vt("elementProperties"))) return;
-    const e = oi(this);
+    const e = si(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
     if (this.hasOwnProperty(vt("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(vt("properties"))) {
-      const t = this.properties, n = [...ii(t), ...ai(t)];
+      const t = this.properties, n = [...ai(t), ...oi(t)];
       for (const i of n) this.createProperty(i, t[i]);
     }
     const e = this[Symbol.metadata];
@@ -129,8 +129,8 @@ let qe = class extends HTMLElement {
     const t = [];
     if (Array.isArray(e)) {
       const n = new Set(e.flat(1 / 0).reverse());
-      for (const i of n) t.unshift(Nr(i));
-    } else e !== void 0 && t.push(Nr(e));
+      for (const i of n) t.unshift(Pr(i));
+    } else e !== void 0 && t.push(Pr(e));
     return t;
   }
   static _$Eu(e, t) {
@@ -159,7 +159,7 @@ let qe = class extends HTMLElement {
   }
   createRenderRoot() {
     const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return ei(e, this.constructor.elementStyles), e;
+    return ti(e, this.constructor.elementStyles), e;
   }
   connectedCallback() {
     var e;
@@ -184,7 +184,7 @@ let qe = class extends HTMLElement {
     var a;
     const n = this.constructor.elementProperties.get(e), i = this.constructor._$Eu(e, n);
     if (i !== void 0 && n.reflect === !0) {
-      const o = (((a = n.converter) == null ? void 0 : a.toAttribute) !== void 0 ? n.converter : fr).toAttribute(t, n.type);
+      const o = (((a = n.converter) == null ? void 0 : a.toAttribute) !== void 0 ? n.converter : ur).toAttribute(t, n.type);
       this._$Em = e, o == null ? this.removeAttribute(i) : this.setAttribute(i, o), this._$Em = null;
     }
   }
@@ -192,7 +192,7 @@ let qe = class extends HTMLElement {
     var a, o;
     const n = this.constructor, i = n._$Eh.get(e);
     if (i !== void 0 && this._$Em !== i) {
-      const s = n.getPropertyOptions(i), f = typeof s.converter == "function" ? { fromAttribute: s.converter } : ((a = s.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? s.converter : fr;
+      const s = n.getPropertyOptions(i), f = typeof s.converter == "function" ? { fromAttribute: s.converter } : ((a = s.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? s.converter : ur;
       this._$Em = i;
       const u = f.fromAttribute(t, s.type);
       this[i] = u ?? ((o = this._$Ej) == null ? void 0 : o.get(i)) ?? u, this._$Em = null;
@@ -202,7 +202,7 @@ let qe = class extends HTMLElement {
     var o;
     if (e !== void 0) {
       const s = this.constructor;
-      if (i === !1 && (a = this[e]), n ?? (n = s.getPropertyOptions(e)), !((n.hasChanged ?? bn)(a, t) || n.useDefault && n.reflect && a === ((o = this._$Ej) == null ? void 0 : o.get(e)) && !this.hasAttribute(s._$Eu(e, n)))) return;
+      if (i === !1 && (a = this[e]), n ?? (n = s.getPropertyOptions(e)), !((n.hasChanged ?? Tn)(a, t) || n.useDefault && n.reflect && a === ((o = this._$Ej) == null ? void 0 : o.get(e)) && !this.hasAttribute(s._$Eu(e, n)))) return;
       this.C(e, t, n);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -284,42 +284,42 @@ qe.elementStyles = [], qe.shadowRootOptions = { mode: "open" }, qe[vt("elementPr
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const pt = globalThis, Br = (r) => r, Pt = pt.trustedTypes, Fr = Pt ? Pt.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Tn = "$lit$", Le = `lit$${Math.random().toFixed(9).slice(2)}$`, Dn = "?" + Le, fi = `<${Dn}>`, Ze = document, xt = () => Ze.createComment(""), yt = (r) => r === null || typeof r != "object" && typeof r != "function", Er = Array.isArray, ui = (r) => Er(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", Zt = `[ 	
-\f\r]`, st = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Lr = /-->/g, kr = />/g, Ve = RegExp(`>|${Zt}(?:([^\\s"'>=/]+)(${Zt}*=${Zt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), $r = /'/g, Ur = /"/g, Rn = /^(?:script|style|textarea|title)$/i, ci = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), D = ci(1), rt = Symbol.for("lit-noChange"), B = Symbol.for("lit-nothing"), Vr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
-function Nn(r, e) {
-  if (!Er(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return Fr !== void 0 ? Fr.createHTML(e) : e;
+const pt = globalThis, Fr = (r) => r, Pt = pt.trustedTypes, Lr = Pt ? Pt.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Dn = "$lit$", Le = `lit$${Math.random().toFixed(9).slice(2)}$`, Rn = "?" + Le, ui = `<${Rn}>`, Ze = document, xt = () => Ze.createComment(""), yt = (r) => r === null || typeof r != "object" && typeof r != "function", Cr = Array.isArray, ci = (r) => Cr(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", Zt = `[ 	
+\f\r]`, st = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, kr = /-->/g, $r = />/g, Ve = RegExp(`>|${Zt}(?:([^\\s"'>=/]+)(${Zt}*=${Zt}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Ur = /'/g, Vr = /"/g, Nn = /^(?:script|style|textarea|title)$/i, li = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), D = li(1), rt = Symbol.for("lit-noChange"), B = Symbol.for("lit-nothing"), Hr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
+function Pn(r, e) {
+  if (!Cr(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return Lr !== void 0 ? Lr.createHTML(e) : e;
 }
-const li = (r, e) => {
+const hi = (r, e) => {
   const t = r.length - 1, n = [];
   let i, a = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", o = st;
   for (let s = 0; s < t; s++) {
     const f = r[s];
     let u, c, l = -1, h = 0;
-    for (; h < f.length && (o.lastIndex = h, c = o.exec(f), c !== null); ) h = o.lastIndex, o === st ? c[1] === "!--" ? o = Lr : c[1] !== void 0 ? o = kr : c[2] !== void 0 ? (Rn.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = Ve) : c[3] !== void 0 && (o = Ve) : o === Ve ? c[0] === ">" ? (o = i ?? st, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, u = c[1], o = c[3] === void 0 ? Ve : c[3] === '"' ? Ur : $r) : o === Ur || o === $r ? o = Ve : o === Lr || o === kr ? o = st : (o = Ve, i = void 0);
+    for (; h < f.length && (o.lastIndex = h, c = o.exec(f), c !== null); ) h = o.lastIndex, o === st ? c[1] === "!--" ? o = kr : c[1] !== void 0 ? o = $r : c[2] !== void 0 ? (Nn.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = Ve) : c[3] !== void 0 && (o = Ve) : o === Ve ? c[0] === ">" ? (o = i ?? st, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, u = c[1], o = c[3] === void 0 ? Ve : c[3] === '"' ? Vr : Ur) : o === Vr || o === Ur ? o = Ve : o === kr || o === $r ? o = st : (o = Ve, i = void 0);
     const d = o === Ve && r[s + 1].startsWith("/>") ? " " : "";
-    a += o === st ? f + fi : l >= 0 ? (n.push(u), f.slice(0, l) + Tn + f.slice(l) + Le + d) : f + Le + (l === -2 ? s : d);
+    a += o === st ? f + ui : l >= 0 ? (n.push(u), f.slice(0, l) + Dn + f.slice(l) + Le + d) : f + Le + (l === -2 ? s : d);
   }
-  return [Nn(r, a + (r[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), n];
+  return [Pn(r, a + (r[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), n];
 };
 class _t {
   constructor({ strings: e, _$litType$: t }, n) {
     let i;
     this.parts = [];
     let a = 0, o = 0;
-    const s = e.length - 1, f = this.parts, [u, c] = li(e, t);
+    const s = e.length - 1, f = this.parts, [u, c] = hi(e, t);
     if (this.el = _t.createElement(u, n), We.currentNode = this.el.content, t === 2 || t === 3) {
       const l = this.el.content.firstChild;
       l.replaceWith(...l.childNodes);
     }
     for (; (i = We.nextNode()) !== null && f.length < s; ) {
       if (i.nodeType === 1) {
-        if (i.hasAttributes()) for (const l of i.getAttributeNames()) if (l.endsWith(Tn)) {
+        if (i.hasAttributes()) for (const l of i.getAttributeNames()) if (l.endsWith(Dn)) {
           const h = c[o++], d = i.getAttribute(l).split(Le), v = /([.?@])?(.*)/.exec(h);
-          f.push({ type: 1, index: a, name: v[2], strings: d, ctor: v[1] === "." ? di : v[1] === "?" ? vi : v[1] === "@" ? pi : Vt }), i.removeAttribute(l);
+          f.push({ type: 1, index: a, name: v[2], strings: d, ctor: v[1] === "." ? vi : v[1] === "?" ? pi : v[1] === "@" ? gi : Vt }), i.removeAttribute(l);
         } else l.startsWith(Le) && (f.push({ type: 6, index: a }), i.removeAttribute(l));
-        if (Rn.test(i.tagName)) {
+        if (Nn.test(i.tagName)) {
           const l = i.textContent.split(Le), h = l.length - 1;
           if (h > 0) {
             i.textContent = Pt ? Pt.emptyScript : "";
@@ -327,7 +327,7 @@ class _t {
             i.append(l[h], xt());
           }
         }
-      } else if (i.nodeType === 8) if (i.data === Dn) f.push({ type: 2, index: a });
+      } else if (i.nodeType === 8) if (i.data === Rn) f.push({ type: 2, index: a });
       else {
         let l = -1;
         for (; (l = i.data.indexOf(Le, l + 1)) !== -1; ) f.push({ type: 7, index: a }), l += Le.length - 1;
@@ -347,7 +347,7 @@ function nt(r, e, t = r, n) {
   const a = yt(e) ? void 0 : e._$litDirective$;
   return (i == null ? void 0 : i.constructor) !== a && ((s = i == null ? void 0 : i._$AO) == null || s.call(i, !1), a === void 0 ? i = void 0 : (i = new a(r), i._$AT(r, t, n)), n !== void 0 ? (t._$Co ?? (t._$Co = []))[n] = i : t._$Cl = i), i !== void 0 && (e = nt(r, i._$AS(r, e.values), i, n)), e;
 }
-class hi {
+class di {
   constructor(e, t) {
     this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
   }
@@ -364,7 +364,7 @@ class hi {
     for (; f !== void 0; ) {
       if (o === f.index) {
         let u;
-        f.type === 2 ? u = new wt(a, a.nextSibling, this, e) : f.type === 1 ? u = new f.ctor(a, f.name, f.strings, this, e) : f.type === 6 && (u = new gi(a, this, e)), this._$AV.push(u), f = n[++s];
+        f.type === 2 ? u = new wt(a, a.nextSibling, this, e) : f.type === 1 ? u = new f.ctor(a, f.name, f.strings, this, e) : f.type === 6 && (u = new xi(a, this, e)), this._$AV.push(u), f = n[++s];
       }
       o !== (f == null ? void 0 : f.index) && (a = We.nextNode(), o++);
     }
@@ -395,7 +395,7 @@ class wt {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = nt(this, e, t), yt(e) ? e === B || e == null || e === "" ? (this._$AH !== B && this._$AR(), this._$AH = B) : e !== this._$AH && e !== rt && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : ui(e) ? this.k(e) : this._(e);
+    e = nt(this, e, t), yt(e) ? e === B || e == null || e === "" ? (this._$AH !== B && this._$AR(), this._$AH = B) : e !== this._$AH && e !== rt && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : ci(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -408,19 +408,19 @@ class wt {
   }
   $(e) {
     var a;
-    const { values: t, _$litType$: n } = e, i = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = _t.createElement(Nn(n.h, n.h[0]), this.options)), n);
+    const { values: t, _$litType$: n } = e, i = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = _t.createElement(Pn(n.h, n.h[0]), this.options)), n);
     if (((a = this._$AH) == null ? void 0 : a._$AD) === i) this._$AH.p(t);
     else {
-      const o = new hi(i, this), s = o.u(this.options);
+      const o = new di(i, this), s = o.u(this.options);
       o.p(t), this.T(s), this._$AH = o;
     }
   }
   _$AC(e) {
-    let t = Vr.get(e.strings);
-    return t === void 0 && Vr.set(e.strings, t = new _t(e)), t;
+    let t = Hr.get(e.strings);
+    return t === void 0 && Hr.set(e.strings, t = new _t(e)), t;
   }
   k(e) {
-    Er(this._$AH) || (this._$AH = [], this._$AR());
+    Cr(this._$AH) || (this._$AH = [], this._$AR());
     const t = this._$AH;
     let n, i = 0;
     for (const a of e) i === t.length ? t.push(n = new wt(this.O(xt()), this.O(xt()), this, this.options)) : n = t[i], n._$AI(a), i++;
@@ -429,8 +429,8 @@ class wt {
   _$AR(e = this._$AA.nextSibling, t) {
     var n;
     for ((n = this._$AP) == null ? void 0 : n.call(this, !1, !0, t); e !== this._$AB; ) {
-      const i = Br(e).nextSibling;
-      Br(e).remove(), e = i;
+      const i = Fr(e).nextSibling;
+      Fr(e).remove(), e = i;
     }
   }
   setConnected(e) {
@@ -463,7 +463,7 @@ class Vt {
     e === B ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class di extends Vt {
+class vi extends Vt {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -471,7 +471,7 @@ class di extends Vt {
     this.element[this.name] = e === B ? void 0 : e;
   }
 }
-class vi extends Vt {
+class pi extends Vt {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -479,7 +479,7 @@ class vi extends Vt {
     this.element.toggleAttribute(this.name, !!e && e !== B);
   }
 }
-class pi extends Vt {
+class gi extends Vt {
   constructor(e, t, n, i, a) {
     super(e, t, n, i, a), this.type = 5;
   }
@@ -493,7 +493,7 @@ class pi extends Vt {
     typeof this._$AH == "function" ? this._$AH.call(((t = this.options) == null ? void 0 : t.host) ?? this.element, e) : this._$AH.handleEvent(e);
   }
 }
-class gi {
+class xi {
   constructor(e, t, n) {
     this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
   }
@@ -506,7 +506,7 @@ class gi {
 }
 const Kt = pt.litHtmlPolyfillSupport;
 Kt == null || Kt(_t, wt), (pt.litHtmlVersions ?? (pt.litHtmlVersions = [])).push("3.3.3");
-const xi = (r, e, t) => {
+const yi = (r, e, t) => {
   const n = (t == null ? void 0 : t.renderBefore) ?? e;
   let i = n._$litPart$;
   if (i === void 0) {
@@ -532,7 +532,7 @@ class gt extends qe {
   }
   update(e) {
     const t = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = xi(t, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = yi(t, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     var e;
@@ -546,12 +546,12 @@ class gt extends qe {
     return rt;
   }
 }
-var In;
-gt._$litElement$ = !0, gt.finalized = !0, (In = je.litElementHydrateSupport) == null || In.call(je, { LitElement: gt });
+var On;
+gt._$litElement$ = !0, gt.finalized = !0, (On = je.litElementHydrateSupport) == null || On.call(je, { LitElement: gt });
 const qt = je.litElementPolyfillSupport;
 qt == null || qt({ LitElement: gt });
 (je.litElementVersions ?? (je.litElementVersions = [])).push("4.2.2");
-const ur = [
+const cr = [
   "Mint (M)",
   "Near Mint (NM or M-)",
   "Very Good Plus (VG+)",
@@ -560,8 +560,8 @@ const ur = [
   "Good (G)",
   "Fair (F)",
   "Poor (P)"
-], Hr = ["Generic", "No Cover", ...ur], yi = ["artist", "genre", "style", "year"];
-class Gr {
+], Gr = ["Generic", "No Cover", ...cr], _i = ["artist", "genre", "style", "year"];
+class Xr {
   constructor(e) {
     this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, n) => this.call("shelving", { scope: t, ...n && { mode: n } }), this.setRayon = (t, n) => this.call("set_rayon", { rayon: t, enabled: n }), this.families = () => this.call("families"), this.applyPreset = (t) => this.call("apply_preset", { preset: t }), this.setFamilies = (t) => this.call("set_families", { families: t }), this.setFamilyOverride = (t, n) => this.call("set_family_override", { record: t, family: n }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
   }
@@ -569,7 +569,7 @@ class Gr {
     return this.hass.callWS({ type: `vinyl_library/${e}`, ...t });
   }
 }
-const _i = {
+const wi = {
   title: "Vinyl Library",
   tabCollection: "Collection",
   tabPick: "Pick",
@@ -600,7 +600,7 @@ const _i = {
   deletePlay: "Delete",
   remove: "Remove from Discogs",
   confirmRemove: "Remove this record from Discogs? Its plays are kept.",
-  close: "Close",
+  back: "Back",
   pick: "Pick a record",
   reroll: "Pick another",
   rediscover: "Pick one to rediscover",
@@ -608,28 +608,28 @@ const _i = {
   shelvingMode: "Shelving mode",
   allAccounts: "All accounts together",
   familiesTitle: "Shelves",
-  familiesHelp: "A group gathers Discogs styles and genres on one shelf. A record goes to the first group (lowest priority number) that lists one of its styles; if none does, to the first group that lists one of its genres.",
+  familiesHelp: "A shelf gathers Discogs styles and genres. A record goes on the first shelf (lowest priority number) that lists one of its styles; if none does, on the first shelf that lists one of its genres.",
   familiesToggle: "Advanced: edit the shelves",
   rayonsTitle: "Optional shelves",
   rayonsHelp: "Switch on the shelves you want. A record then leaves its genre for the shelf that fits it better.",
   resetShelves: "Back to the default shelves",
   confirmReset: "Replace your shelves by the default ones? Your record-by-record choices are kept.",
-  familyEnabled: "On",
+  familyEnabled: "Enabled",
   familyName: "Name",
   familyGenres: "Discogs genres (used when no style matches)",
   familyStyles: "Styles (comma-separated, checked first)",
   familyPriority: "Priority",
-  familyUp: "Up",
-  familyDown: "Down",
+  familyUp: "Move up",
+  familyDown: "Move down",
   familyDelete: "Delete",
-  familyAdd: "Add a family",
-  familyNew: "New family",
+  familyAdd: "Add a shelf",
+  familyNew: "New shelf",
   familyRecords: "records",
-  familiesSave: "Save the families",
-  familiesSaved: "Families saved.",
-  familiesUnclassified: "Styles in no family",
+  familiesSave: "Save the shelves",
+  familiesSaved: "Shelves saved.",
+  familiesUnclassified: "Styles on no shelf",
   familiesAddTo: "Add to…",
-  familyOverride: "Put on shelf",
+  familyOverride: "Put on another shelf",
   familyAuto: "Automatic",
   modeArtist: "Artist",
   modeGenre: "Genre",
@@ -658,7 +658,7 @@ const _i = {
   noResults: "No release found.",
   added: "Record added.",
   error: "Something went wrong"
-}, wi = {
+}, Ai = {
   title: "Vinyl Library",
   tabCollection: "Collection",
   tabPick: "Tirage",
@@ -689,21 +689,21 @@ const _i = {
   deletePlay: "Supprimer",
   remove: "Retirer de Discogs",
   confirmRemove: "Retirer ce disque de Discogs ? Ses écoutes sont conservées.",
-  close: "Fermer",
+  back: "Retour",
   pick: "Tirer un disque",
   reroll: "En tirer un autre",
   rediscover: "Tirer un disque à redécouvrir",
-  shelfPosition: "Rangement",
+  shelfPosition: "Étagère",
   shelvingMode: "Mode de rangement",
   allAccounts: "Tous les comptes ensemble",
   familiesTitle: "Étagères",
-  familiesHelp: "Un groupe réunit des styles et des genres Discogs sur une même étagère. Un disque va dans le premier groupe (numéro de priorité le plus bas) qui contient l'un de ses styles; sinon, dans le premier groupe qui contient l'un de ses genres.",
+  familiesHelp: "Une étagère réunit des styles et des genres Discogs. Un disque va sur la première étagère (numéro de priorité le plus bas) qui contient l'un de ses styles ; sinon, sur la première qui contient l'un de ses genres.",
   familiesToggle: "Avancé : modifier les étagères",
   rayonsTitle: "Rayons en option",
   rayonsHelp: "Activez les rayons qui vous conviennent. Un disque quitte alors son genre pour le rayon qui lui va mieux.",
   resetShelves: "Revenir aux étagères d'origine",
   confirmReset: "Remplacer vos étagères par celles d'origine ? Vos choix disque par disque sont conservés.",
-  familyEnabled: "Active",
+  familyEnabled: "Activée",
   familyName: "Nom",
   familyGenres: "Genres Discogs (utilisés si aucun style ne correspond)",
   familyStyles: "Styles (séparés par des virgules, vérifiés en premier)",
@@ -711,14 +711,14 @@ const _i = {
   familyUp: "Monter",
   familyDown: "Descendre",
   familyDelete: "Supprimer",
-  familyAdd: "Ajouter une famille",
-  familyNew: "Nouvelle famille",
+  familyAdd: "Ajouter une étagère",
+  familyNew: "Nouvelle étagère",
   familyRecords: "disques",
-  familiesSave: "Enregistrer les familles",
-  familiesSaved: "Familles enregistrées.",
-  familiesUnclassified: "Styles dans aucune famille",
+  familiesSave: "Enregistrer les étagères",
+  familiesSaved: "Étagères enregistrées.",
+  familiesUnclassified: "Styles sur aucune étagère",
   familiesAddTo: "Ajouter à…",
-  familyOverride: "Ranger sur l'étagère",
+  familyOverride: "Ranger sur une autre étagère",
   familyAuto: "Automatique",
   modeArtist: "Artiste",
   modeGenre: "Genre",
@@ -748,20 +748,20 @@ const _i = {
   added: "Disque ajouté.",
   error: "Une erreur est survenue"
 };
-function Ai(r) {
-  const e = r != null && r.startsWith("fr") ? wi : _i;
+function Ei(r) {
+  const e = r != null && r.startsWith("fr") ? Ai : wi;
   return (t) => e[t];
 }
 function mi(r, e) {
   var t = Object.setPrototypeOf;
   t ? t(r, e) : r.__proto__ = e;
 }
-function Ei(r, e) {
+function Ci(r, e) {
   e === void 0 && (e = r.constructor);
   var t = Error.captureStackTrace;
   t && t(r, e);
 }
-var Ci = /* @__PURE__ */ (function() {
+var Si = /* @__PURE__ */ (function() {
   var r = function(t, n) {
     return r = Object.setPrototypeOf || {
       __proto__: []
@@ -780,18 +780,18 @@ var Ci = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Si = (function(r) {
-  Ci(e, r);
+})(), Ii = (function(r) {
+  Si(e, r);
   function e(t, n) {
     var i = this.constructor, a = r.call(this, t, n) || this;
     return Object.defineProperty(a, "name", {
       value: i.name,
       enumerable: !1,
       configurable: !0
-    }), mi(a, i.prototype), Ei(a), a;
+    }), mi(a, i.prototype), Ci(a), a;
   }
   return e;
-})(Error), Ii = /* @__PURE__ */ (function() {
+})(Error), Oi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -806,10 +806,10 @@ var Ci = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ee = (
+})(), me = (
   /** @class */
   (function(r) {
-    Ii(e, r);
+    Oi(e, r);
     function e(t) {
       t === void 0 && (t = void 0);
       var n = r.call(this, t) || this;
@@ -819,8 +819,8 @@ var Ci = /* @__PURE__ */ (function() {
       var t = this.constructor;
       return t.kind;
     }, e.kind = "Exception", e;
-  })(Si)
-), Oi = /* @__PURE__ */ (function() {
+  })(Ii)
+), bi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -838,13 +838,13 @@ var Ci = /* @__PURE__ */ (function() {
 })(), re = (
   /** @class */
   (function(r) {
-    Oi(e, r);
+    bi(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "ArgumentException", e;
-  })(Ee)
-), bi = /* @__PURE__ */ (function() {
+  })(me)
+), Ti = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -862,13 +862,13 @@ var Ci = /* @__PURE__ */ (function() {
 })(), N = (
   /** @class */
   (function(r) {
-    bi(e, r);
+    Ti(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "IllegalArgumentException", e;
-  })(Ee)
-), Pn = (
+  })(me)
+), Mn = (
   /** @class */
   (function() {
     function r(e) {
@@ -904,7 +904,7 @@ var Ci = /* @__PURE__ */ (function() {
       }
     }, r;
   })()
-), Ti = /* @__PURE__ */ (function() {
+), Di = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -922,15 +922,15 @@ var Ci = /* @__PURE__ */ (function() {
 })(), ne = (
   /** @class */
   (function(r) {
-    Ti(e, r);
+    Di(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.getChecksumInstance = function() {
       return new e();
     }, e.kind = "ChecksumException", e;
-  })(Ee)
-), Di = (
+  })(me)
+), Ri = (
   /** @class */
   (function() {
     function r(e) {
@@ -956,30 +956,6 @@ var Ci = /* @__PURE__ */ (function() {
       return Date.now();
     }, r;
   })()
-), Ri = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), Cr = (
-  /** @class */
-  (function(r) {
-    Ri(e, r);
-    function e() {
-      return r !== null && r.apply(this, arguments) || this;
-    }
-    return e.kind = "IndexOutOfBoundsException", e;
-  })(Ee)
 ), Ni = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -995,18 +971,42 @@ var Ci = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Xr = (
+})(), Sr = (
   /** @class */
   (function(r) {
     Ni(e, r);
+    function e() {
+      return r !== null && r.apply(this, arguments) || this;
+    }
+    return e.kind = "IndexOutOfBoundsException", e;
+  })(me)
+), Pi = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), Wr = (
+  /** @class */
+  (function(r) {
+    Pi(e, r);
     function e(t, n) {
       t === void 0 && (t = void 0), n === void 0 && (n = void 0);
       var i = r.call(this, n) || this;
       return i.index = t, i.message = n, i;
     }
     return e.kind = "ArrayIndexOutOfBoundsException", e;
-  })(Cr)
-), Pi = function(r) {
+  })(Sr)
+), Mi = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -1031,9 +1031,9 @@ var Ci = /* @__PURE__ */ (function() {
       if (t > n)
         throw new N("fromIndex(" + t + ") > toIndex(" + n + ")");
       if (t < 0)
-        throw new Xr(t);
+        throw new Wr(t);
       if (n > e)
-        throw new Xr(n);
+        throw new Wr(n);
     }, r.asList = function() {
       for (var e = [], t = 0; t < arguments.length; t++)
         e[t] = arguments[t];
@@ -1061,7 +1061,7 @@ var Ci = /* @__PURE__ */ (function() {
         return 0;
       var i = 1;
       try {
-        for (var a = Pi(e), o = a.next(); !o.done; o = a.next()) {
+        for (var a = Mi(e), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           i = 31 * i + s;
         }
@@ -1269,12 +1269,12 @@ var Ci = /* @__PURE__ */ (function() {
       return e;
     }, r;
   })()
-), cr;
+), lr;
 (function(r) {
   r[r.OTHER = 0] = "OTHER", r[r.PURE_BARCODE = 1] = "PURE_BARCODE", r[r.POSSIBLE_FORMATS = 2] = "POSSIBLE_FORMATS", r[r.TRY_HARDER = 3] = "TRY_HARDER", r[r.CHARACTER_SET = 4] = "CHARACTER_SET", r[r.ALLOWED_LENGTHS = 5] = "ALLOWED_LENGTHS", r[r.ASSUME_CODE_39_CHECK_DIGIT = 6] = "ASSUME_CODE_39_CHECK_DIGIT", r[r.ENABLE_CODE_39_EXTENDED_MODE = 7] = "ENABLE_CODE_39_EXTENDED_MODE", r[r.ASSUME_GS1 = 8] = "ASSUME_GS1", r[r.RETURN_CODABAR_START_END = 9] = "RETURN_CODABAR_START_END", r[r.NEED_RESULT_POINT_CALLBACK = 10] = "NEED_RESULT_POINT_CALLBACK", r[r.ALLOWED_EAN_EXTENSIONS = 11] = "ALLOWED_EAN_EXTENSIONS";
-})(cr || (cr = {}));
-const Z = cr;
-var Mi = /* @__PURE__ */ (function() {
+})(lr || (lr = {}));
+const Z = lr;
+var Bi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -1292,15 +1292,15 @@ var Mi = /* @__PURE__ */ (function() {
 })(), O = (
   /** @class */
   (function(r) {
-    Mi(e, r);
+    Bi(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.getFormatInstance = function() {
       return new e();
     }, e.kind = "FormatException", e;
-  })(Ee)
-), Bi = function(r) {
+  })(me)
+), Fi = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -1325,7 +1325,7 @@ var se = (
         r.VALUES_TO_ECI.set(l, this);
       }
       try {
-        for (var h = Bi(o), d = h.next(); !d.done; d = h.next()) {
+        for (var h = Fi(o), d = h.next(); !d.done; d = h.next()) {
           var v = d.value;
           r.NAME_TO_ECI.set(v, this);
         }
@@ -1364,7 +1364,7 @@ var se = (
       return this.getName() === t.getName();
     }, r.VALUE_IDENTIFIER_TO_ECI = /* @__PURE__ */ new Map(), r.VALUES_TO_ECI = /* @__PURE__ */ new Map(), r.NAME_TO_ECI = /* @__PURE__ */ new Map(), r.Cp437 = new r(W.Cp437, Int32Array.from([0, 2]), "Cp437"), r.ISO8859_1 = new r(W.ISO8859_1, Int32Array.from([1, 3]), "ISO-8859-1", "ISO88591", "ISO8859_1"), r.ISO8859_2 = new r(W.ISO8859_2, 4, "ISO-8859-2", "ISO88592", "ISO8859_2"), r.ISO8859_3 = new r(W.ISO8859_3, 5, "ISO-8859-3", "ISO88593", "ISO8859_3"), r.ISO8859_4 = new r(W.ISO8859_4, 6, "ISO-8859-4", "ISO88594", "ISO8859_4"), r.ISO8859_5 = new r(W.ISO8859_5, 7, "ISO-8859-5", "ISO88595", "ISO8859_5"), r.ISO8859_6 = new r(W.ISO8859_6, 8, "ISO-8859-6", "ISO88596", "ISO8859_6"), r.ISO8859_7 = new r(W.ISO8859_7, 9, "ISO-8859-7", "ISO88597", "ISO8859_7"), r.ISO8859_8 = new r(W.ISO8859_8, 10, "ISO-8859-8", "ISO88598", "ISO8859_8"), r.ISO8859_9 = new r(W.ISO8859_9, 11, "ISO-8859-9", "ISO88599", "ISO8859_9"), r.ISO8859_10 = new r(W.ISO8859_10, 12, "ISO-8859-10", "ISO885910", "ISO8859_10"), r.ISO8859_11 = new r(W.ISO8859_11, 13, "ISO-8859-11", "ISO885911", "ISO8859_11"), r.ISO8859_13 = new r(W.ISO8859_13, 15, "ISO-8859-13", "ISO885913", "ISO8859_13"), r.ISO8859_14 = new r(W.ISO8859_14, 16, "ISO-8859-14", "ISO885914", "ISO8859_14"), r.ISO8859_15 = new r(W.ISO8859_15, 17, "ISO-8859-15", "ISO885915", "ISO8859_15"), r.ISO8859_16 = new r(W.ISO8859_16, 18, "ISO-8859-16", "ISO885916", "ISO8859_16"), r.SJIS = new r(W.SJIS, 20, "SJIS", "Shift_JIS"), r.Cp1250 = new r(W.Cp1250, 21, "Cp1250", "windows-1250"), r.Cp1251 = new r(W.Cp1251, 22, "Cp1251", "windows-1251"), r.Cp1252 = new r(W.Cp1252, 23, "Cp1252", "windows-1252"), r.Cp1256 = new r(W.Cp1256, 24, "Cp1256", "windows-1256"), r.UnicodeBigUnmarked = new r(W.UnicodeBigUnmarked, 25, "UnicodeBigUnmarked", "UTF-16BE", "UnicodeBig"), r.UTF8 = new r(W.UTF8, 26, "UTF8", "UTF-8"), r.ASCII = new r(W.ASCII, Int32Array.from([27, 170]), "ASCII", "US-ASCII"), r.Big5 = new r(W.Big5, 28, "Big5"), r.GB18030 = new r(W.GB18030, 29, "GB18030", "GB2312", "EUC_CN", "GBK"), r.EUC_KR = new r(W.EUC_KR, 30, "EUC_KR", "EUC-KR"), r;
   })()
-), Fi = /* @__PURE__ */ (function() {
+), Li = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -1382,12 +1382,12 @@ var se = (
 })(), Dt = (
   /** @class */
   (function(r) {
-    Fi(e, r);
+    Li(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "UnsupportedOperationException", e;
-  })(Ee)
+  })(me)
 ), Oe = (
   /** @class */
   (function() {
@@ -1443,8 +1443,8 @@ var se = (
       239 && e[1] === /*(byte) */
       187 && e[2] === /*(byte) */
       191, A = 0; A < n && (i || a || o); A++) {
-        var m = e[A] & 255;
-        o && (s > 0 ? (m & 128) === 0 ? o = !1 : s-- : (m & 128) !== 0 && ((m & 64) === 0 ? o = !1 : (s++, (m & 32) === 0 ? f++ : (s++, (m & 16) === 0 ? u++ : (s++, (m & 8) === 0 ? c++ : o = !1))))), i && (m > 127 && m < 160 ? i = !1 : m > 159 && (m < 192 || m === 215 || m === 247) && _++), a && (l > 0 ? m < 64 || m === 127 || m > 252 ? a = !1 : l-- : m === 128 || m === 160 || m > 239 ? a = !1 : m > 160 && m < 224 ? (h++, v = 0, d++, d > g && (g = d)) : m > 127 ? (l++, d = 0, v++, v > x && (x = v)) : (d = 0, v = 0));
+        var E = e[A] & 255;
+        o && (s > 0 ? (E & 128) === 0 ? o = !1 : s-- : (E & 128) !== 0 && ((E & 64) === 0 ? o = !1 : (s++, (E & 32) === 0 ? f++ : (s++, (E & 16) === 0 ? u++ : (s++, (E & 8) === 0 ? c++ : o = !1))))), i && (E > 127 && E < 160 ? i = !1 : E > 159 && (E < 192 || E === 215 || E === 247) && _++), a && (l > 0 ? E < 64 || E === 127 || E > 252 ? a = !1 : l-- : E === 128 || E === 160 || E > 239 ? a = !1 : E > 160 && E < 224 ? (h++, v = 0, d++, d > g && (g = d)) : E > 127 ? (l++, d = 0, v++, v > x && (x = v)) : (d = 0, v = 0));
       }
       return o && s > 0 && (o = !1), a && l > 0 && (a = !1), o && (y || f + u + c > 0) ? r.UTF8 : a && (r.ASSUME_SHIFT_JIS || g >= 3 || x >= 3) ? r.SHIFT_JIS : i && a ? g === 2 && h === 2 || _ * 10 >= n ? r.SHIFT_JIS : r.ISO88591 : i ? r.ISO88591 : a ? r.SHIFT_JIS : o ? r.UTF8 : r.PLATFORM_DEFAULT_ENCODING;
     }, r.format = function(e) {
@@ -1675,32 +1675,6 @@ var se = (
       return new r(this.width, this.height, this.rowSize, this.bits.slice());
     }, r;
   })()
-), Li = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), E = (
-  /** @class */
-  (function(r) {
-    Li(e, r);
-    function e() {
-      return r !== null && r.apply(this, arguments) || this;
-    }
-    return e.getNotFoundInstance = function() {
-      return new e();
-    }, e.kind = "NotFoundException", e;
-  })(Ee)
 ), ki = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -1716,10 +1690,36 @@ var se = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), $i = (
+})(), m = (
   /** @class */
   (function(r) {
     ki(e, r);
+    function e() {
+      return r !== null && r.apply(this, arguments) || this;
+    }
+    return e.getNotFoundInstance = function() {
+      return new e();
+    }, e.kind = "NotFoundException", e;
+  })(me)
+), $i = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), Ui = (
+  /** @class */
+  (function(r) {
+    $i(e, r);
     function e(t) {
       var n = r.call(this, t) || this;
       return n.luminances = e.EMPTY, n.buckets = new Int32Array(e.LUMINANCE_BUCKETS), n;
@@ -1771,15 +1771,15 @@ var se = (
         a = f, f = h;
       }
       if (f - a <= n / 16)
-        throw new E();
+        throw new m();
       for (var d = f - 1, v = -1, s = f - 1; s > a; s--) {
         var g = s - a, l = g * g * (f - s) * (i - t[s]);
         l > v && (d = s, v = l);
       }
       return d << e.LUMINANCE_SHIFT;
     }, e.LUMINANCE_BITS = 5, e.LUMINANCE_SHIFT = 8 - e.LUMINANCE_BITS, e.LUMINANCE_BUCKETS = 1 << e.LUMINANCE_BITS, e.EMPTY = Uint8ClampedArray.from([0]), e;
-  })(Di)
-), Ui = /* @__PURE__ */ (function() {
+  })(Ri)
+), Vi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -1794,10 +1794,10 @@ var se = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Mn = (
+})(), Bn = (
   /** @class */
   (function(r) {
-    Ui(e, r);
+    Vi(e, r);
     function e(t) {
       var n = r.call(this, t) || this;
       return n.matrix = null, n;
@@ -1829,8 +1829,8 @@ var se = (
             var A = s[d + y];
             _ += A[x - 2] + A[x - 1] + A[x] + A[x + 1] + A[x + 2];
           }
-          var m = _ / 25;
-          e.thresholdBlock(t, g, h, m, a, f);
+          var E = _ / 25;
+          e.thresholdBlock(t, g, h, E, a, f);
         }
       }
     }, e.cap = function(t, n, i) {
@@ -1849,8 +1849,8 @@ var se = (
           d > f && (d = f);
           for (var v = 0, g = 255, x = 0, _ = 0, y = l * a + d; _ < e.BLOCK_SIZE; _++, y += a) {
             for (var A = 0; A < e.BLOCK_SIZE; A++) {
-              var m = t[y + A] & 255;
-              v += m, m < g && (g = m), m > x && (x = m);
+              var E = t[y + A] & 255;
+              v += E, E < g && (g = E), E > x && (x = E);
             }
             if (x - g > e.MIN_DYNAMIC_RANGE)
               for (_++, y += a; _ < e.BLOCK_SIZE; _++, y += a)
@@ -1867,7 +1867,7 @@ var se = (
       }
       return u;
     }, e.BLOCK_SIZE_POWER = 3, e.BLOCK_SIZE = 1 << e.BLOCK_SIZE_POWER, e.BLOCK_SIZE_MASK = e.BLOCK_SIZE - 1, e.MINIMUM_DIMENSION = e.BLOCK_SIZE * 5, e.MIN_DYNAMIC_RANGE = 24, e;
-  })($i)
+  })(Ui)
 ), At = (
   /** @class */
   (function() {
@@ -1900,7 +1900,7 @@ var se = (
       return t.toString();
     }, r;
   })()
-), Vi = /* @__PURE__ */ (function() {
+), Hi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -1918,7 +1918,7 @@ var se = (
 })(), Ht = (
   /** @class */
   (function(r) {
-    Vi(e, r);
+    Hi(e, r);
     function e(t) {
       var n = r.call(this, t.getWidth(), t.getHeight()) || this;
       return n.delegate = t, n;
@@ -1947,7 +1947,7 @@ var se = (
       return new e(this.delegate.rotateCounterClockwise45());
     }, e;
   })(At)
-), Hi = /* @__PURE__ */ (function() {
+), Gi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -1962,10 +1962,10 @@ var se = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Gi = (
+})(), Xi = (
   /** @class */
   (function(r) {
-    Hi(e, r);
+    Gi(e, r);
     function e(t, n) {
       n === void 0 && (n = !1);
       var i = r.call(this, t.width, t.height) || this;
@@ -2031,7 +2031,7 @@ var se = (
       return new Ht(this);
     }, e.DEGREE_TO_RADIANS = Math.PI / 180, e.FRAME_INDEX = !0, e;
   })(At)
-), Xi = (
+), Wi = (
   /** @class */
   (function() {
     function r(e, t, n) {
@@ -2131,7 +2131,7 @@ var se = (
     if (u[0] & 5) throw u[1];
     return { value: u[0] ? u[1] : void 0, done: !0 };
   }
-}, Wi = function(r) {
+}, zi = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -2217,7 +2217,7 @@ var se = (
             case 1:
               e = d.sent(), t = [];
               try {
-                for (n = Wi(e), i = n.next(); !i.done; i = n.next())
+                for (n = zi(e), i = n.next(); !i.done; i = n.next())
                   a = i.value, o = a.kind === "video" ? "videoinput" : a.kind, o === "videoinput" && (s = a.deviceId || a.id, f = a.label || "Video device " + (t.length + 1), u = a.groupId, c = { deviceId: s, label: f, kind: o, groupId: u }, t.push(c));
               } catch (v) {
                 l = { error: v };
@@ -2241,7 +2241,7 @@ var se = (
               return [4, this.listVideoInputDevices()];
             case 1:
               return e = t.sent(), [2, e.map(function(n) {
-                return new Xi(n.deviceId, n.label);
+                return new Wi(n.deviceId, n.label);
               })];
           }
         });
@@ -2525,14 +2525,14 @@ var se = (
       t === void 0 && (t = !0), n === void 0 && (n = !0), this._stopAsyncDecode = !1;
       var a = function(o, s) {
         if (i._stopAsyncDecode) {
-          s(new E("Video stream has ended before any code could be detected.")), i._stopAsyncDecode = void 0;
+          s(new m("Video stream has ended before any code could be detected.")), i._stopAsyncDecode = void 0;
           return;
         }
         try {
           var f = i.decode(e);
           o(f);
         } catch (h) {
-          var u = t && h instanceof E, c = h instanceof ne || h instanceof O, l = c && n;
+          var u = t && h instanceof m, c = h instanceof ne || h instanceof O, l = c && n;
           if (u || l)
             return setTimeout(a, i._timeBetweenDecodingAttempts, o, s);
           s(h);
@@ -2554,7 +2554,7 @@ var se = (
           t(a, null), setTimeout(i, n.timeBetweenScansMillis);
         } catch (f) {
           t(null, f);
-          var o = f instanceof ne || f instanceof O, s = f instanceof E;
+          var o = f instanceof ne || f instanceof O, s = f instanceof m;
           (o || s) && setTimeout(i, n._timeBetweenDecodingAttempts);
         }
       };
@@ -2566,8 +2566,8 @@ var se = (
       this.getCaptureCanvasContext(e);
       var t = !1;
       e instanceof HTMLVideoElement ? (this.drawFrameOnCanvas(e), t = !0) : this.drawImageOnCanvas(e);
-      var n = this.getCaptureCanvas(e), i = new Gi(n, t), a = new Mn(i);
-      return new Pn(a);
+      var n = this.getCaptureCanvas(e), i = new Xi(n, t), a = new Bn(i);
+      return new Mn(a);
     }, r.prototype.getCaptureCanvasContext = function(e) {
       if (!this.captureCanvasContext) {
         var t = this.getCaptureCanvas(e), n = void 0;
@@ -2677,16 +2677,16 @@ var se = (
       return this.text;
     }, r;
   })()
-), lr;
+), hr;
 (function(r) {
   r[r.AZTEC = 0] = "AZTEC", r[r.CODABAR = 1] = "CODABAR", r[r.CODE_39 = 2] = "CODE_39", r[r.CODE_93 = 3] = "CODE_93", r[r.CODE_128 = 4] = "CODE_128", r[r.DATA_MATRIX = 5] = "DATA_MATRIX", r[r.EAN_8 = 6] = "EAN_8", r[r.EAN_13 = 7] = "EAN_13", r[r.ITF = 8] = "ITF", r[r.MAXICODE = 9] = "MAXICODE", r[r.PDF_417 = 10] = "PDF_417", r[r.QR_CODE = 11] = "QR_CODE", r[r.RSS_14 = 12] = "RSS_14", r[r.RSS_EXPANDED = 13] = "RSS_EXPANDED", r[r.UPC_A = 14] = "UPC_A", r[r.UPC_E = 15] = "UPC_E", r[r.UPC_EAN_EXTENSION = 16] = "UPC_EAN_EXTENSION";
-})(lr || (lr = {}));
-const R = lr;
-var hr;
+})(hr || (hr = {}));
+const R = hr;
+var dr;
 (function(r) {
   r[r.OTHER = 0] = "OTHER", r[r.ORIENTATION = 1] = "ORIENTATION", r[r.BYTE_SEGMENTS = 2] = "BYTE_SEGMENTS", r[r.ERROR_CORRECTION_LEVEL = 3] = "ERROR_CORRECTION_LEVEL", r[r.ISSUE_NUMBER = 4] = "ISSUE_NUMBER", r[r.SUGGESTED_PRICE = 5] = "SUGGESTED_PRICE", r[r.POSSIBLE_COUNTRY = 6] = "POSSIBLE_COUNTRY", r[r.UPC_EAN_EXTENSION = 7] = "UPC_EAN_EXTENSION", r[r.PDF417_EXTRA_METADATA = 8] = "PDF417_EXTRA_METADATA", r[r.STRUCTURED_APPEND_SEQUENCE = 9] = "STRUCTURED_APPEND_SEQUENCE", r[r.STRUCTURED_APPEND_PARITY = 10] = "STRUCTURED_APPEND_PARITY";
-})(hr || (hr = {}));
-const pe = hr;
+})(dr || (dr = {}));
+const pe = dr;
 var Gt = (
   /** @class */
   (function() {
@@ -2845,30 +2845,6 @@ var Gt = (
       return e;
     }, r;
   })()
-), zi = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), Bn = (
-  /** @class */
-  (function(r) {
-    zi(e, r);
-    function e() {
-      return r !== null && r.apply(this, arguments) || this;
-    }
-    return e.kind = "ArithmeticException", e;
-  })(Ee)
 ), ji = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -2884,10 +2860,34 @@ var Gt = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), me = (
+})(), Fn = (
   /** @class */
   (function(r) {
     ji(e, r);
+    function e() {
+      return r !== null && r.apply(this, arguments) || this;
+    }
+    return e.kind = "ArithmeticException", e;
+  })(me)
+), Yi = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), Ee = (
+  /** @class */
+  (function(r) {
+    Yi(e, r);
     function e(t, n, i) {
       var a = r.call(this) || this;
       a.primitive = t, a.size = n, a.generatorBase = i;
@@ -2911,7 +2911,7 @@ var Gt = (
       return i[0] = n, new $e(this, i);
     }, e.prototype.inverse = function(t) {
       if (t === 0)
-        throw new Bn();
+        throw new Fn();
       return this.expTable[this.size - this.logTable[t] - 1];
     }, e.prototype.multiply = function(t, n) {
       return t === 0 || n === 0 ? 0 : this.expTable[(this.logTable[t] + this.logTable[n]) % (this.size - 1)];
@@ -2925,30 +2925,6 @@ var Gt = (
       return t === this;
     }, e.AZTEC_DATA_12 = new e(4201, 4096, 1), e.AZTEC_DATA_10 = new e(1033, 1024, 1), e.AZTEC_DATA_6 = new e(67, 64, 1), e.AZTEC_PARAM = new e(19, 16, 1), e.QR_CODE_FIELD_256 = new e(285, 256, 0), e.DATA_MATRIX_FIELD_256 = new e(301, 256, 1), e.AZTEC_DATA_8 = e.DATA_MATRIX_FIELD_256, e.MAXICODE_FIELD_64 = e.AZTEC_DATA_6, e;
   })(lt)
-), Yi = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), Et = (
-  /** @class */
-  (function(r) {
-    Yi(e, r);
-    function e() {
-      return r !== null && r.apply(this, arguments) || this;
-    }
-    return e.kind = "ReedSolomonException", e;
-  })(Ee)
 ), Zi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -2971,8 +2947,32 @@ var Gt = (
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
+    return e.kind = "ReedSolomonException", e;
+  })(me)
+), Ki = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), Et = (
+  /** @class */
+  (function(r) {
+    Ki(e, r);
+    function e() {
+      return r !== null && r.apply(this, arguments) || this;
+    }
     return e.kind = "IllegalStateException", e;
-  })(Ee)
+  })(me)
 ), Xt = (
   /** @class */
   (function() {
@@ -2988,8 +2988,8 @@ var Gt = (
         for (var u = new $e(n, a), c = this.runEuclideanAlgorithm(n.buildMonomial(t, 1), u, t), l = c[0], h = c[1], d = this.findErrorLocations(l), v = this.findErrorMagnitudes(h, d), s = 0; s < d.length; s++) {
           var g = e.length - 1 - n.log(d[s]);
           if (g < 0)
-            throw new Et("Bad error location");
-          e[g] = me.addOrSubtract(e[g], v[s]);
+            throw new mt("Bad error location");
+          e[g] = Ee.addOrSubtract(e[g], v[s]);
         }
     }, r.prototype.runEuclideanAlgorithm = function(e, t, n) {
       if (e.getDegree() < t.getDegree()) {
@@ -2999,20 +2999,20 @@ var Gt = (
       for (var a = this.field, o = e, s = t, f = a.getZero(), u = a.getOne(); s.getDegree() >= (n / 2 | 0); ) {
         var c = o, l = f;
         if (o = s, f = u, o.isZero())
-          throw new Et("r_{i-1} was zero");
+          throw new mt("r_{i-1} was zero");
         s = c;
         for (var h = a.getZero(), d = o.getCoefficient(o.getDegree()), v = a.inverse(d); s.getDegree() >= o.getDegree() && !s.isZero(); ) {
           var g = s.getDegree() - o.getDegree(), x = a.multiply(s.getCoefficient(s.getDegree()), v);
           h = h.addOrSubtract(a.buildMonomial(g, x)), s = s.addOrSubtract(o.multiplyByMonomial(g, x));
         }
         if (u = h.multiply(f).addOrSubtract(l), s.getDegree() >= o.getDegree())
-          throw new mt("Division algorithm failed to reduce polynomial?");
+          throw new Et("Division algorithm failed to reduce polynomial?");
       }
       var _ = u.getCoefficient(0);
       if (_ === 0)
-        throw new Et("sigmaTilde(0) was zero");
-      var y = a.inverse(_), A = u.multiplyScalar(y), m = s.multiplyScalar(y);
-      return [A, m];
+        throw new mt("sigmaTilde(0) was zero");
+      var y = a.inverse(_), A = u.multiplyScalar(y), E = s.multiplyScalar(y);
+      return [A, E];
     }, r.prototype.findErrorLocations = function(e) {
       var t = e.getDegree();
       if (t === 1)
@@ -3020,7 +3020,7 @@ var Gt = (
       for (var n = new Int32Array(t), i = 0, a = this.field, o = 1; o < a.getSize() && i < t; o++)
         e.evaluateAt(o) === 0 && (n[i] = a.inverse(o), i++);
       if (i !== t)
-        throw new Et("Error locator degree does not match number of roots");
+        throw new mt("Error locator degree does not match number of roots");
       return n;
     }, r.prototype.findErrorMagnitudes = function(e, t) {
       for (var n = t.length, i = new Int32Array(n), a = this.field, o = 0; o < n; o++) {
@@ -3038,7 +3038,7 @@ var Gt = (
 (function(r) {
   r[r.UPPER = 0] = "UPPER", r[r.LOWER = 1] = "LOWER", r[r.MIXED = 2] = "MIXED", r[r.DIGIT = 3] = "DIGIT", r[r.PUNCT = 4] = "PUNCT", r[r.BINARY = 5] = "BINARY";
 })(de || (de = {}));
-var Wr = (
+var zr = (
   /** @class */
   (function() {
     function r() {
@@ -3109,11 +3109,11 @@ var Wr = (
         case de.DIGIT:
           return r.DIGIT_TABLE[t];
         default:
-          throw new mt("Bad table");
+          throw new Et("Bad table");
       }
     }, r.prototype.correctBits = function(e) {
       var t, n;
-      this.ddata.getNbLayers() <= 2 ? (n = 6, t = me.AZTEC_DATA_6) : this.ddata.getNbLayers() <= 8 ? (n = 8, t = me.AZTEC_DATA_8) : this.ddata.getNbLayers() <= 22 ? (n = 10, t = me.AZTEC_DATA_10) : (n = 12, t = me.AZTEC_DATA_12);
+      this.ddata.getNbLayers() <= 2 ? (n = 6, t = Ee.AZTEC_DATA_6) : this.ddata.getNbLayers() <= 8 ? (n = 8, t = Ee.AZTEC_DATA_8) : this.ddata.getNbLayers() <= 22 ? (n = 10, t = Ee.AZTEC_DATA_10) : (n = 12, t = Ee.AZTEC_DATA_12);
       var i = this.ddata.getNbDatablocks(), a = e.length / n;
       if (a < i)
         throw new O();
@@ -3347,7 +3347,7 @@ var Wr = (
       return t;
     }, r;
   })()
-), dr = (
+), vr = (
   /** @class */
   (function() {
     function r() {
@@ -3373,7 +3373,7 @@ var Wr = (
       }
       return !1;
     }, r.prototype.hashCode = function() {
-      return 31 * dr.floatToIntBits(this.x) + dr.floatToIntBits(this.y);
+      return 31 * vr.floatToIntBits(this.x) + vr.floatToIntBits(this.y);
     }, r.prototype.toString = function() {
       return "(" + this.x + "," + this.y + ")";
     }, r.orderBestPatterns = function(e) {
@@ -3390,7 +3390,7 @@ var Wr = (
       return (n.x - i) * (e.y - a) - (n.y - a) * (e.x - i);
     }, r;
   })()
-), Sr = (
+), Ir = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -3402,7 +3402,7 @@ var Wr = (
       return this.points;
     }, r;
   })()
-), Ki = /* @__PURE__ */ (function() {
+), qi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -3417,10 +3417,10 @@ var Wr = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), qi = (
+})(), Qi = (
   /** @class */
   (function(r) {
-    Ki(e, r);
+    qi(e, r);
     function e(t, n, i, a, o) {
       var s = r.call(this, t, n) || this;
       return s.compact = i, s.nbDatablocks = a, s.nbLayers = o, s;
@@ -3432,15 +3432,15 @@ var Wr = (
     }, e.prototype.isCompact = function() {
       return this.compact;
     }, e;
-  })(Sr)
-), vr = (
+  })(Ir)
+), pr = (
   /** @class */
   (function() {
     function r(e, t, n, i) {
       this.image = e, this.height = e.getHeight(), this.width = e.getWidth(), t == null && (t = r.INIT_SIZE), n == null && (n = e.getWidth() / 2 | 0), i == null && (i = e.getHeight() / 2 | 0);
       var a = t / 2 | 0;
       if (this.leftInit = n - a, this.rightInit = n + a, this.upInit = i - a, this.downInit = i + a, this.upInit < 0 || this.leftInit < 0 || this.downInit >= this.height || this.rightInit >= this.width)
-        throw new E();
+        throw new m();
     }
     return r.prototype.detect = function() {
       for (var e = this.leftInit, t = this.rightInit, n = this.upInit, i = this.downInit, a = !1, o = !0, s = !1, f = !1, u = !1, c = !1, l = !1, h = this.width, d = this.height; o; ) {
@@ -3472,25 +3472,25 @@ var Wr = (
         o && (s = !0);
       }
       if (!a && s) {
-        for (var y = t - e, A = null, m = 1; A === null && m < y; m++)
-          A = this.getBlackPointOnSegment(e, i - m, e + m, i);
+        for (var y = t - e, A = null, E = 1; A === null && E < y; E++)
+          A = this.getBlackPointOnSegment(e, i - E, e + E, i);
         if (A == null)
-          throw new E();
-        for (var C = null, m = 1; C === null && m < y; m++)
-          C = this.getBlackPointOnSegment(e, n + m, e + m, n);
+          throw new m();
+        for (var C = null, E = 1; C === null && E < y; E++)
+          C = this.getBlackPointOnSegment(e, n + E, e + E, n);
         if (C == null)
-          throw new E();
-        for (var S = null, m = 1; S === null && m < y; m++)
-          S = this.getBlackPointOnSegment(t, n + m, t - m, n);
+          throw new m();
+        for (var S = null, E = 1; S === null && E < y; E++)
+          S = this.getBlackPointOnSegment(t, n + E, t - E, n);
         if (S == null)
-          throw new E();
-        for (var I = null, m = 1; I === null && m < y; m++)
-          I = this.getBlackPointOnSegment(t, i - m, t - m, i);
+          throw new m();
+        for (var I = null, E = 1; I === null && E < y; E++)
+          I = this.getBlackPointOnSegment(t, i - E, t - E, i);
         if (I == null)
-          throw new E();
+          throw new m();
         return this.centerEdges(I, A, S, C);
       } else
-        throw new E();
+        throw new m();
     }, r.prototype.getBlackPointOnSegment = function(e, t, n, i) {
       for (var a = V.round(V.distance(e, t, n, i)), o = (n - e) / a, s = (i - t) / a, f = this.image, u = 0; u < a; u++) {
         var c = V.round(e + u * o), l = V.round(t + u * s);
@@ -3524,7 +3524,7 @@ var Wr = (
       return !1;
     }, r.INIT_SIZE = 10, r.CORR = 1, r;
   })()
-), zr = (
+), jr = (
   /** @class */
   (function() {
     function r() {
@@ -3533,19 +3533,19 @@ var Wr = (
       for (var n = e.getWidth(), i = e.getHeight(), a = !0, o = 0; o < t.length && a; o += 2) {
         var s = Math.floor(t[o]), f = Math.floor(t[o + 1]);
         if (s < -1 || s > n || f < -1 || f > i)
-          throw new E();
+          throw new m();
         a = !1, s === -1 ? (t[o] = 0, a = !0) : s === n && (t[o] = n - 1, a = !0), f === -1 ? (t[o + 1] = 0, a = !0) : f === i && (t[o + 1] = i - 1, a = !0);
       }
       a = !0;
       for (var o = t.length - 2; o >= 0 && a; o -= 2) {
         var s = Math.floor(t[o]), f = Math.floor(t[o + 1]);
         if (s < -1 || s > n || f < -1 || f > i)
-          throw new E();
+          throw new m();
         a = !1, s === -1 ? (t[o] = 0, a = !0) : s === n && (t[o] = n - 1, a = !0), f === -1 ? (t[o + 1] = 0, a = !0) : f === i && (t[o + 1] = i - 1, a = !0);
       }
     }, r;
   })()
-), Fn = (
+), Ln = (
   /** @class */
   (function() {
     function r(e, t, n, i, a, o, s, f, u) {
@@ -3578,7 +3578,7 @@ var Wr = (
       return new r(this.a11 * e.a11 + this.a21 * e.a12 + this.a31 * e.a13, this.a11 * e.a21 + this.a21 * e.a22 + this.a31 * e.a23, this.a11 * e.a31 + this.a21 * e.a32 + this.a31 * e.a33, this.a12 * e.a11 + this.a22 * e.a12 + this.a32 * e.a13, this.a12 * e.a21 + this.a22 * e.a22 + this.a32 * e.a23, this.a12 * e.a31 + this.a22 * e.a32 + this.a32 * e.a33, this.a13 * e.a11 + this.a23 * e.a12 + this.a33 * e.a13, this.a13 * e.a21 + this.a23 * e.a22 + this.a33 * e.a23, this.a13 * e.a31 + this.a23 * e.a32 + this.a33 * e.a33);
     }, r;
   })()
-), Qi = /* @__PURE__ */ (function() {
+), Ji = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -3593,34 +3593,34 @@ var Wr = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ji = (
+})(), ea = (
   /** @class */
   (function(r) {
-    Qi(e, r);
+    Ji(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
-    return e.prototype.sampleGrid = function(t, n, i, a, o, s, f, u, c, l, h, d, v, g, x, _, y, A, m) {
-      var C = Fn.quadrilateralToQuadrilateral(a, o, s, f, u, c, l, h, d, v, g, x, _, y, A, m);
+    return e.prototype.sampleGrid = function(t, n, i, a, o, s, f, u, c, l, h, d, v, g, x, _, y, A, E) {
+      var C = Ln.quadrilateralToQuadrilateral(a, o, s, f, u, c, l, h, d, v, g, x, _, y, A, E);
       return this.sampleGridWithTransform(t, n, i, C);
     }, e.prototype.sampleGridWithTransform = function(t, n, i, a) {
       if (n <= 0 || i <= 0)
-        throw new E();
+        throw new m();
       for (var o = new Ne(n, i), s = new Float32Array(2 * n), f = 0; f < i; f++) {
         for (var u = s.length, c = f + 0.5, l = 0; l < u; l += 2)
           s[l] = l / 2 + 0.5, s[l + 1] = c;
-        a.transformPoints(s), zr.checkAndNudgePoints(t, s);
+        a.transformPoints(s), jr.checkAndNudgePoints(t, s);
         try {
           for (var l = 0; l < u; l += 2)
             t.get(Math.floor(s[l]), Math.floor(s[l + 1])) && o.set(l / 2, f);
         } catch {
-          throw new E();
+          throw new m();
         }
       }
       return o;
     }, e;
-  })(zr)
-), Ir = (
+  })(jr)
+), Or = (
   /** @class */
   (function() {
     function r() {
@@ -3629,7 +3629,7 @@ var Wr = (
       r.gridSampler = e;
     }, r.getInstance = function() {
       return r.gridSampler;
-    }, r.gridSampler = new Ji(), r;
+    }, r.gridSampler = new ea(), r;
   })()
 ), Ae = (
   /** @class */
@@ -3645,7 +3645,7 @@ var Wr = (
       return this.y;
     }, r;
   })()
-), ea = (
+), ta = (
   /** @class */
   (function() {
     function r(e) {
@@ -3666,10 +3666,10 @@ var Wr = (
       }
       this.extractParameters(n);
       var a = this.sampleGrid(this.image, n[this.shift % 4], n[(this.shift + 1) % 4], n[(this.shift + 2) % 4], n[(this.shift + 3) % 4]), o = this.getMatrixCornerPoints(n);
-      return new qi(a, o, this.compact, this.nbDataBlocks, this.nbLayers);
+      return new Qi(a, o, this.compact, this.nbDataBlocks, this.nbLayers);
     }, r.prototype.extractParameters = function(e) {
       if (!this.isValidPoint(e[0]) || !this.isValidPoint(e[1]) || !this.isValidPoint(e[2]) || !this.isValidPoint(e[3]))
-        throw new E();
+        throw new m();
       var t = 2 * this.nbCenterLayers, n = new Int32Array([
         this.sampleLine(e[0], e[1], t),
         this.sampleLine(e[1], e[2], t),
@@ -3693,17 +3693,17 @@ var Wr = (
       for (var i = 0; i < 4; i++)
         if (L.bitCount(n ^ this.EXPECTED_CORNER_BITS[i]) <= 2)
           return i;
-      throw new E();
+      throw new m();
     }, r.prototype.getCorrectedParameterData = function(e, t) {
       var n, i;
       t ? (n = 7, i = 2) : (n = 10, i = 4);
       for (var a = n - i, o = new Int32Array(n), s = n - 1; s >= 0; --s)
         o[s] = e & 15, e >>= 4;
       try {
-        var f = new Xt(me.AZTEC_PARAM);
+        var f = new Xt(Ee.AZTEC_PARAM);
         f.decode(o, a);
       } catch {
-        throw new E();
+        throw new m();
       }
       for (var u = 0, s = 0; s < i; s++)
         u = (u << 4) + o[s];
@@ -3720,14 +3720,14 @@ var Wr = (
         t = s, n = f, i = u, a = c, o = !o;
       }
       if (this.nbCenterLayers !== 5 && this.nbCenterLayers !== 7)
-        throw new E();
+        throw new m();
       this.compact = this.nbCenterLayers === 5;
       var h = new T(t.getX() + 0.5, t.getY() - 0.5), d = new T(n.getX() + 0.5, n.getY() + 0.5), v = new T(i.getX() - 0.5, i.getY() + 0.5), g = new T(a.getX() - 0.5, a.getY() - 0.5);
       return this.expandSquare([h, d, v, g], 2 * this.nbCenterLayers - 3, 2 * this.nbCenterLayers);
     }, r.prototype.getMatrixCenter = function() {
       var e, t, n, i;
       try {
-        var a = new vr(this.image).detect();
+        var a = new pr(this.image).detect();
         e = a[0], t = a[1], n = a[2], i = a[3];
       } catch {
         var o = this.image.getWidth() / 2, s = this.image.getHeight() / 2;
@@ -3735,7 +3735,7 @@ var Wr = (
       }
       var f = V.round((e.getX() + i.getX() + t.getX() + n.getX()) / 4), u = V.round((e.getY() + i.getY() + t.getY() + n.getY()) / 4);
       try {
-        var a = new vr(this.image, 15, f, u).detect();
+        var a = new pr(this.image, 15, f, u).detect();
         e = a[0], t = a[1], n = a[2], i = a[3];
       } catch {
         e = this.getFirstDifferent(new Ae(f + 7, u - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new Ae(f + 7, u + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new Ae(f - 7, u + 7), !1, -1, 1).toResultPoint(), i = this.getFirstDifferent(new Ae(f - 7, u - 7), !1, -1, -1).toResultPoint();
@@ -3744,7 +3744,7 @@ var Wr = (
     }, r.prototype.getMatrixCornerPoints = function(e) {
       return this.expandSquare(e, 2 * this.nbCenterLayers, this.getDimension());
     }, r.prototype.sampleGrid = function(e, t, n, i, a) {
-      var o = Ir.getInstance(), s = this.getDimension(), f = s / 2 - this.nbCenterLayers, u = s / 2 + this.nbCenterLayers;
+      var o = Or.getInstance(), s = this.getDimension(), f = s / 2 - this.nbCenterLayers, u = s / 2 + this.nbCenterLayers;
       return o.sampleGrid(
         e,
         s,
@@ -3820,17 +3820,17 @@ var Wr = (
     }
     return r.prototype.decode = function(e, t) {
       t === void 0 && (t = null);
-      var n = null, i = new ea(e.getBlackMatrix()), a = null, o = null;
+      var n = null, i = new ta(e.getBlackMatrix()), a = null, o = null;
       try {
         var s = i.detectMirror(!1);
-        a = s.getPoints(), this.reportFoundResultPoints(t, a), o = new Wr().decode(s);
+        a = s.getPoints(), this.reportFoundResultPoints(t, a), o = new zr().decode(s);
       } catch (l) {
         n = l;
       }
       if (o == null)
         try {
           var s = i.detectMirror(!0);
-          a = s.getPoints(), this.reportFoundResultPoints(t, a), o = new Wr().decode(s);
+          a = s.getPoints(), this.reportFoundResultPoints(t, a), o = new zr().decode(s);
         } catch (l) {
           throw n ?? l;
         }
@@ -3848,7 +3848,7 @@ var Wr = (
     }, r.prototype.reset = function() {
     }, r;
   })()
-), ta = /* @__PURE__ */ (function() {
+), ra = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -3865,7 +3865,7 @@ var Wr = (
   };
 })();
 (function(r) {
-  ta(e, r);
+  ra(e, r);
   function e(t) {
     return t === void 0 && (t = 500), r.call(this, new Mt(), t) || this;
   }
@@ -3890,7 +3890,7 @@ var ue = (
               f[c] = new T(u - f[c].getY() - 1, f[c].getX());
           return a;
         } else
-          throw new E();
+          throw new m();
       }
     }, r.prototype.reset = function() {
     }, r.prototype.doDecode = function(e, t) {
@@ -3913,13 +3913,13 @@ var ue = (
             }), A.delete(Z.NEED_RESULT_POINT_CALLBACK), t = A;
           }
           try {
-            var m = g.decodeRow(d, a, t);
+            var E = g.decodeRow(d, a, t);
             if (y === 1) {
-              m.putMetadata(pe.ORIENTATION, 180);
-              var C = m.getResultPoints();
+              E.putMetadata(pe.ORIENTATION, 180);
+              var C = E.getResultPoints();
               C !== null && (C[0] = new T(n - C[0].getX() - 1, C[0].getY()), C[1] = new T(n - C[1].getX() - 1, C[1].getY()));
             }
-            return { value: m };
+            return { value: E };
           } catch {
           }
         }, g = this, x = 0; x < 2; x++) {
@@ -3928,13 +3928,13 @@ var ue = (
             return _.value;
         }
       }
-      throw new E();
+      throw new m();
     }, r.recordPattern = function(e, t, n) {
       for (var i = n.length, a = 0; a < i; a++)
         n[a] = 0;
       var o = e.getSize();
       if (t >= o)
-        throw new E();
+        throw new m();
       for (var s = !e.get(t), f = 0, u = t; u < o; ) {
         if (e.get(u) !== s)
           n[f]++;
@@ -3946,12 +3946,12 @@ var ue = (
         u++;
       }
       if (!(f === i || f === i - 1 && u === o))
-        throw new E();
+        throw new m();
     }, r.recordPatternInReverse = function(e, t, n) {
       for (var i = n.length, a = e.get(t); t > 0 && i >= 0; )
         e.get(--t) !== a && (i--, a = !a);
       if (i >= 0)
-        throw new E();
+        throw new m();
       r.recordPattern(e, t + 1, n);
     }, r.patternMatchVariance = function(e, t, n) {
       for (var i = e.length, a = 0, o = 0, s = 0; s < i; s++)
@@ -3969,7 +3969,7 @@ var ue = (
       return u / a;
     }, r;
   })()
-), ra = /* @__PURE__ */ (function() {
+), na = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -3984,10 +3984,10 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), jr = (
+})(), Yr = (
   /** @class */
   (function(r) {
-    ra(e, r);
+    na(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
@@ -4008,7 +4008,7 @@ var ue = (
             a++;
           o[a] = 1, f = !f;
         }
-      throw new E();
+      throw new m();
     }, e.decodeCode = function(t, n, i) {
       ue.recordPattern(t, i, n);
       for (var a = e.MAX_AVG_VARIANCE, o = -1, s = 0; s < e.CODE_PATTERNS.length; s++) {
@@ -4017,7 +4017,7 @@ var ue = (
       }
       if (o >= 0)
         return o;
-      throw new E();
+      throw new m();
     }, e.prototype.decodeRow = function(t, n, i) {
       var a = i && i.get(Z.ASSUME_GS1) === !0, o = e.findStartPattern(n), s = o[2], f = 0, u = new Uint8Array(20);
       u[f++] = s;
@@ -4035,9 +4035,9 @@ var ue = (
         default:
           throw new O();
       }
-      for (var l = !1, h = !1, d = "", v = o[0], g = o[1], x = Int32Array.from([0, 0, 0, 0, 0, 0]), _ = 0, y = 0, A = s, m = 0, C = !0, S = !1, I = !1; !l; ) {
+      for (var l = !1, h = !1, d = "", v = o[0], g = o[1], x = Int32Array.from([0, 0, 0, 0, 0, 0]), _ = 0, y = 0, A = s, E = 0, C = !0, S = !1, I = !1; !l; ) {
         var b = h;
-        switch (h = !1, _ = y, y = e.decodeCode(n, x, g), u[f++] = y, y !== e.CODE_STOP && (C = !0), y !== e.CODE_STOP && (m++, A += m * y), v = g, g += x.reduce(function(zt, jt) {
+        switch (h = !1, _ = y, y = e.decodeCode(n, x, g), u[f++] = y, y !== e.CODE_STOP && (C = !0), y !== e.CODE_STOP && (E++, A += E * y), v = g, g += x.reduce(function(zt, jt) {
           return zt + jt;
         }, 0), y) {
           case e.CODE_START_A:
@@ -4128,12 +4128,12 @@ var ue = (
       }
       var M = g - v;
       if (g = n.getNextUnset(g), !n.isRange(g, Math.min(n.getSize(), g + (g - v) / 2), !1))
-        throw new E();
-      if (A -= m * _, A % 103 !== _)
+        throw new m();
+      if (A -= E * _, A % 103 !== _)
         throw new ne();
       var P = d.length;
       if (P === 0)
-        throw new E();
+        throw new m();
       P > 0 && C && (c === e.CODE_CODE_C ? d = d.substring(0, P - 2) : d = d.substring(0, P - 1));
       for (var te = (o[1] + o[0]) / 2, $ = v + M / 2, Q = u.length, Ce = new Uint8Array(Q), Pe = 0; Pe < Q; Pe++)
         Ce[Pe] = u[Pe];
@@ -4249,7 +4249,7 @@ var ue = (
       Int32Array.from([2, 3, 3, 1, 1, 1, 2])
     ], e.MAX_AVG_VARIANCE = 0.25, e.MAX_INDIVIDUAL_VARIANCE = 0.7, e.CODE_SHIFT = 98, e.CODE_CODE_C = 99, e.CODE_CODE_B = 100, e.CODE_CODE_A = 101, e.CODE_FNC_1 = 102, e.CODE_FNC_2 = 97, e.CODE_FNC_3 = 96, e.CODE_FNC_4_A = 101, e.CODE_FNC_4_B = 100, e.CODE_START_A = 103, e.CODE_START_B = 104, e.CODE_START_C = 105, e.CODE_STOP = 106, e;
   })(ue)
-), na = /* @__PURE__ */ (function() {
+), ia = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -4273,10 +4273,10 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Yr = (
+}, Zr = (
   /** @class */
   (function(r) {
-    na(e, r);
+    ia(e, r);
     function e(t, n) {
       t === void 0 && (t = !1), n === void 0 && (n = !1);
       var i = r.call(this) || this;
@@ -4290,7 +4290,7 @@ var ue = (
         e.recordPattern(n, l, u);
         var g = e.toNarrowWidePattern(u);
         if (g < 0)
-          throw new E();
+          throw new m();
         d = e.patternToChar(g), this.decodeRowResult += d, v = l;
         try {
           for (var x = (a = void 0, Qt(u)), _ = x.next(); !_.done; _ = x.next()) {
@@ -4311,7 +4311,7 @@ var ue = (
       this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 1);
       var A = 0;
       try {
-        for (var m = Qt(u), C = m.next(); !C.done; C = m.next()) {
+        for (var E = Qt(u), C = E.next(); !C.done; C = E.next()) {
           var y = C.value;
           A += y;
         }
@@ -4319,14 +4319,14 @@ var ue = (
         s = { error: Q };
       } finally {
         try {
-          C && !C.done && (f = m.return) && f.call(m);
+          C && !C.done && (f = E.return) && f.call(E);
         } finally {
           if (s) throw s.error;
         }
       }
       var S = l - v - A;
       if (l !== h && S * 2 < A)
-        throw new E();
+        throw new m();
       if (this.usingCheckDigit) {
         for (var I = this.decodeRowResult.length - 1, b = 0, M = 0; M < I; M++)
           b += e.ALPHABET_STRING.indexOf(this.decodeRowResult.charAt(M));
@@ -4335,7 +4335,7 @@ var ue = (
         this.decodeRowResult = this.decodeRowResult.substring(0, I);
       }
       if (this.decodeRowResult.length === 0)
-        throw new E();
+        throw new m();
       var P;
       this.extendedMode ? P = e.decodeExtended(this.decodeRowResult) : P = this.decodeRowResult;
       var te = (c[1] + c[0]) / 2, $ = v + A / 2;
@@ -4353,7 +4353,7 @@ var ue = (
             o++;
           n[o] = 1, f = !f;
         }
-      throw new E();
+      throw new m();
     }, e.toNarrowWidePattern = function(t) {
       var n, i, a = t.length, o = 0, s;
       do {
@@ -4393,7 +4393,7 @@ var ue = (
           return e.ALPHABET_STRING.charAt(n);
       if (t === e.ASTERISK_ENCODING)
         return "*";
-      throw new E();
+      throw new m();
     }, e.decodeExtended = function(t) {
       for (var n = t.length, i = "", a = 0; a < n; a++) {
         var o = t.charAt(a);
@@ -4493,7 +4493,7 @@ var ue = (
       // /-%
     ], e.ASTERISK_ENCODING = 148, e;
   })(ue)
-), ia = /* @__PURE__ */ (function() {
+), aa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -4517,10 +4517,10 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Zr = (
+}, Kr = (
   /** @class */
   (function(r) {
-    ia(e, r);
+    aa(e, r);
     function e() {
       var t = r.call(this) || this;
       return t.decodeRowResult = "", t.counters = new Int32Array(6), t;
@@ -4533,7 +4533,7 @@ var ue = (
         e.recordPattern(n, c, h);
         var g = this.toPattern(h);
         if (g < 0)
-          throw new E();
+          throw new m();
         d = this.patternToChar(g), this.decodeRowResult += d, v = c;
         try {
           for (var x = (a = void 0, Jt(h)), _ = x.next(); !_.done; _ = x.next()) {
@@ -4554,7 +4554,7 @@ var ue = (
       this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 1);
       var A = 0;
       try {
-        for (var m = Jt(h), C = m.next(); !C.done; C = m.next()) {
+        for (var E = Jt(h), C = E.next(); !C.done; C = E.next()) {
           var y = C.value;
           A += y;
         }
@@ -4562,15 +4562,15 @@ var ue = (
         s = { error: M };
       } finally {
         try {
-          C && !C.done && (f = m.return) && f.call(m);
+          C && !C.done && (f = E.return) && f.call(E);
         } finally {
           if (s) throw s.error;
         }
       }
       if (c === l || !n.get(c))
-        throw new E();
+        throw new m();
       if (this.decodeRowResult.length < 2)
-        throw new E();
+        throw new m();
       this.checkChecksums(this.decodeRowResult), this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 2);
       var S = this.decodeExtended(this.decodeRowResult), I = (u[1] + u[0]) / 2, b = v + A / 2;
       return new xe(S, null, 0, [new T(I, t), new T(b, t)], R.CODE_93, (/* @__PURE__ */ new Date()).getTime());
@@ -4589,7 +4589,7 @@ var ue = (
             u++;
           a[u] = 1, s = !s;
         }
-      throw new E();
+      throw new m();
     }, e.prototype.toPattern = function(t) {
       var n, i, a = 0;
       try {
@@ -4621,7 +4621,7 @@ var ue = (
       for (var n = 0; n < e.CHARACTER_ENCODINGS.length; n++)
         if (e.CHARACTER_ENCODINGS[n] === t)
           return e.ALPHABET_STRING.charAt(n);
-      throw new E();
+      throw new m();
     }, e.prototype.decodeExtended = function(t) {
       for (var n = t.length, i = "", a = 0; a < n; a++) {
         var o = t.charAt(a);
@@ -4735,7 +4735,7 @@ var ue = (
       350
     ], e.ASTERISK_ENCODING = e.CHARACTER_ENCODINGS[47], e;
   })(ue)
-), aa = /* @__PURE__ */ (function() {
+), oa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -4750,7 +4750,7 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), oa = function(r) {
+})(), sa = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -4759,10 +4759,10 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Kr = (
+}, qr = (
   /** @class */
   (function(r) {
-    aa(e, r);
+    oa(e, r);
     function e() {
       var t = r !== null && r.apply(this, arguments) || this;
       return t.narrowLineWidth = -1, t;
@@ -4774,7 +4774,7 @@ var ue = (
       i != null && (l = i.get(Z.ALLOWED_LENGTHS)), l == null && (l = e.DEFAULT_ALLOWED_LENGTHS);
       var h = c.length, d = !1, v = 0;
       try {
-        for (var g = oa(l), x = g.next(); !x.done; x = g.next()) {
+        for (var g = sa(l), x = g.next(); !x.done; x = g.next()) {
           var _ = x.value;
           if (h === _) {
             d = !0;
@@ -4782,8 +4782,8 @@ var ue = (
           }
           _ > v && (v = _);
         }
-      } catch (m) {
-        a = { error: m };
+      } catch (E) {
+        a = { error: E };
       } finally {
         try {
           x && !x.done && (o = g.return) && o.call(g);
@@ -4825,11 +4825,11 @@ var ue = (
       for (var a = n - 1; i > 0 && a >= 0 && !t.get(a); a--)
         i--;
       if (i !== 0)
-        throw new E();
+        throw new m();
     }, e.skipWhiteSpace = function(t) {
       var n = t.getSize(), i = t.getNextSet(0);
       if (i === n)
-        throw new E();
+        throw new m();
       return i;
     }, e.prototype.decodeEnd = function(t) {
       t.reverse();
@@ -4838,7 +4838,7 @@ var ue = (
         try {
           i = e.findGuardPattern(t, n, e.END_PATTERN_REVERSED[0]);
         } catch (o) {
-          o instanceof E && (i = e.findGuardPattern(t, n, e.END_PATTERN_REVERSED[1]));
+          o instanceof m && (i = e.findGuardPattern(t, n, e.END_PATTERN_REVERSED[1]));
         }
         this.validateQuietZone(t, i[0]);
         var a = i[0];
@@ -4861,7 +4861,7 @@ var ue = (
             u++;
           o[u] = 1, f = !f;
         }
-      throw new E();
+      throw new m();
     }, e.decodeDigit = function(t) {
       for (var n = e.MAX_AVG_VARIANCE, i = -1, a = e.PATTERNS.length, o = 0; o < a; o++) {
         var s = e.PATTERNS[o], f = ue.patternMatchVariance(t, s, e.MAX_INDIVIDUAL_VARIANCE);
@@ -4869,7 +4869,7 @@ var ue = (
       }
       if (i >= 0)
         return i % 10;
-      throw new E();
+      throw new m();
     }, e.PATTERNS = [
       Int32Array.from([1, 1, 2, 2, 1]),
       Int32Array.from([2, 1, 1, 1, 2]),
@@ -4898,7 +4898,7 @@ var ue = (
       // 3x
     ], e;
   })(ue)
-), sa = /* @__PURE__ */ (function() {
+), fa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -4916,7 +4916,7 @@ var ue = (
 })(), it = (
   /** @class */
   (function(r) {
-    sa(e, r);
+    fa(e, r);
     function e() {
       var t = r !== null && r.apply(this, arguments) || this;
       return t.decodeRowStringBuffer = "", t;
@@ -4975,7 +4975,7 @@ var ue = (
             f++;
           o[f] = 1, l = !l;
         }
-      throw new E();
+      throw new m();
     }, e.decodeDigit = function(t, n, i, a) {
       this.recordPattern(t, i, n);
       for (var o = this.MAX_AVG_VARIANCE, s = -1, f = a.length, u = 0; u < f; u++) {
@@ -4984,7 +4984,7 @@ var ue = (
       }
       if (s >= 0)
         return s;
-      throw new E();
+      throw new m();
     }, e.MAX_AVG_VARIANCE = 0.48, e.MAX_INDIVIDUAL_VARIANCE = 0.7, e.START_END_PATTERN = Int32Array.from([1, 1, 1]), e.MIDDLE_PATTERN = Int32Array.from([1, 1, 1, 1, 1]), e.END_PATTERN = Int32Array.from([1, 1, 1, 1, 1, 1]), e.L_PATTERNS = [
       Int32Array.from([3, 2, 1, 1]),
       Int32Array.from([2, 2, 2, 1]),
@@ -4998,7 +4998,7 @@ var ue = (
       Int32Array.from([3, 1, 1, 2])
     ], e;
   })(ue)
-), fa = function(r) {
+), ua = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5007,7 +5007,7 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, ua = (
+}, ca = (
   /** @class */
   (function() {
     function r() {
@@ -5026,7 +5026,7 @@ var ue = (
         var l = it.decodeDigit(e, o, f, it.L_AND_G_PATTERNS);
         n += String.fromCharCode(48 + l % 10);
         try {
-          for (var h = (i = void 0, fa(o)), d = h.next(); !d.done; d = h.next()) {
+          for (var h = (i = void 0, ua(o)), d = h.next(); !d.done; d = h.next()) {
             var v = d.value;
             f += v;
           }
@@ -5042,10 +5042,10 @@ var ue = (
         l >= 10 && (u |= 1 << 4 - c), c !== 4 && (f = e.getNextSet(f), f = e.getNextUnset(f));
       }
       if (n.length !== 5)
-        throw new E();
+        throw new m();
       var g = this.determineCheckDigit(u);
       if (r.extensionChecksum(n.toString()) !== g)
-        throw new E();
+        throw new m();
       return f;
     }, r.extensionChecksum = function(e) {
       for (var t = e.length, n = 0, i = t - 2; i >= 0; i -= 2)
@@ -5058,7 +5058,7 @@ var ue = (
       for (var t = 0; t < 10; t++)
         if (e === this.CHECK_DIGIT_ENCODINGS[t])
           return t;
-      throw new E();
+      throw new m();
     }, r.parseExtensionString = function(e) {
       if (e.length !== 5)
         return null;
@@ -5092,7 +5092,7 @@ var ue = (
       return t + i + "." + o;
     }, r;
   })()
-), ca = function(r) {
+), la = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5101,7 +5101,7 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, la = (
+}, ha = (
   /** @class */
   (function() {
     function r() {
@@ -5120,7 +5120,7 @@ var ue = (
         var l = it.decodeDigit(e, o, f, it.L_AND_G_PATTERNS);
         n += String.fromCharCode(48 + l % 10);
         try {
-          for (var h = (i = void 0, ca(o)), d = h.next(); !d.done; d = h.next()) {
+          for (var h = (i = void 0, la(o)), d = h.next(); !d.done; d = h.next()) {
             var v = d.value;
             f += v;
           }
@@ -5136,15 +5136,15 @@ var ue = (
         l >= 10 && (u |= 1 << 1 - c), c !== 1 && (f = e.getNextSet(f), f = e.getNextUnset(f));
       }
       if (n.length !== 2)
-        throw new E();
+        throw new m();
       if (parseInt(n.toString()) % 4 !== u)
-        throw new E();
+        throw new m();
       return f;
     }, r.parseExtensionString = function(e) {
       return e.length !== 2 ? null : /* @__PURE__ */ new Map([[pe.ISSUE_NUMBER, parseInt(e)]]);
     }, r;
   })()
-), ha = (
+), da = (
   /** @class */
   (function() {
     function r() {
@@ -5152,15 +5152,15 @@ var ue = (
     return r.decodeRow = function(e, t, n) {
       var i = it.findGuardPattern(t, n, !1, this.EXTENSION_START_PATTERN, new Int32Array(this.EXTENSION_START_PATTERN.length).fill(0));
       try {
-        var a = new ua();
+        var a = new ca();
         return a.decodeRow(e, t, i);
       } catch {
-        var o = new la();
+        var o = new ha();
         return o.decodeRow(e, t, i);
       }
     }, r.EXTENSION_START_PATTERN = Int32Array.from([1, 1, 2]), r;
   })()
-), da = /* @__PURE__ */ (function() {
+), va = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -5178,7 +5178,7 @@ var ue = (
 })(), oe = (
   /** @class */
   (function(r) {
-    da(e, r);
+    va(e, r);
     function e() {
       var t = r.call(this) || this;
       t.decodeRowStringBuffer = "", e.L_AND_G_PATTERNS = e.L_PATTERNS.map(function(s) {
@@ -5209,15 +5209,15 @@ var ue = (
       }
       var v = h[1], g = v + (v - h[0]);
       if (g >= n.getSize() || !n.isRange(v, g, !1))
-        throw new E();
+        throw new m();
       var x = c.toString();
       if (x.length < 8)
         throw new O();
       if (!e.checkChecksum(x))
         throw new ne();
-      var _ = (a[1] + a[0]) / 2, y = (h[1] + h[0]) / 2, A = this.getBarcodeFormat(), m = [new T(_, t), new T(y, t)], C = new xe(x, null, 0, m, A, (/* @__PURE__ */ new Date()).getTime()), S = 0;
+      var _ = (a[1] + a[0]) / 2, y = (h[1] + h[0]) / 2, A = this.getBarcodeFormat(), E = [new T(_, t), new T(y, t)], C = new xe(x, null, 0, E, A, (/* @__PURE__ */ new Date()).getTime()), S = 0;
       try {
-        var I = ha.decodeRow(t, n, h[1]);
+        var I = da.decodeRow(t, n, h[1]);
         C.putMetadata(pe.UPC_EAN_EXTENSION, I.getText()), C.putAllMetadata(I.getResultMetadata()), C.addResultPoints(I.getResultPoints()), S = I.getText().length;
       } catch {
       }
@@ -5230,7 +5230,7 @@ var ue = (
             break;
           }
         if (!M)
-          throw new E();
+          throw new m();
       }
       return A === R.EAN_13 || R.UPC_A, C;
     }, e.checkChecksum = function(t) {
@@ -5260,91 +5260,6 @@ var ue = (
       return e.findGuardPattern(t, n, !1, e.START_END_PATTERN, new Int32Array(e.START_END_PATTERN.length).fill(0));
     }, e;
   })(it)
-), va = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), qr = function(r) {
-  var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
-  if (t) return t.call(r);
-  if (r && typeof r.length == "number") return {
-    next: function() {
-      return r && n >= r.length && (r = void 0), { value: r && r[n++], done: !r };
-    }
-  };
-  throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, pr = (
-  /** @class */
-  (function(r) {
-    va(e, r);
-    function e() {
-      var t = r.call(this) || this;
-      return t.decodeMiddleCounters = Int32Array.from([0, 0, 0, 0]), t;
-    }
-    return e.prototype.decodeMiddle = function(t, n, i) {
-      var a, o, s, f, u = this.decodeMiddleCounters;
-      u[0] = 0, u[1] = 0, u[2] = 0, u[3] = 0;
-      for (var c = t.getSize(), l = n[1], h = 0, d = 0; d < 6 && l < c; d++) {
-        var v = oe.decodeDigit(t, u, l, oe.L_AND_G_PATTERNS);
-        i += String.fromCharCode(48 + v % 10);
-        try {
-          for (var g = (a = void 0, qr(u)), x = g.next(); !x.done; x = g.next()) {
-            var _ = x.value;
-            l += _;
-          }
-        } catch (C) {
-          a = { error: C };
-        } finally {
-          try {
-            x && !x.done && (o = g.return) && o.call(g);
-          } finally {
-            if (a) throw a.error;
-          }
-        }
-        v >= 10 && (h |= 1 << 5 - d);
-      }
-      i = e.determineFirstDigit(i, h);
-      var y = oe.findGuardPattern(t, l, !0, oe.MIDDLE_PATTERN, new Int32Array(oe.MIDDLE_PATTERN.length).fill(0));
-      l = y[1];
-      for (var d = 0; d < 6 && l < c; d++) {
-        var v = oe.decodeDigit(t, u, l, oe.L_PATTERNS);
-        i += String.fromCharCode(48 + v);
-        try {
-          for (var A = (s = void 0, qr(u)), m = A.next(); !m.done; m = A.next()) {
-            var _ = m.value;
-            l += _;
-          }
-        } catch (I) {
-          s = { error: I };
-        } finally {
-          try {
-            m && !m.done && (f = A.return) && f.call(A);
-          } finally {
-            if (s) throw s.error;
-          }
-        }
-      }
-      return { rowOffset: l, resultString: i };
-    }, e.prototype.getBarcodeFormat = function() {
-      return R.EAN_13;
-    }, e.determineFirstDigit = function(t, n) {
-      for (var i = 0; i < 10; i++)
-        if (n === this.FIRST_DIGIT_ENCODINGS[i])
-          return t = String.fromCharCode(48 + i) + t, t;
-      throw new E();
-    }, e.FIRST_DIGIT_ENCODINGS = [0, 11, 13, 14, 19, 25, 28, 21, 22, 26], e;
-  })(oe)
 ), pa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -5369,10 +5284,95 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Jr = (
+}, gr = (
   /** @class */
   (function(r) {
     pa(e, r);
+    function e() {
+      var t = r.call(this) || this;
+      return t.decodeMiddleCounters = Int32Array.from([0, 0, 0, 0]), t;
+    }
+    return e.prototype.decodeMiddle = function(t, n, i) {
+      var a, o, s, f, u = this.decodeMiddleCounters;
+      u[0] = 0, u[1] = 0, u[2] = 0, u[3] = 0;
+      for (var c = t.getSize(), l = n[1], h = 0, d = 0; d < 6 && l < c; d++) {
+        var v = oe.decodeDigit(t, u, l, oe.L_AND_G_PATTERNS);
+        i += String.fromCharCode(48 + v % 10);
+        try {
+          for (var g = (a = void 0, Qr(u)), x = g.next(); !x.done; x = g.next()) {
+            var _ = x.value;
+            l += _;
+          }
+        } catch (C) {
+          a = { error: C };
+        } finally {
+          try {
+            x && !x.done && (o = g.return) && o.call(g);
+          } finally {
+            if (a) throw a.error;
+          }
+        }
+        v >= 10 && (h |= 1 << 5 - d);
+      }
+      i = e.determineFirstDigit(i, h);
+      var y = oe.findGuardPattern(t, l, !0, oe.MIDDLE_PATTERN, new Int32Array(oe.MIDDLE_PATTERN.length).fill(0));
+      l = y[1];
+      for (var d = 0; d < 6 && l < c; d++) {
+        var v = oe.decodeDigit(t, u, l, oe.L_PATTERNS);
+        i += String.fromCharCode(48 + v);
+        try {
+          for (var A = (s = void 0, Qr(u)), E = A.next(); !E.done; E = A.next()) {
+            var _ = E.value;
+            l += _;
+          }
+        } catch (I) {
+          s = { error: I };
+        } finally {
+          try {
+            E && !E.done && (f = A.return) && f.call(A);
+          } finally {
+            if (s) throw s.error;
+          }
+        }
+      }
+      return { rowOffset: l, resultString: i };
+    }, e.prototype.getBarcodeFormat = function() {
+      return R.EAN_13;
+    }, e.determineFirstDigit = function(t, n) {
+      for (var i = 0; i < 10; i++)
+        if (n === this.FIRST_DIGIT_ENCODINGS[i])
+          return t = String.fromCharCode(48 + i) + t, t;
+      throw new m();
+    }, e.FIRST_DIGIT_ENCODINGS = [0, 11, 13, 14, 19, 25, 28, 21, 22, 26], e;
+  })(oe)
+), ga = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), Jr = function(r) {
+  var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
+  if (t) return t.call(r);
+  if (r && typeof r.length == "number") return {
+    next: function() {
+      return r && n >= r.length && (r = void 0), { value: r && r[n++], done: !r };
+    }
+  };
+  throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
+}, en = (
+  /** @class */
+  (function(r) {
+    ga(e, r);
     function e() {
       var t = r.call(this) || this;
       return t.decodeMiddleCounters = Int32Array.from([0, 0, 0, 0]), t;
@@ -5384,12 +5384,12 @@ var ue = (
         var d = oe.decodeDigit(t, u, l, oe.L_PATTERNS);
         i += String.fromCharCode(48 + d);
         try {
-          for (var v = (a = void 0, Qr(u)), g = v.next(); !g.done; g = v.next()) {
+          for (var v = (a = void 0, Jr(u)), g = v.next(); !g.done; g = v.next()) {
             var x = g.value;
             l += x;
           }
-        } catch (m) {
-          a = { error: m };
+        } catch (E) {
+          a = { error: E };
         } finally {
           try {
             g && !g.done && (o = v.return) && o.call(v);
@@ -5404,7 +5404,7 @@ var ue = (
         var d = oe.decodeDigit(t, u, l, oe.L_PATTERNS);
         i += String.fromCharCode(48 + d);
         try {
-          for (var y = (s = void 0, Qr(u)), A = y.next(); !A.done; A = y.next()) {
+          for (var y = (s = void 0, Jr(u)), A = y.next(); !A.done; A = y.next()) {
             var x = A.value;
             l += x;
           }
@@ -5423,48 +5423,6 @@ var ue = (
       return R.EAN_8;
     }, e;
   })(oe)
-), ga = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), en = (
-  /** @class */
-  (function(r) {
-    ga(e, r);
-    function e() {
-      var t = r !== null && r.apply(this, arguments) || this;
-      return t.ean13Reader = new pr(), t;
-    }
-    return e.prototype.getBarcodeFormat = function() {
-      return R.UPC_A;
-    }, e.prototype.decode = function(t, n) {
-      return this.maybeReturnResult(this.ean13Reader.decode(t));
-    }, e.prototype.decodeRow = function(t, n, i) {
-      return this.maybeReturnResult(this.ean13Reader.decodeRow(t, n, i));
-    }, e.prototype.decodeMiddle = function(t, n, i) {
-      return this.ean13Reader.decodeMiddle(t, n, i);
-    }, e.prototype.maybeReturnResult = function(t) {
-      var n = t.getText();
-      if (n.charAt(0) === "0") {
-        var i = new xe(n.substring(1), null, null, t.getResultPoints(), R.UPC_A);
-        return t.getResultMetadata() != null && i.putAllMetadata(t.getResultMetadata()), i;
-      } else
-        throw new E();
-    }, e.prototype.reset = function() {
-      this.ean13Reader.reset();
-    }, e;
-  })(oe)
 ), xa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -5480,7 +5438,49 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), ya = function(r) {
+})(), tn = (
+  /** @class */
+  (function(r) {
+    xa(e, r);
+    function e() {
+      var t = r !== null && r.apply(this, arguments) || this;
+      return t.ean13Reader = new gr(), t;
+    }
+    return e.prototype.getBarcodeFormat = function() {
+      return R.UPC_A;
+    }, e.prototype.decode = function(t, n) {
+      return this.maybeReturnResult(this.ean13Reader.decode(t));
+    }, e.prototype.decodeRow = function(t, n, i) {
+      return this.maybeReturnResult(this.ean13Reader.decodeRow(t, n, i));
+    }, e.prototype.decodeMiddle = function(t, n, i) {
+      return this.ean13Reader.decodeMiddle(t, n, i);
+    }, e.prototype.maybeReturnResult = function(t) {
+      var n = t.getText();
+      if (n.charAt(0) === "0") {
+        var i = new xe(n.substring(1), null, null, t.getResultPoints(), R.UPC_A);
+        return t.getResultMetadata() != null && i.putAllMetadata(t.getResultMetadata()), i;
+      } else
+        throw new m();
+    }, e.prototype.reset = function() {
+      this.ean13Reader.reset();
+    }, e;
+  })(oe)
+), ya = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), _a = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5489,10 +5489,10 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, tn = (
+}, rn = (
   /** @class */
   (function(r) {
-    xa(e, r);
+    ya(e, r);
     function e() {
       var t = r.call(this) || this;
       return t.decodeMiddleCounters = new Int32Array(4), t;
@@ -5506,7 +5506,7 @@ var ue = (
         var h = e.decodeDigit(t, s, u, e.L_AND_G_PATTERNS);
         i += String.fromCharCode(48 + h % 10);
         try {
-          for (var d = (a = void 0, ya(s)), v = d.next(); !v.done; v = d.next()) {
+          for (var d = (a = void 0, _a(s)), v = d.next(); !v.done; v = d.next()) {
             var g = v.value;
             u += g;
           }
@@ -5540,7 +5540,7 @@ var ue = (
             );
             return;
           }
-      throw E.getNotFoundInstance();
+      throw m.getNotFoundInstance();
     }, e.prototype.getBarcodeFormat = function() {
       return R.UPC_E;
     }, e.convertUPCEtoUPCA = function(t) {
@@ -5573,7 +5573,7 @@ var ue = (
       Int32Array.from([7, 11, 13, 14, 19, 25, 28, 21, 22, 1])
     ], e;
   })(oe)
-), _a = /* @__PURE__ */ (function() {
+), wa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -5588,7 +5588,7 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), rn = function(r) {
+})(), nn = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5600,15 +5600,15 @@ var ue = (
 }, er = (
   /** @class */
   (function(r) {
-    _a(e, r);
+    wa(e, r);
     function e(t) {
       var n = r.call(this) || this, i = t == null ? null : t.get(Z.POSSIBLE_FORMATS), a = [];
-      return i != null && (i.indexOf(R.EAN_13) > -1 && a.push(new pr()), i.indexOf(R.UPC_A) > -1 && a.push(new en()), i.indexOf(R.EAN_8) > -1 && a.push(new Jr()), i.indexOf(R.UPC_E) > -1 && a.push(new tn())), a.length === 0 && (a.push(new pr()), a.push(new en()), a.push(new Jr()), a.push(new tn())), n.readers = a, n;
+      return i != null && (i.indexOf(R.EAN_13) > -1 && a.push(new gr()), i.indexOf(R.UPC_A) > -1 && a.push(new tn()), i.indexOf(R.EAN_8) > -1 && a.push(new en()), i.indexOf(R.UPC_E) > -1 && a.push(new rn())), a.length === 0 && (a.push(new gr()), a.push(new tn()), a.push(new en()), a.push(new rn())), n.readers = a, n;
     }
     return e.prototype.decodeRow = function(t, n, i) {
       var a, o;
       try {
-        for (var s = rn(this.readers), f = s.next(); !f.done; f = s.next()) {
+        for (var s = nn(this.readers), f = s.next(); !f.done; f = s.next()) {
           var u = f.value;
           try {
             var c = u.decodeRow(t, n, i), l = c.getBarcodeFormat() === R.EAN_13 && c.getText().charAt(0) === "0", h = i == null ? null : i.get(Z.POSSIBLE_FORMATS), d = h == null || h.includes(R.UPC_A);
@@ -5629,11 +5629,11 @@ var ue = (
           if (a) throw a.error;
         }
       }
-      throw new E();
+      throw new m();
     }, e.prototype.reset = function() {
       var t, n;
       try {
-        for (var i = rn(this.readers), a = i.next(); !a.done; a = i.next()) {
+        for (var i = nn(this.readers), a = i.next(); !a.done; a = i.next()) {
           var o = a.value;
           o.reset();
         }
@@ -5648,7 +5648,7 @@ var ue = (
       }
     }, e;
   })(ue)
-), wa = /* @__PURE__ */ (function() {
+), Aa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -5663,10 +5663,10 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Aa = (
+})(), Ea = (
   /** @class */
   (function(r) {
-    wa(e, r);
+    Aa(e, r);
     function e() {
       var t = r !== null && r.apply(this, arguments) || this;
       return t.CODA_BAR_CHAR_SET = {
@@ -5695,10 +5695,10 @@ var ue = (
     return e.prototype.decodeRow = function(t, n, i) {
       var a = this.getValidRowData(n);
       if (!a)
-        throw new E();
+        throw new m();
       var o = this.codaBarDecodeRow(a.row);
       if (!o)
-        throw new E();
+        throw new m();
       return new xe(o, null, 0, [new T(a.left, t), new T(a.right, t)], R.CODABAR, (/* @__PURE__ */ new Date()).getTime());
     }, e.prototype.getValidRowData = function(t) {
       var n = t.toArray(), i = n.indexOf(!0);
@@ -5744,7 +5744,7 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ea = function(r) {
+})(), Ca = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5777,7 +5777,7 @@ var ue = (
       for (var i = 0; i < n.length; i++)
         if (ue.patternMatchVariance(t, n[i], e.MAX_INDIVIDUAL_VARIANCE) < e.MAX_AVG_VARIANCE)
           return i;
-      throw new E();
+      throw new m();
     }, e.count = function(t) {
       return V.sum(new Int32Array(t));
     }, e.increment = function(t, n) {
@@ -5793,7 +5793,7 @@ var ue = (
       if (s >= e.MIN_FINDER_PATTERN_RATIO && s <= e.MAX_FINDER_PATTERN_RATIO) {
         var f = Number.MAX_SAFE_INTEGER, u = Number.MIN_SAFE_INTEGER;
         try {
-          for (var c = Ea(t), l = c.next(); !l.done; l = c.next()) {
+          for (var c = Ca(t), l = c.next(); !l.done; l = c.next()) {
             var h = l.value;
             h > u && (u = h), h < f && (f = h);
           }
@@ -5832,7 +5832,7 @@ var ue = (
       return this.value ^ this.checksumPortion;
     }, r;
   })()
-), Ln = (
+), kn = (
   /** @class */
   (function() {
     function r(e, t, n, i, a) {
@@ -5853,7 +5853,7 @@ var ue = (
       return this.value;
     }, r;
   })()
-), Ca = function(r) {
+), Sa = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5870,7 +5870,7 @@ var ue = (
     return r.getRSSvalue = function(e, t, n) {
       var i, a, o = 0;
       try {
-        for (var s = Ca(e), f = s.next(); !f.done; f = s.next()) {
+        for (var s = Sa(e), f = s.next(); !f.done; f = s.next()) {
           var u = f.value;
           o += u;
         }
@@ -5907,7 +5907,7 @@ var ue = (
       return a;
     }, r;
   })()
-), Sa = (
+), Ia = (
   /** @class */
   (function() {
     function r() {
@@ -5939,7 +5939,7 @@ var ue = (
       return this.finished;
     }, r;
   })()
-), Or = (
+), br = (
   /** @class */
   (function() {
     function r(e) {
@@ -5949,7 +5949,7 @@ var ue = (
       return this.newPosition;
     }, r;
   })()
-), Ia = /* @__PURE__ */ (function() {
+), Oa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -5967,7 +5967,7 @@ var ue = (
 })(), be = (
   /** @class */
   (function(r) {
-    Ia(e, r);
+    Oa(e, r);
     function e(t, n) {
       var i = r.call(this, t) || this;
       return i.value = n, i;
@@ -5977,8 +5977,8 @@ var ue = (
     }, e.prototype.isFNC1 = function() {
       return this.value === e.FNC1;
     }, e.FNC1 = "$", e;
-  })(Or)
-), Oa = /* @__PURE__ */ (function() {
+  })(br)
+), ba = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -5996,7 +5996,7 @@ var ue = (
 })(), Ge = (
   /** @class */
   (function(r) {
-    Oa(e, r);
+    ba(e, r);
     function e(t, n, i) {
       var a = r.call(this, t) || this;
       return i ? (a.remaining = !0, a.remainingValue = a.remainingValue) : (a.remaining = !1, a.remainingValue = 0), a.newString = n, a;
@@ -6008,8 +6008,8 @@ var ue = (
     }, e.prototype.getRemainingValue = function() {
       return this.remainingValue;
     }, e;
-  })(Or)
-), ba = /* @__PURE__ */ (function() {
+  })(br)
+), Ta = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6027,7 +6027,7 @@ var ue = (
 })(), Ke = (
   /** @class */
   (function(r) {
-    ba(e, r);
+    Ta(e, r);
     function e(t, n, i) {
       var a = r.call(this, t) || this;
       if (n < 0 || n > 10 || i < 0 || i > 10)
@@ -6047,7 +6047,7 @@ var ue = (
     }, e.prototype.isAnyFNC1 = function() {
       return this.firstDigit === e.FNC1 || this.secondDigit === e.FNC1;
     }, e.FNC1 = 10, e;
-  })(Or)
+  })(br)
 ), Ct = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
@@ -6057,7 +6057,7 @@ var ue = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Ta = (
+}, Da = (
   /** @class */
   (function() {
     function r() {
@@ -6067,7 +6067,7 @@ var ue = (
       if (!e)
         return null;
       if (e.length < 2)
-        throw new E();
+        throw new m();
       var c = e.substring(0, 2);
       try {
         for (var l = Ct(r.TWO_DIGIT_DATA_LENGTH), h = l.next(); !h.done; h = l.next()) {
@@ -6085,7 +6085,7 @@ var ue = (
         }
       }
       if (e.length < 3)
-        throw new E();
+        throw new m();
       var v = e.substring(0, 3);
       try {
         for (var g = Ct(r.THREE_DIGIT_DATA_LENGTH), x = g.next(); !x.done; x = g.next()) {
@@ -6118,10 +6118,10 @@ var ue = (
         }
       }
       if (e.length < 4)
-        throw new E();
+        throw new m();
       var A = e.substring(0, 4);
       try {
-        for (var m = Ct(r.FOUR_DIGIT_DATA_LENGTH), C = m.next(); !C.done; C = m.next()) {
+        for (var E = Ct(r.FOUR_DIGIT_DATA_LENGTH), C = E.next(); !C.done; C = E.next()) {
           var d = C.value;
           if (d[0] === A)
             return d[1] === r.VARIABLE_LENGTH ? r.processVariableAI(4, d[2], e) : r.processFixedAI(4, d[1], e);
@@ -6130,18 +6130,18 @@ var ue = (
         f = { error: S };
       } finally {
         try {
-          C && !C.done && (u = m.return) && u.call(m);
+          C && !C.done && (u = E.return) && u.call(E);
         } finally {
           if (f) throw f.error;
         }
       }
-      throw new E();
+      throw new m();
     }, r.processFixedAI = function(e, t, n) {
       if (n.length < e)
-        throw new E();
+        throw new m();
       var i = n.substring(0, e);
       if (n.length < e + t)
-        throw new E();
+        throw new m();
       var a = n.substring(e, e + t), o = n.substring(e + t), s = "(" + i + ")" + a, f = r.parseFieldsInGeneralPurpose(o);
       return f == null ? s : s + f;
     }, r.processVariableAI = function(e, t, n) {
@@ -6290,7 +6290,7 @@ var ue = (
     return r.prototype.decodeAllCodes = function(e, t) {
       var n = t, i = null;
       do {
-        var a = this.decodeGeneralPurposeField(n, i), o = Ta.parseFieldsInGeneralPurpose(a.getNewString());
+        var a = this.decodeGeneralPurposeField(n, i), o = Da.parseFieldsInGeneralPurpose(a.getNewString());
         if (o != null && e.append(o), a.isRemaining() ? i = "" + a.getRemainingValue() : i = null, n === a.getNewPosition())
           break;
         n = a.getNewPosition();
@@ -6496,7 +6496,7 @@ var ue = (
           i = "/";
           break;
         default:
-          throw new mt("Decoding invalid alphanumeric value: " + n);
+          throw new Et("Decoding invalid alphanumeric value: " + n);
       }
       return new be(e + 6, i);
     }, r.prototype.isAlphaTo646ToAlphaLatch = function(e) {
@@ -6525,7 +6525,7 @@ var ue = (
       return !0;
     }, r;
   })()
-), kn = (
+), $n = (
   /** @class */
   (function() {
     function r(e) {
@@ -6537,7 +6537,7 @@ var ue = (
       return this.generalDecoder;
     }, r;
   })()
-), Da = /* @__PURE__ */ (function() {
+), Ra = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6555,7 +6555,7 @@ var ue = (
 })(), Te = (
   /** @class */
   (function(r) {
-    Da(e, r);
+    Ra(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
@@ -6576,8 +6576,8 @@ var ue = (
       }
       i = 10 - i % 10, i === 10 && (i = 0), t.append(i);
     }, e.GTIN_SIZE = 40, e;
-  })(kn)
-), Ra = /* @__PURE__ */ (function() {
+  })($n)
+), Na = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6592,10 +6592,10 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Na = (
+})(), Pa = (
   /** @class */
   (function(r) {
-    Ra(e, r);
+    Na(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
@@ -6606,7 +6606,7 @@ var ue = (
       return t.append(i), this.encodeCompressedGtinWithoutAI(t, e.HEADER_SIZE + 4, n), this.getGeneralDecoder().decodeAllCodes(t, e.HEADER_SIZE + 44);
     }, e.HEADER_SIZE = 4, e;
   })(Te)
-), Pa = /* @__PURE__ */ (function() {
+), Ma = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6621,10 +6621,10 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ma = (
+})(), Ba = (
   /** @class */
   (function(r) {
-    Pa(e, r);
+    Ma(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
@@ -6632,8 +6632,8 @@ var ue = (
       var t = new F();
       return this.getGeneralDecoder().decodeAllCodes(t, e.HEADER_SIZE);
     }, e.HEADER_SIZE = 5, e;
-  })(kn)
-), Ba = /* @__PURE__ */ (function() {
+  })($n)
+), Fa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6651,7 +6651,7 @@ var ue = (
 })(), Nt = (
   /** @class */
   (function(r) {
-    Ba(e, r);
+    Fa(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
@@ -6663,35 +6663,6 @@ var ue = (
       t.append(o);
     }, e;
   })(Te)
-), Fa = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), $n = (
-  /** @class */
-  (function(r) {
-    Fa(e, r);
-    function e(t) {
-      return r.call(this, t) || this;
-    }
-    return e.prototype.parseInformation = function() {
-      if (this.getInformation().getSize() !== e.HEADER_SIZE + Nt.GTIN_SIZE + e.WEIGHT_SIZE)
-        throw new E();
-      var t = new F();
-      return this.encodeCompressedGtin(t, e.HEADER_SIZE), this.encodeCompressedWeight(t, e.HEADER_SIZE + Nt.GTIN_SIZE, e.WEIGHT_SIZE), t.toString();
-    }, e.HEADER_SIZE = 5, e.WEIGHT_SIZE = 15, e;
-  })(Nt)
 ), La = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -6707,10 +6678,39 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), ka = (
+})(), Un = (
   /** @class */
   (function(r) {
     La(e, r);
+    function e(t) {
+      return r.call(this, t) || this;
+    }
+    return e.prototype.parseInformation = function() {
+      if (this.getInformation().getSize() !== e.HEADER_SIZE + Nt.GTIN_SIZE + e.WEIGHT_SIZE)
+        throw new m();
+      var t = new F();
+      return this.encodeCompressedGtin(t, e.HEADER_SIZE), this.encodeCompressedWeight(t, e.HEADER_SIZE + Nt.GTIN_SIZE, e.WEIGHT_SIZE), t.toString();
+    }, e.HEADER_SIZE = 5, e.WEIGHT_SIZE = 15, e;
+  })(Nt)
+), ka = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), $a = (
+  /** @class */
+  (function(r) {
+    ka(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
@@ -6719,8 +6719,8 @@ var ue = (
     }, e.prototype.checkWeight = function(t) {
       return t;
     }, e;
-  })($n)
-), $a = /* @__PURE__ */ (function() {
+  })(Un)
+), Ua = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6735,10 +6735,10 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ua = (
+})(), Va = (
   /** @class */
   (function(r) {
-    $a(e, r);
+    Ua(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
@@ -6747,8 +6747,8 @@ var ue = (
     }, e.prototype.checkWeight = function(t) {
       return t < 1e4 ? t : t - 1e4;
     }, e;
-  })($n)
-), Va = /* @__PURE__ */ (function() {
+  })(Un)
+), Ha = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6763,16 +6763,16 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ha = (
+})(), Ga = (
   /** @class */
   (function(r) {
-    Va(e, r);
+    Ha(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() < e.HEADER_SIZE + Te.GTIN_SIZE)
-        throw new E();
+        throw new m();
       var t = new F();
       this.encodeCompressedGtin(t, e.HEADER_SIZE);
       var n = this.getGeneralDecoder().extractNumericValueFromBitArray(e.HEADER_SIZE + Te.GTIN_SIZE, e.LAST_DIGIT_SIZE);
@@ -6781,7 +6781,7 @@ var ue = (
       return t.append(i.getNewString()), t.toString();
     }, e.HEADER_SIZE = 8, e.LAST_DIGIT_SIZE = 2, e;
   })(Te)
-), Ga = /* @__PURE__ */ (function() {
+), Xa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6796,16 +6796,16 @@ var ue = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Xa = (
+})(), Wa = (
   /** @class */
   (function(r) {
-    Ga(e, r);
+    Xa(e, r);
     function e(t) {
       return r.call(this, t) || this;
     }
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() < e.HEADER_SIZE + Te.GTIN_SIZE)
-        throw new E();
+        throw new m();
       var t = new F();
       this.encodeCompressedGtin(t, e.HEADER_SIZE);
       var n = this.getGeneralDecoder().extractNumericValueFromBitArray(e.HEADER_SIZE + Te.GTIN_SIZE, e.LAST_DIGIT_SIZE);
@@ -6816,7 +6816,7 @@ var ue = (
       return t.append(a.getNewString()), t.toString();
     }, e.HEADER_SIZE = 8, e.LAST_DIGIT_SIZE = 2, e.FIRST_THREE_DIGITS_SIZE = 10, e;
   })(Te)
-), Wa = /* @__PURE__ */ (function() {
+), za = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6834,14 +6834,14 @@ var ue = (
 })(), Me = (
   /** @class */
   (function(r) {
-    Wa(e, r);
+    za(e, r);
     function e(t, n, i) {
       var a = r.call(this, t) || this;
       return a.dateCode = i, a.firstAIdigits = n, a;
     }
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() !== e.HEADER_SIZE + e.GTIN_SIZE + e.WEIGHT_SIZE + e.DATE_SIZE)
-        throw new E();
+        throw new m();
       var t = new F();
       return this.encodeCompressedGtin(t, e.HEADER_SIZE), this.encodeCompressedWeight(t, e.HEADER_SIZE + e.GTIN_SIZE, e.WEIGHT_SIZE), this.encodeCompressedDate(t, e.HEADER_SIZE + e.GTIN_SIZE + e.WEIGHT_SIZE), t.toString();
     }, e.prototype.encodeCompressedDate = function(t, n) {
@@ -6862,25 +6862,25 @@ var ue = (
     }, e.HEADER_SIZE = 8, e.WEIGHT_SIZE = 20, e.DATE_SIZE = 16, e;
   })(Nt)
 );
-function za(r) {
+function ja(r) {
   try {
     if (r.get(1))
-      return new Na(r);
+      return new Pa(r);
     if (!r.get(2))
-      return new Ma(r);
+      return new Ba(r);
     var e = Rt.extractNumericValueFromBitArray(r, 1, 4);
     switch (e) {
       case 4:
-        return new ka(r);
+        return new $a(r);
       case 5:
-        return new Ua(r);
+        return new Va(r);
     }
     var t = Rt.extractNumericValueFromBitArray(r, 1, 5);
     switch (t) {
       case 12:
-        return new Ha(r);
+        return new Ga(r);
       case 13:
-        return new Xa(r);
+        return new Wa(r);
     }
     var n = Rt.extractNumericValueFromBitArray(r, 1, 7);
     switch (n) {
@@ -6902,10 +6902,10 @@ function za(r) {
         return new Me(r, "320", "17");
     }
   } catch (i) {
-    throw console.log(i), new mt("unknown decoder: " + r);
+    throw console.log(i), new Et("unknown decoder: " + r);
   }
 }
-var nn = (
+var an = (
   /** @class */
   (function() {
     function r(e, t, n, i) {
@@ -6932,7 +6932,7 @@ var nn = (
       return e;
     }, r;
   })()
-), ja = (
+), Ya = (
   /** @class */
   (function() {
     function r(e, t, n) {
@@ -6961,7 +6961,7 @@ var nn = (
       }
     }, r;
   })()
-), Ya = /* @__PURE__ */ (function() {
+), Za = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -6985,10 +6985,10 @@ var nn = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Za = (
+}, Ka = (
   /** @class */
   (function(r) {
-    Ya(e, r);
+    Za(e, r);
     function e() {
       var t = r !== null && r.apply(this, arguments) || this;
       return t.pairs = new Array(e.MAX_PAIRS), t.rows = new Array(), t.startEnd = [2], t;
@@ -7007,9 +7007,9 @@ var nn = (
         try {
           this.pairs.push(this.retrieveNextPair(n, this.pairs, t));
         } catch (s) {
-          if (s instanceof E) {
+          if (s instanceof m) {
             if (!this.pairs.length)
-              throw new E();
+              throw new m();
             i = !0;
           }
         }
@@ -7021,7 +7021,7 @@ var nn = (
         if (o != null || (o = this.checkRowsBoolean(!0), o != null))
           return o;
       }
-      throw new E();
+      throw new m();
     }, e.prototype.checkRowsBoolean = function(t) {
       if (this.rows.length > 25)
         return this.rows.length = 0, null;
@@ -7063,7 +7063,7 @@ var nn = (
           }
         }
       }
-      throw new E();
+      throw new m();
     }, e.isValidSequence = function(t) {
       var n, i;
       try {
@@ -7098,7 +7098,7 @@ var nn = (
         }
         a = s.isEquivalent(this.pairs), i++;
       }
-      o || a || e.isPartialRow(this.pairs, this.rows) || (this.rows.push(i, new ja(this.pairs, t, n)), this.removePartialRows(this.pairs, this.rows));
+      o || a || e.isPartialRow(this.pairs, this.rows) || (this.rows.push(i, new Ya(this.pairs, t, n)), this.removePartialRows(this.pairs, this.rows));
     }, e.prototype.removePartialRows = function(t, n) {
       var i, a, o, s, f, u;
       try {
@@ -7111,8 +7111,8 @@ var nn = (
                 var x = g.value, _ = !1;
                 try {
                   for (var y = (f = void 0, Be(t)), A = y.next(); !A.done; A = y.next()) {
-                    var m = A.value;
-                    if (nn.equals(x, m)) {
+                    var E = A.value;
+                    if (an.equals(x, E)) {
                       _ = !0;
                       break;
                     }
@@ -7158,8 +7158,8 @@ var nn = (
               var x = g.value, _ = !1;
               try {
                 for (var y = (f = void 0, Be(h.getPairs())), A = y.next(); !A.done; A = y.next()) {
-                  var m = A.value;
-                  if (x.equals(m)) {
+                  var E = A.value;
+                  if (x.equals(E)) {
                     _ = !0;
                     break;
                   }
@@ -7203,7 +7203,7 @@ var nn = (
     }, e.prototype.getRows = function() {
       return this.rows;
     }, e.constructResult = function(t) {
-      var n = Sa.buildBitArray(t), i = za(n), a = i.parseInformation(), o = t[0].getFinderPattern().getResultPoints(), s = t[t.length - 1].getFinderPattern().getResultPoints(), f = [o[0], o[1], s[0], s[1]];
+      var n = Ia.buildBitArray(t), i = ja(n), a = i.parseInformation(), o = t[0].getFinderPattern().getResultPoints(), s = t[t.length - 1].getFinderPattern().getResultPoints(), f = [o[0], o[1], s[0], s[1]];
       return new xe(a, null, null, f, R.RSS_EXPANDED, null);
     }, e.prototype.checkChecksum = function() {
       var t = this.pairs.get(0), n = t.getLeftChar(), i = t.getRightChar();
@@ -7230,14 +7230,14 @@ var nn = (
       while (s);
       var u = this.decodeDataCharacter(t, o, a, !0);
       if (!this.isEmptyPair(n) && n[n.length - 1].mustBeLast())
-        throw new E();
+        throw new m();
       var c;
       try {
         c = this.decodeDataCharacter(t, o, a, !1);
       } catch (l) {
         c = null, console.log(l);
       }
-      return new nn(u, c, o, !0);
+      return new an(u, c, o, !0);
     }, e.prototype.isEmptyPair = function(t) {
       return t.length === 0;
     }, e.prototype.findNextPair = function(t, n, i) {
@@ -7270,7 +7270,7 @@ var nn = (
             l++;
           a[l] = 1, c = !c;
         }
-      throw new E();
+      throw new m();
     }, e.reverseCounters = function(t) {
       for (var n = t.length, i = 0; i < n / 2; ++i) {
         var a = t[i];
@@ -7292,7 +7292,7 @@ var nn = (
       } catch {
         return null;
       }
-      return new Ln(c, [o, s], o, s, n);
+      return new kn(c, [o, s], o, s, n);
     }, e.prototype.decodeDataCharacter = function(t, n, i, a) {
       for (var o = this.getDataCharacterCounters(), s = 0; s < o.length; s++)
         o[s] = 0;
@@ -7307,20 +7307,20 @@ var nn = (
       }
       var l = 17, h = V.sum(new Int32Array(o)) / l, d = (n.getStartEnd()[1] - n.getStartEnd()[0]) / 15;
       if (Math.abs(h - d) / d > 0.3)
-        throw new E();
+        throw new m();
       for (var v = this.getOddCounts(), g = this.getEvenCounts(), x = this.getOddRoundingErrors(), _ = this.getEvenRoundingErrors(), f = 0; f < o.length; f++) {
         var y = 1 * o[f] / h, A = y + 0.5;
         if (A < 1) {
           if (y < 0.3)
-            throw new E();
+            throw new m();
           A = 1;
         } else if (A > 8) {
           if (y > 8.7)
-            throw new E();
+            throw new m();
           A = 8;
         }
-        var m = f / 2;
-        (f & 1) === 0 ? (v[m] = A, x[m] = y - A) : (g[m] = A, _[m] = y - A);
+        var E = f / 2;
+        (f & 1) === 0 ? (v[E] = A, x[E] = y - A) : (g[E] = A, _[E] = y - A);
       }
       this.adjustOddEvenCounts(l);
       for (var C = 4 * n.getValue() + (i ? 0 : 2) + (a ? 0 : 1) - 1, S = 0, I = 0, f = v.length - 1; f >= 0; f--) {
@@ -7337,7 +7337,7 @@ var nn = (
         }
       var P = I + M;
       if ((S & 1) !== 0 || S > 13 || S < 4)
-        throw new E();
+        throw new m();
       var te = (13 - S) / 2, $ = e.SYMBOL_WIDEST[te], Q = 9 - $, Ce = Qe.getRSSvalue(v, $, !0), Pe = Qe.getRSSvalue(g, Q, !1), Wt = e.EVEN_TOTAL_SUBSET[te], zt = e.GSUM[te], jt = Ce * Wt + Pe + zt;
       return new Bt(jt, P);
     }, e.isNotA1left = function(t, n, i) {
@@ -7351,40 +7351,40 @@ var nn = (
       if (u === 1)
         if (c) {
           if (l)
-            throw new E();
+            throw new m();
           o = !0;
         } else {
           if (!l)
-            throw new E();
+            throw new m();
           f = !0;
         }
       else if (u === -1)
         if (c) {
           if (l)
-            throw new E();
+            throw new m();
           a = !0;
         } else {
           if (!l)
-            throw new E();
+            throw new m();
           s = !0;
         }
       else if (u === 0) {
         if (c) {
           if (!l)
-            throw new E();
+            throw new m();
           n < i ? (a = !0, f = !0) : (o = !0, s = !0);
         } else if (l)
-          throw new E();
+          throw new m();
       } else
-        throw new E();
+        throw new m();
       if (a) {
         if (o)
-          throw new E();
+          throw new m();
         e.increment(this.getOddCounts(), this.getOddRoundingErrors());
       }
       if (o && e.decrement(this.getOddCounts(), this.getOddRoundingErrors()), s) {
         if (f)
-          throw new E();
+          throw new m();
         e.increment(this.getEvenCounts(), this.getOddRoundingErrors());
       }
       f && e.decrement(this.getEvenCounts(), this.getEvenRoundingErrors());
@@ -7504,7 +7504,7 @@ var nn = (
       ]
     ], e.MAX_PAIRS = 11, e;
   })(Xe)
-), Ka = /* @__PURE__ */ (function() {
+), qa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -7519,10 +7519,10 @@ var nn = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), qa = (
+})(), Qa = (
   /** @class */
   (function(r) {
-    Ka(e, r);
+    qa(e, r);
     function e(t, n, i) {
       var a = r.call(this, t, n) || this;
       return a.count = 0, a.finderPattern = i, a;
@@ -7535,7 +7535,7 @@ var nn = (
       this.count++;
     }, e;
   })(Bt)
-), Qa = /* @__PURE__ */ (function() {
+), Ja = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -7559,10 +7559,10 @@ var nn = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, an = (
+}, on = (
   /** @class */
   (function(r) {
-    Qa(e, r);
+    Ja(e, r);
     function e() {
       var t = r !== null && r.apply(this, arguments) || this;
       return t.possibleLeftPairs = [], t.possibleRightPairs = [], t;
@@ -7601,7 +7601,7 @@ var nn = (
           if (a) throw a.error;
         }
       }
-      throw new E();
+      throw new m();
     }, e.addOrTally = function(t, n) {
       var i, a;
       if (n != null) {
@@ -7649,7 +7649,7 @@ var nn = (
           n && (u = t.getSize() - 1 - u), f.foundPossibleResultPoint(new T(u, i));
         }
         var c = this.decodeDataCharacter(t, s, !0), l = this.decodeDataCharacter(t, s, !1);
-        return new qa(1597 * c.getValue() + l.getValue(), c.getChecksumPortion() + 4 * l.getChecksumPortion(), s);
+        return new Qa(1597 * c.getValue() + l.getValue(), c.getChecksumPortion() + 4 * l.getChecksumPortion(), s);
       } catch {
         return null;
       }
@@ -7672,19 +7672,19 @@ var nn = (
         (s & 1) === 0 ? (h[y] = _, v[y] = x - _) : (d[y] = _, g[y] = x - _);
       }
       this.adjustOddEvenCounts(i, c);
-      for (var A = 0, m = 0, s = h.length - 1; s >= 0; s--)
-        m *= 9, m += h[s], A += h[s];
+      for (var A = 0, E = 0, s = h.length - 1; s >= 0; s--)
+        E *= 9, E += h[s], A += h[s];
       for (var C = 0, S = 0, s = d.length - 1; s >= 0; s--)
         C *= 9, C += d[s], S += d[s];
-      var I = m + 3 * C;
+      var I = E + 3 * C;
       if (i) {
         if ((A & 1) !== 0 || A > 12 || A < 4)
-          throw new E();
+          throw new m();
         var b = (12 - A) / 2, M = e.OUTSIDE_ODD_WIDEST[b], P = 9 - M, te = Qe.getRSSvalue(h, M, !1), $ = Qe.getRSSvalue(d, P, !0), Q = e.OUTSIDE_EVEN_TOTAL_SUBSET[b], Ce = e.OUTSIDE_GSUM[b];
         return new Bt(te * Q + $ + Ce, I);
       } else {
         if ((S & 1) !== 0 || S > 10 || S < 4)
-          throw new E();
+          throw new m();
         var b = (10 - S) / 2, M = e.INSIDE_ODD_WIDEST[b], P = 9 - M, te = Qe.getRSSvalue(h, M, !0), $ = Qe.getRSSvalue(d, P, !1), Pe = e.INSIDE_ODD_TOTAL_SUBSET[b], Ce = e.INSIDE_GSUM[b];
         return new Bt($ * Pe + te + Ce, I);
       }
@@ -7705,7 +7705,7 @@ var nn = (
             f++;
           i[f] = 1, o = !o;
         }
-      throw new E();
+      throw new m();
     }, e.prototype.parseFoundFinderPattern = function(t, n, i, a) {
       for (var o = t.get(a[0]), s = a[0] - 1; s >= 0 && o !== t.get(s); )
         s--;
@@ -7713,7 +7713,7 @@ var nn = (
       var f = a[0] - s, u = this.getDecodeFinderCounters(), c = new Int32Array(u.length);
       Y.arraycopy(u, 0, c, 1, u.length - 1), c[0] = f;
       var l = this.parseFinderValue(c, e.FINDER_PATTERNS), h = s, d = a[1];
-      return i && (h = t.getSize() - 1 - h, d = t.getSize() - 1 - d), new Ln(l, [s, a[1]], h, d, n);
+      return i && (h = t.getSize() - 1 - h, d = t.getSize() - 1 - d), new kn(l, [s, a[1]], h, d, n);
     }, e.prototype.adjustOddEvenCounts = function(t, n) {
       var i = V.sum(new Int32Array(this.getOddCounts())), a = V.sum(new Int32Array(this.getEvenCounts())), o = !1, s = !1, f = !1, u = !1;
       t ? (i > 12 ? s = !0 : i < 4 && (o = !0), a > 12 ? u = !0 : a < 4 && (f = !0)) : (i > 11 ? s = !0 : i < 5 && (o = !0), a > 10 ? u = !0 : a < 4 && (f = !0));
@@ -7721,40 +7721,40 @@ var nn = (
       if (c === 1)
         if (l) {
           if (h)
-            throw new E();
+            throw new m();
           s = !0;
         } else {
           if (!h)
-            throw new E();
+            throw new m();
           u = !0;
         }
       else if (c === -1)
         if (l) {
           if (h)
-            throw new E();
+            throw new m();
           o = !0;
         } else {
           if (!h)
-            throw new E();
+            throw new m();
           f = !0;
         }
       else if (c === 0) {
         if (l) {
           if (!h)
-            throw new E();
+            throw new m();
           i < a ? (o = !0, u = !0) : (s = !0, f = !0);
         } else if (h)
-          throw new E();
+          throw new m();
       } else
-        throw new E();
+        throw new m();
       if (o) {
         if (s)
-          throw new E();
+          throw new m();
         Xe.increment(this.getOddCounts(), this.getOddRoundingErrors());
       }
       if (s && Xe.decrement(this.getOddCounts(), this.getOddRoundingErrors()), f) {
         if (u)
-          throw new E();
+          throw new m();
         Xe.increment(this.getEvenCounts(), this.getOddRoundingErrors());
       }
       u && Xe.decrement(this.getEvenCounts(), this.getEvenRoundingErrors());
@@ -7770,7 +7770,7 @@ var nn = (
       Int32Array.from([1, 3, 9, 1])
     ], e;
   })(Xe)
-), Ja = /* @__PURE__ */ (function() {
+), eo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -7788,12 +7788,12 @@ var nn = (
 })(), Je = (
   /** @class */
   (function(r) {
-    Ja(e, r);
+    eo(e, r);
     function e(t) {
       var n = r.call(this) || this;
       n.readers = [];
       var i = t ? t.get(Z.POSSIBLE_FORMATS) : null, a = t && t.get(Z.ASSUME_CODE_39_CHECK_DIGIT) !== void 0, o = t && t.get(Z.ENABLE_CODE_39_EXTENDED_MODE) !== void 0;
-      return i && ((i.includes(R.EAN_13) || i.includes(R.UPC_A) || i.includes(R.EAN_8) || i.includes(R.UPC_E)) && n.readers.push(new er(t)), i.includes(R.CODE_39) && n.readers.push(new Yr(a, o)), i.includes(R.CODE_93) && n.readers.push(new Zr()), i.includes(R.CODE_128) && n.readers.push(new jr()), i.includes(R.ITF) && n.readers.push(new Kr()), i.includes(R.CODABAR) && n.readers.push(new Aa()), i.includes(R.RSS_14) && n.readers.push(new an()), i.includes(R.RSS_EXPANDED) && (console.warn("RSS Expanded reader IS NOT ready for production yet! use at your own risk."), n.readers.push(new Za()))), n.readers.length === 0 && (n.readers.push(new er(t)), n.readers.push(new Yr()), n.readers.push(new Zr()), n.readers.push(new er(t)), n.readers.push(new jr()), n.readers.push(new Kr()), n.readers.push(new an())), n;
+      return i && ((i.includes(R.EAN_13) || i.includes(R.UPC_A) || i.includes(R.EAN_8) || i.includes(R.UPC_E)) && n.readers.push(new er(t)), i.includes(R.CODE_39) && n.readers.push(new Zr(a, o)), i.includes(R.CODE_93) && n.readers.push(new Kr()), i.includes(R.CODE_128) && n.readers.push(new Yr()), i.includes(R.ITF) && n.readers.push(new qr()), i.includes(R.CODABAR) && n.readers.push(new Ea()), i.includes(R.RSS_14) && n.readers.push(new on()), i.includes(R.RSS_EXPANDED) && (console.warn("RSS Expanded reader IS NOT ready for production yet! use at your own risk."), n.readers.push(new Ka()))), n.readers.length === 0 && (n.readers.push(new er(t)), n.readers.push(new Zr()), n.readers.push(new Kr()), n.readers.push(new er(t)), n.readers.push(new Yr()), n.readers.push(new qr()), n.readers.push(new on())), n;
     }
     return e.prototype.decodeRow = function(t, n, i) {
       for (var a = 0; a < this.readers.length; a++)
@@ -7801,14 +7801,14 @@ var nn = (
           return this.readers[a].decodeRow(t, n, i);
         } catch {
         }
-      throw new E();
+      throw new m();
     }, e.prototype.reset = function() {
       this.readers.forEach(function(t) {
         return t.reset();
       });
     }, e;
   })(ue)
-), eo = /* @__PURE__ */ (function() {
+), to = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -7825,13 +7825,13 @@ var nn = (
   };
 })();
 (function(r) {
-  eo(e, r);
+  to(e, r);
   function e(t, n) {
     return t === void 0 && (t = 500), r.call(this, new Je(n), t, n) || this;
   }
   return e;
 })(at);
-var on = function(r) {
+var sn = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -7864,7 +7864,7 @@ var on = function(r) {
       return this.dataCodewords;
     }, r;
   })()
-), to = (
+), ro = (
   /** @class */
   (function() {
     function r(e, t, n, i, a, o) {
@@ -7872,7 +7872,7 @@ var on = function(r) {
       this.versionNumber = e, this.symbolSizeRows = t, this.symbolSizeColumns = n, this.dataRegionSizeRows = i, this.dataRegionSizeColumns = a, this.ecBlocks = o;
       var u = 0, c = o.getECCodewords(), l = o.getECBlocks();
       try {
-        for (var h = on(l), d = h.next(); !d.done; d = h.next()) {
+        for (var h = sn(l), d = h.next(); !d.done; d = h.next()) {
           var v = d.value;
           u += v.getCount() * (v.getDataCodewords() + c);
         }
@@ -7906,7 +7906,7 @@ var on = function(r) {
       if ((e & 1) !== 0 || (t & 1) !== 0)
         throw new O();
       try {
-        for (var a = on(r.VERSIONS), o = a.next(); !o.done; o = a.next()) {
+        for (var a = sn(r.VERSIONS), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           if (s.symbolSizeRows === e && s.symbolSizeColumns === t)
             return s;
@@ -7958,7 +7958,7 @@ var on = function(r) {
       ];
     }, r.VERSIONS = r.buildVersions(), r;
   })()
-), ro = (
+), no = (
   /** @class */
   (function() {
     function r(e) {
@@ -7971,7 +7971,7 @@ var on = function(r) {
       return this.version;
     }, r.readVersion = function(e) {
       var t = e.getHeight(), n = e.getWidth();
-      return to.getVersionForDimensions(t, n);
+      return ro.getVersionForDimensions(t, n);
     }, r.prototype.readCodewords = function() {
       var e = new Int8Array(this.version.getTotalCodewords()), t = 0, n = 4, i = 0, a = this.mappingBitMatrix.getHeight(), o = this.mappingBitMatrix.getWidth(), s = !1, f = !1, u = !1, c = !1;
       do
@@ -8024,14 +8024,14 @@ var on = function(r) {
             for (var x = l * (i + 2) + 1 + g, _ = h + g, y = 0; y < a; ++y) {
               var A = d * (a + 2) + 1 + y;
               if (e.get(A, x)) {
-                var m = v + y;
-                c.set(m, _);
+                var E = v + y;
+                c.set(E, _);
               }
             }
       return c;
     }, r;
   })()
-), sn = function(r) {
+), fn = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -8040,7 +8040,7 @@ var on = function(r) {
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, no = (
+}, io = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -8049,7 +8049,7 @@ var on = function(r) {
     return r.getDataBlocks = function(e, t) {
       var n, i, a, o, s = t.getECBlocks(), f = 0, u = s.getECBlocks();
       try {
-        for (var c = sn(u), l = c.next(); !l.done; l = c.next()) {
+        for (var c = fn(u), l = c.next(); !l.done; l = c.next()) {
           var h = l.value;
           f += h.getCount();
         }
@@ -8064,7 +8064,7 @@ var on = function(r) {
       }
       var d = new Array(f), v = 0;
       try {
-        for (var g = sn(u), x = g.next(); !x.done; x = g.next())
+        for (var g = fn(u), x = g.next(); !x.done; x = g.next())
           for (var h = x.value, _ = 0; _ < h.getCount(); _++) {
             var y = h.getDataCodewords(), A = s.getECCodewords() + y;
             d[v++] = new r(y, new Uint8Array(A));
@@ -8078,7 +8078,7 @@ var on = function(r) {
           if (a) throw a.error;
         }
       }
-      for (var m = d[0].codewords.length, C = m - s.getECCodewords(), S = C - 1, I = 0, _ = 0; _ < S; _++)
+      for (var E = d[0].codewords.length, C = E - s.getECCodewords(), S = C - 1, I = 0, _ = 0; _ < S; _++)
         for (var b = 0; b < v; b++)
           d[b].codewords[_] = e[I++];
       for (var M = t.getVersionNumber() === 24, P = M ? 8 : v, b = 0; b < P; b++)
@@ -8097,7 +8097,7 @@ var on = function(r) {
       return this.codewords;
     }, r;
   })()
-), Un = (
+), Vn = (
   /** @class */
   (function() {
     function r(e) {
@@ -8132,13 +8132,13 @@ var on = function(r) {
 (function(r) {
   r[r.PAD_ENCODE = 0] = "PAD_ENCODE", r[r.ASCII_ENCODE = 1] = "ASCII_ENCODE", r[r.C40_ENCODE = 2] = "C40_ENCODE", r[r.TEXT_ENCODE = 3] = "TEXT_ENCODE", r[r.ANSIX12_ENCODE = 4] = "ANSIX12_ENCODE", r[r.EDIFACT_ENCODE = 5] = "EDIFACT_ENCODE", r[r.BASE256_ENCODE = 6] = "BASE256_ENCODE";
 })(ie || (ie = {}));
-var io = (
+var ao = (
   /** @class */
   (function() {
     function r() {
     }
     return r.decode = function(e) {
-      var t = new Un(e), n = new F(), i = new F(), a = new Array(), o = ie.ASCII_ENCODE;
+      var t = new Vn(e), n = new F(), i = new F(), a = new Array(), o = ie.ASCII_ENCODE;
       do
         if (o === ie.ASCII_ENCODE)
           o = this.decodeAsciiSegment(t, n, i);
@@ -8383,7 +8383,7 @@ var io = (
       try {
         t.append(Oe.decode(s, k.ISO88591));
       } catch (u) {
-        throw new mt("Platform does not support required encoding: " + u.message);
+        throw new Et("Platform does not support required encoding: " + u.message);
       }
     }, r.unrandomize255State = function(e, t) {
       var n = 149 * t % 255 + 1, i = e - n;
@@ -8533,7 +8533,7 @@ var io = (
       ""
     ], r;
   })()
-), ao = function(r) {
+), oo = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -8542,16 +8542,16 @@ var io = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, oo = (
+}, so = (
   /** @class */
   (function() {
     function r() {
-      this.rsDecoder = new Xt(me.DATA_MATRIX_FIELD_256);
+      this.rsDecoder = new Xt(Ee.DATA_MATRIX_FIELD_256);
     }
     return r.prototype.decode = function(e) {
-      var t, n, i = new ro(e), a = i.getVersion(), o = i.readCodewords(), s = no.getDataBlocks(o, a), f = 0;
+      var t, n, i = new no(e), a = i.getVersion(), o = i.readCodewords(), s = io.getDataBlocks(o, a), f = 0;
       try {
-        for (var u = ao(s), c = u.next(); !c.done; c = u.next()) {
+        for (var u = oo(s), c = u.next(); !c.done; c = u.next()) {
           var l = c.value;
           f += l.getNumDataCodewords();
         }
@@ -8570,7 +8570,7 @@ var io = (
         for (var y = 0; y < _; y++)
           h[y * d + v] = x[y];
       }
-      return io.decode(h);
+      return ao.decode(h);
     }, r.prototype.correctErrors = function(e, t) {
       var n = new Int32Array(e);
       try {
@@ -8582,21 +8582,21 @@ var io = (
         e[i] = n[i];
     }, r;
   })()
-), so = (
+), fo = (
   /** @class */
   (function() {
     function r(e) {
-      this.image = e, this.rectangleDetector = new vr(this.image);
+      this.image = e, this.rectangleDetector = new pr(this.image);
     }
     return r.prototype.detect = function() {
       var e = this.rectangleDetector.detect(), t = this.detectSolid1(e);
       if (t = this.detectSolid2(t), t[3] = this.correctTopRight(t), !t[3])
-        throw new E();
+        throw new m();
       t = this.shiftToModuleCenter(t);
       var n = t[0], i = t[1], a = t[2], o = t[3], s = this.transitionsBetween(n, o) + 1, f = this.transitionsBetween(a, o) + 1;
       (s & 1) === 1 && (s += 1), (f & 1) === 1 && (f += 1), 4 * s < 7 * f && 4 * f < 7 * s && (s = f = Math.max(s, f));
       var u = r.sampleGrid(this.image, n, i, a, o, s, f);
-      return new Sr(u, [n, i, a, o]);
+      return new Ir(u, [n, i, a, o]);
     }, r.shiftPoint = function(e, t, n) {
       var i = (t.getX() - e.getX()) / (n + 1), a = (t.getY() - e.getY()) / (n + 1);
       return new T(e.getX() + i, e.getY() + a);
@@ -8629,7 +8629,7 @@ var io = (
     }, r.prototype.isValid = function(e) {
       return e.getX() >= 0 && e.getX() < this.image.getWidth() && e.getY() > 0 && e.getY() < this.image.getHeight();
     }, r.sampleGrid = function(e, t, n, i, a, o, s) {
-      var f = Ir.getInstance();
+      var f = Or.getInstance();
       return f.sampleGrid(e, o, s, 0.5, 0.5, o - 0.5, 0.5, o - 0.5, s - 0.5, 0.5, s - 0.5, t.getX(), t.getY(), a.getX(), a.getY(), i.getX(), i.getY(), n.getX(), n.getY());
     }, r.prototype.transitionsBetween = function(e, t) {
       var n = Math.trunc(e.getX()), i = Math.trunc(e.getY()), a = Math.trunc(t.getX()), o = Math.trunc(t.getY()), s = Math.abs(o - i) > Math.abs(a - n);
@@ -8652,7 +8652,7 @@ var io = (
   /** @class */
   (function() {
     function r() {
-      this.decoder = new oo();
+      this.decoder = new so();
     }
     return r.prototype.decode = function(e, t) {
       t === void 0 && (t = null);
@@ -8661,7 +8661,7 @@ var io = (
         var a = r.extractPureBits(e.getBlackMatrix());
         n = this.decoder.decode(a), i = r.NO_POINTS;
       } else {
-        var o = new so(e.getBlackMatrix()).detect();
+        var o = new fo(e.getBlackMatrix()).detect();
         n = this.decoder.decode(o.getBits()), i = o.getPoints();
       }
       var s = n.getRawBytes(), f = new xe(n.getText(), s, 8 * s.length, i, R.DATA_MATRIX, Y.currentTimeMillis()), u = n.getByteSegments();
@@ -8672,10 +8672,10 @@ var io = (
     }, r.extractPureBits = function(e) {
       var t = e.getTopLeftOnBit(), n = e.getBottomRightOnBit();
       if (t == null || n == null)
-        throw new E();
+        throw new m();
       var i = this.moduleSize(t, e), a = t[1], o = n[1], s = t[0], f = n[0], u = (f - s + 1) / i, c = (o - a + 1) / i;
       if (u <= 0 || c <= 0)
-        throw new E();
+        throw new m();
       var l = i / 2;
       a += l, s += l;
       for (var h = new Ne(u, c), d = 0; d < c; d++)
@@ -8686,14 +8686,14 @@ var io = (
       for (var n = t.getWidth(), i = e[0], a = e[1]; i < n && t.get(i, a); )
         i++;
       if (i === n)
-        throw new E();
+        throw new m();
       var o = i - e[0];
       if (o === 0)
-        throw new E();
+        throw new m();
       return o;
     }, r.NO_POINTS = [], r;
   })()
-), fo = /* @__PURE__ */ (function() {
+), uo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -8710,7 +8710,7 @@ var io = (
   };
 })();
 (function(r) {
-  fo(e, r);
+  uo(e, r);
   function e(t) {
     return t === void 0 && (t = 500), r.call(this, new Ft(), t) || this;
   }
@@ -8720,7 +8720,7 @@ var et;
 (function(r) {
   r[r.L = 0] = "L", r[r.M = 1] = "M", r[r.Q = 2] = "Q", r[r.H = 3] = "H";
 })(et || (et = {}));
-var uo = (
+var co = (
   /** @class */
   (function() {
     function r(e, t, n) {
@@ -8756,7 +8756,7 @@ var uo = (
       return r.FOR_BITS.get(e);
     }, r.FOR_BITS = /* @__PURE__ */ new Map(), r.FOR_VALUE = /* @__PURE__ */ new Map(), r.L = new r(et.L, "L", 1), r.M = new r(et.M, "M", 0), r.Q = new r(et.Q, "Q", 3), r.H = new r(et.H, "H", 2), r;
   })()
-), co = function(r) {
+), lo = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -8765,11 +8765,11 @@ var uo = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Vn = (
+}, Hn = (
   /** @class */
   (function() {
     function r(e) {
-      this.errorCorrectionLevel = uo.forBits(e >> 3 & 3), this.dataMask = /*(byte) */
+      this.errorCorrectionLevel = co.forBits(e >> 3 & 3), this.dataMask = /*(byte) */
       e & 7;
     }
     return r.numBitsDiffering = function(e, t) {
@@ -8780,7 +8780,7 @@ var uo = (
     }, r.doDecodeFormatInformation = function(e, t) {
       var n, i, a = Number.MAX_SAFE_INTEGER, o = 0;
       try {
-        for (var s = co(r.FORMAT_INFO_DECODE_LOOKUP), f = s.next(); !f.done; f = s.next()) {
+        for (var s = lo(r.FORMAT_INFO_DECODE_LOOKUP), f = s.next(); !f.done; f = s.next()) {
           var u = f.value, c = u[0];
           if (c === e || c === t)
             return new r(u[1]);
@@ -8843,7 +8843,7 @@ var uo = (
       Int32Array.from([11245, 31])
     ], r;
   })()
-), lo = function(r) {
+), ho = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -8865,7 +8865,7 @@ var uo = (
     }, r.prototype.getNumBlocks = function() {
       var e, t, n = 0, i = this.ecBlocks;
       try {
-        for (var a = lo(i), o = a.next(); !o.done; o = a.next()) {
+        for (var a = ho(i), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           n += s.getCount();
         }
@@ -8897,7 +8897,7 @@ var uo = (
       return this.dataCodewords;
     }, r;
   })()
-), ho = function(r) {
+), vo = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -8915,7 +8915,7 @@ var uo = (
       this.versionNumber = e, this.alignmentPatternCenters = t, this.ecBlocks = a;
       var s = 0, f = a[0].getECCodewordsPerBlock(), u = a[0].getECBlocks();
       try {
-        for (var c = ho(u), l = c.next(); !l.done; l = c.next()) {
+        for (var c = vo(u), l = c.next(); !l.done; l = c.next()) {
           var h = l.value;
           s += h.getCount() * (h.getDataCodewords() + f);
         }
@@ -8957,7 +8957,7 @@ var uo = (
         var a = r.VERSION_DECODE_INFO[i];
         if (a === e)
           return r.getVersionForNumber(i + 7);
-        var o = Vn.numBitsDiffering(e, a);
+        var o = Hn.numBitsDiffering(e, a);
         o < t && (n = i + 7, t = o);
       }
       return t <= 3 ? r.getVersionForNumber(n) : null;
@@ -9052,7 +9052,7 @@ var uo = (
 (function(r) {
   r[r.DATA_MASK_000 = 0] = "DATA_MASK_000", r[r.DATA_MASK_001 = 1] = "DATA_MASK_001", r[r.DATA_MASK_010 = 2] = "DATA_MASK_010", r[r.DATA_MASK_011 = 3] = "DATA_MASK_011", r[r.DATA_MASK_100 = 4] = "DATA_MASK_100", r[r.DATA_MASK_101 = 5] = "DATA_MASK_101", r[r.DATA_MASK_110 = 6] = "DATA_MASK_110", r[r.DATA_MASK_111 = 7] = "DATA_MASK_111";
 })(ce || (ce = {}));
-var fn = (
+var un = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -9116,7 +9116,7 @@ var fn = (
       })]
     ]), r;
   })()
-), vo = (
+), po = (
   /** @class */
   (function() {
     function r(e) {
@@ -9137,7 +9137,7 @@ var fn = (
         a = this.copyBit(8, n, a);
       for (var t = i - 8; t < i; t++)
         a = this.copyBit(t, 8, a);
-      if (this.parsedFormatInfo = Vn.decodeFormatInformation(e, a), this.parsedFormatInfo !== null)
+      if (this.parsedFormatInfo = Hn.decodeFormatInformation(e, a), this.parsedFormatInfo !== null)
         return this.parsedFormatInfo;
       throw new O();
     }, r.prototype.readVersion = function() {
@@ -9163,7 +9163,7 @@ var fn = (
       var i = this.isMirror ? this.bitMatrix.get(t, e) : this.bitMatrix.get(e, t);
       return i ? n << 1 | 1 : n << 1;
     }, r.prototype.readCodewords = function() {
-      var e = this.readFormatInformation(), t = this.readVersion(), n = fn.values.get(e.getDataMask()), i = this.bitMatrix.getHeight();
+      var e = this.readFormatInformation(), t = this.readVersion(), n = un.values.get(e.getDataMask()), i = this.bitMatrix.getHeight();
       n.unmaskBitMatrix(this.bitMatrix, i);
       for (var a = t.buildFunctionPattern(), o = !0, s = new Uint8Array(t.getTotalCodewords()), f = 0, u = 0, c = 0, l = i - 1; l > 0; l -= 2) {
         l === 6 && l--;
@@ -9178,7 +9178,7 @@ var fn = (
       return s;
     }, r.prototype.remask = function() {
       if (this.parsedFormatInfo !== null) {
-        var e = fn.values.get(this.parsedFormatInfo.getDataMask()), t = this.bitMatrix.getHeight();
+        var e = un.values.get(this.parsedFormatInfo.getDataMask()), t = this.bitMatrix.getHeight();
         e.unmaskBitMatrix(this.bitMatrix, t);
       }
     }, r.prototype.setMirror = function(e) {
@@ -9189,7 +9189,7 @@ var fn = (
           e.get(t, i) !== e.get(i, t) && (e.flip(i, t), e.flip(t, i));
     }, r;
   })()
-), un = function(r) {
+), cn = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -9198,7 +9198,7 @@ var fn = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, po = (
+}, go = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -9210,7 +9210,7 @@ var fn = (
         throw new N();
       var f = t.getECBlocksForLevel(n), u = 0, c = f.getECBlocks();
       try {
-        for (var l = un(c), h = l.next(); !h.done; h = l.next()) {
+        for (var l = cn(c), h = l.next(); !h.done; h = l.next()) {
           var d = h.value;
           u += d.getCount();
         }
@@ -9225,10 +9225,10 @@ var fn = (
       }
       var v = new Array(u), g = 0;
       try {
-        for (var x = un(c), _ = x.next(); !_.done; _ = x.next())
+        for (var x = cn(c), _ = x.next(); !_.done; _ = x.next())
           for (var d = _.value, y = 0; y < d.getCount(); y++) {
-            var A = d.getDataCodewords(), m = f.getECCodewordsPerBlock() + A;
-            v[g++] = new r(A, new Uint8Array(m));
+            var A = d.getDataCodewords(), E = f.getECCodewordsPerBlock() + A;
+            v[g++] = new r(A, new Uint8Array(E));
           }
       } catch (Q) {
         o = { error: Q };
@@ -9294,13 +9294,13 @@ var q = (
       return this.stringValue;
     }, r.FOR_BITS = /* @__PURE__ */ new Map(), r.FOR_VALUE = /* @__PURE__ */ new Map(), r.TERMINATOR = new r(Se.TERMINATOR, "TERMINATOR", Int32Array.from([0, 0, 0]), 0), r.NUMERIC = new r(Se.NUMERIC, "NUMERIC", Int32Array.from([10, 12, 14]), 1), r.ALPHANUMERIC = new r(Se.ALPHANUMERIC, "ALPHANUMERIC", Int32Array.from([9, 11, 13]), 2), r.STRUCTURED_APPEND = new r(Se.STRUCTURED_APPEND, "STRUCTURED_APPEND", Int32Array.from([0, 0, 0]), 3), r.BYTE = new r(Se.BYTE, "BYTE", Int32Array.from([8, 16, 16]), 4), r.ECI = new r(Se.ECI, "ECI", Int32Array.from([0, 0, 0]), 7), r.KANJI = new r(Se.KANJI, "KANJI", Int32Array.from([8, 10, 12]), 8), r.FNC1_FIRST_POSITION = new r(Se.FNC1_FIRST_POSITION, "FNC1_FIRST_POSITION", Int32Array.from([0, 0, 0]), 5), r.FNC1_SECOND_POSITION = new r(Se.FNC1_SECOND_POSITION, "FNC1_SECOND_POSITION", Int32Array.from([0, 0, 0]), 9), r.HANZI = new r(Se.HANZI, "HANZI", Int32Array.from([8, 10, 12]), 13), r;
   })()
-), go = (
+), xo = (
   /** @class */
   (function() {
     function r() {
     }
     return r.decode = function(e, t, n, i) {
-      var a = new Un(e), o = new F(), s = new Array(), f = -1, u = -1;
+      var a = new Vn(e), o = new F(), s = new Array(), f = -1, u = -1;
       try {
         var c = null, l = !1, h = void 0;
         do {
@@ -9456,7 +9456,7 @@ var q = (
       throw new O();
     }, r.ALPHANUMERIC_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:", r.GB2312_SUBSET = 1, r;
   })()
-), Hn = (
+), Gn = (
   /** @class */
   (function() {
     function r(e) {
@@ -9471,7 +9471,7 @@ var q = (
       }
     }, r;
   })()
-), cn = function(r) {
+), ln = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -9480,16 +9480,16 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, xo = (
+}, yo = (
   /** @class */
   (function() {
     function r() {
-      this.rsDecoder = new Xt(me.QR_CODE_FIELD_256);
+      this.rsDecoder = new Xt(Ee.QR_CODE_FIELD_256);
     }
     return r.prototype.decodeBooleanArray = function(e, t) {
       return this.decodeBitMatrix(Ne.parseFromBooleanArray(e), t);
     }, r.prototype.decodeBitMatrix = function(e, t) {
-      var n = new vo(e), i = null;
+      var n = new po(e), i = null;
       try {
         return this.decodeBitMatrixParser(n, t);
       } catch (o) {
@@ -9498,14 +9498,14 @@ var q = (
       try {
         n.remask(), n.setMirror(!0), n.readVersion(), n.readFormatInformation(), n.mirror();
         var a = this.decodeBitMatrixParser(n, t);
-        return a.setOther(new Hn(!0)), a;
+        return a.setOther(new Gn(!0)), a;
       } catch (o) {
         throw i !== null ? i : o;
       }
     }, r.prototype.decodeBitMatrixParser = function(e, t) {
-      var n, i, a, o, s = e.readVersion(), f = e.readFormatInformation().getErrorCorrectionLevel(), u = e.readCodewords(), c = po.getDataBlocks(u, s, f), l = 0;
+      var n, i, a, o, s = e.readVersion(), f = e.readFormatInformation().getErrorCorrectionLevel(), u = e.readCodewords(), c = go.getDataBlocks(u, s, f), l = 0;
       try {
-        for (var h = cn(c), d = h.next(); !d.done; d = h.next()) {
+        for (var h = ln(c), d = h.next(); !d.done; d = h.next()) {
           var v = d.value;
           l += v.getNumDataCodewords();
         }
@@ -9520,10 +9520,10 @@ var q = (
       }
       var g = new Uint8Array(l), x = 0;
       try {
-        for (var _ = cn(c), y = _.next(); !y.done; y = _.next()) {
-          var v = y.value, A = v.getCodewords(), m = v.getNumDataCodewords();
-          this.correctErrors(A, m);
-          for (var C = 0; C < m; C++)
+        for (var _ = ln(c), y = _.next(); !y.done; y = _.next()) {
+          var v = y.value, A = v.getCodewords(), E = v.getNumDataCodewords();
+          this.correctErrors(A, E);
+          for (var C = 0; C < E; C++)
             g[x++] = A[C];
         }
       } catch (S) {
@@ -9535,7 +9535,7 @@ var q = (
           if (a) throw a.error;
         }
       }
-      return go.decode(g, s, f, t);
+      return xo.decode(g, s, f, t);
     }, r.prototype.correctErrors = function(e, t) {
       var n = new Int32Array(e);
       try {
@@ -9548,7 +9548,7 @@ var q = (
         n[i];
     }, r;
   })()
-), yo = /* @__PURE__ */ (function() {
+), _o = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -9563,10 +9563,10 @@ var q = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), _o = (
+})(), wo = (
   /** @class */
   (function(r) {
-    yo(e, r);
+    _o(e, r);
     function e(t, n, i) {
       var a = r.call(this, t, n) || this;
       return a.estimatedModuleSize = i, a;
@@ -9582,7 +9582,7 @@ var q = (
       return new e(a, o, s);
     }, e;
   })(T)
-), wo = function(r) {
+), Ao = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -9591,7 +9591,7 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Ao = (
+}, Eo = (
   /** @class */
   (function() {
     function r(e, t, n, i, a, o, s) {
@@ -9628,7 +9628,7 @@ var q = (
       }
       if (this.possibleCenters.length !== 0)
         return this.possibleCenters[0];
-      throw new E();
+      throw new m();
     }, r.centerFromEnd = function(e, t) {
       return t - e[2] - e[1] / 2;
     }, r.prototype.foundPatternCross = function(e) {
@@ -9668,7 +9668,7 @@ var q = (
       if (!isNaN(f)) {
         var u = (e[0] + e[1] + e[2]) / 3;
         try {
-          for (var c = wo(this.possibleCenters), l = c.next(); !l.done; l = c.next()) {
+          for (var c = Ao(this.possibleCenters), l = c.next(); !l.done; l = c.next()) {
             var h = l.value;
             if (h.aboutEquals(u, f, s))
               return h.combineEstimate(f, s, u);
@@ -9682,7 +9682,7 @@ var q = (
             if (i) throw i.error;
           }
         }
-        var d = new _o(s, f, u);
+        var d = new wo(s, f, u);
         this.possibleCenters.push(d), this.resultPointCallback !== null && this.resultPointCallback !== void 0 && this.resultPointCallback.foundPossibleResultPoint(d);
       }
       return null;
@@ -9703,7 +9703,7 @@ var q = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Eo = (
+})(), Co = (
   /** @class */
   (function(r) {
     mo(e, r);
@@ -9726,7 +9726,7 @@ var q = (
       return new e(o, s, f, a);
     }, e;
   })(T)
-), Co = (
+), So = (
   /** @class */
   (function() {
     function r(e) {
@@ -9749,7 +9749,7 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, So = (
+}, Io = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -9795,7 +9795,7 @@ var q = (
         }
       }
       var g = this.selectBestPatterns();
-      return T.orderBestPatterns(g), new Co(g);
+      return T.orderBestPatterns(g), new So(g);
     }, r.centerFromEnd = function(e, t) {
       return t - e[4] - e[3] - e[2] / 2;
     }, r.foundPatternCross = function(e) {
@@ -9925,7 +9925,7 @@ var q = (
           }
         }
         if (!u) {
-          var v = new Eo(o, s, f);
+          var v = new Co(o, s, f);
           c.push(v), this.resultPointCallback !== null && this.resultPointCallback !== void 0 && this.resultPointCallback.foundPossibleResultPoint(v);
         }
         return !0;
@@ -9993,7 +9993,7 @@ var q = (
     }, r.prototype.selectBestPatterns = function() {
       var e, t, n, i, a = this.possibleCenters.length;
       if (a < 3)
-        throw new E();
+        throw new m();
       var o = this.possibleCenters, s;
       if (a > 3) {
         var f = 0, u = 0;
@@ -10032,8 +10032,8 @@ var q = (
         var f = 0;
         try {
           for (var y = ft(o), A = y.next(); !A.done; A = y.next()) {
-            var m = A.value;
-            f += m.getEstimatedModuleSize();
+            var E = A.value;
+            f += E.getEstimatedModuleSize();
           }
         } catch (S) {
           n = { error: S };
@@ -10065,7 +10065,7 @@ var q = (
       ];
     }, r.CENTER_QUORUM = 2, r.MIN_SKIP = 3, r.MAX_MODULES = 57, r;
   })()
-), Io = (
+), Oo = (
   /** @class */
   (function() {
     function r(e) {
@@ -10080,12 +10080,12 @@ var q = (
         /*(ResultPointCallback) */
         e.get(Z.NEED_RESULT_POINT_CALLBACK)
       );
-      var t = new So(this.image, this.resultPointCallback), n = t.find(e);
+      var t = new Io(this.image, this.resultPointCallback), n = t.find(e);
       return this.processFinderPatternInfo(n);
     }, r.prototype.processFinderPatternInfo = function(e) {
       var t = e.getTopLeft(), n = e.getTopRight(), i = e.getBottomLeft(), a = this.calculateModuleSize(t, n, i);
       if (a < 1)
-        throw new E("No pattern found in proccess finder.");
+        throw new m("No pattern found in proccess finder.");
       var o = r.computeDimension(t, n, i, a), s = Ye.getProvisionalVersionForDimension(o), f = s.getDimensionForVersion() - 7, u = null;
       if (s.getAlignmentPatternCenters().length > 0)
         for (var c = n.getX() - t.getX() + i.getX(), l = n.getY() - t.getY() + i.getY(), h = 1 - 3 / f, d = (
@@ -10099,16 +10099,16 @@ var q = (
             u = this.findAlignmentInRegion(a, d, v, g);
             break;
           } catch (A) {
-            if (!(A instanceof E))
+            if (!(A instanceof m))
               throw A;
           }
       var x = r.createTransform(t, n, i, u, o), _ = r.sampleGrid(this.image, x, o), y;
-      return u === null ? y = [i, t, n] : y = [i, t, n, u], new Sr(_, y);
+      return u === null ? y = [i, t, n] : y = [i, t, n, u], new Ir(_, y);
     }, r.createTransform = function(e, t, n, i, a) {
       var o = a - 3.5, s, f, u, c;
-      return i !== null ? (s = i.getX(), f = i.getY(), u = o - 3, c = u) : (s = t.getX() - e.getX() + n.getX(), f = t.getY() - e.getY() + n.getY(), u = o, c = o), Fn.quadrilateralToQuadrilateral(3.5, 3.5, o, 3.5, u, c, 3.5, o, e.getX(), e.getY(), t.getX(), t.getY(), s, f, n.getX(), n.getY());
+      return i !== null ? (s = i.getX(), f = i.getY(), u = o - 3, c = u) : (s = t.getX() - e.getX() + n.getX(), f = t.getY() - e.getY() + n.getY(), u = o, c = o), Ln.quadrilateralToQuadrilateral(3.5, 3.5, o, 3.5, u, c, 3.5, o, e.getX(), e.getY(), t.getX(), t.getY(), s, f, n.getX(), n.getY());
     }, r.sampleGrid = function(e, t, n) {
-      var i = Ir.getInstance();
+      var i = Or.getInstance();
       return i.sampleGridWithTransform(e, n, n, t);
     }, r.computeDimension = function(e, t, n, i) {
       var a = V.round(T.distance(e, t) / i), o = V.round(T.distance(e, n) / i), s = Math.floor((a + o) / 2) + 7;
@@ -10122,7 +10122,7 @@ var q = (
           s--;
           break;
         case 3:
-          throw new E("Dimensions could be not found.");
+          throw new m("Dimensions could be not found.");
       }
       return s;
     }, r.prototype.calculateModuleSize = function(e, t, n) {
@@ -10187,11 +10187,11 @@ var q = (
         Math.floor(i * e)
       ), o = Math.max(0, t - a), s = Math.min(this.image.getWidth() - 1, t + a);
       if (s - o < e * 3)
-        throw new E("Alignment top exceeds estimated module size.");
+        throw new m("Alignment top exceeds estimated module size.");
       var f = Math.max(0, n - a), u = Math.min(this.image.getHeight() - 1, n + a);
       if (u - f < e * 3)
-        throw new E("Alignment bottom exceeds estimated module size.");
-      var c = new Ao(this.image, o, f, s - o, u - f, e, this.resultPointCallback);
+        throw new m("Alignment bottom exceeds estimated module size.");
+      var c = new Eo(this.image, o, f, s - o, u - f, e, this.resultPointCallback);
       return c.find();
     }, r;
   })()
@@ -10199,7 +10199,7 @@ var q = (
   /** @class */
   (function() {
     function r() {
-      this.decoder = new xo();
+      this.decoder = new yo();
     }
     return r.prototype.getDecoder = function() {
       return this.decoder;
@@ -10209,10 +10209,10 @@ var q = (
         var a = r.extractPureBits(e.getBlackMatrix());
         n = this.decoder.decodeBitMatrix(a, t), i = r.NO_POINTS;
       } else {
-        var o = new Io(e.getBlackMatrix()).detect(t);
+        var o = new Oo(e.getBlackMatrix()).detect(t);
         n = this.decoder.decodeBitMatrix(o.getBits(), t), i = o.getPoints();
       }
-      n.getOther() instanceof Hn && n.getOther().applyMirroredCorrection(i);
+      n.getOther() instanceof Gn && n.getOther().applyMirroredCorrection(i);
       var s = new xe(n.getText(), n.getRawBytes(), void 0, i, R.QR_CODE, void 0), f = n.getByteSegments();
       f !== null && s.putMetadata(pe.BYTE_SEGMENTS, f);
       var u = n.getECLevel();
@@ -10221,17 +10221,17 @@ var q = (
     }, r.extractPureBits = function(e) {
       var t = e.getTopLeftOnBit(), n = e.getBottomRightOnBit();
       if (t === null || n === null)
-        throw new E();
+        throw new m();
       var i = this.moduleSize(t, e), a = t[1], o = n[1], s = t[0], f = n[0];
       if (s >= f || a >= o)
-        throw new E();
+        throw new m();
       if (o - a !== f - s && (f = s + (o - a), f >= e.getWidth()))
-        throw new E();
+        throw new m();
       var u = Math.round((f - s + 1) / i), c = Math.round((o - a + 1) / i);
       if (u <= 0 || c <= 0)
-        throw new E();
+        throw new m();
       if (c !== u)
-        throw new E();
+        throw new m();
       var l = (
         /*(int) */
         Math.floor(i / 2)
@@ -10241,14 +10241,14 @@ var q = (
       Math.floor((u - 1) * i) - f;
       if (h > 0) {
         if (h > l)
-          throw new E();
+          throw new m();
         s -= h;
       }
       var d = a + /*(int) */
       Math.floor((c - 1) * i) - o;
       if (d > 0) {
         if (d > l)
-          throw new E();
+          throw new m();
         a -= d;
       }
       for (var v = new Ne(u, c), g = 0; g < c; g++)
@@ -10267,11 +10267,11 @@ var q = (
         a++, o++;
       }
       if (a === i || o === n)
-        throw new E();
+        throw new m();
       return (a - e[0]) / 7;
     }, r.NO_POINTS = new Array(), r;
   })()
-), Oo = function(r) {
+), bo = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -10294,7 +10294,7 @@ var q = (
         return r.EMPTY_INT_ARRAY;
       var i = new Int32Array(e.length), a = 0;
       try {
-        for (var o = Oo(e), s = o.next(); !s.done; s = o.next()) {
+        for (var o = bo(e), s = o.next(); !s.done; s = o.next()) {
           var f = s.value;
           i[a++] = f;
         }
@@ -15889,7 +15889,7 @@ var q = (
       1700
     ]), r;
   })()
-), bo = (
+), To = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -15901,7 +15901,7 @@ var q = (
       return this.points;
     }, r;
   })()
-), To = function(r) {
+), Do = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -15910,14 +15910,14 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Do = (
+}, Ro = (
   /** @class */
   (function() {
     function r() {
     }
     return r.detectMultiple = function(e, t, n) {
       var i = e.getBlackMatrix(), a = r.detect(n, i);
-      return a.length || (i = i.clone(), i.rotate180(), a = r.detect(n, i)), new bo(i, a);
+      return a.length || (i = i.clone(), i.rotate180(), a = r.detect(n, i)), new To(i, a);
     }, r.detect = function(e, t) {
       for (var n, i, a = new Array(), o = 0, s = 0, f = !1; o < t.getHeight(); ) {
         var u = r.findVertices(t, o, s);
@@ -15926,7 +15926,7 @@ var q = (
             break;
           f = !1, s = 0;
           try {
-            for (var c = (n = void 0, To(a)), l = c.next(); !l.done; l = c.next()) {
+            for (var c = (n = void 0, Do(a)), l = c.next(); !l.done; l = c.next()) {
               var h = l.value;
               h[1] != null && (o = Math.trunc(Math.max(o, h[1].getY()))), h[3] != null && (o = Math.max(o, Math.trunc(h[3].getY())));
             }
@@ -16026,7 +16026,7 @@ var q = (
       return u / a;
     }, r.INDEXES_START_PATTERN = Int32Array.from([0, 4, 1, 5]), r.INDEXES_STOP_PATTERN = Int32Array.from([6, 2, 7, 3]), r.MAX_AVG_VARIANCE = 0.42, r.MAX_INDIVIDUAL_VARIANCE = 0.8, r.START_PATTERN = Int32Array.from([8, 1, 1, 1, 1, 1, 1, 3]), r.STOP_PATTERN = Int32Array.from([7, 1, 1, 3, 1, 1, 1, 2, 1]), r.MAX_PIXEL_DRIFT = 3, r.MAX_PATTERN_DRIFT = 5, r.SKIPPED_ROW_COUNT_MAX = 25, r.ROW_STEP = 5, r.BARCODE_MIN_HEIGHT = 10, r;
   })()
-), Ro = function(r) {
+), No = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -16074,7 +16074,7 @@ var q = (
           0
         );
         try {
-          for (var a = Ro(this.coefficients), o = a.next(); !o.done; o = a.next()) {
+          for (var a = No(this.coefficients), o = a.next(); !o.done; o = a.next()) {
             var s = o.value;
             i = this.field.add(i, s);
           }
@@ -16184,7 +16184,7 @@ var q = (
       return e.toString();
     }, r;
   })()
-), No = (
+), Po = (
   /** @class */
   (function() {
     function r() {
@@ -16201,7 +16201,7 @@ var q = (
       return this.logTable[e];
     }, r.prototype.inverse = function(e) {
       if (e === 0)
-        throw new Bn();
+        throw new Fn();
       return this.expTable[this.modulus - this.logTable[e] - 1];
     }, r.prototype.multiply = function(e, t) {
       return e === 0 || t === 0 ? 0 : this.expTable[(this.logTable[e] + this.logTable[t]) % (this.modulus - 1)];
@@ -16211,7 +16211,7 @@ var q = (
       return e === this;
     }, r;
   })()
-), Po = /* @__PURE__ */ (function() {
+), Mo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -16226,10 +16226,10 @@ var q = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Mo = (
+})(), Bo = (
   /** @class */
   (function(r) {
-    Po(e, r);
+    Mo(e, r);
     function e(t, n) {
       var i = r.call(this) || this;
       i.modulus = t, i.expTable = new Int32Array(t), i.logTable = new Int32Array(t);
@@ -16254,8 +16254,8 @@ var q = (
       var i = new Int32Array(t + 1);
       return i[0] = n, new ze(this, i);
     }, e.PDF417_GF = new e(U.NUMBER_OF_CODEWORDS, 3), e;
-  })(No)
-), Bo = function(r) {
+  })(Po)
+), Fo = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -16264,11 +16264,11 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Fo = (
+}, Lo = (
   /** @class */
   (function() {
     function r() {
-      this.field = Mo.PDF417_GF;
+      this.field = Bo.PDF417_GF;
     }
     return r.prototype.decode = function(e, t, n) {
       for (var i, a, o = new ze(this.field, e), s = new Int32Array(t), f = !1, u = t; u > 0; u--) {
@@ -16280,7 +16280,7 @@ var q = (
       var l = this.field.getOne();
       if (n != null)
         try {
-          for (var h = Bo(n), d = h.next(); !d.done; d = h.next()) {
+          for (var h = Fo(n), d = h.next(); !d.done; d = h.next()) {
             var v = d.value, g = this.field.exp(e.length - 1 - v), x = new ze(this.field, new Int32Array([this.field.subtract(0, g), 1]));
             l = l.multiply(x);
           }
@@ -16293,7 +16293,7 @@ var q = (
             if (i) throw i.error;
           }
         }
-      for (var _ = new ze(this.field, s), y = this.runEuclideanAlgorithm(this.field.buildMonomial(t, 1), _, t), A = y[0], m = y[1], C = this.findErrorLocations(A), S = this.findErrorMagnitudes(m, A, C), u = 0; u < C.length; u++) {
+      for (var _ = new ze(this.field, s), y = this.runEuclideanAlgorithm(this.field.buildMonomial(t, 1), _, t), A = y[0], E = y[1], C = this.findErrorLocations(A), S = this.findErrorMagnitudes(E, A, C), u = 0; u < C.length; u++) {
         var I = e.length - 1 - this.field.log(C[u]);
         if (I < 0)
           throw ne.getChecksumInstance();
@@ -16337,7 +16337,7 @@ var q = (
       return u;
     }, r;
   })()
-), gr = (
+), xr = (
   /** @class */
   (function() {
     function r(e, t, n, i, a) {
@@ -16346,7 +16346,7 @@ var q = (
     return r.prototype.constructor_1 = function(e, t, n, i, a) {
       var o = t == null || n == null, s = i == null || a == null;
       if (o && s)
-        throw new E();
+        throw new m();
       o ? (t = new T(0, i.getY()), n = new T(0, a.getY())) : s && (i = new T(e.getWidth() - 1, t.getY()), a = new T(e.getWidth() - 1, n.getY())), this.image = e, this.topLeft = t, this.bottomLeft = n, this.topRight = i, this.bottomRight = a, this.minX = Math.trunc(Math.min(t.getX(), n.getX())), this.maxX = Math.trunc(Math.max(i.getX(), a.getX())), this.minY = Math.trunc(Math.min(t.getY(), i.getY())), this.maxY = Math.trunc(Math.max(n.getY(), a.getY()));
     }, r.prototype.constructor_2 = function(e) {
       this.image = e.image, this.topLeft = e.getTopLeft(), this.bottomLeft = e.getBottomLeft(), this.topRight = e.getTopRight(), this.bottomRight = e.getBottomRight(), this.minX = e.getMinX(), this.maxX = e.getMaxX(), this.minY = e.getMinY(), this.maxY = e.getMaxY();
@@ -16385,7 +16385,7 @@ var q = (
       return this.bottomRight;
     }, r;
   })()
-), Lo = (
+), ko = (
   /** @class */
   (function() {
     function r(e, t, n, i) {
@@ -16403,7 +16403,7 @@ var q = (
       return this.rowCountLowerPart;
     }, r;
   })()
-), br = (
+), Tr = (
   /** @class */
   (function() {
     function r() {
@@ -16456,7 +16456,7 @@ var q = (
       return this.buffer;
     }, r;
   })()
-), ko = function(r) {
+), $o = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -16465,11 +16465,11 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Gn = (
+}, Xn = (
   /** @class */
   (function() {
     function r(e) {
-      this.boundingBox = new gr(e), this.codewords = new Array(e.getMaxY() - e.getMinY() + 1);
+      this.boundingBox = new xr(e), this.codewords = new Array(e.getMaxY() - e.getMinY() + 1);
     }
     return r.prototype.getCodewordNearby = function(e) {
       var t = this.getCodeword(e);
@@ -16492,9 +16492,9 @@ var q = (
     }, r.prototype.getCodewords = function() {
       return this.codewords;
     }, r.prototype.toString = function() {
-      var e, t, n = new br(), i = 0;
+      var e, t, n = new Tr(), i = 0;
       try {
-        for (var a = ko(this.codewords), o = a.next(); !o.done; o = a.next()) {
+        for (var a = $o(this.codewords), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           if (s == null) {
             n.format("%3d:    |   %n", i++);
@@ -16514,7 +16514,7 @@ var q = (
       return n.toString();
     }, r.MAX_NEARBY_DISTANCE = 5, r;
   })()
-), $o = function(r) {
+), Uo = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -16523,7 +16523,7 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Uo = function(r, e) {
+}, Vo = function(r, e) {
   var t = typeof Symbol == "function" && r[Symbol.iterator];
   if (!t) return r;
   var n = t.call(r), i, a = [], o;
@@ -16562,8 +16562,8 @@ var q = (
         d.getValue() > n ? (n = d.getValue(), i = [], i.push(d.getKey())) : d.getValue() === n && i.push(d.getKey());
       };
       try {
-        for (var o = $o(this.values.entries()), s = o.next(); !s.done; s = o.next()) {
-          var f = Uo(s.value, 2), u = f[0], c = f[1];
+        for (var o = Uo(this.values.entries()), s = o.next(); !s.done; s = o.next()) {
+          var f = Vo(s.value, 2), u = f[0], c = f[1];
           a(u, c);
         }
       } catch (l) {
@@ -16580,7 +16580,7 @@ var q = (
       return this.values.get(e);
     }, r;
   })()
-), Vo = /* @__PURE__ */ (function() {
+), Ho = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -16604,10 +16604,10 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, ln = (
+}, hn = (
   /** @class */
   (function(r) {
-    Vo(e, r);
+    Ho(e, r);
     function e(t, n) {
       var i = r.call(this, t) || this;
       return i._isLeft = n, i;
@@ -16714,7 +16714,7 @@ var q = (
       }
       if (a.getValue().length === 0 || o.getValue().length === 0 || s.getValue().length === 0 || f.getValue().length === 0 || a.getValue()[0] < 1 || o.getValue()[0] + s.getValue()[0] < U.MIN_ROWS_IN_BARCODE || o.getValue()[0] + s.getValue()[0] > U.MAX_ROWS_IN_BARCODE)
         return null;
-      var v = new Lo(a.getValue()[0], o.getValue()[0], s.getValue()[0], f.getValue()[0]);
+      var v = new ko(a.getValue()[0], o.getValue()[0], s.getValue()[0], f.getValue()[0]);
       return this.removeIncorrectCodewords(i, v), v;
     }, e.prototype.removeIncorrectCodewords = function(t, n) {
       for (var i = 0; i < t.length; i++) {
@@ -16744,8 +16744,8 @@ var q = (
       return "IsLeft: " + this._isLeft + `
 ` + r.prototype.toString.call(this);
     }, e;
-  })(Gn)
-), Ho = function(r) {
+  })(Xn)
+), Go = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -16754,7 +16754,7 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Go = (
+}, Xo = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -16820,7 +16820,7 @@ var q = (
         var u = new Array(14);
         u[2] = s[t], u[3] = f[t], t > 0 && (u[0] = n[t - 1], u[4] = s[t - 1], u[5] = f[t - 1]), t > 1 && (u[8] = n[t - 2], u[10] = s[t - 2], u[11] = f[t - 2]), t < n.length - 1 && (u[1] = n[t + 1], u[6] = s[t + 1], u[7] = f[t + 1]), t < n.length - 2 && (u[9] = n[t + 2], u[12] = s[t + 2], u[13] = f[t + 2]);
         try {
-          for (var c = Ho(u), l = c.next(); !l.done; l = c.next()) {
+          for (var c = Go(u), l = c.next(); !l.done; l = c.next()) {
             var h = l.value;
             if (r.adjustRowNumber(o, h))
               return;
@@ -16854,7 +16854,7 @@ var q = (
     }, r.prototype.toString = function() {
       var e = this.detectionResultColumns[0];
       e == null && (e = this.detectionResultColumns[this.barcodeColumnCount + 1]);
-      for (var t = new br(), n = 0; n < e.getCodewords().length; n++) {
+      for (var t = new Tr(), n = 0; n < e.getCodewords().length; n++) {
         t.format("CW %3d:", n);
         for (var i = 0; i < this.barcodeColumnCount + 2; i++) {
           if (this.detectionResultColumns[i] == null) {
@@ -16873,7 +16873,7 @@ var q = (
       return t.toString();
     }, r;
   })()
-), Xo = (
+), Wo = (
   /** @class */
   (function() {
     function r(e, t, n, i) {
@@ -16903,7 +16903,7 @@ var q = (
       return this.rowNumber + "|" + this.value;
     }, r.BARCODE_ROW_UNKNOWN = -1, r;
   })()
-), Wo = (
+), zo = (
   /** @class */
   (function() {
     function r() {
@@ -16941,7 +16941,7 @@ var q = (
       if (t > 1)
         for (var i = 0; i < n.length; i++)
           n[i] = Math.fround(e[i] / t);
-      var a = dr.MAX_VALUE, o = -1;
+      var a = vr.MAX_VALUE, o = -1;
       this.bSymbolTableReady || r.initialize();
       for (var s = 0; s < r.RATIOS_TABLE.length; s++) {
         for (var f = 0, u = r.RATIOS_TABLE[s], c = 0; c < U.BARS_IN_MODULE; c++) {
@@ -16956,7 +16956,7 @@ var q = (
       return new Array(U.BARS_IN_MODULE);
     }), r;
   })()
-), zo = (
+), jo = (
   /** @class */
   (function() {
     function r() {
@@ -17008,7 +17008,7 @@ var q = (
       this.timestamp = e;
     }, r;
   })()
-), hn = (
+), dn = (
   /** @class */
   (function() {
     function r() {
@@ -17017,7 +17017,7 @@ var q = (
       return t === void 0 && (t = void 0), parseInt(e, t);
     }, r;
   })()
-), jo = /* @__PURE__ */ (function() {
+), Yo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -17032,16 +17032,16 @@ var q = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Yo = (
+})(), Zo = (
   /** @class */
   (function(r) {
-    jo(e, r);
+    Yo(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "NullPointerException", e;
-  })(Ee)
-), Zo = (
+  })(me)
+), Ko = (
   /** @class */
   (function() {
     function r() {
@@ -17050,9 +17050,9 @@ var q = (
       this.writeBytesOffset(e, 0, e.length);
     }, r.prototype.writeBytesOffset = function(e, t, n) {
       if (e == null)
-        throw new Yo();
+        throw new Zo();
       if (t < 0 || t > e.length || n < 0 || t + n > e.length || t + n < 0)
-        throw new Cr();
+        throw new Sr();
       if (n === 0)
         return;
       for (var i = 0; i < n; i++)
@@ -17061,7 +17061,7 @@ var q = (
     }, r.prototype.close = function() {
     }, r;
   })()
-), Ko = /* @__PURE__ */ (function() {
+), qo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -17076,16 +17076,16 @@ var q = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), qo = (
+})(), Qo = (
   /** @class */
   (function(r) {
-    Ko(e, r);
+    qo(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e;
-  })(Ee)
-), Qo = /* @__PURE__ */ (function() {
+  })(me)
+), Jo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -17100,10 +17100,10 @@ var q = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Jo = (
+})(), es = (
   /** @class */
   (function(r) {
-    Qo(e, r);
+    Jo(e, r);
     function e(t) {
       t === void 0 && (t = 32);
       var n = r.call(this) || this;
@@ -17117,7 +17117,7 @@ var q = (
       var n = this.buf.length, i = n << 1;
       if (i - t < 0 && (i = t), i < 0) {
         if (t < 0)
-          throw new qo();
+          throw new Qo();
         i = L.MAX_VALUE;
       }
       this.buf = fe.copyOfUint8Array(this.buf, i);
@@ -17126,7 +17126,7 @@ var q = (
       t, this.count += 1;
     }, e.prototype.writeBytesOffset = function(t, n, i) {
       if (n < 0 || n > t.length || i < 0 || n + i - t.length > 0)
-        throw new Cr();
+        throw new Sr();
       this.ensureCapacity(this.count + i), Y.arraycopy(t, n, this.buf, this.count, i), this.count += i;
     }, e.prototype.writeTo = function(t) {
       t.writeBytesOffset(this.buf, 0, this.count);
@@ -17155,12 +17155,12 @@ var q = (
       ).toString();
     }, e.prototype.close = function() {
     }, e;
-  })(Zo)
+  })(Ko)
 ), j;
 (function(r) {
   r[r.ALPHA = 0] = "ALPHA", r[r.LOWER = 1] = "LOWER", r[r.MIXED = 2] = "MIXED", r[r.PUNCT = 3] = "PUNCT", r[r.ALPHA_SHIFT = 4] = "ALPHA_SHIFT", r[r.PUNCT_SHIFT = 5] = "PUNCT_SHIFT";
 })(j || (j = {}));
-function Xn() {
+function Wn() {
   if (typeof window < "u")
     return window.BigInt || null;
   if (typeof global < "u")
@@ -17171,11 +17171,11 @@ function Xn() {
 }
 var St;
 function Fe(r) {
-  if (typeof St > "u" && (St = Xn()), St === null)
+  if (typeof St > "u" && (St = Wn()), St === null)
     throw new Error("BigInt is not supported!");
   return St(r);
 }
-function es() {
+function ts() {
   var r = [];
   r[0] = Fe(1);
   var e = Fe(900);
@@ -17184,7 +17184,7 @@ function es() {
     r[t] = r[t - 1] * e;
   return r;
 }
-var ts = (
+var rs = (
   /** @class */
   (function() {
     function r() {
@@ -17192,7 +17192,7 @@ var ts = (
     return r.decode = function(e, t) {
       var n = new F(""), i = se.ISO8859_1;
       n.enableDecoding(i);
-      for (var a = 1, o = e[a++], s = new zo(); a < e[0]; ) {
+      for (var a = 1, o = e[a++], s = new jo(); a < e[0]; ) {
         switch (o) {
           case r.TEXT_COMPACTION_MODE_LATCH:
             a = r.textCompaction(e, a, n);
@@ -17269,7 +17269,7 @@ var ts = (
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_TIME_STAMP:
                 var h = new F();
-                t = r.numericCompaction(e, t + 1, h), n.setTimestamp(hn.parseLong(h.toString()));
+                t = r.numericCompaction(e, t + 1, h), n.setTimestamp(dn.parseLong(h.toString()));
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_CHECKSUM:
                 var d = new F();
@@ -17277,7 +17277,7 @@ var ts = (
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_FILE_SIZE:
                 var v = new F();
-                t = r.numericCompaction(e, t + 1, v), n.setFileSize(hn.parseLong(v.toString()));
+                t = r.numericCompaction(e, t + 1, v), n.setFileSize(dn.parseLong(v.toString()));
                 break;
               default:
                 throw O.getFormatInstance();
@@ -17470,7 +17470,7 @@ var ts = (
         u !== "" && i.append(u), s++;
       }
     }, r.byteCompaction = function(e, t, n, i, a) {
-      var o = new Jo(), s = 0, f = (
+      var o = new es(), s = 0, f = (
         /*long*/
         0
       ), u = !1;
@@ -17561,7 +17561,7 @@ var ts = (
         throw new O();
       return a.substring(1);
     }, r.TEXT_COMPACTION_MODE_LATCH = 900, r.BYTE_COMPACTION_MODE_LATCH = 901, r.NUMERIC_COMPACTION_MODE_LATCH = 902, r.BYTE_COMPACTION_MODE_LATCH_6 = 924, r.ECI_USER_DEFINED = 925, r.ECI_GENERAL_PURPOSE = 926, r.ECI_CHARSET = 927, r.BEGIN_MACRO_PDF417_CONTROL_BLOCK = 928, r.BEGIN_MACRO_PDF417_OPTIONAL_FIELD = 923, r.MACRO_PDF417_TERMINATOR = 922, r.MODE_SHIFT_TO_BYTE_COMPACTION_MODE = 913, r.MAX_NUMERIC_CODEWORDS = 15, r.MACRO_PDF417_OPTIONAL_FIELD_FILE_NAME = 0, r.MACRO_PDF417_OPTIONAL_FIELD_SEGMENT_COUNT = 1, r.MACRO_PDF417_OPTIONAL_FIELD_TIME_STAMP = 2, r.MACRO_PDF417_OPTIONAL_FIELD_SENDER = 3, r.MACRO_PDF417_OPTIONAL_FIELD_ADDRESSEE = 4, r.MACRO_PDF417_OPTIONAL_FIELD_FILE_SIZE = 5, r.MACRO_PDF417_OPTIONAL_FIELD_CHECKSUM = 6, r.PL = 25, r.LL = 27, r.AS = 27, r.ML = 28, r.AL = 28, r.PS = 29, r.PAL = 29, r.PUNCT_CHARS = `;<>@[\\]_\`~!\r	,:
--.$/"|*()?{}'`, r.MIXED_CHARS = "0123456789&\r	,:#-.$/+%*=^", r.EXP900 = Xn() ? es() : [], r.NUMBER_OF_SEQUENCE_CODEWORDS = 2, r;
+-.$/"|*()?{}'`, r.MIXED_CHARS = "0123456789&\r	,:#-.$/+%*=^", r.EXP900 = Wn() ? ts() : [], r.NUMBER_OF_SEQUENCE_CODEWORDS = 2, r;
   })()
 ), ut = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
@@ -17572,15 +17572,15 @@ var ts = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, rs = (
+}, ns = (
   /** @class */
   (function() {
     function r() {
     }
     return r.decode = function(e, t, n, i, a, o, s) {
-      for (var f = new gr(e, t, n, i, a), u = null, c = null, l, h = !0; ; h = !1) {
+      for (var f = new xr(e, t, n, i, a), u = null, c = null, l, h = !0; ; h = !1) {
         if (t != null && (u = r.getRowIndicatorColumn(e, f, t, !0, o, s)), i != null && (c = r.getRowIndicatorColumn(e, f, i, !1, o, s)), l = r.merge(u, c), l == null)
-          throw E.getNotFoundInstance();
+          throw m.getNotFoundInstance();
         var d = l.getBoundingBox();
         if (h && d != null && (d.getMinY() < f.getMinY() || d.getMaxY() > f.getMaxY()))
           f = d;
@@ -17595,15 +17595,15 @@ var ts = (
         if (l.getDetectionResultColumn(_) === /* null */
         void 0) {
           var y = void 0;
-          _ === 0 || _ === v ? y = new ln(f, _ === 0) : y = new Gn(f), l.setDetectionResultColumn(_, y);
-          for (var A = -1, m = A, C = f.getMinY(); C <= f.getMaxY(); C++) {
+          _ === 0 || _ === v ? y = new hn(f, _ === 0) : y = new Xn(f), l.setDetectionResultColumn(_, y);
+          for (var A = -1, E = A, C = f.getMinY(); C <= f.getMaxY(); C++) {
             if (A = r.getStartColumn(l, _, C, g), A < 0 || A > f.getMaxX()) {
-              if (m === -1)
+              if (E === -1)
                 continue;
-              A = m;
+              A = E;
             }
             var S = r.detectCodeword(e, f.getMinX(), f.getMaxX(), g, A, C, o, s);
-            S != null && (y.setCodeword(C, S), m = A, o = Math.min(o, S.getWidth()), s = Math.max(s, S.getWidth()));
+            S != null && (y.setCodeword(C, S), E = A, o = Math.min(o, S.getWidth()), s = Math.max(s, S.getWidth()));
           }
         }
       }
@@ -17614,8 +17614,8 @@ var ts = (
       var n = r.getBarcodeMetadata(e, t);
       if (n == null)
         return null;
-      var i = gr.merge(r.adjustBoundingBox(e), r.adjustBoundingBox(t));
-      return new Go(n, i);
+      var i = xr.merge(r.adjustBoundingBox(e), r.adjustBoundingBox(t));
+      return new Xo(n, i);
     }, r.adjustBoundingBox = function(e) {
       var t, n;
       if (e == null)
@@ -17670,7 +17670,7 @@ var ts = (
       var i;
       return t == null || (i = t.getBarcodeMetadata()) == null ? n : n.getColumnCount() !== i.getColumnCount() && n.getErrorCorrectionLevel() !== i.getErrorCorrectionLevel() && n.getRowCount() !== i.getRowCount() ? null : n;
     }, r.getRowIndicatorColumn = function(e, t, n, i, a, o) {
-      for (var s = new ln(t, i), f = 0; f < 2; f++)
+      for (var s = new hn(t, i), f = 0; f < 2; f++)
         for (var u = f === 0 ? 1 : -1, c = Math.trunc(Math.trunc(n.getX())), l = Math.trunc(Math.trunc(n.getY())); l <= t.getMaxY() && l >= t.getMinY(); l += u) {
           var h = r.detectCodeword(e, 0, e.getWidth(), i, c, l, a, o);
           h != null && (s.setCodeword(l, h), i ? c = h.getStartX() : c = h.getEndX());
@@ -17680,7 +17680,7 @@ var ts = (
       var n = t[0][1], i = n.getValue(), a = e.getBarcodeColumnCount() * e.getBarcodeRowCount() - r.getNumberOfECCodeWords(e.getBarcodeECLevel());
       if (i.length === 0) {
         if (a < 1 || a > U.MAX_CODEWORDS_IN_BARCODE)
-          throw E.getNotFoundInstance();
+          throw m.getNotFoundInstance();
         n.setValue(a);
       } else i[0] !== a && n.setValue(a);
     }, r.createDecoderResult = function(e) {
@@ -17812,8 +17812,8 @@ var ts = (
       }
       if (!r.checkCodewordSkew(l, s, f))
         return null;
-      var v = Wo.getDecodedValue(u), g = U.getCodeword(v);
-      return g === -1 ? null : new Xo(a, c, r.getCodewordBucketNumber(v), g);
+      var v = zo.getDecodedValue(u), g = U.getCodeword(v);
+      return g === -1 ? null : new Wo(a, c, r.getCodewordBucketNumber(v), g);
     }, r.getModuleBitCount = function(e, t, n, i, a, o) {
       for (var s = a, f = new Int32Array(8), u = 0, c = i ? 1 : -1, l = i; (i ? s < n : s >= t) && u < f.length; )
         e.get(s, o) === l ? (f[u]++, s += c) : (u++, l = !l);
@@ -17837,7 +17837,7 @@ var ts = (
         throw O.getFormatInstance();
       var i = 1 << t + 1, a = r.correctErrors(e, n, i);
       r.verifyCodewordCount(e, i);
-      var o = ts.decode(e, "" + t);
+      var o = rs.decode(e, "" + t);
       return o.setErrorsCorrected(a), o.setErasures(n.length), o;
     }, r.correctErrors = function(e, t, n) {
       if (t != null && t.length > n / 2 + r.MAX_ERRORS || n < 0 || n > r.MAX_EC_CODEWORDS)
@@ -17865,7 +17865,7 @@ var ts = (
     }, r.getCodewordBucketNumber_Int32Array = function(e) {
       return (e[0] - e[2] + e[4] - e[6] + 9) % 9;
     }, r.toString = function(e) {
-      for (var t = new br(), n = 0; n < e.length; n++) {
+      for (var t = new Tr(), n = 0; n < e.length; n++) {
         t.format("Row %2d: ", n);
         for (var i = 0; i < e[n].length; i++) {
           var a = e[n][i];
@@ -17874,9 +17874,9 @@ var ts = (
         t.format("%n");
       }
       return t.toString();
-    }, r.CODEWORD_SKEW_SIZE = 2, r.MAX_ERRORS = 3, r.MAX_EC_CODEWORDS = 512, r.errorCorrection = new Fo(), r;
+    }, r.CODEWORD_SKEW_SIZE = 2, r.MAX_ERRORS = 3, r.MAX_EC_CODEWORDS = 512, r.errorCorrection = new Lo(), r;
   })()
-), ns = function(r) {
+), is = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -17894,20 +17894,20 @@ var ts = (
       t === void 0 && (t = null);
       var n = r.decode(e, t, !1);
       if (n == null || n.length === 0 || n[0] == null)
-        throw E.getNotFoundInstance();
+        throw m.getNotFoundInstance();
       return n[0];
     }, r.prototype.decodeMultiple = function(e, t) {
       t === void 0 && (t = null);
       try {
         return r.decode(e, t, !0);
       } catch (n) {
-        throw n instanceof O || n instanceof ne ? E.getNotFoundInstance() : n;
+        throw n instanceof O || n instanceof ne ? m.getNotFoundInstance() : n;
       }
     }, r.decode = function(e, t, n) {
-      var i, a, o = new Array(), s = Do.detectMultiple(e, t, n);
+      var i, a, o = new Array(), s = Ro.detectMultiple(e, t, n);
       try {
-        for (var f = ns(s.getPoints()), u = f.next(); !u.done; u = f.next()) {
-          var c = u.value, l = rs.decode(s.getBits(), c[4], c[5], c[6], c[7], r.getMinCodewordWidth(c), r.getMaxCodewordWidth(c)), h = new xe(l.getText(), l.getRawBytes(), void 0, c, R.PDF_417);
+        for (var f = is(s.getPoints()), u = f.next(); !u.done; u = f.next()) {
+          var c = u.value, l = ns.decode(s.getBits(), c[4], c[5], c[6], c[7], r.getMinCodewordWidth(c), r.getMaxCodewordWidth(c)), h = new xe(l.getText(), l.getRawBytes(), void 0, c, R.PDF_417);
           h.putMetadata(pe.ERROR_CORRECTION_LEVEL, l.getECLevel());
           var d = l.getOther();
           d != null && h.putMetadata(pe.PDF417_EXTRA_METADATA, d), o.push(h);
@@ -17935,7 +17935,7 @@ var ts = (
     }, r.prototype.reset = function() {
     }, r;
   })()
-), is = /* @__PURE__ */ (function() {
+), as = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -17950,16 +17950,16 @@ var ts = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), dn = (
+})(), vn = (
   /** @class */
   (function(r) {
-    is(e, r);
+    as(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "ReaderException", e;
-  })(Ee)
-), vn = function(r) {
+  })(me)
+), pn = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -17968,7 +17968,7 @@ var ts = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, Wn = (
+}, zn = (
   /** @class */
   (function() {
     function r() {
@@ -17991,7 +17991,7 @@ var ts = (
       var e, t;
       if (this.readers !== null)
         try {
-          for (var n = vn(this.readers), i = n.next(); !i.done; i = n.next()) {
+          for (var n = pn(this.readers), i = n.next(); !i.done; i = n.next()) {
             var a = i.value;
             a.reset();
           }
@@ -18007,14 +18007,14 @@ var ts = (
     }, r.prototype.decodeInternal = function(e) {
       var t, n;
       if (this.readers === null)
-        throw new dn("No readers where selected, nothing can be read.");
+        throw new vn("No readers where selected, nothing can be read.");
       try {
-        for (var i = vn(this.readers), a = i.next(); !a.done; a = i.next()) {
+        for (var i = pn(this.readers), a = i.next(); !a.done; a = i.next()) {
           var o = a.value;
           try {
             return o.decode(e, this.hints);
           } catch (s) {
-            if (s instanceof dn)
+            if (s instanceof vn)
               continue;
           }
         }
@@ -18027,37 +18027,10 @@ var ts = (
           if (t) throw t.error;
         }
       }
-      throw new E("No MultiFormat Readers were able to detect the code.");
+      throw new m("No MultiFormat Readers were able to detect the code.");
     }, r;
   })()
-), as = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})();
-(function(r) {
-  as(e, r);
-  function e(t, n) {
-    t === void 0 && (t = null), n === void 0 && (n = 500);
-    var i = this, a = new Wn();
-    return a.setHints(t), i = r.call(this, a, n) || this, i;
-  }
-  return e.prototype.decodeBitmap = function(t) {
-    return this.reader.decodeWithState(t);
-  }, e;
-})(at);
-var os = /* @__PURE__ */ (function() {
+), os = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -18075,10 +18048,14 @@ var os = /* @__PURE__ */ (function() {
 })();
 (function(r) {
   os(e, r);
-  function e(t) {
-    return t === void 0 && (t = 500), r.call(this, new kt(), t) || this;
+  function e(t, n) {
+    t === void 0 && (t = null), n === void 0 && (n = 500);
+    var i = this, a = new zn();
+    return a.setHints(t), i = r.call(this, a, n) || this, i;
   }
-  return e;
+  return e.prototype.decodeBitmap = function(t) {
+    return this.reader.decodeWithState(t);
+  }, e;
 })(at);
 var ss = /* @__PURE__ */ (function() {
   var r = function(e, t) {
@@ -18099,16 +18076,39 @@ var ss = /* @__PURE__ */ (function() {
 (function(r) {
   ss(e, r);
   function e(t) {
+    return t === void 0 && (t = 500), r.call(this, new kt(), t) || this;
+  }
+  return e;
+})(at);
+var fs = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})();
+(function(r) {
+  fs(e, r);
+  function e(t) {
     return t === void 0 && (t = 500), r.call(this, new Lt(), t) || this;
   }
   return e;
 })(at);
-var xr;
+var yr;
 (function(r) {
   r[r.ERROR_CORRECTION = 0] = "ERROR_CORRECTION", r[r.CHARACTER_SET = 1] = "CHARACTER_SET", r[r.DATA_MATRIX_SHAPE = 2] = "DATA_MATRIX_SHAPE", r[r.DATA_MATRIX_COMPACT = 3] = "DATA_MATRIX_COMPACT", r[r.MIN_SIZE = 4] = "MIN_SIZE", r[r.MAX_SIZE = 5] = "MAX_SIZE", r[r.MARGIN = 6] = "MARGIN", r[r.PDF417_COMPACT = 7] = "PDF417_COMPACT", r[r.PDF417_COMPACTION = 8] = "PDF417_COMPACTION", r[r.PDF417_DIMENSIONS = 9] = "PDF417_DIMENSIONS", r[r.AZTEC_LAYERS = 10] = "AZTEC_LAYERS", r[r.QR_VERSION = 11] = "QR_VERSION", r[r.GS1_FORMAT = 12] = "GS1_FORMAT", r[r.FORCE_C40 = 13] = "FORCE_C40";
-})(xr || (xr = {}));
-const It = xr;
-var zn = (
+})(yr || (yr = {}));
+const It = yr;
+var jn = (
   /** @class */
   (function() {
     function r(e) {
@@ -18218,7 +18218,7 @@ var zn = (
       return n;
     }, r.N1 = 3, r.N2 = 3, r.N3 = 40, r.N4 = 10, r;
   })()
-), fs = function(r) {
+), us = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -18227,7 +18227,7 @@ var zn = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, us = (
+}, cs = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -18252,7 +18252,7 @@ var zn = (
     }, r.prototype.clear = function(e) {
       var t, n;
       try {
-        for (var i = fs(this.bytes), a = i.next(); !a.done; a = i.next()) {
+        for (var i = us(this.bytes), a = i.next(); !a.done; a = i.next()) {
           var o = a.value;
           fe.fill(o, e);
         }
@@ -18296,7 +18296,7 @@ var zn = (
       return e.toString();
     }, r;
   })()
-), yr = (
+), _r = (
   /** @class */
   (function() {
     function r() {
@@ -18338,7 +18338,7 @@ var zn = (
       return e >= 0 && e < r.NUM_MASK_PATTERNS;
     }, r.NUM_MASK_PATTERNS = 8, r;
   })()
-), cs = /* @__PURE__ */ (function() {
+), ls = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -18356,13 +18356,13 @@ var zn = (
 })(), K = (
   /** @class */
   (function(r) {
-    cs(e, r);
+    ls(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "WriterException", e;
-  })(Ee)
-), pn = (
+  })(me)
+), gn = (
   /** @class */
   (function() {
     function r() {
@@ -18426,7 +18426,7 @@ var zn = (
         e ^= t << r.findMSBSet(e) - n;
       return e;
     }, r.makeTypeInfoBits = function(e, t, n) {
-      if (!yr.isValidMaskPattern(t))
+      if (!_r.isValidMaskPattern(t))
         throw new K("Invalid mask pattern");
       var i = e.getBits() << 3 | t;
       n.appendBits(i, 5);
@@ -18561,7 +18561,7 @@ var zn = (
       Int32Array.from([0, 8])
     ]), r.VERSION_INFO_POLY = 7973, r.TYPE_INFO_POLY = 1335, r.TYPE_INFO_MASK_PATTERN = 21522, r;
   })()
-), ls = (
+), hs = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -18573,7 +18573,7 @@ var zn = (
       return this.errorCorrectionBytes;
     }, r;
   })()
-), gn = function(r) {
+), xn = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -18615,10 +18615,10 @@ var zn = (
     this.appendLengthInfo(v, c, o, d), d.appendBitArray(u);
     var g = c.getECBlocksForLevel(t), x = c.getTotalCodewords() - g.getTotalECCodewords();
     this.terminateBits(x, d);
-    var _ = this.interleaveWithECBytes(d, c.getTotalCodewords(), x, g.getNumBlocks()), y = new yr();
+    var _ = this.interleaveWithECBytes(d, c.getTotalCodewords(), x, g.getNumBlocks()), y = new _r();
     y.setECLevel(t), y.setMode(o), y.setVersion(c);
-    var A = c.getDimensionForVersion(), m = new us(A, A), C = this.chooseMaskPattern(_, t, c, m);
-    return y.setMaskPattern(C), pn.buildMatrix(_, t, c, C, m), y.setMatrix(m), y;
+    var A = c.getDimensionForVersion(), E = new cs(A, A), C = this.chooseMaskPattern(_, t, c, E);
+    return y.setMaskPattern(C), gn.buildMatrix(_, t, c, C, E), y.setMatrix(E), y;
   }, r.recommendVersion = function(e, t, n, i) {
     var a = this.calculateBitsNeeded(t, n, i, Ye.getVersionForNumber(1)), o = this.chooseVersion(a, e), s = this.calculateBitsNeeded(t, n, i, o);
     return this.chooseVersion(s, e);
@@ -18656,8 +18656,8 @@ var zn = (
     }
     return !0;
   }, r.chooseMaskPattern = function(e, t, n, i) {
-    for (var a = Number.MAX_SAFE_INTEGER, o = -1, s = 0; s < yr.NUM_MASK_PATTERNS; s++) {
-      pn.buildMatrix(e, t, n, s, i);
+    for (var a = Number.MAX_SAFE_INTEGER, o = -1, s = 0; s < _r.NUM_MASK_PATTERNS; s++) {
+      gn.buildMatrix(e, t, n, s, i);
       var f = this.calculateMaskPenalty(i);
       f < a && (a = f, o = s);
     }
@@ -18707,13 +18707,13 @@ var zn = (
       var x = v[0], _ = new Uint8Array(x);
       e.toBytes(8 * u, _, 0, x);
       var y = r.generateECBytes(_, g[0]);
-      h.push(new ls(_, y)), c = Math.max(c, x), l = Math.max(l, y.length), u += v[0];
+      h.push(new hs(_, y)), c = Math.max(c, x), l = Math.max(l, y.length), u += v[0];
     }
     if (n !== u)
       throw new K("Data bytes does not match offset");
     for (var A = new he(), d = 0; d < c; ++d)
       try {
-        for (var m = (a = void 0, gn(h)), C = m.next(); !C.done; C = m.next()) {
+        for (var E = (a = void 0, xn(h)), C = E.next(); !C.done; C = E.next()) {
           var S = C.value, _ = S.getDataBytes();
           d < _.length && A.appendBits(_[d], 8);
         }
@@ -18721,14 +18721,14 @@ var zn = (
         a = { error: P };
       } finally {
         try {
-          C && !C.done && (o = m.return) && o.call(m);
+          C && !C.done && (o = E.return) && o.call(E);
         } finally {
           if (a) throw a.error;
         }
       }
     for (var d = 0; d < l; ++d)
       try {
-        for (var I = (s = void 0, gn(h)), b = I.next(); !b.done; b = I.next()) {
+        for (var I = (s = void 0, xn(h)), b = I.next(); !b.done; b = I.next()) {
           var S = b.value, y = S.getErrorCorrectionBytes();
           d < y.length && A.appendBits(y[d], 8);
         }
@@ -18747,7 +18747,7 @@ var zn = (
   }, r.generateECBytes = function(e, t) {
     for (var n = e.length, i = new Int32Array(n + t), a = 0; a < n; a++)
       i[a] = e[a] & 255;
-    new zn(me.QR_CODE_FIELD_256).encode(i, t);
+    new jn(Ee.QR_CODE_FIELD_256).encode(i, t);
     for (var o = new Uint8Array(t), a = 0; a < t; a++)
       o[a] = /*(byte) */
       i[n + a];
@@ -18932,7 +18932,7 @@ var zn = (
     -1
   ]), r.DEFAULT_BYTE_MODE_ENCODING = se.UTF8.getName(), r;
 })();
-var hs = /* @__PURE__ */ (function() {
+var ds = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -18949,7 +18949,7 @@ var hs = /* @__PURE__ */ (function() {
   };
 })();
 (function(r) {
-  hs(e, r);
+  ds(e, r);
   function e(t, n, i, a, o, s, f, u) {
     var c = r.call(this, s, f) || this;
     if (c.yuvData = t, c.dataWidth = n, c.dataHeight = i, c.left = a, c.top = o, a + s > n || o + f > i)
@@ -19002,7 +19002,7 @@ var hs = /* @__PURE__ */ (function() {
     return new Ht(this);
   }, e.THUMBNAIL_SCALE_FACTOR = 2, e;
 })(At);
-var ds = /* @__PURE__ */ (function() {
+var vs = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -19019,7 +19019,7 @@ var ds = /* @__PURE__ */ (function() {
   };
 })();
 (function(r) {
-  ds(e, r);
+  vs(e, r);
   function e(t, n, i, a, o, s, f) {
     var u = r.call(this, n, i) || this;
     if (u.dataWidth = a, u.dataHeight = o, u.left = s, u.top = f, t.BYTES_PER_ELEMENT === 4) {
@@ -19062,7 +19062,7 @@ var ds = /* @__PURE__ */ (function() {
     return new Ht(this);
   }, e;
 })(At);
-var vs = /* @__PURE__ */ (function() {
+var ps = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -19077,10 +19077,10 @@ var vs = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), ps = (
+})(), gs = (
   /** @class */
   (function(r) {
-    vs(e, r);
+    ps(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
@@ -19088,28 +19088,28 @@ var vs = /* @__PURE__ */ (function() {
       return this.getCharacterSetECIByName(t);
     }, e;
   })(se)
-), gs = (
+), xs = (
   /** @class */
   (function() {
     function r() {
     }
     return r.ISO_8859_1 = se.ISO8859_1, r;
   })()
-), _r, xs = 301, ys = function(r, e) {
+), wr, ys = 301, _s = function(r, e) {
   for (var t = 1, n = 0; n < 255; n++)
-    e[n] = t, r[t] = n, t *= 2, t >= 256 && (t ^= xs);
+    e[n] = t, r[t] = n, t *= 2, t >= 256 && (t ^= ys);
   return {
     LOG: r,
     ALOG: e
   };
 };
-_r = ys([], []), _r.LOG;
-_r.ALOG;
-var xn;
+wr = _s([], []), wr.LOG;
+wr.ALOG;
+var yn;
 (function(r) {
   r[r.FORCE_NONE = 0] = "FORCE_NONE", r[r.FORCE_SQUARE = 1] = "FORCE_SQUARE", r[r.FORCE_RECTANGLE = 2] = "FORCE_RECTANGLE";
-})(xn || (xn = {}));
-var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 239, Ss = 240, nr = 254, Is = 254, _n = "[)>05", wn = "[)>06", An = "", z = 0, ve = 1, we = 2, ae = 3, le = 4, ge = 5, Os = (
+})(yn || (yn = {}));
+var _n = 129, Yn = 230, ws = 231, As = 235, Es = 236, ms = 237, Cs = 238, Ss = 239, Is = 240, nr = 254, Os = 254, wn = "[)>05", An = "[)>06", En = "", z = 0, ve = 1, we = 2, ae = 3, le = 4, ge = 5, bs = (
   /** @class */
   (function() {
     function r() {
@@ -19125,24 +19125,24 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
         if (i !== this.getEncodingMode())
           switch (i) {
             case ge:
-              e.writeCodeword(_s), e.signalEncoderChange(ge);
+              e.writeCodeword(ws), e.signalEncoderChange(ge);
               return;
             case ve:
-              e.writeCodeword(jn), e.signalEncoderChange(ve);
+              e.writeCodeword(Yn), e.signalEncoderChange(ve);
               return;
             case ae:
-              e.writeCodeword(Es), e.signalEncoderChange(ae);
+              e.writeCodeword(Cs), e.signalEncoderChange(ae);
               break;
             case we:
-              e.writeCodeword(Cs), e.signalEncoderChange(we);
+              e.writeCodeword(Ss), e.signalEncoderChange(we);
               break;
             case le:
-              e.writeCodeword(Ss), e.signalEncoderChange(le);
+              e.writeCodeword(Is), e.signalEncoderChange(le);
               break;
             default:
               throw new Error("Illegal mode: " + i);
           }
-        else De.isExtendedASCII(n) ? (e.writeCodeword(ws), e.writeCodeword(n - 128 + 1), e.pos++) : (e.writeCodeword(n + 1), e.pos++);
+        else De.isExtendedASCII(n) ? (e.writeCodeword(As), e.writeCodeword(n - 128 + 1), e.pos++) : (e.writeCodeword(n + 1), e.pos++);
       }
     }, r.prototype.encodeASCIIDigits = function(e, t) {
       if (De.isDigit(e) && De.isDigit(t)) {
@@ -19152,7 +19152,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       throw new Error("not digits: " + e + t);
     }, r;
   })()
-), bs = (
+), Ts = (
   /** @class */
   (function() {
     function r() {
@@ -19187,7 +19187,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       return i <= 255 ? i : i - 256;
     }, r;
   })()
-), Tr = (
+), Dr = (
   /** @class */
   (function() {
     function r() {
@@ -19205,7 +19205,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
         var u = e.getSymbolInfo().getDataCapacity() - f, c = Math.floor(t.length() % 3);
         (c === 2 && u !== 2 || c === 1 && (n > 3 || u !== 1)) && (e.pos = i);
       }
-      t.length() > 0 && e.writeCodeword(jn), this.handleEOD(e, t);
+      t.length() > 0 && e.writeCodeword(Yn), this.handleEOD(e, t);
     }, r.prototype.encode = function(e) {
       for (var t = new F(); e.hasMoreCharacters(); ) {
         var n = e.getCurrentChar();
@@ -19282,7 +19282,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       return a.append(n), a.append(i), a.toString();
     }, r;
   })()
-), Ts = (
+), Ds = (
   /** @class */
   (function() {
     function r() {
@@ -19339,7 +19339,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       return l.append(f), t >= 2 && l.append(u), t >= 3 && l.append(c), l.toString();
     }, r;
   })()
-), Ds = /* @__PURE__ */ (function() {
+), Rs = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -19354,7 +19354,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Rs = function(r) {
+})(), Ns = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -19373,7 +19373,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       var o, s;
       t === void 0 && (t = 0), n === void 0 && (n = null), i === void 0 && (i = null), a === void 0 && (a = !0);
       try {
-        for (var f = Rs(Ps), u = f.next(); !u.done; u = f.next()) {
+        for (var f = Ns(Ms), u = f.next(); !u.done; u = f.next()) {
           var c = u.value;
           if (!(t === 1 && c.rectangular) && !(t === 2 && !c.rectangular) && !(n != null && (c.getSymbolWidth() < n.getWidth() || c.getSymbolHeight() < n.getHeight())) && !(i != null && (c.getSymbolWidth() > i.getWidth() || c.getSymbolHeight() > i.getHeight())) && e <= c.dataCapacity)
             return c;
@@ -19440,10 +19440,10 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       return this.rsBlockError;
     }, r;
   })()
-), Ns = (
+), Ps = (
   /** @class */
   (function(r) {
-    Ds(e, r);
+    Rs(e, r);
     function e() {
       return r.call(this, !1, 1558, 620, 22, 22, 36, -1, 62) || this;
     }
@@ -19453,7 +19453,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       return t <= 8 ? 156 : 155;
     }, e;
   })(G)
-), Ps = [
+), Ms = [
   new G(!1, 3, 5, 8, 8, 1),
   new G(!1, 5, 7, 10, 10, 1),
   /*rect*/
@@ -19489,8 +19489,8 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
   new G(!1, 816, 336, 24, 24, 16, 136, 56),
   new G(!1, 1050, 408, 18, 18, 36, 175, 68),
   new G(!1, 1304, 496, 20, 20, 36, 163, 62),
-  new Ns()
-], Ms = (
+  new Ps()
+], Bs = (
   /** @class */
   (function() {
     function r(e) {
@@ -19545,7 +19545,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       this.symbolInfo = null;
     }, r;
   })()
-), Bs = /* @__PURE__ */ (function() {
+), Fs = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -19560,10 +19560,10 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Fs = (
+})(), Ls = (
   /** @class */
   (function(r) {
-    Bs(e, r);
+    Fs(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
@@ -19606,10 +19606,10 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
     }, e.prototype.handleEOD = function(t, n) {
       t.updateSymbolInfo();
       var i = t.getSymbolInfo().getDataCapacity() - t.getCodewordCount(), a = n.length();
-      t.pos -= a, (t.getRemainingCharacters() > 1 || i > 1 || t.getRemainingCharacters() !== i) && t.writeCodeword(Is), t.getNewEncoding() < 0 && t.signalEncoderChange(z);
+      t.pos -= a, (t.getRemainingCharacters() > 1 || i > 1 || t.getRemainingCharacters() !== i) && t.writeCodeword(Os), t.getNewEncoding() < 0 && t.signalEncoderChange(z);
     }, e;
-  })(Tr)
-), Ls = /* @__PURE__ */ (function() {
+  })(Dr)
+), ks = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -19624,10 +19624,10 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), ks = (
+})(), $s = (
   /** @class */
   (function(r) {
-    Ls(e, r);
+    ks(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
@@ -19658,26 +19658,26 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       var i = 2;
       return i += this.encodeChar(t - 128, n), i;
     }, e;
-  })(Tr)
+  })(Dr)
 ), De = (
   /** @class */
   (function() {
     function r() {
     }
     return r.randomize253State = function(e) {
-      var t = 149 * e % 253 + 1, n = yn + t;
+      var t = 149 * e % 253 + 1, n = _n + t;
       return n <= 254 ? n : n - 254;
     }, r.encodeHighLevel = function(e, t, n, i, a) {
       t === void 0 && (t = 0), n === void 0 && (n = null), i === void 0 && (i = null), a === void 0 && (a = !1);
-      var o = new Tr(), s = [
-        new Os(),
+      var o = new Dr(), s = [
+        new bs(),
         o,
-        new ks(),
-        new Fs(),
-        new Ts(),
-        new bs()
-      ], f = new Ms(e);
-      f.setSymbolShape(t), f.setSizeConstraints(n, i), e.startsWith(_n) && e.endsWith(An) ? (f.writeCodeword(As), f.setSkipAtEnd(2), f.pos += _n.length) : e.startsWith(wn) && e.endsWith(An) && (f.writeCodeword(ms), f.setSkipAtEnd(2), f.pos += wn.length);
+        new $s(),
+        new Ls(),
+        new Ds(),
+        new Ts()
+      ], f = new Bs(e);
+      f.setSymbolShape(t), f.setSizeConstraints(n, i), e.startsWith(wn) && e.endsWith(En) ? (f.writeCodeword(Es), f.setSkipAtEnd(2), f.pos += wn.length) : e.startsWith(An) && e.endsWith(En) && (f.writeCodeword(ms), f.setSkipAtEnd(2), f.pos += An.length);
       var u = z;
       for (a && (o.encodeMaximal(f), u = f.getNewEncoding(), f.resetEncoderSignal()); f.hasMoreCharacters(); )
         s[u].encode(f), f.getNewEncoding() >= 0 && (u = f.getNewEncoding(), f.resetEncoderSignal());
@@ -19686,7 +19686,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       var l = f.getSymbolInfo().getDataCapacity();
       c < l && u !== z && u !== ge && u !== le && f.writeCodeword("þ");
       var h = f.getCodewords();
-      for (h.length() < l && h.append(yn); h.length() < l; )
+      for (h.length() < l && h.append(_n); h.length() < l; )
         h.append(this.randomize253State(h.length() + 1));
       return f.getCodewords().toString();
     }, r.lookAheadTest = function(e, t, n) {
@@ -19816,7 +19816,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       }
     }, r;
   })()
-), $s = (
+), Us = (
   /** @class */
   (function() {
     function r(e, t, n) {
@@ -19843,10 +19843,10 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
         "windows-1256",
         "Shift_JIS"
       ].map(function(M) {
-        return new mn(ps.forName(M));
+        return new mn(gs.forName(M));
       }), this.encoders = [];
       var c = [];
-      c.push(new mn(gs.ISO_8859_1));
+      c.push(new mn(xs.ISO_8859_1));
       for (var l = t != null && t.name.startsWith("UTF"), h = 0; h < e.length; h++) {
         var d = !1;
         try {
@@ -19868,8 +19868,8 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
         }
         if (!d)
           try {
-            for (var A = (o = void 0, ir(this.ENCODERS)), m = A.next(); !m.done; m = A.next()) {
-              var x = m.value;
+            for (var A = (o = void 0, ir(this.ENCODERS)), E = A.next(); !E.done; E = A.next()) {
+              var x = E.value;
               if (x.canEncode(e.charAt(h))) {
                 c.push(x), d = !0;
                 break;
@@ -19879,7 +19879,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
             o = { error: M };
           } finally {
             try {
-              m && !m.done && (s = A.return) && s.call(A);
+              E && !E.done && (s = A.return) && s.call(A);
             } finally {
               if (o) throw o.error;
             }
@@ -19940,12 +19940,12 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       return Oe.encode(k.getCharAt(e), this.encoders[t].name);
     }, r;
   })()
-), Us = 3, Vs = (
+), Vs = 3, Hs = (
   /** @class */
   (function() {
     function r(e, t, n) {
       this.fnc1 = n;
-      var i = new $s(e, t, n);
+      var i = new Us(e, t, n);
       if (i.length() === 1)
         for (var a = 0; a < this.bytes.length; a++) {
           var o = e.charAt(a).charCodeAt(0);
@@ -20000,9 +20000,9 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       var s = e.charAt(i).charCodeAt(0), f = 0, u = t.length();
       t.getPriorityEncoderIndex() >= 0 && (s === o || t.canEncode(s, t.getPriorityEncoderIndex())) && (f = t.getPriorityEncoderIndex(), u = f + 1);
       for (var c = f; c < u; c++)
-        (s === o || t.canEncode(s, c)) && this.addEdge(n, i + 1, new En(s, t, c, a, o));
+        (s === o || t.canEncode(s, c)) && this.addEdge(n, i + 1, new Cn(s, t, c, a, o));
     }, r.prototype.encodeMinimally = function(e, t, n) {
-      var i = e.length, a = new En[i + 1][t.length()]();
+      var i = e.length, a = new Cn[i + 1][t.length()]();
       this.addEdges(e, t, a, 0, null, n);
       for (var o = 1; o <= i; o++) {
         for (var s = 0; s < t.length(); s++)
@@ -20031,19 +20031,19 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
       return g;
     }, r;
   })()
-), En = (
+), Cn = (
   /** @class */
   (function() {
     function r(e, t, n, i, a) {
       this.c = e, this.encoderSet = t, this.encoderIndex = n, this.previous = i, this.fnc1 = a, this.c = e === a ? 1e3 : e;
       var o = this.isFNC1() ? 1 : t.encode(e, n).length, s = i === null ? 0 : i.encoderIndex;
-      s !== n && (o += Us), i != null && (o += i.cachedTotalSize), this.cachedTotalSize = o;
+      s !== n && (o += Vs), i != null && (o += i.cachedTotalSize), this.cachedTotalSize = o;
     }
     return r.prototype.isFNC1 = function() {
       return this.c === 1e3;
     }, r;
   })()
-), Hs = /* @__PURE__ */ (function() {
+), Gs = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -20059,12 +20059,12 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 2
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
 })();
-var Cn;
+var Sn;
 (function(r) {
   r[r.ASCII = 0] = "ASCII", r[r.C40 = 1] = "C40", r[r.TEXT = 2] = "TEXT", r[r.X12 = 3] = "X12", r[r.EDF = 4] = "EDF", r[r.B256 = 5] = "B256";
-})(Cn || (Cn = {}));
+})(Sn || (Sn = {}));
 (function(r) {
-  Hs(e, r);
+  Gs(e, r);
   function e(t, n, i, a, o) {
     var s = r.call(this, t, n, i) || this;
     return s.shape = a, s.macroId = o, s;
@@ -20074,8 +20074,8 @@ var Cn;
   }, e.prototype.getShapeHint = function() {
     return this.shape;
   }, e;
-})(Vs);
-var Gs = (
+})(Hs);
+var Xs = (
   /** @class */
   (function() {
     function r() {
@@ -20102,7 +20102,7 @@ var Gs = (
       this.matrix = e;
     }, r;
   })()
-), Sn = (
+), In = (
   /** @class */
   (function() {
     function r() {
@@ -20113,7 +20113,7 @@ var Gs = (
       return e.sort(t)[0];
     }, r;
   })()
-), Xs = (
+), Ws = (
   /** @class */
   (function() {
     function r(e) {
@@ -20123,40 +20123,6 @@ var Gs = (
       return this.previous;
     }, r;
   })()
-), Ws = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), Dr = (
-  /** @class */
-  (function(r) {
-    Ws(e, r);
-    function e(t, n, i) {
-      var a = r.call(this, t) || this;
-      return a.value = n, a.bitCount = i, a;
-    }
-    return e.prototype.appendTo = function(t, n) {
-      t.appendBits(this.value, this.bitCount);
-    }, e.prototype.add = function(t, n) {
-      return new e(this, t, n);
-    }, e.prototype.addBinaryShift = function(t, n) {
-      return console.warn("addBinaryShift on SimpleToken, this simply returns a copy of this token"), new e(this, t, n);
-    }, e.prototype.toString = function() {
-      var t = this.value & (1 << this.bitCount) - 1;
-      return t |= 1 << this.bitCount, "<" + L.toBinaryString(t | 1 << this.bitCount).substring(1) + ">";
-    }, e;
-  })(Xs)
 ), zs = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -20172,10 +20138,44 @@ var Gs = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), js = (
+})(), Rr = (
   /** @class */
   (function(r) {
     zs(e, r);
+    function e(t, n, i) {
+      var a = r.call(this, t) || this;
+      return a.value = n, a.bitCount = i, a;
+    }
+    return e.prototype.appendTo = function(t, n) {
+      t.appendBits(this.value, this.bitCount);
+    }, e.prototype.add = function(t, n) {
+      return new e(this, t, n);
+    }, e.prototype.addBinaryShift = function(t, n) {
+      return console.warn("addBinaryShift on SimpleToken, this simply returns a copy of this token"), new e(this, t, n);
+    }, e.prototype.toString = function() {
+      var t = this.value & (1 << this.bitCount) - 1;
+      return t |= 1 << this.bitCount, "<" + L.toBinaryString(t | 1 << this.bitCount).substring(1) + ">";
+    }, e;
+  })(Ws)
+), js = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), Ys = (
+  /** @class */
+  (function(r) {
+    js(e, r);
     function e(t, n, i) {
       var a = r.call(this, t, 0, 0) || this;
       return a.binaryShiftStart = n, a.binaryShiftByteCount = i, a;
@@ -20188,21 +20188,21 @@ var Gs = (
     }, e.prototype.toString = function() {
       return "<" + this.binaryShiftStart + "::" + (this.binaryShiftStart + this.binaryShiftByteCount - 1) + ">";
     }, e;
-  })(Dr)
+  })(Rr)
 );
-function Ys(r, e, t) {
-  return new js(r, e, t);
+function Zs(r, e, t) {
+  return new Ys(r, e, t);
 }
 function ct(r, e, t) {
-  return new Dr(r, e, t);
+  return new Rr(r, e, t);
 }
-var Zs = [
+var Ks = [
   "UPPER",
   "LOWER",
   "DIGIT",
   "MIXED",
   "PUNCT"
-], Ue = 0, $t = 1, Ie = 2, Yn = 3, Re = 4, Ks = new Dr(null, 0, 0), ar = [
+], Ue = 0, $t = 1, Ie = 2, Zn = 3, Re = 4, qs = new Rr(null, 0, 0), ar = [
   Int32Array.from([
     0,
     (5 << 16) + 28,
@@ -20242,7 +20242,7 @@ var Zs = [
     656381,
     0
   ])
-], qs = function(r) {
+], Qs = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -20252,10 +20252,10 @@ var Zs = [
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
 };
-function Qs(r) {
+function Js(r) {
   var e, t;
   try {
-    for (var n = qs(r), i = n.next(); !i.done; i = n.next()) {
+    for (var n = Qs(r), i = n.next(); !i.done; i = n.next()) {
       var a = i.value;
       fe.fill(a, -1);
     }
@@ -20268,9 +20268,9 @@ function Qs(r) {
       if (e) throw e.error;
     }
   }
-  return r[Ue][Re] = 0, r[$t][Re] = 0, r[$t][Ue] = 28, r[Yn][Re] = 0, r[Ie][Re] = 0, r[Ie][Ue] = 15, r;
+  return r[Ue][Re] = 0, r[$t][Re] = 0, r[$t][Ue] = 28, r[Zn][Re] = 0, r[Ie][Re] = 0, r[Ie][Ue] = 15, r;
 }
-var Zn = Qs(fe.createInt32Array(6, 6)), Js = function(r) {
+var Kn = Js(fe.createInt32Array(6, 6)), e1 = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -20279,7 +20279,7 @@ var Zn = Qs(fe.createInt32Array(6, 6)), Js = function(r) {
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, e1 = (
+}, t1 = (
   /** @class */
   (function() {
     function r(e, t, n, i) {
@@ -20303,7 +20303,7 @@ var Zn = Qs(fe.createInt32Array(6, 6)), Js = function(r) {
       return i = ct(i, t, o), new r(i, e, 0, n + o);
     }, r.prototype.shiftAndAppend = function(e, t) {
       var n = this.token, i = this.mode === Ie ? 4 : 5;
-      return n = ct(n, Zn[this.mode][e], i), n = ct(n, t, 5), new r(n, this.mode, 0, this.bitCount + i + 5);
+      return n = ct(n, Kn[this.mode][e], i), n = ct(n, t, 5), new r(n, this.mode, 0, this.bitCount + i + 5);
     }, r.prototype.addBinaryShiftChar = function(e) {
       var t = this.token, n = this.mode, i = this.bitCount;
       if (this.mode === Re || this.mode === Ie) {
@@ -20316,7 +20316,7 @@ var Zn = Qs(fe.createInt32Array(6, 6)), Js = function(r) {
       if (this.binaryShiftByteCount === 0)
         return this;
       var t = this.token;
-      return t = Ys(t, e - this.binaryShiftByteCount, this.binaryShiftByteCount), new r(t, this.mode, 0, this.bitCount);
+      return t = Zs(t, e - this.binaryShiftByteCount, this.binaryShiftByteCount), new r(t, this.mode, 0, this.bitCount);
     }, r.prototype.isBetterThanOrEqualTo = function(e) {
       var t = this.bitCount + (ar[this.mode][e.mode] >> 16);
       return this.binaryShiftByteCount < e.binaryShiftByteCount ? t += r.calculateBinaryShiftCost(e) - r.calculateBinaryShiftCost(this) : this.binaryShiftByteCount > e.binaryShiftByteCount && e.binaryShiftByteCount > 0 && (t += 10), t <= e.bitCount;
@@ -20325,7 +20325,7 @@ var Zn = Qs(fe.createInt32Array(6, 6)), Js = function(r) {
         i.unshift(a);
       var o = new he();
       try {
-        for (var s = Js(i), f = s.next(); !f.done; f = s.next()) {
+        for (var s = e1(i), f = s.next(); !f.done; f = s.next()) {
           var u = f.value;
           u.appendTo(o, e);
         }
@@ -20340,13 +20340,13 @@ var Zn = Qs(fe.createInt32Array(6, 6)), Js = function(r) {
       }
       return o;
     }, r.prototype.toString = function() {
-      return k.format("%s bits=%d bytes=%d", Zs[this.mode], this.bitCount, this.binaryShiftByteCount);
+      return k.format("%s bits=%d bytes=%d", Ks[this.mode], this.bitCount, this.binaryShiftByteCount);
     }, r.calculateBinaryShiftCost = function(e) {
       return e.binaryShiftByteCount > 62 ? 21 : e.binaryShiftByteCount > 31 ? 20 : e.binaryShiftByteCount > 0 ? 10 : 0;
-    }, r.INITIAL_STATE = new r(Ks, Ue, 0, 0), r;
+    }, r.INITIAL_STATE = new r(qs, Ue, 0, 0), r;
   })()
 );
-function t1(r) {
+function r1(r) {
   var e = k.getCharCode(" "), t = k.getCharCode("."), n = k.getCharCode(",");
   r[Ue][e] = 1;
   for (var i = k.getCharCode("Z"), a = k.getCharCode("A"), o = a; o <= i; o++)
@@ -20389,7 +20389,7 @@ function t1(r) {
     "~",
     ""
   ], h = 0; h < l.length; h++)
-    r[Yn][k.getCharCode(l[h])] = h;
+    r[Zn][k.getCharCode(l[h])] = h;
   for (var d = [
     "\0",
     "\r",
@@ -20426,7 +20426,7 @@ function t1(r) {
     k.getCharCode(d[h]) > 0 && (r[Re][k.getCharCode(d[h])] = h);
   return r;
 }
-var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
+var or = r1(fe.createInt32Array(5, 256)), Ot = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -20435,7 +20435,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, r1 = (
+}, n1 = (
   /** @class */
   (function() {
     function r(e) {
@@ -20443,7 +20443,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
     }
     return r.prototype.encode = function() {
       for (var e = k.getCharCode(" "), t = k.getCharCode(`
-`), n = Sn.singletonList(e1.INITIAL_STATE), i = 0; i < this.text.length; i++) {
+`), n = In.singletonList(t1.INITIAL_STATE), i = 0; i < this.text.length; i++) {
         var a = void 0, o = i + 1 < this.text.length ? this.text[i + 1] : 0;
         switch (this.text[i]) {
           case k.getCharCode("\r"):
@@ -20463,7 +20463,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
         }
         a > 0 ? (n = r.updateStateListForPair(n, i, a), i++) : n = this.updateStateListForChar(n, i);
       }
-      var s = Sn.min(n, function(f, u) {
+      var s = In.min(n, function(f, u) {
         return f.getBitCount() - u.getBitCount();
       });
       return s.toBitArray(this.text);
@@ -20492,7 +20492,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
             var u = o.latchAndAppend(s, f);
             n.push(u);
           }
-          if (!a && Zn[e.getMode()][s] >= 0) {
+          if (!a && Kn[e.getMode()][s] >= 0) {
             var c = o.shiftAndAppend(s, f);
             n.push(c);
           }
@@ -20569,7 +20569,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
       return o;
     }, r;
   })()
-), n1 = function(r) {
+), i1 = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -20585,7 +20585,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
   return r.encodeBytes = function(e) {
     return r.encode(e, r.DEFAULT_EC_PERCENT, r.DEFAULT_AZTEC_LAYERS);
   }, r.encode = function(e, t, n) {
-    var i = new r1(e).encode(), a = L.truncDivision(i.getSize() * t, 100) + 11, o = i.getSize() + a, s, f, u, c, l;
+    var i = new n1(e).encode(), a = L.truncDivision(i.getSize() * t, 100) + 11, o = i.getSize() + a, s, f, u, c, l;
     if (n !== r.DEFAULT_AZTEC_LAYERS) {
       if (s = n < 0, f = Math.abs(n), f > (s ? r.MAX_NB_BITS_COMPACT : r.MAX_NB_BITS))
         throw new N(k.format("Illegal value %s for layers", n));
@@ -20615,9 +20615,9 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
         y[d] = d;
     } else {
       A = _ + 1 + 2 * L.truncDivision(L.truncDivision(_, 2) - 1, 15);
-      for (var m = L.truncDivision(_, 2), C = L.truncDivision(A, 2), d = 0; d < m; d++) {
+      for (var E = L.truncDivision(_, 2), C = L.truncDivision(A, 2), d = 0; d < E; d++) {
         var S = d + L.truncDivision(d, 15);
-        y[m - d - 1] = C - S - 1, y[m + d] = C + S + 1;
+        y[E - d - 1] = C - S - 1, y[E + d] = C + S + 1;
       }
     }
     for (var I = new Ne(A), d = 0, b = 0; d < f; d++) {
@@ -20634,7 +20634,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
         for (var $ = L.truncDivision(A, 2) & 1; $ < A; $ += 2)
           I.set(L.truncDivision(A, 2) - P, $), I.set(L.truncDivision(A, 2) + P, $), I.set($, L.truncDivision(A, 2) - P), I.set($, L.truncDivision(A, 2) + P);
     }
-    var Q = new Gs();
+    var Q = new Xs();
     return Q.setCompact(s), Q.setSize(A), Q.setLayers(f), Q.setCodeWords(g), Q.setMatrix(I), Q;
   }, r.drawBullsEye = function(e, t, n) {
     for (var i = 0; i < n; i += 2)
@@ -20657,12 +20657,12 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
         i.get(o) && e.set(s, a - 7), i.get(o + 10) && e.set(a + 7, s), i.get(29 - o) && e.set(s, a + 7), i.get(39 - o) && e.set(a - 7, s);
       }
   }, r.generateCheckWords = function(e, t, n) {
-    var i, a, o = e.getSize() / n, s = new zn(r.getGF(n)), f = L.truncDivision(t, n), u = r.bitsToWords(e, n, f);
+    var i, a, o = e.getSize() / n, s = new jn(r.getGF(n)), f = L.truncDivision(t, n), u = r.bitsToWords(e, n, f);
     s.encode(u, f - o);
     var c = t % n, l = new he();
     l.appendBits(0, c);
     try {
-      for (var h = n1(Array.from(u)), d = h.next(); !d.done; d = h.next()) {
+      for (var h = i1(Array.from(u)), d = h.next(); !d.done; d = h.next()) {
         var v = d.value;
         l.appendBits(v, n);
       }
@@ -20687,15 +20687,15 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
   }, r.getGF = function(e) {
     switch (e) {
       case 4:
-        return me.AZTEC_PARAM;
+        return Ee.AZTEC_PARAM;
       case 6:
-        return me.AZTEC_DATA_6;
+        return Ee.AZTEC_DATA_6;
       case 8:
-        return me.AZTEC_DATA_8;
+        return Ee.AZTEC_DATA_8;
       case 10:
-        return me.AZTEC_DATA_10;
+        return Ee.AZTEC_DATA_10;
       case 12:
-        return me.AZTEC_DATA_12;
+        return Ee.AZTEC_DATA_12;
       default:
         throw new N("Unsupported word size " + e);
     }
@@ -20744,7 +20744,7 @@ var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
     12
   ]), r;
 })();
-var i1 = /* @__PURE__ */ (function() {
+var a1 = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -20761,10 +20761,10 @@ var i1 = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), a1 = (
+})(), o1 = (
   /** @class */
   (function(r) {
-    i1(e, r);
+    a1(e, r);
     function e(t) {
       var n = r.call(this, t.width, t.height) || this;
       return n.canvas = t, n.tempCanvasElement = null, n.buffer = e.makeBufferFromCanvasImageData(t), n;
@@ -20830,14 +20830,14 @@ var i1 = /* @__PURE__ */ (function() {
     }, e.DEGREE_TO_RADIANS = Math.PI / 180, e;
   })(At)
 );
-function Kn() {
+function qn() {
   return typeof navigator < "u";
 }
-function o1() {
-  return Kn() && !!navigator.mediaDevices;
-}
 function s1() {
-  return !!(o1() && navigator.mediaDevices.enumerateDevices);
+  return qn() && !!navigator.mediaDevices;
+}
+function f1() {
+  return !!(s1() && navigator.mediaDevices.enumerateDevices);
 }
 var tt = function() {
   return tt = Object.assign || function(r) {
@@ -20941,7 +20941,7 @@ var tt = function() {
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, f1 = {
+}, u1 = {
   delayBetweenScanAttempts: 500,
   delayBetweenScanSuccess: 500,
   tryPlayVideoTimeout: 5e3
@@ -20949,7 +20949,7 @@ var tt = function() {
   /** @class */
   (function() {
     function r(e, t, n) {
-      t === void 0 && (t = /* @__PURE__ */ new Map()), n === void 0 && (n = {}), this.reader = e, this.hints = t, this.options = tt(tt({}, f1), n);
+      t === void 0 && (t = /* @__PURE__ */ new Map()), n === void 0 && (n = {}), this.reader = e, this.hints = t, this.options = tt(tt({}, u1), n);
     }
     return Object.defineProperty(r.prototype, "possibleFormats", {
       /**
@@ -21047,8 +21047,8 @@ var tt = function() {
     }, r.isImageLoaded = function(e) {
       return !(!e.complete || e.naturalWidth === 0);
     }, r.createBinaryBitmapFromCanvas = function(e) {
-      var t = new a1(e), n = new Mn(t);
-      return new Pn(n);
+      var t = new o1(e), n = new Bn(t);
+      return new Mn(n);
     }, r.drawImageOnCanvas = function(e, t) {
       e.drawImage(t, 0, 0);
     }, r.getMediaElementDimensions = function(e) {
@@ -21111,9 +21111,9 @@ var tt = function() {
         return ee(this, function(d) {
           switch (d.label) {
             case 0:
-              if (!Kn())
+              if (!qn())
                 throw new Error("Can't enumerate devices, navigator is not present.");
-              if (!s1())
+              if (!f1())
                 throw new Error("Can't enumerate devices, method not supported.");
               return [4, navigator.mediaDevices.enumerateDevices()];
             case 1:
@@ -21300,7 +21300,7 @@ var tt = function() {
                 s.stop();
               }, streamVideoConstraintsApply: function(g, x) {
                 return J(this, void 0, void 0, function() {
-                  var _, y, A, m, C, S, I;
+                  var _, y, A, E, C, S, I;
                   return ee(this, function(b) {
                     switch (b.label) {
                       case 0:
@@ -21308,7 +21308,7 @@ var tt = function() {
                       case 1:
                         b.trys.push([1, 6, 7, 8]), y = sr(_), A = y.next(), b.label = 2;
                       case 2:
-                        return A.done ? [3, 5] : (m = A.value, [4, m.applyConstraints(g)]);
+                        return A.done ? [3, 5] : (E = A.value, [4, E.applyConstraints(g)]);
                       case 3:
                         b.sent(), b.label = 4;
                       case 4:
@@ -21520,7 +21520,7 @@ var tt = function() {
             return;
           }
           if (u) {
-            if (u instanceof E && t || u instanceof ne && n || u instanceof O && i)
+            if (u instanceof m && t || u instanceof ne && n || u instanceof O && i)
               return;
             c.stop(), s(u);
           }
@@ -21549,7 +21549,7 @@ var tt = function() {
             t(d, void 0, l), u = setTimeout(h, i.options.delayBetweenScanSuccess);
           } catch (_) {
             t(void 0, _, l);
-            var v = _ instanceof ne, g = _ instanceof O, x = _ instanceof E;
+            var v = _ instanceof ne, g = _ instanceof O, x = _ instanceof m;
             if (v || g || x) {
               u = setTimeout(h, i.options.delayBetweenScanAttempts);
               return;
@@ -21586,32 +21586,7 @@ var tt = function() {
       });
     }, r.streamTracker = [], r;
   })()
-), u1 = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) Object.prototype.hasOwnProperty.call(i, a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    if (typeof t != "function" && t !== null)
-      throw new TypeError("Class extends value " + String(t) + " is not a constructor or null");
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})();
-(function(r) {
-  u1(e, r);
-  function e(t, n) {
-    return r.call(this, new Mt(), t, n) || this;
-  }
-  return e;
-})(ot);
-var c1 = /* @__PURE__ */ (function() {
+), c1 = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -21632,7 +21607,7 @@ var c1 = /* @__PURE__ */ (function() {
 (function(r) {
   c1(e, r);
   function e(t, n) {
-    return r.call(this, new Je(t), t, n) || this;
+    return r.call(this, new Mt(), t, n) || this;
   }
   return e;
 })(ot);
@@ -21657,7 +21632,7 @@ var l1 = /* @__PURE__ */ (function() {
 (function(r) {
   l1(e, r);
   function e(t, n) {
-    return r.call(this, new Ft(), t, n) || this;
+    return r.call(this, new Je(t), t, n) || this;
   }
   return e;
 })(ot);
@@ -21678,27 +21653,15 @@ var h1 = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), qn = (
-  /** @class */
-  (function(r) {
-    h1(e, r);
-    function e(t, n) {
-      var i = this, a = new Wn();
-      return a.setHints(t), i = r.call(this, a, t, n) || this, i.reader = a, i;
-    }
-    return Object.defineProperty(e.prototype, "possibleFormats", {
-      set: function(t) {
-        this.hints.set(Z.POSSIBLE_FORMATS, t), this.reader.setHints(this.hints);
-      },
-      enumerable: !1,
-      configurable: !0
-    }), e.prototype.decodeBitmap = function(t) {
-      return this.reader.decodeWithState(t);
-    }, e.prototype.setHints = function(t) {
-      this.hints = t, this.reader.setHints(this.hints);
-    }, e;
-  })(ot)
-), d1 = /* @__PURE__ */ (function() {
+})();
+(function(r) {
+  h1(e, r);
+  function e(t, n) {
+    return r.call(this, new Ft(), t, n) || this;
+  }
+  return e;
+})(ot);
+var d1 = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -21715,15 +21678,27 @@ var h1 = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})();
-(function(r) {
-  d1(e, r);
-  function e(t, n) {
-    return r.call(this, new kt(), t, n) || this;
-  }
-  return e;
-})(ot);
-var v1 = /* @__PURE__ */ (function() {
+})(), Qn = (
+  /** @class */
+  (function(r) {
+    d1(e, r);
+    function e(t, n) {
+      var i = this, a = new zn();
+      return a.setHints(t), i = r.call(this, a, t, n) || this, i.reader = a, i;
+    }
+    return Object.defineProperty(e.prototype, "possibleFormats", {
+      set: function(t) {
+        this.hints.set(Z.POSSIBLE_FORMATS, t), this.reader.setHints(this.hints);
+      },
+      enumerable: !1,
+      configurable: !0
+    }), e.prototype.decodeBitmap = function(t) {
+      return this.reader.decodeWithState(t);
+    }, e.prototype.setHints = function(t) {
+      this.hints = t, this.reader.setHints(this.hints);
+    }, e;
+  })(ot)
+), v1 = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -21744,53 +21719,116 @@ var v1 = /* @__PURE__ */ (function() {
 (function(r) {
   v1(e, r);
   function e(t, n) {
+    return r.call(this, new kt(), t, n) || this;
+  }
+  return e;
+})(ot);
+var p1 = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) Object.prototype.hasOwnProperty.call(i, a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    if (typeof t != "function" && t !== null)
+      throw new TypeError("Class extends value " + String(t) + " is not a constructor or null");
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})();
+(function(r) {
+  p1(e, r);
+  function e(t, n) {
     return r.call(this, new Lt(), t, n) || this;
   }
   return e;
 })(ot);
-function p1() {
+function g1() {
   var r;
   return window.isSecureContext && !!((r = navigator.mediaDevices) != null && r.getUserMedia);
 }
-async function g1(r, e) {
-  const n = await new qn().decodeFromVideoDevice(void 0, r, (i) => {
+async function x1(r, e) {
+  const n = await new Qn().decodeFromVideoDevice(void 0, r, (i) => {
     i && e(i.getText());
   });
   return () => n.stop();
 }
-async function x1(r) {
+async function y1(r) {
   const e = URL.createObjectURL(r);
   try {
-    return (await new qn().decodeFromImageUrl(e)).getText();
+    return (await new Qn().decodeFromImageUrl(e)).getText();
   } catch {
     return null;
   } finally {
     URL.revokeObjectURL(e);
   }
 }
-const bt = 50, Ut = class Ut extends gt {
+const bt = 50, fr = "vinylSheet", Ut = class Ut extends gt {
   constructor() {
-    super(), this._booted = !1, this._setScope = async (e) => {
-      this._scope = e.target.value, this._offset = 0, this._picked = null, this._selected = null, await this._run(() => this._refreshCurrentTab());
+    super(), this._booted = !1, this._sheetPushed = !1, this._savedScroll = [], this._onPopState = (e) => {
+      var n;
+      const t = (n = e.state) == null ? void 0 : n[fr];
+      t && !this._selected ? (this._sheetPushed = !0, this._showRecord(t)) : this._selected && this._sheetPushed && (this._sheetPushed = !1, this._hideSheet());
+    }, this._onKey = (e) => {
+      e.key === "Escape" && this._selected && this._closeRecord();
+    }, this._setScope = async (e) => {
+      this._scope = e.target.value, this._offset = 0, this._picked = null, this._dropSheet(), await this._run(() => this._refreshCurrentTab());
     }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._editing = !1, this._showRayons = !1, this._draft = [], this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
   }
   get api() {
-    return this._api ?? (this._api = new Gr(this.hass)), this._api;
+    return this._api ?? (this._api = new Xr(this.hass)), this._api;
   }
   get t() {
     var e;
-    return Ai((e = this.hass) == null ? void 0 : e.language);
+    return Ei((e = this.hass) == null ? void 0 : e.language);
   }
   get admin() {
     var e, t;
     return !!((t = (e = this.hass) == null ? void 0 : e.user) != null && t.is_admin);
   }
   willUpdate(e) {
-    e.has("hass") && this.hass && !this._booted && (this._booted = !0, this._api = new Gr(this.hass), this._boot());
+    e.has("hass") && this.hass && !this._booted && (this._booted = !0, this._api = new Xr(this.hass), this._boot());
+  }
+  connectedCallback() {
+    var e;
+    super.connectedCallback(), (e = history.state) != null && e[fr] && history.replaceState(null, ""), window.addEventListener("popstate", this._onPopState), window.addEventListener("keydown", this._onKey);
   }
   disconnectedCallback() {
     var e;
-    (e = this._stopScan) == null || e.call(this), super.disconnectedCallback();
+    (e = this._stopScan) == null || e.call(this), window.removeEventListener("popstate", this._onPopState), window.removeEventListener("keydown", this._onKey), super.disconnectedCallback();
+  }
+  /** Everything that scrolls around the panel: the page, or a container Home Assistant gives us. */
+  _scrollers() {
+    const e = [];
+    let t = this;
+    for (; t; )
+      t instanceof HTMLElement && t.scrollHeight > t.clientHeight && /(auto|scroll)/.test(getComputedStyle(t).overflowY) && e.push(t), t = t.assignedSlot ?? t.parentNode ?? t.host ?? null;
+    const n = document.scrollingElement;
+    return n && n.scrollHeight > n.clientHeight && !e.includes(n) && e.push(n), e;
+  }
+  _rememberScroll() {
+    this._savedScroll = this._scrollers().map((e) => [e, e.scrollTop]);
+  }
+  _restoreScroll() {
+    for (const [e, t] of this._savedScroll) e.scrollTop = t;
+    this._savedScroll = [];
+  }
+  /** Close the sheet the way the user would: through the history, so both stay in step. */
+  async _closeRecord() {
+    this._sheetPushed ? history.back() : await this._hideSheet();
+  }
+  /** Close the sheet without touching the history (it is already popped, or never pushed). */
+  async _hideSheet() {
+    this._selected = null, await this.updateComplete, this._restoreScroll(), this._tab === "shelving" && this._run(() => this._loadShelving());
+  }
+  /** Leave the sheet because something else takes over (tab, account, removal). */
+  _dropSheet() {
+    this._selected = null, this._savedScroll = [], this._sheetPushed && (this._sheetPushed = !1, history.back());
   }
   // ---------- data
   async _run(e) {
@@ -21854,6 +21892,11 @@ const bt = 50, Ut = class Ut extends gt {
   }
   _patchFamily(e, t) {
     this._draft = this._draft.map((n) => n.id === e ? { ...n, ...t } : n);
+  }
+  /** A label followed by its colon: French puts a non-breaking space before it. */
+  _field(e) {
+    var t, n;
+    return this.t(e) + ((n = (t = this.hass) == null ? void 0 : t.language) != null && n.startsWith("fr") ? " :" : ":");
   }
   _familyLabel(e) {
     var t;
@@ -21919,12 +21962,16 @@ const bt = 50, Ut = class Ut extends gt {
     });
   }
   _goTab(e) {
-    this._tab = e, this._selected = null, this._message = "", this._run(() => this._refreshCurrentTab());
-  }
-  async _closeRecord() {
-    this._selected = null, this._tab === "shelving" && await this._run(() => this._loadShelving());
+    this._tab = e, this._dropSheet(), this._message = "", this._run(() => this._refreshCurrentTab());
   }
   async _openRecord(e) {
+    const t = this._selected === null;
+    if (t && this._rememberScroll(), await this._showRecord(e), t && this._selected && !this._sheetPushed && (history.pushState({ [fr]: e }, ""), this._sheetPushed = !0), t && this._selected) {
+      await this.updateComplete;
+      for (const [n] of this._savedScroll) n.scrollTop = 0;
+    }
+  }
+  async _showRecord(e) {
     await this._run(async () => {
       this._selected = await this.api.record(e), this._plays = await this.api.plays(e), this.admin && (this._choices = (await this.api.families()).families);
     });
@@ -21967,7 +22014,7 @@ const bt = 50, Ut = class Ut extends gt {
   }
   async _removeRecord(e) {
     window.confirm(this.t("confirmRemove")) && await this._run(async () => {
-      await this.api.remove(e), this._selected = null, await this._loadRecords();
+      await this.api.remove(e), this._dropSheet(), await this._loadRecords();
     });
   }
   async _setMode(e) {
@@ -22007,7 +22054,7 @@ const bt = 50, Ut = class Ut extends gt {
     this._scanning = !0, await this.updateComplete;
     const e = this.renderRoot.querySelector("video");
     e && await this._run(async () => {
-      this._stopScan = await g1(e, (t) => void this._scanned(t));
+      this._stopScan = await x1(e, (t) => void this._scanned(t));
     });
   }
   async _scanned(e) {
@@ -22018,7 +22065,7 @@ const bt = 50, Ut = class Ut extends gt {
     var i;
     const t = (i = e.target.files) == null ? void 0 : i[0];
     if (!t) return;
-    const n = await x1(t);
+    const n = await y1(t);
     n ? await this._scanned(n) : this._message = this.t("scanFailed");
   }
   // ---------- rendering
@@ -22129,7 +22176,7 @@ const bt = 50, Ut = class Ut extends gt {
   _renderDetail(e) {
     const t = this.t;
     return D`
-      <button class="back" @click=${() => this._closeRecord()}>← ${t("close")}</button>
+      <button class="back" @click=${() => this._closeRecord()}>← ${t("back")}</button>
       <section class="detail">
         ${e.cover_url ? D`<img class="cover" src=${e.cover_url} alt="" />` : B}
         <div>
@@ -22137,10 +22184,10 @@ const bt = 50, Ut = class Ut extends gt {
           <p>${e.artist} · ${e.year || t("none")}</p>
           <p>${[...e.genres.map((n) => this._genreName(n)), ...e.styles].join(" · ")}</p>
           <p>${e.labels.join(", ")}</p>
-          <p>${t("owner")}: ${e.owner}</p>
-          ${e.shelf ? D`<p>${t("shelfPosition")}: ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : B}
+          <p>${this._field("owner")} ${e.owner}</p>
+          ${e.shelf ? D`<p>${this._field("shelfPosition")} ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : B}
           <p>
-            ${t("plays")}: ${e.play_count} · ${t("lastPlayed")}:
+            ${this._field("plays")} ${e.play_count} · ${this._field("lastPlayed")}
             ${e.last_played ? new Date(e.last_played).toLocaleDateString(this.hass.language) : t("never")}
           </p>
           <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
@@ -22158,14 +22205,14 @@ const bt = 50, Ut = class Ut extends gt {
       </section>
       ${this.admin ? D`<form id="edit" @submit=${this._saveRecord}>
             <label>${t("mediaCondition")}
-              <select name="media_condition">${this._gradeOptions(ur, e.media_condition)}</select>
+              <select name="media_condition">${this._gradeOptions(cr, e.media_condition)}</select>
             </label>
             <label>${t("sleeveCondition")}
-              <select name="sleeve_condition">${this._gradeOptions(Hr, e.sleeve_condition)}</select>
+              <select name="sleeve_condition">${this._gradeOptions(Gr, e.sleeve_condition)}</select>
             </label>
             <label>${t("notes")}<textarea name="notes" .value=${e.notes}></textarea></label>
             <button type="submit">${t("save")}</button>
-            <button type="button" class="danger" id="remove" @click=${() => this._removeRecord(e.key)}>
+            <button type="button" class="danger" id="remove-record" @click=${() => this._removeRecord(e.key)}>
               ${t("remove")}
             </button>
           </form>` : D`<dl>
@@ -22223,8 +22270,8 @@ const bt = 50, Ut = class Ut extends gt {
             <div>
               <h2>${n.title}</h2>
               <p>${n.artist} · ${n.year || e("none")}</p>
-              <p>${e("owner")}: ${n.owner}</p>
-              ${n.shelf ? D`<p>${e("shelfPosition")}: ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : B}
+              <p>${this._field("owner")} ${n.owner}</p>
+              ${n.shelf ? D`<p>${this._field("shelfPosition")} ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : B}
               <button id="picked-was-played" @click=${() => this._wasPlayed(n.key)}>${e("wasPlayed")}</button>
             </div>
           </section>` : B}
@@ -22241,7 +22288,7 @@ const bt = 50, Ut = class Ut extends gt {
           </label>` : B}
       <label class="mode">${e("shelvingMode")}
         <select id="mode" ?disabled=${!this.admin && !this._allTogether} @change=${this._setMode}>
-          ${yi.map((s) => D`<option value=${s} ?selected=${s === n}>${i(s)}</option>`)}
+          ${_i.map((s) => D`<option value=${s} ?selected=${s === n}>${i(s)}</option>`)}
         </select>
       </label>
       ${this._renderRayons(n)}
@@ -22418,7 +22465,7 @@ const bt = 50, Ut = class Ut extends gt {
         <button id="add-search" @click=${() => this._runSearch()}>${e("searchBtn")}</button>
       </div>
       <div class="actions">
-        ${p1() ? D`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : B}
+        ${g1() ? D`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : B}
         <label class="photo">${e("takePhoto")}
           <input id="photo" type="file" accept="image/*" capture="environment" @change=${this._photo} />
         </label>
@@ -22442,8 +22489,8 @@ const bt = 50, Ut = class Ut extends gt {
                     ${t.accounts.map((i) => D`<option value=${i.entry_id}>${i.username}</option>`)}
                   </select>
                 </label>` : B}
-            <label>${e("mediaCondition")}<select name="media_condition">${this._gradeOptions(ur, null)}</select></label>
-            <label>${e("sleeveCondition")}<select name="sleeve_condition">${this._gradeOptions(Hr, null)}</select></label>
+            <label>${e("mediaCondition")}<select name="media_condition">${this._gradeOptions(cr, null)}</select></label>
+            <label>${e("sleeveCondition")}<select name="sleeve_condition">${this._gradeOptions(Gr, null)}</select></label>
             <label>${e("notes")}<textarea name="notes"></textarea></label>
             <button type="submit">${e("addBtn")}</button>
           </form>` : B}
@@ -22483,7 +22530,7 @@ Ut.properties = {
   _scanning: { state: !0 },
   _message: { state: !0 },
   _error: { state: !0 }
-}, Ut.styles = Jn`
+}, Ut.styles = ei`
     :host { display: block; padding: 16px; color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
     .page { max-width: 960px; margin: 0 auto; }
     header { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
@@ -22515,5 +22562,5 @@ Ut.properties = {
     .figures { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
     video { max-width: 100%; border-radius: 8px; }
   `;
-let wr = Ut;
-customElements.get("vinyl-library-panel") || customElements.define("vinyl-library-panel", wr);
+let Ar = Ut;
+customElements.get("vinyl-library-panel") || customElements.define("vinyl-library-panel", Ar);

@@ -150,7 +150,7 @@ describe("who can do what", () => {
     await settle(panel);
 
     expect($(panel, "#edit")).toBeNull();
-    expect($(panel, "#remove")).toBeNull();
+    expect($(panel, "#remove-record")).toBeNull();
     expect($(panel, '[data-tab="add"]')).toBeNull();
   });
 
@@ -180,7 +180,7 @@ describe("who can do what", () => {
     await settle(panel);
 
     vi.spyOn(window, "confirm").mockReturnValue(false);
-    $<HTMLButtonElement>(panel, "#remove")!.click();
+    $<HTMLButtonElement>(panel, "#remove-record")!.click();
     await settle(panel);
 
     expect(calls.some((c) => c.type === "vinyl_library/remove_record")).toBe(false);
@@ -837,5 +837,458 @@ describe("shelving families", () => {
       record: "1:1",
       family: null,
     });
+  });
+});
+
+
+describe("navigation: the back button closes the sheet instead of leaving the panel", () => {
+  const sheet = (n: number) => ({
+    mode: "genre",
+    total: 2,
+    sections: [
+      {
+        label: "Jazz", group: "Jazz", count: 2, first_rank: 1, last_rank: 2, span: null,
+        records: [1, 2].map((i) => ({ key: `1:${i}`, account_id: "1", title: `Rec ${i}`, artist: "A", rank: i, of: n })),
+      },
+    ],
+  });
+  const handlers = () => ({
+    "vinyl_library/shelving": () => sheet(2),
+    "vinyl_library/records": () => ({ total: 2, records: [record({ key: "1:1" }), record({ key: "1:2", title: "Other" })] }),
+    "vinyl_library/record": (m: Record<string, unknown>) => record({ key: m.key as string }),
+    "vinyl_library/remove_record": () => ({}),
+    "vinyl_library/log_play": () => ({}),
+  });
+  const open = (panel: VinylLibraryPanel, where: "collection" | "shelving", index = 0) => {
+    if (where === "shelving") $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    return settle(panel).then(async () => {
+      const row = $$(panel, where === "shelving" ? ".shelf-record" : ".record-row")[index] as HTMLElement;
+      row.click();
+      await settle(panel);
+    });
+  };
+  const sheetOpen = (panel: VinylLibraryPanel) => $(panel, "#was-played") !== null;
+  const goBack = async (panel: VinylLibraryPanel) => {
+    history.back();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+  };
+
+  beforeEach(() => {
+    history.replaceState(null, "");
+  });
+
+  it.each(["collection", "shelving"] as const)("opening a sheet from the %s adds one history entry", async (where) => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    const before = history.length;
+
+    await open(panel, where);
+
+    expect(sheetOpen(panel)).toBe(true);
+    expect(history.length).toBe(before + 1);
+  });
+
+  it.each(["collection", "shelving"] as const)("the browser back button closes the sheet from the %s and stays in the panel", async (where) => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, where);
+    const here = location.href;
+
+    await goBack(panel);
+
+    expect(sheetOpen(panel)).toBe(false);
+    expect($$(panel, where === "shelving" ? ".shelf-record" : ".record-row").length).toBeGreaterThan(0);
+    expect(location.href).toBe(here);
+    expect(history.state).toBeNull();
+  });
+
+  it.each(["collection", "shelving"] as const)("the Close button does the same as back, from the %s", async (where) => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, where);
+
+    $<HTMLButtonElement>(panel, ".back")!.click();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+
+    expect(sheetOpen(panel)).toBe(false);
+    expect(history.state).toBeNull();
+  });
+
+  it("opening and closing sheets over and over never piles up entries", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, "shelving", 0);
+    $<HTMLButtonElement>(panel, ".back")!.click();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+    const afterOne = history.state;
+
+    for (const i of [1, 0, 1]) {
+      ($$(panel, ".shelf-record")[i] as HTMLElement).click();
+      await settle(panel);
+      expect(sheetOpen(panel)).toBe(true);
+      await goBack(panel);
+      expect(sheetOpen(panel)).toBe(false);
+    }
+
+    expect(afterOne).toBeNull();
+    expect(history.state).toBeNull();
+  });
+
+  it("forward reopens the sheet that back closed", async () => {
+    const { hass, calls } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, "shelving", 1);
+    await goBack(panel);
+
+    history.forward();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+
+    expect(sheetOpen(panel)).toBe(true);
+    expect(calls.filter((c) => c.type === "vinyl_library/record").at(-1)).toMatchObject({ key: "1:2" });
+  });
+
+  it("changing a record inside the sheet does not add entries", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, "collection");
+    const before = history.length;
+
+    $<HTMLButtonElement>(panel, "#was-played")!.click();
+    await settle(panel);
+
+    expect(sheetOpen(panel)).toBe(true);
+    expect(history.length).toBe(before);
+  });
+
+  it("changing tab with a sheet open drops the sheet and its entry", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, "collection");
+
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+
+    expect(sheetOpen(panel)).toBe(false);
+    expect($$(panel, ".shelf-record").length).toBeGreaterThan(0);
+    expect(history.state).toBeNull();
+  });
+
+  it("Escape closes the sheet", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, "collection");
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+
+    expect(sheetOpen(panel)).toBe(false);
+  });
+
+  it("removing the record closes the sheet and its entry", async () => {
+    vi.stubGlobal("confirm", () => true);
+    const { hass } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, "collection");
+
+    $<HTMLButtonElement>(panel, "#remove-record")!.click();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+
+    expect(sheetOpen(panel)).toBe(false);
+    expect(history.state).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("a sheet that cannot be loaded neither opens nor adds an entry", async () => {
+    const { hass } = makeHass({
+      handlers: { ...handlers(), "vinyl_library/record": () => { throw new Error("Unknown record"); } },
+    });
+    const panel = await mount(hass);
+    const before = history.length;
+
+    await open(panel, "collection");
+
+    expect(sheetOpen(panel)).toBe(false);
+    expect(history.length).toBe(before);
+    expect(panel.shadowRoot!.textContent).toContain("Unknown record");
+  });
+
+  it("forgets a stale sheet marker left in the history by a page reload", async () => {
+    history.replaceState({ vinylSheet: "1:1" }, "");
+    const { hass } = makeHass({ handlers: handlers() });
+
+    await mount(hass);
+
+    expect(history.state).toBeNull();
+  });
+
+  it("stops listening when the panel is removed", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    await open(panel, "collection");
+    panel.remove();
+
+    await expect(goBack(panel)).resolves.toBeUndefined();
+  });
+});
+
+describe("navigation: the list stays where you were", () => {
+  const handlers = () => ({
+    "vinyl_library/shelving": () => ({
+      mode: "genre", total: 1,
+      sections: [{ label: "Jazz", group: "Jazz", count: 1, first_rank: 1, last_rank: 1, span: null,
+        records: [{ key: "1:1", account_id: "1", title: "Rec", artist: "A", rank: 1, of: 1 }] }],
+    }),
+  });
+  /** jsdom has no layout: make the host's parent look like a tall scrolling container. */
+  function scroller(panel: VinylLibraryPanel) {
+    const box = document.createElement("div");
+    box.style.overflowY = "auto";
+    Object.defineProperty(box, "scrollHeight", { value: 3000, configurable: true });
+    Object.defineProperty(box, "clientHeight", { value: 500, configurable: true });
+    panel.parentNode!.insertBefore(box, panel);
+    box.appendChild(panel);
+    return box;
+  }
+
+  beforeEach(() => history.replaceState(null, ""));
+
+  it.each(["collection", "shelving"] as const)("returns to the same place in the %s after closing a sheet", async (where) => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    const box = scroller(panel);
+    if (where === "shelving") {
+      $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+      await settle(panel);
+    }
+    box.scrollTop = 1500;
+
+    ($(panel, where === "shelving" ? ".shelf-record" : ".record-row") as HTMLElement).click();
+    await settle(panel);
+    expect(box.scrollTop).toBe(0); // the sheet starts at its top
+    history.back();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+
+    expect(box.scrollTop).toBe(1500);
+  });
+
+  it("shows the list at once when coming back, then refreshes it quietly", async () => {
+    const { hass, calls } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    ($(panel, ".shelf-record") as HTMLElement).click();
+    await settle(panel);
+    const before = calls.filter((c) => c.type === "vinyl_library/shelving").length;
+
+    history.back();
+    await new Promise((r) => setTimeout(r, 30));
+    await settle(panel);
+
+    expect($(panel, ".shelf-record")).not.toBeNull();
+    expect(calls.filter((c) => c.type === "vinyl_library/shelving").length).toBeGreaterThan(before);
+  });
+});
+
+
+describe("rendering: a form field must not hide a method of its form", () => {
+  // In a browser, `form.remove` is the field named or identified "remove", not Element.remove():
+  // Lit then fails when it takes the form out, and the whole panel stops updating.
+  it("has no id or name in a form that shadows a method or property of the form", async () => {
+    const { hass } = makeHass({ admin: true });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+    const forms = $$(panel, "form");
+    expect(forms.length).toBeGreaterThan(0);
+
+    for (const form of forms) {
+      for (const field of form.querySelectorAll("[id], [name]")) {
+        for (const key of [field.getAttribute("id"), field.getAttribute("name")]) {
+          if (key) expect(key in HTMLFormElement.prototype, `"${key}" shadows a form member`).toBe(false);
+        }
+      }
+    }
+  });
+});
+
+
+describe("navigation: the rest of the panel keeps its place", () => {
+  const TWO = [
+    SCOPE,
+    { ...SCOPE, key: "account:2", name: "ben", accounts: [{ entry_id: "e2", account_id: "2", username: "ben" }] },
+  ];
+  const many = (n: number) => Array.from({ length: n }, (_, i) => record({ key: `1:${i}`, title: `Title ${i}` }));
+  const pageOf = (all: VRecord[]) => (m: Record<string, unknown>) => ({
+    total: all.length,
+    records: all.slice((m.offset as number) ?? 0, ((m.offset as number) ?? 0) + ((m.limit as number) ?? 50)),
+  });
+  const wait = () => new Promise((r) => setTimeout(r, 30));
+
+  beforeEach(() => history.replaceState(null, ""));
+
+  it("comes back to the same page of the collection after a sheet", async () => {
+    const all = many(120);
+    const { hass, calls } = makeHass({
+      handlers: { "vinyl_library/records": pageOf(all), "vinyl_library/record": (m) => all.find((r) => r.key === m.key)! },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, ".pager button:last-child")!.click();
+    await settle(panel);
+    expect(panel.shadowRoot!.textContent).toContain("Title 50");
+
+    ($$(panel, ".record-row")[3] as HTMLElement).click();
+    await settle(panel);
+    history.back();
+    await wait();
+    await settle(panel);
+
+    expect(panel.shadowRoot!.textContent).toContain("Title 50");
+    expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)).toMatchObject({ offset: 50 });
+  });
+
+  it("keeps the search words when you go to another tab and back", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    const search = $<HTMLInputElement>(panel, "#search")!;
+    search.value = "miles";
+    search.dispatchEvent(new Event("input"));
+    await settle(panel);
+
+    $<HTMLButtonElement>(panel, '[data-tab="stats"]')!.click();
+    await settle(panel).catch(() => undefined);
+    $<HTMLButtonElement>(panel, '[data-tab="collection"]')!.click();
+    await settle(panel);
+
+    expect(($(panel, "#search") as HTMLInputElement).value).toBe("miles");
+    expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)?.query).toBe("miles");
+  });
+
+  it("closes the sheet when you change account, and the list becomes the new account's", async () => {
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/scopes": () => TWO } });
+    const panel = await mount(hass);
+    ($(panel, ".record-row") as HTMLElement).click();
+    await settle(panel);
+    expect($(panel, "#was-played")).not.toBeNull();
+
+    const pick = $<HTMLSelectElement>(panel, "#scope")!;
+    pick.value = "account:2";
+    pick.dispatchEvent(new Event("change"));
+    await wait();
+    await settle(panel);
+
+    expect($(panel, "#was-played")).toBeNull();
+    expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)).toMatchObject({ scope: "account:2" });
+    expect(history.state).toBeNull();
+  });
+
+  it("keeps 'all accounts together' and the mode after looking at a sheet", async () => {
+    const shelved = (m: Record<string, unknown>) => ({
+      mode: (m.mode as string) ?? "artist", total: 1,
+      sections: [{ label: "J", group: "J", count: 1, first_rank: 1, last_rank: 1, span: null,
+        records: [{ key: "1:1", account_id: "1", title: "Kind of Blue", artist: "Miles", rank: 1, of: 1 }] }],
+    });
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/scopes": () => TWO, "vinyl_library/shelving": shelved } });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    const all = $<HTMLInputElement>(panel, "#all-accounts")!;
+    all.checked = true;
+    all.dispatchEvent(new Event("change"));
+    await settle(panel);
+    const mode = $<HTMLSelectElement>(panel, "#mode")!;
+    mode.value = "year";
+    mode.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    ($(panel, ".shelf-record") as HTMLElement).click();
+    await settle(panel);
+    history.back();
+    await wait();
+    await settle(panel);
+
+    expect(($(panel, "#all-accounts") as HTMLInputElement).checked).toBe(true);
+    expect(calls.filter((c) => c.type === "vinyl_library/shelving").at(-1)).toMatchObject({ scope: "all", mode: "year" });
+  });
+
+  it("shows the record on its new shelf after it was moved from its sheet", async () => {
+    let shelf = "Rock";
+    const shelved = () => ({
+      mode: "genre", total: 1,
+      sections: [{ label: shelf, group: shelf, count: 1, first_rank: 1, last_rank: 1, span: null,
+        records: [{ key: "1:1", account_id: "1", title: "Alchemy", artist: "Dire Straits", rank: 1, of: 1 }] }],
+    });
+    const { hass } = makeHass({
+      admin: true,
+      handlers: {
+        "vinyl_library/shelving": shelved,
+        "vinyl_library/families": () => ({
+          preset: "genre_groups", toggles: {}, discogs_genres: [], unclassified: [], presets: [], records: 1,
+          families: [{ id: "classic", name: "Classic", names: {}, styles: [], genres: [], enabled: true, priority: 1, optional: false, count: 0 }],
+        }),
+        "vinyl_library/set_family_override": () => { shelf = "Classic"; return {}; },
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    ($(panel, ".shelf-record") as HTMLElement).click();
+    await settle(panel);
+
+    const select = $<HTMLSelectElement>(panel, "#family-override")!;
+    select.value = "classic";
+    select.dispatchEvent(new Event("change"));
+    await settle(panel);
+    $<HTMLButtonElement>(panel, ".back")!.click();
+    await wait();
+    await settle(panel);
+
+    expect($(panel, ".shelf h3")!.textContent).toContain("Classic");
+  });
+
+  it("goes on working after an error in the middle of a navigation", async () => {
+    let fail = true;
+    const { hass } = makeHass({
+      handlers: { "vinyl_library/record": () => { if (fail) { fail = false; throw new Error("boom"); } return record(); } },
+    });
+    const panel = await mount(hass);
+
+    ($(panel, ".record-row") as HTMLElement).click();
+    await settle(panel);
+    expect(panel.shadowRoot!.textContent).toContain("boom");
+    expect($(panel, "#was-played")).toBeNull();
+    ($(panel, ".record-row") as HTMLElement).click();
+    await settle(panel);
+
+    expect($(panel, "#was-played")).not.toBeNull();
+    expect(panel.shadowRoot!.textContent).not.toContain("boom");
+  });
+});
+
+
+describe("wording: labels followed by a colon", () => {
+  it("puts the non-breaking space before the colon in French, none in English", async () => {
+    const fr = await mount(makeHass({ language: "fr" }).hass);
+    ($(fr, ".record-row") as HTMLElement).click();
+    await settle(fr);
+    const frText = fr.shadowRoot!.textContent!;
+    expect(frText).toContain("Propriétaire\u00a0:");
+    expect(frText).toContain("Dernière écoute\u00a0:");
+    for (const label of ["Propriétaire", "Dernière écoute", "Écoutes", "Étagère"]) {
+      expect(frText).not.toContain(`${label}:`);
+    }
+
+    document.body.innerHTML = "";
+    const en = await mount(makeHass({ language: "en" }).hass);
+    ($(en, ".record-row") as HTMLElement).click();
+    await settle(en);
+    expect(en.shadowRoot!.textContent).toContain("Owner:");
   });
 });
