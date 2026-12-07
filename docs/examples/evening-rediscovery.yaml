@@ -1,0 +1,16 @@
+# Every evening, propose a record you have not played for a long time.
+# With several accounts (or groups), add `config_entry_id` to the pick.
+alias: Evening vinyl rediscovery
+description: Nudge me toward a record to rediscover.
+triggers:
+  - trigger: time
+    at: "19:00:00"
+actions:
+  - action: vinyl_library.pick
+    data:
+      rediscovery: true
+    response_variable: picked
+  - action: notify.notify
+    data:
+      title: "Tonight's rediscovery"
+      message: "{{ picked.record.title }} - {{ picked.record.artist }} ({{ picked.record.year }})"
