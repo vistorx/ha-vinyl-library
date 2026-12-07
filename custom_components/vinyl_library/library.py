@@ -313,7 +313,12 @@ class Library:
     # ----- figures and shelving
     @callback
     def stats(self, scope_key: str) -> dict[str, Any]:
-        return compute_stats(self.records(scope_key), self.scope_plays(scope_key), dt_util.utcnow())
+        return compute_stats(
+            self.records(scope_key),
+            self.scope_plays(scope_key),
+            dt_util.utcnow(),
+            self.hass.config.language,
+        )
 
     @callback
     def shelving(self, scope_key: str) -> dict[str, Any]:

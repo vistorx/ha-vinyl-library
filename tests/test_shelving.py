@@ -224,7 +224,7 @@ async def test_a_heavy_rock_genre_is_grouped_into_a_few_families_not_one_section
         "Rock classique & racines",
         "Alternatif, indie, new wave & punk",
         "Pop rock & chanson française",
-        "Rock › Autres",
+        "Rock › Autre",
     ]
     assert _members(shelving, "Rock classique & racines") == {
         "Rock 0",
@@ -251,7 +251,7 @@ async def test_a_heavy_rock_genre_is_grouped_into_a_few_families_not_one_section
         "Rock 17",
         "Rock 18",
     }
-    assert _members(shelving, "Rock › Autres") == {"Rock 19"}
+    assert _members(shelving, "Rock › Autre") == {"Rock 19"}
 
 
 async def test_family_names_follow_the_language_of_the_instance(
@@ -340,3 +340,23 @@ async def test_other_modes_are_not_affected_by_the_genre_rule(
     await _select(hass, "year")
 
     assert all("›" not in label for label in _labels(await _shelving(hass)))
+
+
+async def test_the_non_music_genre_is_shown_as_other_and_shelved_last(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    items = [
+        release_item(
+            1, 10, "Le Petit Prince", "Saint-Exupéry", genres=["Non-Music"], styles=["Audiobook"]
+        ),
+        release_item(2, 20, "Kind of Blue", "Miles Davis", genres=["Jazz"], styles=["Modal"]),
+        release_item(3, 30, "Abba", "ABBA", genres=["Pop"], styles=[]),
+    ]
+
+    fr = await _shelve_genres(hass, aioclient_mock, items, language="fr")
+    hass.config.language = "en"
+    en = await _shelving(hass)
+
+    assert _labels(fr) == ["Jazz", "Pop", "Autre"]
+    assert _labels(en) == ["Jazz", "Pop", "Other"]
+    assert all("Non-Music" != label for label in _labels(fr) + _labels(en))

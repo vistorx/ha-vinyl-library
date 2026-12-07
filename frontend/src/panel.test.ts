@@ -382,3 +382,18 @@ describe("year filter and past plays", () => {
     expect(calls.find((c) => c.type === "vinyl_library/update_record")).toMatchObject({ record: "1:1", notes: "" });
   });
 });
+
+describe("genre names", () => {
+  it("never shows the Discogs 'Non-Music' genre", async () => {
+    const { hass } = makeHass({
+      language: "fr",
+      handlers: { "vinyl_library/record": () => record({ genres: ["Non-Music"], styles: ["Audiobook"] }) },
+    });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    expect(panel.shadowRoot!.textContent).toContain("Autre · Audiobook");
+    expect(panel.shadowRoot!.textContent).not.toContain("Non-Music");
+  });
+});

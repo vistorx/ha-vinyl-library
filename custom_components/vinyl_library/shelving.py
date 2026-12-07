@@ -6,11 +6,12 @@ from collections import Counter
 from typing import Any
 
 from .families import FAMILIES, family_of, label_of, shelf_order
+from .genres import display_genre, is_shown_last
 from .models import Record
 
 MODES = ("artist", "genre", "style", "year")
 UNKNOWN = "Unknown"
-OTHER_NAMES = {"en": "Other", "fr": "Autres"}
+OTHER_NAMES = {"en": "Other", "fr": "Autre"}
 SEPARATOR = " › "
 
 # A genre holding more than this share of the library is split, so that a huge shelf still gets
@@ -52,7 +53,7 @@ def _split_by_families(genre: str, records: list[Record], language: str) -> dict
     big = {key for key, size in sizes.items() if size >= MIN_SECTION_SIZE}
     if len(big) < 2:
         return {}
-    other = f"{genre}{SEPARATOR}{_other(language)}"
+    other = f"{display_genre(genre, language)}{SEPARATOR}{_other(language)}"
     plan: dict[str, tuple] = {}
     for record in records:
         family = chosen[record.key]
@@ -98,39 +99,42 @@ def _genre_plan(records: list[Record], language: str) -> dict[str, tuple]:
     return plan
 
 
-def _label(record: Record, mode: str, plan: dict[str, tuple]) -> str:
+def _label(record: Record, mode: str, plan: dict[str, tuple], language: str = "en") -> str:
     if mode == "artist":
         letter = _sort_name(record.artist)[:1].upper()
         return letter if letter.isalpha() else "#"
     if mode == "genre":
-        return plan[record.key][1] if record.key in plan else _genre_of(record)
+        if record.key in plan:
+            return plan[record.key][1]
+        return display_genre(_genre_of(record), language)
     if mode == "style":
         return (record.styles or record.genres or (UNKNOWN,))[0]
     return f"{record.year // 10 * 10}s" if record.year else UNKNOWN
 
 
-def _order(record: Record, mode: str, plan: dict[str, tuple]) -> tuple:
+def _order(record: Record, mode: str, plan: dict[str, tuple], language: str) -> tuple:
     if mode == "year":
         return (record.year or 9999, _sort_name(record.artist), record.title.casefold())
     within = (_sort_name(record.artist), record.year, record.title.casefold())
     if mode == "genre":
         genre = _genre_of(record)
         position = plan[record.key][0] if record.key in plan else -1
-        return (genre == UNKNOWN, genre.casefold(), position, *within)
-    label = _label(record, mode, plan)
+        last = genre == UNKNOWN or is_shown_last(genre)
+        return (last, genre == UNKNOWN, genre.casefold(), position, *within)
+    label = _label(record, mode, plan, language)
     return (label == UNKNOWN, label.casefold(), *within)
 
 
 def shelve(records: list[Record], mode: str, language: str = "en") -> dict[str, Any]:
     """Sections in storage order, each Record carrying its rank (N of M)."""
     plan = _genre_plan(records, language) if mode == "genre" else {}
-    ordered = sorted(records, key=lambda record: _order(record, mode, plan))
+    ordered = sorted(records, key=lambda record: _order(record, mode, plan, language))
     total = len(ordered)
     sections: list[dict[str, Any]] = []
     for rank, record in enumerate(ordered, start=1):
-        label = _label(record, mode, plan)
+        label = _label(record, mode, plan, language)
         if not sections or sections[-1]["label"] != label:
-            group = _genre_of(record) if mode == "genre" else label
+            group = display_genre(_genre_of(record), language) if mode == "genre" else label
             sections.append(
                 {"label": label, "group": group, "count": 0, "first_rank": rank, "records": []}
             )

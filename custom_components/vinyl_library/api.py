@@ -11,6 +11,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .genres import genre_matches
 from .library import LIBRARY_KEY, Library, scope_key_of
 from .models import Record
 
@@ -109,7 +110,7 @@ def ws_records(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         record
         for record in library.records(scope_key)
         if (not query or query in record.title.casefold() or query in record.artist.casefold())
-        and (not genre or genre in {g.casefold() for g in record.genres})
+        and (not genre or genre_matches(record.genres, genre))
         and (not style or style in {s.casefold() for s in record.styles})
         and (year is None or record.year == year)
     ]

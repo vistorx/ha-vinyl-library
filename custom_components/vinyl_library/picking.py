@@ -6,6 +6,7 @@ import math
 import random
 from datetime import datetime, timedelta
 
+from .genres import genre_matches
 from .models import Record
 
 
@@ -40,7 +41,7 @@ def pick_record(
         else list(records)
     )
     if genre:
-        candidates = [r for r in candidates if genre.casefold() in {g.casefold() for g in r.genres}]
+        candidates = [r for r in candidates if genre_matches(r.genres, genre)]
     if style:
         candidates = [r for r in candidates if style.casefold() in {s.casefold() for s in r.styles}]
     if decade is not None:

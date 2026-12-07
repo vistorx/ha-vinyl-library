@@ -206,6 +206,10 @@ export class VinylLibraryPanel extends LitElement {
     });
   }
 
+  private _genreName(genre: string): string {
+    return genre === "Non-Music" ? this.t("genreNonMusic") : genre;
+  }
+
   private _q(selector: string): Element | null {
     return this.renderRoot.querySelector(selector);
   }
@@ -434,7 +438,7 @@ export class VinylLibraryPanel extends LitElement {
         <div>
           <h2>${r.title}</h2>
           <p>${r.artist} · ${r.year || t("none")}</p>
-          <p>${[...r.genres, ...r.styles].join(" · ")}</p>
+          <p>${[...r.genres.map((g) => this._genreName(g)), ...r.styles].join(" · ")}</p>
           <p>${r.labels.join(", ")}</p>
           <p>${t("owner")}: ${r.owner}</p>
           ${r.shelf
