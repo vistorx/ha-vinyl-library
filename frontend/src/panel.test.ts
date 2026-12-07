@@ -518,34 +518,57 @@ describe("shelving families", () => {
       | { families: { id: string; enabled: boolean; styles: string[]; genres: string[]; name: string; priority: number }[] }
       | undefined;
 
-  it("keeps the technical editor for administrators and the switches read-only for the others", async () => {
+  async function openShelving(hass: Hass) {
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    return panel;
+  }
+  async function openRayons(panel: VinylLibraryPanel) {
+    $<HTMLButtonElement>(panel, "#rayons-toggle")!.click();
+    await settle(panel);
+  }
+
+  it("offers neither the optional shelves nor the editor to people who cannot change them", async () => {
     const { hass } = makeHass({ admin: false, handlers: base() });
-    const panel = await openEditor(hass);
+    const panel = await openShelving(hass);
 
     expect($(panel, "#families-toggle")).toBeNull();
-    const box = $<HTMLInputElement>(panel, '[data-rayon="chanson"]')!;
-    expect(box.disabled).toBe(true);
+    expect($(panel, "#rayons-toggle")).toBeNull();
+    expect($(panel, "#rayons")).toBeNull();
+  });
+
+  it("keeps the optional shelves out of the way until asked, and says how many are on", async () => {
+    const { hass } = makeHass({ admin: true, handlers: base() });
+    const panel = await openShelving(hass);
+
+    expect($(panel, "#rayons")).toBeNull();
+    expect($(panel, ".rayon")).toBeNull();
+    expect($(panel, "#rayons-toggle")!.textContent).toContain("1/2"); // metal is on, chanson is off
+
+    await openRayons(panel);
+    expect($(panel, "#rayons")).not.toBeNull();
+    $<HTMLButtonElement>(panel, "#rayons-toggle")!.click();
+    await settle(panel);
+    expect($(panel, "#rayons")).toBeNull();
   });
 
   it("lists the optional shelves with how many records each holds, off by default", async () => {
     const { hass } = makeHass({ admin: true, handlers: base() });
-    const panel = await mount(hass);
-    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
-    await settle(panel);
+    const panel = await openShelving(hass);
+    await openRayons(panel);
 
-    expect($$(panel, ".rayon")).toHaveLength(2); // the genre-less "classic" is not optional
+    expect($$(panel, ".rayon")).toHaveLength(2); // the non-optional "classic" is not listed
     const chanson = $<HTMLInputElement>(panel, '[data-rayon="chanson"]')!;
     expect(chanson.checked).toBe(false);
-    expect(chanson.disabled).toBe(false);
     expect($<HTMLInputElement>(panel, '[data-rayon="metal"]')!.checked).toBe(true);
     expect(panel.shadowRoot!.textContent).toContain("16");
   });
 
   it("switches an optional shelf on with one click and reloads the shelving", async () => {
     const { hass, calls } = makeHass({ admin: true, handlers: base() });
-    const panel = await mount(hass);
-    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
-    await settle(panel);
+    const panel = await openShelving(hass);
+    await openRayons(panel);
     const before = calls.filter((c) => c.type === "vinyl_library/shelving").length;
 
     const box = $<HTMLInputElement>(panel, '[data-rayon="chanson"]')!;
@@ -558,6 +581,7 @@ describe("shelving families", () => {
       enabled: true,
     });
     expect(calls.filter((c) => c.type === "vinyl_library/shelving").length).toBeGreaterThan(before);
+    expect($(panel, "#rayons")).not.toBeNull(); // it stays open while you tick several
   });
 
   it("only offers the optional shelves in genre mode", async () => {
@@ -565,11 +589,73 @@ describe("shelving families", () => {
       admin: true,
       handlers: base({ "vinyl_library/shelving": () => ({ mode: "artist", total: 0, sections: [] }) }),
     });
-    const panel = await mount(hass);
-    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
-    await settle(panel);
+    const panel = await openShelving(hass);
 
-    expect($$(panel, ".rayon")).toHaveLength(0);
+    expect($(panel, "#rayons-toggle")).toBeNull();
+  });
+
+  describe("opening a record from the shelving", () => {
+    const shelved = () => ({
+      mode: "genre",
+      total: 1,
+      sections: [
+        {
+          label: "Jazz", group: "Jazz", count: 1, first_rank: 1, last_rank: 1, span: "M",
+          records: [{ key: "1:1", account_id: "1", title: "Kind of Blue", artist: "Miles Davis", rank: 1, of: 1 }],
+        },
+      ],
+    });
+
+    it("opens the sheet of a record when it is clicked", async () => {
+      const { hass, calls } = makeHass({ handlers: base({ "vinyl_library/shelving": shelved }) });
+      const panel = await openShelving(hass);
+
+      $<HTMLElement>(panel, ".shelf-record")!.click();
+      await settle(panel);
+
+      expect(calls.filter((c) => c.type === "vinyl_library/record").at(-1)).toMatchObject({ key: "1:1" });
+      expect($(panel, "#was-played")).not.toBeNull();
+      expect($(panel, ".shelf")).toBeNull(); // the sheet replaces the list
+    });
+
+    it("opens it from the keyboard too", async () => {
+      const { hass } = makeHass({ handlers: base({ "vinyl_library/shelving": shelved }) });
+      const panel = await openShelving(hass);
+
+      $<HTMLElement>(panel, ".shelf-record")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      await settle(panel);
+
+      expect($(panel, "#was-played")).not.toBeNull();
+    });
+
+    it("goes back to the shelving, refreshed, from the sheet", async () => {
+      const { hass, calls } = makeHass({ handlers: base({ "vinyl_library/shelving": shelved }) });
+      const panel = await openShelving(hass);
+      $<HTMLElement>(panel, ".shelf-record")!.click();
+      await settle(panel);
+      const before = calls.filter((c) => c.type === "vinyl_library/shelving").length;
+
+      $<HTMLButtonElement>(panel, ".back")!.click();
+      await settle(panel);
+
+      expect($(panel, ".shelf")).not.toBeNull();
+      expect($(panel, "#was-played")).toBeNull();
+      expect(calls.filter((c) => c.type === "vinyl_library/shelving").length).toBeGreaterThan(before);
+    });
+
+    it("does not carry a sheet opened in the collection over to another tab", async () => {
+      const { hass } = makeHass({ handlers: base({ "vinyl_library/shelving": shelved }) });
+      const panel = await mount(hass);
+      $<HTMLElement>(panel, ".record-row")!.click();
+      await settle(panel);
+      expect($(panel, "#was-played")).not.toBeNull();
+
+      $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+      await settle(panel);
+
+      expect($(panel, "#was-played")).toBeNull();
+      expect($(panel, ".shelf")).not.toBeNull();
+    });
   });
 
   it("shows where a long shelf starts and stops", async () => {

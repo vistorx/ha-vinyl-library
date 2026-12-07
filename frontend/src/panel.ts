@@ -46,6 +46,7 @@ export class VinylLibraryPanel extends LitElement {
     _families: { state: true },
     _choices: { state: true },
     _editing: { state: true },
+    _showRayons: { state: true },
     _draft: { state: true },
     _stats: { state: true },
     _results: { state: true },
@@ -79,6 +80,7 @@ export class VinylLibraryPanel extends LitElement {
   declare _families: FamiliesOverview | null;
   declare _choices: Family[];
   declare _editing: boolean;
+  declare _showRayons: boolean;
   declare _draft: Family[];
   declare _stats: Stats | null;
   declare _results: SearchResult[];
@@ -114,6 +116,7 @@ export class VinylLibraryPanel extends LitElement {
     this._families = null;
     this._choices = [];
     this._editing = false;
+    this._showRayons = false;
     this._draft = [];
     this._stats = null;
     this._results = [];
@@ -316,8 +319,14 @@ export class VinylLibraryPanel extends LitElement {
 
   private _goTab(tab: Tab) {
     this._tab = tab;
+    this._selected = null;
     this._message = "";
     void this._run(() => this._refreshCurrentTab());
+  }
+
+  private async _closeRecord() {
+    this._selected = null;
+    if (this._tab === "shelving") await this._run(() => this._loadShelving());
   }
 
   private async _openRecord(key: string) {
@@ -582,7 +591,7 @@ export class VinylLibraryPanel extends LitElement {
   private _renderDetail(r: VRecord) {
     const t = this.t;
     return html`
-      <button class="back" @click=${() => (this._selected = null)}>← ${t("close")}</button>
+      <button class="back" @click=${() => this._closeRecord()}>← ${t("close")}</button>
       <section class="detail">
         ${r.cover_url ? html`<img class="cover" src=${r.cover_url} alt="" />` : nothing}
         <div>
@@ -703,6 +712,7 @@ export class VinylLibraryPanel extends LitElement {
   }
 
   private _renderShelving() {
+    if (this._selected) return this._renderDetail(this._selected);
     const t = this.t;
     const scope = this._scopes.find((s) => s.key === this._scope);
     const mode = this._shelving?.mode ?? scope?.shelving_mode ?? "artist";
@@ -729,7 +739,14 @@ export class VinylLibraryPanel extends LitElement {
           </h3>
           <ol start=${s.first_rank}>
             ${s.records.map(
-              (r) => html`<li>
+              (r) => html`<li
+                class="shelf-record"
+                data-key=${r.key}
+                role="button"
+                tabindex="0"
+                @click=${() => this._openRecord(r.key)}
+                @keydown=${(e: KeyboardEvent) => e.key === "Enter" && this._openRecord(r.key)}
+              >
                 ${r.title} — ${r.artist}
                 ${this._allTogether ? html`<small>(${this._accountName(r.account_id)})</small>` : nothing}
               </li>`,
@@ -742,25 +759,33 @@ export class VinylLibraryPanel extends LitElement {
 
   private _renderRayons(mode: string) {
     const overview = this._families;
-    if (mode !== "genre" || !overview || overview.preset === "custom") return nothing;
+    if (!this.admin || mode !== "genre" || !overview || overview.preset === "custom") return nothing;
     const t = this.t;
     const rayons = overview.families.filter((f) => f.optional);
-    return html`<section id="rayons" class="rayons">
-      <h3>${t("rayonsTitle")}</h3>
-      <p><small>${t("rayonsHelp")}</small></p>
-      ${rayons.map(
-        (f) => html`<label class="rayon inline">
-          <input
-            type="checkbox"
-            data-rayon=${f.id}
-            .checked=${f.enabled}
-            ?disabled=${!this.admin}
-            @change=${(e: Event) => this._setRayon(f.id, (e.target as HTMLInputElement).checked)}
-          />
-          ${this._familyLabel(f)} <small>(${f.count ?? 0} ${t("familyRecords")})</small>
-        </label>`,
-      )}
-    </section>`;
+    const on = rayons.filter((f) => f.enabled).length;
+    return html`
+      <div class="actions">
+        <button id="rayons-toggle" @click=${() => (this._showRayons = !this._showRayons)}>
+          ${t("rayonsTitle")} (${on}/${rayons.length})
+        </button>
+      </div>
+      ${this._showRayons
+        ? html`<section id="rayons" class="rayons">
+            <p><small>${t("rayonsHelp")}</small></p>
+            ${rayons.map(
+              (f) => html`<label class="rayon inline">
+                <input
+                  type="checkbox"
+                  data-rayon=${f.id}
+                  .checked=${f.enabled}
+                  @change=${(e: Event) => this._setRayon(f.id, (e.target as HTMLInputElement).checked)}
+                />
+                ${this._familyLabel(f)} <small>(${f.count ?? 0} ${t("familyRecords")})</small>
+              </label>`,
+            )}
+          </section>`
+        : nothing}
+    `;
   }
 
   private _renderFamilies() {
@@ -948,6 +973,8 @@ export class VinylLibraryPanel extends LitElement {
     .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .filters input { flex: 1 1 160px; }
     ul.records { list-style: none; padding: 0; margin: 0; }
+    li.shelf-record { cursor: pointer; }
+    li.shelf-record:hover, li.shelf-record:focus { background: var(--secondary-background-color, #eee); }
     li.record-row, li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
     li img, .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
     .meta { display: flex; flex-direction: column; flex: 1; min-width: 0; }

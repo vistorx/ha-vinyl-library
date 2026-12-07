@@ -21772,7 +21772,7 @@ const bt = 50, Ut = class Ut extends gt {
   constructor() {
     super(), this._booted = !1, this._setScope = async (e) => {
       this._scope = e.target.value, this._offset = 0, this._picked = null, this._selected = null, await this._run(() => this._refreshCurrentTab());
-    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._editing = !1, this._draft = [], this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
+    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._editing = !1, this._showRayons = !1, this._draft = [], this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
   }
   get api() {
     return this._api ?? (this._api = new Gr(this.hass)), this._api;
@@ -21919,7 +21919,10 @@ const bt = 50, Ut = class Ut extends gt {
     });
   }
   _goTab(e) {
-    this._tab = e, this._message = "", this._run(() => this._refreshCurrentTab());
+    this._tab = e, this._selected = null, this._message = "", this._run(() => this._refreshCurrentTab());
+  }
+  async _closeRecord() {
+    this._selected = null, this._tab === "shelving" && await this._run(() => this._loadShelving());
   }
   async _openRecord(e) {
     await this._run(async () => {
@@ -22126,7 +22129,7 @@ const bt = 50, Ut = class Ut extends gt {
   _renderDetail(e) {
     const t = this.t;
     return D`
-      <button class="back" @click=${() => this._selected = null}>← ${t("close")}</button>
+      <button class="back" @click=${() => this._closeRecord()}>← ${t("close")}</button>
       <section class="detail">
         ${e.cover_url ? D`<img class="cover" src=${e.cover_url} alt="" />` : B}
         <div>
@@ -22229,6 +22232,7 @@ const bt = 50, Ut = class Ut extends gt {
   }
   _renderShelving() {
     var a, o;
+    if (this._selected) return this._renderDetail(this._selected);
     const e = this.t, t = this._scopes.find((s) => s.key === this._scope), n = ((a = this._shelving) == null ? void 0 : a.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", i = (s) => e(`mode${s[0].toUpperCase()}${s.slice(1)}`);
     return D`
       ${this._scopes.length > 1 ? D`<label class="all">
@@ -22250,7 +22254,14 @@ const bt = 50, Ut = class Ut extends gt {
           </h3>
           <ol start=${s.first_rank}>
             ${s.records.map(
-        (f) => D`<li>
+        (f) => D`<li
+                class="shelf-record"
+                data-key=${f.key}
+                role="button"
+                tabindex="0"
+                @click=${() => this._openRecord(f.key)}
+                @keydown=${(u) => u.key === "Enter" && this._openRecord(f.key)}
+              >
                 ${f.title} — ${f.artist}
                 ${this._allTogether ? D`<small>(${this._accountName(f.account_id)})</small>` : B}
               </li>`
@@ -22262,24 +22273,29 @@ const bt = 50, Ut = class Ut extends gt {
   }
   _renderRayons(e) {
     const t = this._families;
-    if (e !== "genre" || !t || t.preset === "custom") return B;
-    const n = this.t, i = t.families.filter((a) => a.optional);
-    return D`<section id="rayons" class="rayons">
-      <h3>${n("rayonsTitle")}</h3>
-      <p><small>${n("rayonsHelp")}</small></p>
-      ${i.map(
-      (a) => D`<label class="rayon inline">
-          <input
-            type="checkbox"
-            data-rayon=${a.id}
-            .checked=${a.enabled}
-            ?disabled=${!this.admin}
-            @change=${(o) => this._setRayon(a.id, o.target.checked)}
-          />
-          ${this._familyLabel(a)} <small>(${a.count ?? 0} ${n("familyRecords")})</small>
-        </label>`
+    if (!this.admin || e !== "genre" || !t || t.preset === "custom") return B;
+    const n = this.t, i = t.families.filter((o) => o.optional), a = i.filter((o) => o.enabled).length;
+    return D`
+      <div class="actions">
+        <button id="rayons-toggle" @click=${() => this._showRayons = !this._showRayons}>
+          ${n("rayonsTitle")} (${a}/${i.length})
+        </button>
+      </div>
+      ${this._showRayons ? D`<section id="rayons" class="rayons">
+            <p><small>${n("rayonsHelp")}</small></p>
+            ${i.map(
+      (o) => D`<label class="rayon inline">
+                <input
+                  type="checkbox"
+                  data-rayon=${o.id}
+                  .checked=${o.enabled}
+                  @change=${(s) => this._setRayon(o.id, s.target.checked)}
+                />
+                ${this._familyLabel(o)} <small>(${o.count ?? 0} ${n("familyRecords")})</small>
+              </label>`
     )}
-    </section>`;
+          </section>` : B}
+    `;
   }
   _renderFamilies() {
     const e = this.t, t = this._families, n = D`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
@@ -22458,6 +22474,7 @@ Ut.properties = {
   _families: { state: !0 },
   _choices: { state: !0 },
   _editing: { state: !0 },
+  _showRayons: { state: !0 },
   _draft: { state: !0 },
   _stats: { state: !0 },
   _results: { state: !0 },
@@ -22478,6 +22495,8 @@ Ut.properties = {
     .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .filters input { flex: 1 1 160px; }
     ul.records { list-style: none; padding: 0; margin: 0; }
+    li.shelf-record { cursor: pointer; }
+    li.shelf-record:hover, li.shelf-record:focus { background: var(--secondary-background-color, #eee); }
     li.record-row, li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
     li img, .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
     .meta { display: flex; flex-direction: column; flex: 1; min-width: 0; }
