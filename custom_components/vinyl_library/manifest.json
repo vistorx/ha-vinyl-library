@@ -13,6 +13,7 @@
   "version": "0.1.0",
   "dependencies": [
     "http",
-    "websocket_api"
+    "websocket_api",
+    "panel_custom"
   ]
 }

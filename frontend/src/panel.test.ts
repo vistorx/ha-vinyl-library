@@ -1,0 +1,335 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import "./index";
+import type { Hass, VRecord } from "./api";
+import type { VinylLibraryPanel } from "./panel";
+
+type Handler = (message: Record<string, unknown>) => unknown;
+
+const SCOPE = {
+  key: "account:1",
+  name: "anna",
+  is_group: false,
+  accounts: [{ entry_id: "e1", account_id: "1", username: "anna" }],
+  shelving_mode: "artist",
+  rediscovery_share: 10,
+};
+
+function record(overrides: Partial<VRecord> = {}): VRecord {
+  return {
+    key: "1:1",
+    title: "Kind of Blue",
+    artist: "Miles Davis",
+    year: 1959,
+    labels: ["Columbia"],
+    genres: ["Jazz"],
+    styles: ["Modal"],
+    media_condition: "Near Mint (NM or M-)",
+    sleeve_condition: null,
+    notes: "",
+    cover_url: "https://i.discogs.com/cover.jpeg",
+    thumb_url: null,
+    owner: "anna",
+    play_count: 2,
+    last_played: "2026-12-01T10:00:00+00:00",
+    shelf: { section: "M", rank: 1, of: 1 },
+    ...overrides,
+  };
+}
+
+function makeHass(options: { admin?: boolean; language?: string; handlers?: Record<string, Handler> } = {}) {
+  const calls: Record<string, unknown>[] = [];
+  const handlers: Record<string, Handler> = {
+    "vinyl_library/scopes": () => [SCOPE],
+    "vinyl_library/records": () => ({ total: 1, records: [record()] }),
+    "vinyl_library/record": () => record(),
+    "vinyl_library/plays": () => [{ id: "p1", record_key: "1:1", played_at: "2026-12-01T10:00:00+00:00" }],
+    "vinyl_library/log_play": () => ({}),
+    ...options.handlers,
+  };
+  const hass: Hass = {
+    language: options.language ?? "en",
+    user: { is_admin: options.admin ?? false },
+    callWS: vi.fn(async (message: Record<string, unknown>) => {
+      calls.push(message);
+      const handler = handlers[message.type as string];
+      if (!handler) throw new Error(`unexpected ${String(message.type)}`);
+      return handler(message) as never;
+    }),
+  };
+  return { hass, calls };
+}
+
+async function mount(hass: Hass): Promise<VinylLibraryPanel> {
+  const element = document.createElement("vinyl-library-panel") as VinylLibraryPanel;
+  document.body.appendChild(element);
+  element.hass = hass;
+  await settle(element);
+  return element;
+}
+
+async function settle(element: VinylLibraryPanel) {
+  for (let i = 0; i < 6; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await element.updateComplete;
+  }
+}
+
+const $ = <T extends Element>(el: VinylLibraryPanel, selector: string) =>
+  el.shadowRoot!.querySelector(selector) as T | null;
+const $$ = (el: VinylLibraryPanel, selector: string) => [...el.shadowRoot!.querySelectorAll(selector)];
+
+beforeEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("browsing", () => {
+  it("lists the records of the first scope", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    expect($$(panel, ".record-row")).toHaveLength(1);
+    expect(panel.shadowRoot!.textContent).toContain("Kind of Blue");
+    expect(panel.shadowRoot!.textContent).toContain("1 records");
+    expect(calls.find((c) => c.type === "vinyl_library/records")?.scope).toBe("account:1");
+  });
+
+  it("searches as the user types", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    const search = $<HTMLInputElement>(panel, "#search")!;
+    search.value = "miles";
+    search.dispatchEvent(new Event("input"));
+    await settle(panel);
+
+    expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)?.query).toBe("miles");
+  });
+
+  it("opens a record with its details and plays, and logs a play on 'Was played'", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+    expect(panel.shadowRoot!.textContent).toContain("Near Mint (NM or M-)");
+    expect(panel.shadowRoot!.textContent).toContain("Shelf: M (1/1)");
+    expect($$(panel, ".plays li")).toHaveLength(1);
+
+    $<HTMLButtonElement>(panel, "#was-played")!.click();
+    await settle(panel);
+    expect(calls.some((c) => c.type === "vinyl_library/log_play" && c.record === "1:1")).toBe(true);
+  });
+
+  it("shows an error from the backend instead of crashing", async () => {
+    const { hass } = makeHass({
+      handlers: {
+        "vinyl_library/records": () => {
+          throw new Error("Discogs unreachable");
+        },
+      },
+    });
+    const panel = await mount(hass);
+
+    expect($(panel, ".error")?.textContent).toContain("Discogs unreachable");
+  });
+});
+
+describe("who can do what", () => {
+  it("shows a non-administrator read-only grades and no add or remove", async () => {
+    const { hass } = makeHass({ admin: false });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    expect($(panel, "#edit")).toBeNull();
+    expect($(panel, "#remove")).toBeNull();
+    expect($(panel, '[data-tab="add"]')).toBeNull();
+  });
+
+  it("lets an administrator edit grades and notes", async () => {
+    const { hass, calls } = makeHass({
+      admin: true,
+      handlers: { "vinyl_library/update_record": () => ({}) },
+    });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    const form = $<HTMLFormElement>(panel, "#edit")!;
+    (form.querySelector('[name="sleeve_condition"]') as HTMLSelectElement).value = "Generic";
+    (form.querySelector('[name="notes"]') as HTMLTextAreaElement).value = "Gift";
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await settle(panel);
+
+    const update = calls.find((c) => c.type === "vinyl_library/update_record");
+    expect(update).toMatchObject({ record: "1:1", sleeve_condition: "Generic", notes: "Gift" });
+  });
+
+  it("asks for confirmation before removing a record", async () => {
+    const { hass, calls } = makeHass({ admin: true });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    $<HTMLButtonElement>(panel, "#remove")!.click();
+    await settle(panel);
+
+    expect(calls.some((c) => c.type === "vinyl_library/remove_record")).toBe(false);
+  });
+});
+
+describe("picking", () => {
+  it("picks with the chosen filters and can mark the result as played", async () => {
+    const { hass, calls } = makeHass({
+      handlers: { "vinyl_library/pick": () => record({ title: "Nevermind", key: "1:3" }) },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
+    await settle(panel);
+
+    const genre = $<HTMLInputElement>(panel, "#pick-genre")!;
+    genre.value = "Rock";
+    genre.dispatchEvent(new Event("change"));
+    const decade = $<HTMLInputElement>(panel, "#pick-decade")!;
+    decade.value = "1990";
+    decade.dispatchEvent(new Event("change"));
+    $<HTMLButtonElement>(panel, "#pick")!.click();
+    await settle(panel);
+
+    expect(calls.find((c) => c.type === "vinyl_library/pick")).toMatchObject({
+      scope: "account:1",
+      genre: "Rock",
+      decade: 1990,
+      rediscovery: false,
+    });
+    expect(panel.shadowRoot!.textContent).toContain("Nevermind");
+
+    $<HTMLButtonElement>(panel, "#picked-was-played")!.click();
+    await settle(panel);
+    expect(calls.some((c) => c.type === "vinyl_library/log_play" && c.record === "1:3")).toBe(true);
+  });
+
+  it("asks for a rediscovery pick", async () => {
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/pick": () => record() } });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
+    await settle(panel);
+
+    $<HTMLButtonElement>(panel, "#rediscover")!.click();
+    await settle(panel);
+
+    expect(calls.find((c) => c.type === "vinyl_library/pick")?.rediscovery).toBe(true);
+  });
+
+  it("tells the user when nothing matches", async () => {
+    const { hass } = makeHass({
+      handlers: {
+        "vinyl_library/pick": () => {
+          throw new Error("No record matches.");
+        },
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#pick")!.click();
+    await settle(panel);
+
+    expect($(panel, ".error")?.textContent).toContain("No record matches.");
+  });
+});
+
+describe("shelving, stats and adding", () => {
+  it("shows the shelving sections and lets an administrator change the mode", async () => {
+    const { hass, calls } = makeHass({
+      admin: true,
+      handlers: {
+        "vinyl_library/shelving": () => ({
+          mode: "artist",
+          total: 1,
+          sections: [
+            { label: "M", count: 1, first_rank: 1, last_rank: 1, records: [{ key: "1:1", title: "Kind of Blue", artist: "Miles Davis", rank: 1, of: 1 }] },
+          ],
+        }),
+        "vinyl_library/set_setting": () => ({}),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    expect(panel.shadowRoot!.textContent).toContain("Kind of Blue — Miles Davis");
+
+    const mode = $<HTMLSelectElement>(panel, "#mode")!;
+    mode.value = "genre";
+    mode.dispatchEvent(new Event("change"));
+    await settle(panel);
+    expect(calls.find((c) => c.type === "vinyl_library/set_setting")).toMatchObject({
+      name: "shelving_mode",
+      value: "genre",
+    });
+  });
+
+  it("shows the figures", async () => {
+    const { hass } = makeHass({
+      handlers: {
+        "vinyl_library/stats": () => ({
+          records: 105, never_played_share: 42.5, plays_week: 1, plays_month: 2, plays_year: 3, plays_total: 4,
+          top_records: [{ name: "Miles Davis - Kind of Blue", plays: 3 }], top_artists: [], top_genres: [],
+        }),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="stats"]')!.click();
+    await settle(panel);
+
+    expect($(panel, "#stat-records")?.textContent).toBe("105");
+    expect(panel.shadowRoot!.textContent).toContain("42.5 %");
+    expect(panel.shadowRoot!.textContent).toContain("Miles Davis - Kind of Blue");
+  });
+
+  it("searches Discogs by barcode and adds the chosen release with its grades", async () => {
+    const { hass, calls } = makeHass({
+      admin: true,
+      handlers: {
+        "vinyl_library/search_releases": () => [
+          { release_id: 777, artist: "Prince", title: "Black Album", year: 1994, formats: [], labels: ["Warner"], catno: "9 45793-1", thumb_url: null },
+        ],
+        "vinyl_library/add_record": () => ({}),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="add"]')!.click();
+    await settle(panel);
+
+    const barcode = $<HTMLInputElement>(panel, "#add-barcode")!;
+    barcode.value = "075992579311";
+    barcode.dispatchEvent(new Event("input"));
+    $<HTMLButtonElement>(panel, "#add-search")!.click();
+    await settle(panel);
+    expect(calls.find((c) => c.type === "vinyl_library/search_releases")).toMatchObject({ barcode: "075992579311" });
+
+    $<HTMLElement>(panel, ".result-row")!.click();
+    await settle(panel);
+    const form = $<HTMLFormElement>(panel, "#add-form")!;
+    (form.querySelector('[name="media_condition"]') as HTMLSelectElement).value = "Mint (M)";
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await settle(panel);
+
+    expect(calls.find((c) => c.type === "vinyl_library/add_record")).toMatchObject({
+      release_id: 777,
+      media_condition: "Mint (M)",
+    });
+    expect(panel.shadowRoot!.textContent).toContain("Record added.");
+  });
+});
+
+describe("language", () => {
+  it("follows the language of the user", async () => {
+    const { hass } = makeHass({ language: "fr" });
+    const panel = await mount(hass);
+
+    expect(panel.shadowRoot!.textContent).toContain("Tirage");
+    expect(panel.shadowRoot!.textContent).toContain("1 disques");
+  });
+});

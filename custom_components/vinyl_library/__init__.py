@@ -12,6 +12,7 @@ from .const import CONF_API_TOKEN, DOMAIN
 from .coordinator import CollectionCoordinator, VinylLibraryConfigEntry
 from .discogs import async_create_client
 from .library import LIBRARY_KEY, Library, scope_key_of
+from .panel import async_register_panel
 from .services import async_register_services
 
 PLATFORMS = [Platform.SENSOR, Platform.IMAGE, Platform.BUTTON, Platform.SELECT, Platform.NUMBER]
@@ -26,6 +27,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_commands(hass)
 
     async_register_services(hass)
+    await async_register_panel(hass)
     return True
 
 

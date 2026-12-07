@@ -1,0 +1,629 @@
+import { LitElement, css, html, nothing } from "lit";
+import {
+  Api,
+  MEDIA_GRADES,
+  SHELVING_MODES,
+  SLEEVE_GRADES,
+  type Hass,
+  type Play,
+  type PickFilters,
+  type Scope,
+  type SearchResult,
+  type ShelvingResult,
+  type Stats,
+  type VRecord,
+} from "./api";
+import { translator, type Key } from "./i18n";
+import { canScanLive, decodePhoto, startLiveScan } from "./scanner";
+
+type Tab = "collection" | "pick" | "shelving" | "stats" | "add";
+const PAGE = 50;
+
+export class VinylLibraryPanel extends LitElement {
+  static properties = {
+    hass: { attribute: false },
+    narrow: { type: Boolean },
+    panel: { attribute: false },
+    _scopes: { state: true },
+    _scope: { state: true },
+    _tab: { state: true },
+    _records: { state: true },
+    _total: { state: true },
+    _offset: { state: true },
+    _query: { state: true },
+    _genre: { state: true },
+    _style: { state: true },
+    _selected: { state: true },
+    _plays: { state: true },
+    _picked: { state: true },
+    _pickFilters: { state: true },
+    _lastRediscovery: { state: true },
+    _shelving: { state: true },
+    _stats: { state: true },
+    _results: { state: true },
+    _chosen: { state: true },
+    _search: { state: true },
+    _scanning: { state: true },
+    _message: { state: true },
+    _error: { state: true },
+  };
+
+  declare hass: Hass;
+  declare narrow: boolean;
+  declare panel: unknown;
+  declare _scopes: Scope[];
+  declare _scope: string;
+  declare _tab: Tab;
+  declare _records: VRecord[];
+  declare _total: number;
+  declare _offset: number;
+  declare _query: string;
+  declare _genre: string;
+  declare _style: string;
+  declare _selected: VRecord | null;
+  declare _plays: Play[];
+  declare _picked: VRecord | null;
+  declare _pickFilters: PickFilters;
+  declare _lastRediscovery: boolean;
+  declare _shelving: ShelvingResult | null;
+  declare _stats: Stats | null;
+  declare _results: SearchResult[];
+  declare _chosen: SearchResult | null;
+  declare _search: { query: string; barcode: string; catno: string };
+  declare _scanning: boolean;
+  declare _message: string;
+  declare _error: string;
+
+  private _api?: Api;
+  private _stopScan?: () => void;
+  private _booted = false;
+
+  constructor() {
+    super();
+    this._scopes = [];
+    this._scope = "";
+    this._tab = "collection";
+    this._records = [];
+    this._total = 0;
+    this._offset = 0;
+    this._query = "";
+    this._genre = "";
+    this._style = "";
+    this._selected = null;
+    this._plays = [];
+    this._picked = null;
+    this._pickFilters = {};
+    this._lastRediscovery = false;
+    this._shelving = null;
+    this._stats = null;
+    this._results = [];
+    this._chosen = null;
+    this._search = { query: "", barcode: "", catno: "" };
+    this._scanning = false;
+    this._message = "";
+    this._error = "";
+  }
+
+  private get api(): Api {
+    this._api ??= new Api(this.hass);
+    return this._api;
+  }
+  private get t() {
+    return translator(this.hass?.language);
+  }
+  private get admin(): boolean {
+    return !!this.hass?.user?.is_admin;
+  }
+
+  willUpdate(changed: Map<string, unknown>) {
+    if (changed.has("hass") && this.hass && !this._booted) {
+      this._booted = true;
+      this._api = new Api(this.hass);
+      void this._boot();
+    }
+  }
+
+  disconnectedCallback() {
+    this._stopScan?.();
+    super.disconnectedCallback();
+  }
+
+  // ---------- data
+  private async _run(action: () => Promise<void>) {
+    this._error = "";
+    try {
+      await action();
+    } catch (err) {
+      this._error = (err as { message?: string })?.message ?? this.t("error");
+    }
+  }
+
+  private async _boot() {
+    await this._run(async () => {
+      this._scopes = await this.api.scopes();
+      this._scope = this._scopes[0]?.key ?? "";
+      await this._loadRecords();
+    });
+  }
+
+  private async _loadRecords() {
+    if (!this._scope) return;
+    const result = await this.api.records({
+      scope: this._scope,
+      query: this._query || undefined,
+      genre: this._genre || undefined,
+      style: this._style || undefined,
+      offset: this._offset,
+      limit: PAGE,
+    });
+    this._records = result.records;
+    this._total = result.total;
+  }
+
+  private _setScope = async (event: Event) => {
+    this._scope = (event.target as HTMLSelectElement).value;
+    this._offset = 0;
+    this._picked = null;
+    this._selected = null;
+    await this._run(() => this._refreshCurrentTab());
+  };
+
+  private async _refreshCurrentTab() {
+    if (this._tab === "collection") await this._loadRecords();
+    if (this._tab === "shelving") this._shelving = await this.api.shelving(this._scope);
+    if (this._tab === "stats") this._stats = await this.api.stats(this._scope);
+  }
+
+  private _goTab(tab: Tab) {
+    this._tab = tab;
+    this._message = "";
+    void this._run(() => this._refreshCurrentTab());
+  }
+
+  private async _openRecord(key: string) {
+    await this._run(async () => {
+      this._selected = await this.api.record(key);
+      this._plays = await this.api.plays(key);
+    });
+  }
+
+  private async _wasPlayed(key: string) {
+    await this._run(async () => {
+      await this.api.logPlay(key);
+      if (this._selected?.key === key) await this._openRecord(key);
+      if (this._picked?.key === key) this._picked = await this.api.record(key);
+    });
+  }
+
+  private async _pick(rediscovery: boolean) {
+    this._lastRediscovery = rediscovery;
+    await this._run(async () => {
+      this._picked = await this.api.pick(this._scope, this._pickFilters, rediscovery);
+    });
+  }
+
+  private async _saveRecord(event: Event) {
+    event.preventDefault();
+    const form = new FormData(event.target as HTMLFormElement);
+    const fields: Record<string, string> = {};
+    for (const name of ["media_condition", "sleeve_condition", "notes"]) {
+      const value = form.get(name);
+      if (typeof value === "string" && value !== "") fields[name] = value;
+    }
+    await this._run(async () => {
+      await this.api.updateRecord(this._selected!.key, fields);
+      await this._openRecord(this._selected!.key);
+    });
+  }
+
+  private async _removeRecord(key: string) {
+    if (!window.confirm(this.t("confirmRemove"))) return;
+    await this._run(async () => {
+      await this.api.remove(key);
+      this._selected = null;
+      await this._loadRecords();
+    });
+  }
+
+  private async _setMode(event: Event) {
+    const mode = (event.target as HTMLSelectElement).value;
+    await this._run(async () => {
+      await this.api.setSetting(this._scope, "shelving_mode", mode);
+      this._shelving = await this.api.shelving(this._scope);
+    });
+  }
+
+  private async _runSearch() {
+    await this._run(async () => {
+      this._results = await this.api.search(this._scope, {
+        ...(this._search.query && { query: this._search.query }),
+        ...(this._search.barcode && { barcode: this._search.barcode }),
+        ...(this._search.catno && { catno: this._search.catno }),
+      });
+      this._chosen = null;
+      this._message = this._results.length ? "" : this.t("noResults");
+    });
+  }
+
+  private async _addChosen(event: Event) {
+    event.preventDefault();
+    const form = new FormData(event.target as HTMLFormElement);
+    const data: Record<string, unknown> = {
+      scope: this._scope,
+      release_id: this._chosen!.release_id,
+    };
+    for (const name of ["media_condition", "sleeve_condition", "notes", "config_entry_id"]) {
+      const value = form.get(name);
+      if (typeof value === "string" && value !== "") data[name] = value;
+    }
+    await this._run(async () => {
+      await this.api.add(data);
+      this._message = this.t("added");
+      this._chosen = null;
+      this._results = [];
+    });
+  }
+
+  private async _scanLive() {
+    this._scanning = true;
+    await this.updateComplete;
+    const video = this.renderRoot.querySelector("video") as HTMLVideoElement | null;
+    if (!video) return;
+    await this._run(async () => {
+      this._stopScan = await startLiveScan(video, (code) => void this._scanned(code));
+    });
+  }
+
+  private async _scanned(code: string) {
+    this._stopScan?.();
+    this._stopScan = undefined;
+    this._scanning = false;
+    this._search = { ...this._search, barcode: code };
+    await this._runSearch();
+  }
+
+  private async _photo(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const code = await decodePhoto(file);
+    if (code) await this._scanned(code);
+    else this._message = this.t("scanFailed");
+  }
+
+  // ---------- rendering
+  render() {
+    const t = this.t;
+    return html`
+      <div class="page">
+        <header>
+          <h1>${t("title")}</h1>
+          ${this._scopes.length > 1
+            ? html`<select id="scope" @change=${this._setScope}>
+                ${this._scopes.map(
+                  (s) => html`<option value=${s.key} ?selected=${s.key === this._scope}>${s.name}</option>`,
+                )}
+              </select>`
+            : nothing}
+        </header>
+        <nav>
+          ${this._tabButton("collection", "tabCollection")}
+          ${this._tabButton("pick", "tabPick")} ${this._tabButton("shelving", "tabShelving")}
+          ${this._tabButton("stats", "tabStats")}
+          ${this.admin ? this._tabButton("add", "tabAdd") : nothing}
+        </nav>
+        ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
+        ${this._message ? html`<p class="message">${this._message}</p>` : nothing}
+        ${this._tab === "collection" ? this._renderCollection() : nothing}
+        ${this._tab === "pick" ? this._renderPick() : nothing}
+        ${this._tab === "shelving" ? this._renderShelving() : nothing}
+        ${this._tab === "stats" ? this._renderStats() : nothing}
+        ${this._tab === "add" && this.admin ? this._renderAdd() : nothing}
+      </div>
+    `;
+  }
+
+  private _tabButton(tab: Tab, label: Key) {
+    return html`<button
+      class="tab ${this._tab === tab ? "active" : ""}"
+      data-tab=${tab}
+      @click=${() => this._goTab(tab)}
+    >
+      ${this.t(label)}
+    </button>`;
+  }
+
+  private _renderCollection() {
+    const t = this.t;
+    if (this._selected) return this._renderDetail(this._selected);
+    return html`
+      <div class="filters">
+        <input
+          id="search"
+          placeholder=${t("search")}
+          .value=${this._query}
+          @input=${(e: Event) => {
+            this._query = (e.target as HTMLInputElement).value;
+            this._offset = 0;
+            void this._run(() => this._loadRecords());
+          }}
+        />
+        <input
+          id="genre"
+          placeholder=${t("genre")}
+          .value=${this._genre}
+          @change=${(e: Event) => {
+            this._genre = (e.target as HTMLInputElement).value;
+            this._offset = 0;
+            void this._run(() => this._loadRecords());
+          }}
+        />
+        <input
+          id="style"
+          placeholder=${t("style")}
+          .value=${this._style}
+          @change=${(e: Event) => {
+            this._style = (e.target as HTMLInputElement).value;
+            this._offset = 0;
+            void this._run(() => this._loadRecords());
+          }}
+        />
+      </div>
+      <p class="count">${this._total} ${t("records")}</p>
+      ${this._records.length === 0
+        ? html`<p>${t("noRecords")}</p>`
+        : html`<ul class="records">
+            ${this._records.map(
+              (r) => html`<li class="record-row" data-key=${r.key} @click=${() => this._openRecord(r.key)}>
+                ${r.thumb_url ? html`<img src=${r.thumb_url} alt="" />` : html`<div class="thumb"></div>`}
+                <div class="meta">
+                  <strong>${r.title}</strong>
+                  <span>${r.artist} · ${r.year || t("none")}</span>
+                </div>
+                <span class="chip">${r.play_count}</span>
+              </li>`,
+            )}
+          </ul>`}
+      <div class="pager">
+        <button ?disabled=${this._offset === 0} @click=${() => this._page(-PAGE)}>${t("previous")}</button>
+        <button ?disabled=${this._offset + PAGE >= this._total} @click=${() => this._page(PAGE)}>
+          ${t("next")}
+        </button>
+      </div>
+    `;
+  }
+
+  private _page(delta: number) {
+    this._offset = Math.max(0, this._offset + delta);
+    void this._run(() => this._loadRecords());
+  }
+
+  private _gradeOptions(grades: string[], current: string | null) {
+    return html`<option value=""></option>${grades.map(
+      (g) => html`<option value=${g} ?selected=${g === current}>${g}</option>`,
+    )}`;
+  }
+
+  private _renderDetail(r: VRecord) {
+    const t = this.t;
+    return html`
+      <button class="back" @click=${() => (this._selected = null)}>← ${t("close")}</button>
+      <section class="detail">
+        ${r.cover_url ? html`<img class="cover" src=${r.cover_url} alt="" />` : nothing}
+        <div>
+          <h2>${r.title}</h2>
+          <p>${r.artist} · ${r.year || t("none")}</p>
+          <p>${[...r.genres, ...r.styles].join(" · ")}</p>
+          <p>${r.labels.join(", ")}</p>
+          <p>${t("owner")}: ${r.owner}</p>
+          ${r.shelf
+            ? html`<p>${t("shelfPosition")}: ${r.shelf.section} (${r.shelf.rank}/${r.shelf.of})</p>`
+            : nothing}
+          <p>
+            ${t("plays")}: ${r.play_count} · ${t("lastPlayed")}:
+            ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
+          </p>
+          <button id="was-played" @click=${() => this._wasPlayed(r.key)}>${t("wasPlayed")}</button>
+        </div>
+      </section>
+      ${this.admin
+        ? html`<form id="edit" @submit=${this._saveRecord}>
+            <label>${t("mediaCondition")}
+              <select name="media_condition">${this._gradeOptions(MEDIA_GRADES, r.media_condition)}</select>
+            </label>
+            <label>${t("sleeveCondition")}
+              <select name="sleeve_condition">${this._gradeOptions(SLEEVE_GRADES, r.sleeve_condition)}</select>
+            </label>
+            <label>${t("notes")}<textarea name="notes" .value=${r.notes}></textarea></label>
+            <button type="submit">${t("save")}</button>
+            <button type="button" class="danger" id="remove" @click=${() => this._removeRecord(r.key)}>
+              ${t("remove")}
+            </button>
+          </form>`
+        : html`<dl>
+            <dt>${t("mediaCondition")}</dt><dd>${r.media_condition ?? t("none")}</dd>
+            <dt>${t("sleeveCondition")}</dt><dd>${r.sleeve_condition ?? t("none")}</dd>
+            <dt>${t("notes")}</dt><dd>${r.notes || t("none")}</dd>
+          </dl>`}
+      <h3>${t("plays")}</h3>
+      <ul class="plays">
+        ${this._plays.map(
+          (p) => html`<li>
+            ${new Date(p.played_at).toLocaleString(this.hass.language)}
+            <button class="delete-play" @click=${() => this._deletePlay(p.id, r.key)}>${t("deletePlay")}</button>
+          </li>`,
+        )}
+      </ul>
+    `;
+  }
+
+  private async _deletePlay(id: string, key: string) {
+    await this._run(async () => {
+      await this.api.deletePlay(id);
+      await this._openRecord(key);
+    });
+  }
+
+  private _renderPick() {
+    const t = this.t;
+    const set = (name: keyof PickFilters, numeric = false) => (e: Event) => {
+      const value = (e.target as HTMLInputElement).value;
+      const next = { ...this._pickFilters } as Record<string, unknown>;
+      if (value === "") delete next[name];
+      else next[name] = numeric ? Number(value) : value;
+      this._pickFilters = next as PickFilters;
+    };
+    const picked = this._picked;
+    return html`
+      <div class="filters">
+        <input id="pick-genre" placeholder=${t("genre")} @change=${set("genre")} />
+        <input id="pick-style" placeholder=${t("style")} @change=${set("style")} />
+        <input id="pick-decade" placeholder=${t("decade")} @change=${set("decade", true)} />
+        <input id="pick-days" placeholder=${t("notPlayedDays")} @change=${set("not_played_days", true)} />
+      </div>
+      <div class="actions">
+        <button id="pick" @click=${() => this._pick(false)}>
+          ${picked && !this._lastRediscovery ? t("reroll") : t("pick")}
+        </button>
+        <button id="rediscover" @click=${() => this._pick(true)}>${t("rediscover")}</button>
+      </div>
+      ${picked
+        ? html`<section class="detail picked">
+            ${picked.cover_url ? html`<img class="cover" src=${picked.cover_url} alt="" />` : nothing}
+            <div>
+              <h2>${picked.title}</h2>
+              <p>${picked.artist} · ${picked.year || t("none")}</p>
+              <p>${t("owner")}: ${picked.owner}</p>
+              ${picked.shelf
+                ? html`<p>${t("shelfPosition")}: ${picked.shelf.section} (${picked.shelf.rank}/${picked.shelf.of})</p>`
+                : nothing}
+              <button id="picked-was-played" @click=${() => this._wasPlayed(picked.key)}>${t("wasPlayed")}</button>
+            </div>
+          </section>`
+        : nothing}
+    `;
+  }
+
+  private _renderShelving() {
+    const t = this.t;
+    const scope = this._scopes.find((s) => s.key === this._scope);
+    const mode = this._shelving?.mode ?? scope?.shelving_mode ?? "artist";
+    const modeLabel = (m: string) => t(`mode${m[0].toUpperCase()}${m.slice(1)}` as Key);
+    return html`
+      <label class="mode">${t("shelvingMode")}
+        <select id="mode" ?disabled=${!this.admin} @change=${this._setMode}>
+          ${SHELVING_MODES.map((m) => html`<option value=${m} ?selected=${m === mode}>${modeLabel(m)}</option>`)}
+        </select>
+      </label>
+      ${(this._shelving?.sections ?? []).map(
+        (s) => html`<section class="shelf">
+          <h3>${s.label} <small>(${s.count} · ${s.first_rank}–${s.last_rank})</small></h3>
+          <ol start=${s.first_rank}>
+            ${s.records.map((r) => html`<li>${r.title} — ${r.artist}</li>`)}
+          </ol>
+        </section>`,
+      )}
+    `;
+  }
+
+  private _renderStats() {
+    const t = this.t;
+    const s = this._stats;
+    if (!s) return nothing;
+    const top = (title: Key, items: { name: string; plays: number }[]) => html`
+      <h3>${t(title)}</h3>
+      <ol>${items.map((i) => html`<li>${i.name} <small>(${i.plays})</small></li>`)}</ol>
+    `;
+    return html`
+      <dl class="figures">
+        <dt>${t("statsRecords")}</dt><dd id="stat-records">${s.records}</dd>
+        <dt>${t("statsNever")}</dt><dd>${s.never_played_share} %</dd>
+        <dt>${t("statsWeek")}</dt><dd>${s.plays_week}</dd>
+        <dt>${t("statsMonth")}</dt><dd>${s.plays_month}</dd>
+        <dt>${t("statsYear")}</dt><dd>${s.plays_year}</dd>
+        <dt>${t("statsTotal")}</dt><dd>${s.plays_total}</dd>
+      </dl>
+      ${top("topRecords", s.top_records)} ${top("topArtists", s.top_artists)}
+      ${top("topGenres", s.top_genres)}
+    `;
+  }
+
+  private _renderAdd() {
+    const t = this.t;
+    const scope = this._scopes.find((s) => s.key === this._scope);
+    const bind = (name: "query" | "barcode" | "catno") => (e: Event) => {
+      this._search = { ...this._search, [name]: (e.target as HTMLInputElement).value };
+    };
+    return html`
+      <div class="filters">
+        <input id="add-query" placeholder=${t("titleQuery")} .value=${this._search.query} @input=${bind("query")} />
+        <input id="add-barcode" placeholder=${t("barcode")} .value=${this._search.barcode} @input=${bind("barcode")} />
+        <input id="add-catno" placeholder=${t("catno")} .value=${this._search.catno} @input=${bind("catno")} />
+        <button id="add-search" @click=${() => this._runSearch()}>${t("searchBtn")}</button>
+      </div>
+      <div class="actions">
+        ${canScanLive()
+          ? html`<button id="scan" @click=${() => this._scanLive()}>${t("scan")}</button>`
+          : nothing}
+        <label class="photo">${t("takePhoto")}
+          <input id="photo" type="file" accept="image/*" capture="environment" @change=${this._photo} />
+        </label>
+      </div>
+      ${this._scanning ? html`<p>${t("scanning")}</p><video playsinline muted></video>` : nothing}
+      <ul class="records">
+        ${this._results.map(
+          (r) => html`<li class="result-row" @click=${() => (this._chosen = r)}>
+            ${r.thumb_url ? html`<img src=${r.thumb_url} alt="" />` : html`<div class="thumb"></div>`}
+            <div class="meta">
+              <strong>${r.title}</strong>
+              <span>${r.artist} · ${r.year ?? t("none")} · ${r.labels.join(", ")} ${r.catno}</span>
+            </div>
+          </li>`,
+        )}
+      </ul>
+      ${this._chosen
+        ? html`<form id="add-form" @submit=${this._addChosen}>
+            <h3>${this._chosen.title} — ${this._chosen.artist}</h3>
+            ${scope && scope.accounts.length > 1
+              ? html`<label>${t("account")}
+                  <select name="config_entry_id">
+                    ${scope.accounts.map((a) => html`<option value=${a.entry_id}>${a.username}</option>`)}
+                  </select>
+                </label>`
+              : nothing}
+            <label>${t("mediaCondition")}<select name="media_condition">${this._gradeOptions(MEDIA_GRADES, null)}</select></label>
+            <label>${t("sleeveCondition")}<select name="sleeve_condition">${this._gradeOptions(SLEEVE_GRADES, null)}</select></label>
+            <label>${t("notes")}<textarea name="notes"></textarea></label>
+            <button type="submit">${t("addBtn")}</button>
+          </form>`
+        : nothing}
+    `;
+  }
+
+  static styles = css`
+    :host { display: block; padding: 16px; color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
+    .page { max-width: 960px; margin: 0 auto; }
+    header { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    button, select, input, textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: inherit; }
+    button { cursor: pointer; }
+    button.tab.active { background: var(--primary-color); color: var(--text-primary-color, #fff); }
+    button.danger { color: var(--error-color, #b00020); }
+    .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .filters input { flex: 1 1 160px; }
+    ul.records { list-style: none; padding: 0; margin: 0; }
+    li.record-row, li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
+    li img, .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
+    .meta { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .meta span { color: var(--secondary-text-color); font-size: 0.9em; }
+    .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }
+    .detail { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+    img.cover { width: 240px; max-width: 100%; border-radius: 8px; }
+    form { display: grid; gap: 8px; max-width: 480px; }
+    label { display: grid; gap: 4px; }
+    .error { color: var(--error-color, #b00020); }
+    .message { color: var(--success-color, #2e7d32); }
+    .pager { display: flex; gap: 8px; margin-top: 12px; }
+    .figures { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+    video { max-width: 100%; border-radius: 8px; }
+  `;
+}

@@ -1,0 +1,123 @@
+export interface Hass {
+  language: string;
+  user?: { is_admin: boolean };
+  callWS<T = unknown>(message: Record<string, unknown>): Promise<T>;
+}
+
+export interface Scope {
+  key: string;
+  name: string;
+  is_group: boolean;
+  accounts: { entry_id: string; account_id: string; username: string }[];
+  shelving_mode: string;
+  rediscovery_share: number;
+}
+
+export interface VRecord {
+  key: string;
+  title: string;
+  artist: string;
+  year: number;
+  labels: string[];
+  genres: string[];
+  styles: string[];
+  media_condition: string | null;
+  sleeve_condition: string | null;
+  notes: string;
+  cover_url: string | null;
+  thumb_url: string | null;
+  owner: string;
+  play_count: number;
+  last_played: string | null;
+  shelf?: { section: string; rank: number; of: number };
+}
+
+export interface Play {
+  id: string;
+  record_key: string;
+  played_at: string;
+}
+
+export interface ShelvingResult {
+  mode: string;
+  total: number;
+  sections: {
+    label: string;
+    count: number;
+    first_rank: number;
+    last_rank: number;
+    records: { key: string; title: string; artist: string; rank: number; of: number }[];
+  }[];
+}
+
+export interface Stats {
+  records: number;
+  never_played_share: number;
+  plays_week: number;
+  plays_month: number;
+  plays_year: number;
+  plays_total: number;
+  top_records: { name: string; plays: number }[];
+  top_artists: { name: string; plays: number }[];
+  top_genres: { name: string; plays: number }[];
+}
+
+export interface SearchResult {
+  release_id: number;
+  artist: string;
+  title: string;
+  year: number | null;
+  formats: string[];
+  labels: string[];
+  catno: string;
+  thumb_url: string | null;
+}
+
+export interface PickFilters {
+  genre?: string;
+  style?: string;
+  decade?: number;
+  not_played_days?: number;
+}
+
+export const MEDIA_GRADES = [
+  "Mint (M)",
+  "Near Mint (NM or M-)",
+  "Very Good Plus (VG+)",
+  "Very Good (VG)",
+  "Good Plus (G+)",
+  "Good (G)",
+  "Fair (F)",
+  "Poor (P)",
+];
+export const SLEEVE_GRADES = ["Generic", "No Cover", ...MEDIA_GRADES];
+export const SHELVING_MODES = ["artist", "genre", "style", "year"];
+
+/** Typed wrappers over the integration's WebSocket commands. */
+export class Api {
+  constructor(private hass: Hass) {}
+
+  private call<T>(type: string, data: Record<string, unknown> = {}): Promise<T> {
+    return this.hass.callWS<T>({ type: `vinyl_library/${type}`, ...data });
+  }
+
+  scopes = () => this.call<Scope[]>("scopes");
+  records = (data: Record<string, unknown>) =>
+    this.call<{ total: number; records: VRecord[] }>("records", data);
+  record = (key: string) => this.call<VRecord>("record", { key });
+  plays = (record: string) => this.call<Play[]>("plays", { record });
+  pick = (scope: string, filters: PickFilters, rediscovery: boolean) =>
+    this.call<VRecord>("pick", { scope, rediscovery, ...filters });
+  logPlay = (record: string) => this.call("log_play", { record });
+  deletePlay = (play_id: string) => this.call("delete_play", { play_id });
+  stats = (scope: string) => this.call<Stats>("stats", { scope });
+  shelving = (scope: string) => this.call<ShelvingResult>("shelving", { scope });
+  setSetting = (scope: string, name: string, value: string | number) =>
+    this.call("set_setting", { scope, name, value });
+  updateRecord = (record: string, fields: Record<string, string>) =>
+    this.call("update_record", { record, ...fields });
+  search = (scope: string, fields: Record<string, string>) =>
+    this.call<SearchResult[]>("search_releases", { scope, ...fields });
+  add = (data: Record<string, unknown>) => this.call("add_record", data);
+  remove = (record: string) => this.call("remove_record", { record, confirm: true });
+}
