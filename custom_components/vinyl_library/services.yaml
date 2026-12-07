@@ -5,3 +5,61 @@ sync_now:
       selector:
         config_entry:
           integration: vinyl_library
+pick:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: vinyl_library
+    genre:
+      required: false
+      selector:
+        text:
+    style:
+      required: false
+      selector:
+        text:
+    decade:
+      required: false
+      selector:
+        number:
+          min: 1900
+          max: 2100
+          step: 10
+          mode: box
+    not_played_days:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 3650
+          mode: box
+    rediscovery:
+      required: false
+      default: false
+      selector:
+        boolean:
+log_play:
+  fields:
+    record:
+      required: true
+      selector:
+        text:
+    timestamp:
+      required: false
+      selector:
+        datetime:
+delete_play:
+  fields:
+    play_id:
+      required: true
+      selector:
+        text:
+get_shelving:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: vinyl_library

@@ -7,10 +7,13 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .library import LIBRARY_KEY, Library
 from .models import Record
+from .shelving import MODES
 
 
 @callback
@@ -18,6 +21,13 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_scopes)
     websocket_api.async_register_command(hass, ws_records)
     websocket_api.async_register_command(hass, ws_record)
+    websocket_api.async_register_command(hass, ws_pick)
+    websocket_api.async_register_command(hass, ws_log_play)
+    websocket_api.async_register_command(hass, ws_delete_play)
+    websocket_api.async_register_command(hass, ws_plays)
+    websocket_api.async_register_command(hass, ws_stats)
+    websocket_api.async_register_command(hass, ws_shelving)
+    websocket_api.async_register_command(hass, ws_set_setting)
 
 
 def _library(hass: HomeAssistant) -> Library:
@@ -29,8 +39,17 @@ def _scope_key(library: Library, msg: dict[str, Any]) -> str | None:
     return key if key in library.scopes() else None
 
 
-def _record_payload(library: Library, record: Record) -> dict[str, Any]:
-    return {**record.as_dict(), "owner": library.owner_name(record)}
+def _record_payload(
+    library: Library, scope_key: str, record: Record, ranks: dict[str, dict] | None = None
+) -> dict[str, Any]:
+    return library.record_details(scope_key, record, ranks)
+
+
+def _scope_of_record(library: Library, record: Record) -> str:
+    for scope in library.scopes().values():
+        if record.account_id in library.account_ids(scope.key):
+            return scope.key
+    return library.default_scope_key() or ""
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/scopes"})
@@ -93,9 +112,13 @@ def ws_records(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     ]
     matching.sort(key=lambda r: (r.artist.casefold(), r.year, r.title.casefold()))
     page = matching[msg["offset"] : msg["offset"] + msg["limit"]]
+    ranks = library.shelf_ranks(scope_key)
     connection.send_result(
         msg["id"],
-        {"total": len(matching), "records": [_record_payload(library, r) for r in page]},
+        {
+            "total": len(matching),
+            "records": [_record_payload(library, scope_key, r, ranks) for r in page],
+        },
     )
 
 
@@ -109,4 +132,132 @@ def ws_record(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
     if record is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown record")
         return
-    connection.send_result(msg["id"], _record_payload(library, record))
+    scope_key = _scope_of_record(library, record)
+    connection.send_result(
+        msg["id"], _record_payload(library, scope_key, record, library.shelf_ranks(scope_key))
+    )
+
+
+def _guarded(func):
+    """Turn a failure of the Library into a WebSocket error instead of a crash."""
+
+    @callback
+    def wrapper(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+        try:
+            func(hass, connection, msg)
+        except ServiceValidationError as err:
+            connection.send_error(msg["id"], err.translation_key or "invalid", str(err))
+
+    return wrapper
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/pick",
+        vol.Optional("scope"): str,
+        vol.Optional("genre"): str,
+        vol.Optional("style"): str,
+        vol.Optional("decade"): int,
+        vol.Optional("not_played_days"): vol.All(int, vol.Range(min=0)),
+        vol.Optional("rediscovery", default=False): bool,
+    }
+)
+@_guarded
+def ws_pick(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    library = _library(hass)
+    scope_key = _scope_key(library, msg)
+    if scope_key is None:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+    record = library.pick(
+        scope_key,
+        genre=msg.get("genre"),
+        style=msg.get("style"),
+        decade=msg.get("decade"),
+        not_played_days=msg.get("not_played_days"),
+        rediscovery=msg["rediscovery"],
+    )
+    connection.send_result(msg["id"], _record_payload(library, scope_key, record))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/log_play",
+        vol.Required("record"): str,
+        vol.Optional("timestamp"): str,
+    }
+)
+@_guarded
+def ws_log_play(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    when = dt_util.parse_datetime(msg["timestamp"]) if msg.get("timestamp") else None
+    play = _library(hass).log_play(msg["record"], when)
+    connection.send_result(msg["id"], play.as_dict())
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/delete_play", vol.Required("play_id"): str}
+)
+@_guarded
+def ws_delete_play(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    _library(hass).delete_play(msg["play_id"])
+    connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/plays", vol.Required("record"): str}
+)
+@callback
+def ws_plays(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    plays = _library(hass).plays.for_record(msg["record"])
+    connection.send_result(msg["id"], [play.as_dict() for play in plays])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/stats", vol.Optional("scope"): str}
+)
+@callback
+def ws_stats(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    library = _library(hass)
+    scope_key = _scope_key(library, msg)
+    if scope_key is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
+        return
+    connection.send_result(msg["id"], library.stats(scope_key))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/shelving", vol.Optional("scope"): str}
+)
+@callback
+def ws_shelving(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    library = _library(hass)
+    scope_key = _scope_key(library, msg)
+    if scope_key is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
+        return
+    connection.send_result(msg["id"], library.shelving(scope_key))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_setting",
+        vol.Required("scope"): str,
+        vol.Required("name"): vol.In(["shelving_mode", "rediscovery_share"]),
+        vol.Required("value"): vol.Any(str, int),
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_set_setting(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    library = _library(hass)
+    if msg["scope"] not in library.scopes():
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
+        return
+    if msg["name"] == "shelving_mode" and msg["value"] not in MODES:
+        connection.send_error(msg["id"], "invalid_format", "Unknown shelving mode")
+        return
+    library.set_setting(msg["scope"], msg["name"], msg["value"])
+    connection.send_result(msg["id"], {})

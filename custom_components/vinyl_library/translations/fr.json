@@ -30,6 +30,56 @@
     "sensor": {
       "record_count": {
         "name": "Disques"
+      },
+      "never_played_share": {
+        "name": "Jamais écoutés"
+      },
+      "plays_week": {
+        "name": "Écoutes cette semaine"
+      },
+      "plays_month": {
+        "name": "Écoutes ce mois-ci"
+      },
+      "plays_year": {
+        "name": "Écoutes cette année"
+      },
+      "plays_total": {
+        "name": "Écoutes au total"
+      },
+      "latest_pick": {
+        "name": "Dernier tirage"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Pochette du tirage"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Tirer un disque"
+      },
+      "pick_rediscovery": {
+        "name": "Tirer un disque à redécouvrir"
+      },
+      "was_played": {
+        "name": "A été écouté"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Mode de rangement",
+        "state": {
+          "artist": "Artiste",
+          "genre": "Genre",
+          "style": "Style",
+          "year": "Année"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Part de redécouverte"
       }
     }
   },
@@ -40,7 +90,71 @@
       "fields": {
         "config_entry_id": {
           "name": "Compte",
-          "description": "Rafraîchir immédiatement la collection depuis Discogs."
+          "description": "Seulement ce compte. Par défaut : tous."
+        }
+      }
+    },
+    "pick": {
+      "name": "Tirer un disque",
+      "description": "Tirer un disque au hasard. Cela n'enregistre pas d'écoute.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Le compte ou le groupe dans lequel tirer."
+        },
+        "genre": {
+          "name": "Genre",
+          "description": "Seulement ce genre."
+        },
+        "style": {
+          "name": "Style",
+          "description": "Seulement ce style."
+        },
+        "decade": {
+          "name": "Décennie",
+          "description": "Seulement cette décennie, par exemple 1970."
+        },
+        "not_played_days": {
+          "name": "Non écouté depuis (jours)",
+          "description": "Seulement les disques non écoutés depuis au moins ce nombre de jours."
+        },
+        "rediscovery": {
+          "name": "Redécouverte",
+          "description": "Tirer parmi les disques jamais écoutés ou écoutés il y a le plus longtemps."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Enregistrer une écoute",
+      "description": "Enregistrer qu'un disque a été écouté.",
+      "fields": {
+        "record": {
+          "name": "Disque",
+          "description": "La clé du disque, telle qu'affichée dans le tirage."
+        },
+        "timestamp": {
+          "name": "Quand",
+          "description": "Quand il a été écouté. Par défaut : maintenant."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Supprimer une écoute",
+      "description": "Supprimer une écoute enregistrée par erreur.",
+      "fields": {
+        "play_id": {
+          "name": "Écoute",
+          "description": "L'identifiant de l'écoute."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Obtenir le rangement",
+      "description": "Renvoyer la collection ordonnée en sections selon le mode de rangement actif.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Le compte ou le groupe."
         }
       }
     }
@@ -54,6 +168,29 @@
           "group": "Nom du groupe"
         }
       }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Aucun disque ne correspond."
+    },
+    "unknown_record": {
+      "message": "Ce disque n'est pas dans la collection."
+    },
+    "future_play": {
+      "message": "Une écoute ne peut pas être dans le futur."
+    },
+    "no_pick_yet": {
+      "message": "Aucun disque n'a encore été tiré."
+    },
+    "unknown_play": {
+      "message": "Cette écoute n'existe pas."
+    },
+    "scope_required": {
+      "message": "Plusieurs collections existent : choisissez un compte."
+    },
+    "unknown_scope": {
+      "message": "Ce compte ne fait pas partie de Vinyl Library."
     }
   }
 }

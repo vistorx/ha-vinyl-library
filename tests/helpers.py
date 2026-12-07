@@ -44,3 +44,13 @@ async def call_ws(hass_ws_client, hass: HomeAssistant, payload: dict) -> dict:
     client = await hass_ws_client(hass)
     await client.send_json_auto_id(payload)
     return await client.receive_json()
+
+
+def entity_id_of(hass: HomeAssistant, domain: str, unique_suffix: str) -> str:
+    """The entity id of a scope entity, found by the end of its unique id."""
+    from homeassistant.helpers import entity_registry as er
+
+    for entry in er.async_get(hass).entities.values():
+        if entry.domain == domain and entry.unique_id.endswith(f"_{unique_suffix}"):
+            return entry.entity_id
+    raise AssertionError(f"no {domain} entity for {unique_suffix}")

@@ -3,19 +3,29 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_GROUP, DOMAIN
 from .coordinator import VinylLibraryConfigEntry
 from .models import Record
+from .picking import pick_record
+from .plays import Play, PlayLog
+from .shelving import shelve
+from .stats import compute_stats
 
 SIGNAL_CHANGED = f"{DOMAIN}_changed"
 LIBRARY_KEY = f"{DOMAIN}_library"
 STORAGE_VERSION = 1
+EVENT_PICK = f"{DOMAIN}_pick"
+EVENT_PLAY_LOGGED = f"{DOMAIN}_play_logged"
 DEFAULT_SHELVING_MODE = "artist"
 DEFAULT_REDISCOVERY_SHARE = 10
 
@@ -52,9 +62,11 @@ class Library:
         )
         self._settings: dict[str, dict] = {}
         self.latest_picks: dict[str, Record] = {}
+        self.plays = PlayLog(hass)
 
     async def async_load(self) -> None:
         self._settings = await self._settings_store.async_load() or {}
+        await self.plays.async_load()
 
     @callback
     def notify(self) -> None:
@@ -86,6 +98,21 @@ class Library:
     def default_scope_key(self) -> str | None:
         scopes = sorted(self.scopes().values(), key=lambda scope: scope.name.casefold())
         return scopes[0].key if scopes else None
+
+    @callback
+    def resolve_scope(self, config_entry_id: str | None = None) -> str:
+        """The scope a service call targets; optional when only one scope exists."""
+        if config_entry_id:
+            entry = self.hass.config_entries.async_get_entry(config_entry_id)
+            if entry is None or entry.domain != DOMAIN:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="unknown_scope"
+                )
+            return scope_key_of(entry)
+        scopes = self.scopes()
+        if len(scopes) == 1:
+            return next(iter(scopes))
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="scope_required")
 
     # ----- records
     @staticmethod
@@ -142,3 +169,116 @@ class Library:
         self._settings.setdefault(scope_key, {})[name] = value
         self._settings_store.async_delay_save(lambda: self._settings, 1)
         self.notify()
+
+    # ----- listening and picking
+    @callback
+    def account_ids(self, scope_key: str) -> set[str]:
+        scope = self.scopes().get(scope_key)
+        return {str(entry.unique_id) for entry in scope.entries} if scope else set()
+
+    @callback
+    def scope_plays(self, scope_key: str) -> list[Play]:
+        return self.plays.for_accounts(self.account_ids(scope_key))
+
+    @callback
+    def pick(
+        self,
+        scope_key: str,
+        *,
+        genre: str | None = None,
+        style: str | None = None,
+        decade: int | None = None,
+        not_played_days: int | None = None,
+        rediscovery: bool = False,
+    ) -> Record:
+        """A Pick never creates a Play."""
+        record = pick_record(
+            self.records(scope_key),
+            self.plays.last_played(),
+            dt_util.utcnow(),
+            genre=genre,
+            style=style,
+            decade=decade,
+            not_played_days=not_played_days,
+            rediscovery_share=self.rediscovery_share(scope_key) if rediscovery else None,
+        )
+        if record is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_match")
+        self.latest_picks[scope_key] = record
+        self.hass.bus.async_fire(
+            EVENT_PICK,
+            {
+                "scope": scope_key,
+                "record": record.key,
+                "title": record.title,
+                "artist": record.artist,
+                "rediscovery": rediscovery,
+            },
+        )
+        self.notify()
+        return record
+
+    @callback
+    def log_play(self, record_key: str, played_at: datetime | None = None) -> Play:
+        record = self.find_record(record_key)
+        if record is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unknown_record"
+            )
+        now = dt_util.utcnow()
+        when = dt_util.as_utc(played_at) if played_at else now
+        if when > now:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="future_play")
+        play = self.plays.add(record, when)
+        self.hass.bus.async_fire(EVENT_PLAY_LOGGED, {"play_id": play.id, **play.as_dict()})
+        self.notify()
+        return play
+
+    @callback
+    def log_latest_pick(self, scope_key: str) -> Play:
+        record = self.latest_picks.get(scope_key)
+        if record is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_pick_yet")
+        return self.log_play(record.key)
+
+    @callback
+    def delete_play(self, play_id: str) -> None:
+        if self.plays.delete(play_id) is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_play")
+        self.notify()
+
+    # ----- figures and shelving
+    @callback
+    def stats(self, scope_key: str) -> dict[str, Any]:
+        return compute_stats(self.records(scope_key), self.scope_plays(scope_key), dt_util.utcnow())
+
+    @callback
+    def shelving(self, scope_key: str) -> dict[str, Any]:
+        return shelve(self.records(scope_key), self.shelving_mode(scope_key))
+
+    @callback
+    def record_details(
+        self, scope_key: str, record: Record, shelf_ranks: dict[str, dict] | None = None
+    ) -> dict[str, Any]:
+        plays = self.plays.for_record(record.key)
+        details = {
+            **record.as_dict(),
+            "owner": self.owner_name(record),
+            "play_count": len(plays),
+            "last_played": plays[0].played_at.isoformat() if plays else None,
+        }
+        if shelf_ranks and record.key in shelf_ranks:
+            details["shelf"] = shelf_ranks[record.key]
+        return details
+
+    @callback
+    def shelf_ranks(self, scope_key: str) -> dict[str, dict]:
+        ranks: dict[str, dict] = {}
+        for section in self.shelving(scope_key)["sections"]:
+            for item in section["records"]:
+                ranks[item["key"]] = {
+                    "section": section["label"],
+                    "rank": item["rank"],
+                    "of": item["of"],
+                }
+        return ranks

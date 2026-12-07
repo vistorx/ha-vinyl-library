@@ -30,6 +30,56 @@
     "sensor": {
       "record_count": {
         "name": "Records"
+      },
+      "never_played_share": {
+        "name": "Never played"
+      },
+      "plays_week": {
+        "name": "Plays this week"
+      },
+      "plays_month": {
+        "name": "Plays this month"
+      },
+      "plays_year": {
+        "name": "Plays this year"
+      },
+      "plays_total": {
+        "name": "Plays in total"
+      },
+      "latest_pick": {
+        "name": "Latest pick"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Pick cover"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Pick a record"
+      },
+      "pick_rediscovery": {
+        "name": "Pick a record to rediscover"
+      },
+      "was_played": {
+        "name": "Was played"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Shelving mode",
+        "state": {
+          "artist": "Artist",
+          "genre": "Genre",
+          "style": "Style",
+          "year": "Year"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Rediscovery share"
       }
     }
   },
@@ -40,7 +90,71 @@
       "fields": {
         "config_entry_id": {
           "name": "Account",
-          "description": "Refresh the Collection from Discogs immediately."
+          "description": "Only this account. Default: all."
+        }
+      }
+    },
+    "pick": {
+      "name": "Pick a record",
+      "description": "Pick a record at random. This does not log a play.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The account or group to pick from."
+        },
+        "genre": {
+          "name": "Genre",
+          "description": "Only this genre."
+        },
+        "style": {
+          "name": "Style",
+          "description": "Only this style."
+        },
+        "decade": {
+          "name": "Decade",
+          "description": "Only this decade, for example 1970."
+        },
+        "not_played_days": {
+          "name": "Not played for (days)",
+          "description": "Only records not played for at least this many days."
+        },
+        "rediscovery": {
+          "name": "Rediscovery",
+          "description": "Pick among records never played or played longest ago."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Log a play",
+      "description": "Record that a record was played.",
+      "fields": {
+        "record": {
+          "name": "Record",
+          "description": "The record key, as shown in the pick."
+        },
+        "timestamp": {
+          "name": "When",
+          "description": "When it was played. Default: now."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Delete a play",
+      "description": "Remove a play logged by mistake.",
+      "fields": {
+        "play_id": {
+          "name": "Play",
+          "description": "The play id."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Get shelving",
+      "description": "Return the Collection ordered in sections for the active shelving mode.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The account or group."
         }
       }
     }
@@ -54,6 +168,29 @@
           "group": "Group name"
         }
       }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "No record matches."
+    },
+    "unknown_record": {
+      "message": "This record is not in the Collection."
+    },
+    "future_play": {
+      "message": "A play cannot be in the future."
+    },
+    "no_pick_yet": {
+      "message": "Nothing has been picked yet."
+    },
+    "unknown_play": {
+      "message": "This play does not exist."
+    },
+    "scope_required": {
+      "message": "Several collections exist: choose an account."
+    },
+    "unknown_scope": {
+      "message": "This account is not part of Vinyl Library."
     }
   }
 }
