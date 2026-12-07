@@ -44,5 +44,16 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Groupe",
+        "description": "Les comptes qui partagent le même nom de groupe voient leurs collections combinées. Laissez vide pour garder ce compte seul.",
+        "data": {
+          "group": "Nom du groupe"
+        }
+      }
+    }
   }
 }

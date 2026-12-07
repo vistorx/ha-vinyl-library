@@ -33,6 +33,8 @@ def release_item(
             "master_id": 0,
             "title": title,
             "year": 1974,
+            "thumb": f"https://i.discogs.com/thumb-{release_id}.jpeg",
+            "cover_image": f"https://i.discogs.com/cover-{release_id}.jpeg",
             "formats": [{"name": "Vinyl", "qty": "1", "descriptions": ["LP", "Album"]}],
             "labels": [{"name": "Some Label", "catno": "SL 1"}],
             "artists": [{"name": artist, "id": 1, "anv": "", "join": "", "role": ""}],

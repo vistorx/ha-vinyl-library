@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from asyncio import Lock
 from asyncio import sleep as _sleep
 from collections import deque
@@ -13,7 +14,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
-from .models import DiscogsIdentity, Record
+from .models import (
+    FIELD_MEDIA_CONDITION,
+    FIELD_NOTES,
+    FIELD_SLEEVE_CONDITION,
+    DiscogsIdentity,
+    Record,
+)
 
 API_URL = "https://api.discogs.com"
 USER_AGENT = "ha-vinyl-library/0.1 +https://github.com/vistorx/ha-vinyl-library"
@@ -110,7 +117,7 @@ class DiscogsClient:
         except (KeyError, TypeError) as err:
             raise DiscogsUnavailableError("Unusable identity answer") from err
 
-    async def async_get_collection(self, username: str) -> list[Record]:
+    async def async_get_collection(self, username: str, account_id: str) -> list[Record]:
         records: list[Record] = []
         page, pages = 1, 1
         while page <= pages:
@@ -120,7 +127,7 @@ class DiscogsClient:
             )
             try:
                 pages = data["pagination"]["pages"]
-                records.extend(_record_from_item(item) for item in data["releases"])
+                records.extend(_record_from_item(item, account_id) for item in data["releases"])
             except (KeyError, TypeError) as err:
                 raise DiscogsUnavailableError("Unusable collection answer") from err
             page += 1
@@ -135,11 +142,32 @@ def _retry_after(response: aiohttp.ClientResponse) -> float:
     return min(max(wait, 1.0), MAX_RETRY_AFTER)
 
 
-def _record_from_item(item: dict[str, Any]) -> Record:
+_DISAMBIGUATION = re.compile(r"\s\(\d+\)$")
+
+
+def _clean_name(name: str) -> str:
+    """Drop Discogs' numeric disambiguation suffix, as in "Prince (2)"."""
+    return _DISAMBIGUATION.sub("", name)
+
+
+def _record_from_item(item: dict[str, Any], account_id: str) -> Record:
     info = item["basic_information"]
+    fields = {note["field_id"]: note.get("value") for note in item.get("notes", [])}
     return Record(
+        account_id=account_id,
         instance_id=item["instance_id"],
         release_id=item["id"],
+        folder_id=item.get("folder_id", 1),
         title=info["title"],
-        artists=tuple(artist["name"] for artist in info.get("artists", [])),
+        artists=tuple(_clean_name(artist["name"]) for artist in info.get("artists", [])),
+        year=info.get("year") or 0,
+        labels=tuple(dict.fromkeys(label["name"] for label in info.get("labels", []))),
+        genres=tuple(info.get("genres", [])),
+        styles=tuple(info.get("styles", [])),
+        media_condition=fields.get(FIELD_MEDIA_CONDITION) or None,
+        sleeve_condition=fields.get(FIELD_SLEEVE_CONDITION) or None,
+        notes=fields.get(FIELD_NOTES) or "",
+        date_added=item.get("date_added", ""),
+        cover_url=info.get("cover_image") or None,
+        thumb_url=info.get("thumb") or None,
     )

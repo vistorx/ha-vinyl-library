@@ -7,10 +7,14 @@ from custom_components.vinyl_library.const import CONF_API_TOKEN, CONF_USERNAME,
 from .discogs_fixtures import API, TOKEN, USER_ID, USERNAME, collection_page
 
 
-def mock_collection(aioclient_mock: AiohttpClientMocker, items: list[dict] | None = None) -> None:
+def mock_collection(
+    aioclient_mock: AiohttpClientMocker,
+    items: list[dict] | None = None,
+    username: str = USERNAME,
+) -> None:
     items = items or []
     aioclient_mock.get(
-        f"{API}/users/{USERNAME}/collection/folders/0/releases",
+        f"{API}/users/{username}/collection/folders/0/releases",
         json=collection_page(items, page=1, pages=1, total=len(items)),
     )
 
@@ -20,14 +24,23 @@ async def add_account(
     username: str = USERNAME,
     user_id: int = USER_ID,
     token: str = TOKEN,
+    group: str | None = None,
 ) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
         title=username,
         unique_id=str(user_id),
         data={CONF_API_TOKEN: token, CONF_USERNAME: username},
+        options={"group": group} if group else {},
     )
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry
+
+
+async def call_ws(hass_ws_client, hass: HomeAssistant, payload: dict) -> dict:
+    """Send one WebSocket command and return the whole answer."""
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(payload)
+    return await client.receive_json()

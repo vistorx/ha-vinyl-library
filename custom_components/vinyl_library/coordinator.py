@@ -33,7 +33,9 @@ class CollectionCoordinator(DataUpdateCoordinator[list[Record]]):
 
     async def _async_update_data(self) -> list[Record]:
         try:
-            return await self.client.async_get_collection(self.config_entry.data[CONF_USERNAME])
+            return await self.client.async_get_collection(
+                self.config_entry.data[CONF_USERNAME], str(self.config_entry.unique_id)
+            )
         except DiscogsAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except DiscogsError as err:

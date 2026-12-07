@@ -6,14 +6,15 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 
-from .const import CONF_API_TOKEN, CONF_USERNAME, DOMAIN
+from .const import CONF_API_TOKEN, CONF_GROUP, CONF_USERNAME, DOMAIN
 from .discogs import DiscogsAuthError, DiscogsUnavailableError, async_create_client
 
 _TOKEN_SCHEMA = vol.Schema(
@@ -23,6 +24,11 @@ _TOKEN_SCHEMA = vol.Schema(
 
 class VinylLibraryConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return VinylLibraryOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -74,4 +80,20 @@ class VinylLibraryConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm", data_schema=_TOKEN_SCHEMA, errors=errors
+        )
+
+
+class VinylLibraryOptionsFlow(OptionsFlow):
+    """Accounts sharing a Group name have their Collections combined."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(
+                data={CONF_GROUP: user_input.get(CONF_GROUP, "").strip()}
+            )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Optional(CONF_GROUP, default=""): str}), self.config_entry.options
+            ),
         )

@@ -44,5 +44,16 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Group",
+        "description": "Accounts sharing the same Group name have their Collections combined. Leave empty to keep this Account on its own.",
+        "data": {
+          "group": "Group name"
+        }
+      }
+    }
   }
 }
