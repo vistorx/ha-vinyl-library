@@ -1,0 +1,49 @@
+# Vinyl Library
+
+Home Assistant integration that turns a Discogs vinyl collection into entities and services: browse it, pick a record to play, log what was played, and rediscover forgotten records.
+
+## Language
+
+**Account**:
+A Discogs user account, authenticated by one API token. An installation can hold several **Accounts**.
+_Avoid_: User, profile
+
+**Collection**:
+The set of **Records** owned by one **Account**.
+_Avoid_: Library, catalogue, shelf
+
+**Release**:
+An edition in the Discogs catalogue (a specific pressing of an album), shared by everyone who owns it.
+_Avoid_: Album, title, master
+
+**Record**:
+One physical copy of a **Release** owned by an **Account** and belonging to its **Collection**. Owning two copies of the same **Release** means two **Records**.
+_Avoid_: Album, disc, copy, item
+
+**Media condition**:
+The Goldmine grade of the vinyl itself, as defined by Discogs (Mint to Poor).
+_Avoid_: Vinyl condition, record condition
+
+**Sleeve condition**:
+The Goldmine grade of the sleeve, as defined by Discogs (Mint to Poor, plus Generic and No Cover).
+_Avoid_: Cover condition
+
+**Group**:
+A named set of **Accounts** whose **Collections** are combined for picking, stats and rediscovery. An **Account** outside any **Group** stays separate.
+_Avoid_: Merge, pool
+
+**Play**:
+One logged listening of one **Record**, with a timestamp. It carries no side and spans no other **Record**.
+_Avoid_: Session, listen, spin
+
+**Shelving mode**:
+The rule used to order **Records** for storage (for example by artist or by genre). One mode is active at a time.
+_Avoid_: Sort order, shelf layout
+
+**Pick**:
+A **Record** chosen at random and proposed for listening. A **Pick** does not create a **Play**; the listening is confirmed separately.
+_Avoid_: Draw, suggestion, random
+
+**Rediscovery pool**:
+The **Records** eligible for a rediscovery **Pick**: those with no **Play**, plus those whose last **Play** is among the oldest (a configurable share of the library size).
+_Avoid_: Forgotten records, backlog
