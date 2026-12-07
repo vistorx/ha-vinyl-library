@@ -7,6 +7,13 @@
         "data": {
           "api_token": "Jeton d'accès personnel"
         }
+      },
+      "reauth_confirm": {
+        "title": "Se réauthentifier",
+        "description": "Discogs a refusé le jeton enregistré. Saisissez un nouveau jeton d'accès personnel.",
+        "data": {
+          "api_token": "Jeton d'accès personnel"
+        }
       }
     },
     "error": {
@@ -14,13 +21,27 @@
       "cannot_connect": "Impossible de joindre Discogs."
     },
     "abort": {
-      "already_configured": "Ce compte Discogs est déjà ajouté."
+      "already_configured": "Ce compte Discogs est déjà ajouté.",
+      "reauth_successful": "Réauthentification réussie.",
+      "wrong_account": "Ce jeton appartient à un autre compte Discogs."
     }
   },
   "entity": {
     "sensor": {
       "record_count": {
         "name": "Disques"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Synchroniser maintenant",
+      "description": "Rafraîchir immédiatement la collection depuis Discogs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Rafraîchir immédiatement la collection depuis Discogs."
+        }
       }
     }
   }

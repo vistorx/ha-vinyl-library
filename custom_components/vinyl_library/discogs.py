@@ -20,6 +20,9 @@ USER_AGENT = "ha-vinyl-library/0.1 +https://github.com/vistorx/ha-vinyl-library"
 PAGE_SIZE = 100
 MAX_REQUESTS_PER_MINUTE = 60
 RATE_LIMIT_PERIOD = 60.0
+MAX_RATE_LIMIT_RETRIES = 3
+DEFAULT_RETRY_AFTER = 60.0
+MAX_RETRY_AFTER = 120.0
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
 
 
@@ -79,21 +82,26 @@ class DiscogsClient:
         }
 
     async def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
-        await self._rate_limiter.acquire()
-        try:
-            async with self._session.get(
-                f"{API_URL}{path}",
-                params=params,
-                headers=self._headers,
-                timeout=REQUEST_TIMEOUT,
-            ) as response:
-                if response.status == 401:
-                    raise DiscogsAuthError("Discogs rejected the token")
-                if response.status >= 400:
-                    raise DiscogsUnavailableError(f"Discogs answered HTTP {response.status}")
-                return await response.json()
-        except (aiohttp.ClientError, TimeoutError) as err:
-            raise DiscogsUnavailableError(str(err)) from err
+        for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
+            await self._rate_limiter.acquire()
+            try:
+                async with self._session.get(
+                    f"{API_URL}{path}",
+                    params=params,
+                    headers=self._headers,
+                    timeout=REQUEST_TIMEOUT,
+                ) as response:
+                    if response.status == 429 and attempt < MAX_RATE_LIMIT_RETRIES:
+                        await _sleep(_retry_after(response))
+                        continue
+                    if response.status == 401:
+                        raise DiscogsAuthError("Discogs rejected the token")
+                    if response.status >= 400:
+                        raise DiscogsUnavailableError(f"Discogs answered HTTP {response.status}")
+                    return await response.json()
+            except (aiohttp.ClientError, TimeoutError) as err:
+                raise DiscogsUnavailableError(str(err)) from err
+        raise DiscogsUnavailableError("Discogs kept rate limiting the requests")  # pragma: no cover
 
     async def async_get_identity(self) -> DiscogsIdentity:
         data = await self._get("/oauth/identity")
@@ -117,6 +125,14 @@ class DiscogsClient:
                 raise DiscogsUnavailableError("Unusable collection answer") from err
             page += 1
         return records
+
+
+def _retry_after(response: aiohttp.ClientResponse) -> float:
+    try:
+        wait = float(response.headers.get("Retry-After", DEFAULT_RETRY_AFTER))
+    except ValueError:
+        wait = DEFAULT_RETRY_AFTER
+    return min(max(wait, 1.0), MAX_RETRY_AFTER)
 
 
 def _record_from_item(item: dict[str, Any]) -> Record:

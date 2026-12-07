@@ -40,5 +40,10 @@ class RecordCountSensor(CoordinatorEntity[CollectionCoordinator], SensorEntity):
         )
 
     @property
+    def available(self) -> bool:
+        # A failed refresh keeps serving the last good Collection.
+        return self.coordinator.data is not None
+
+    @property
     def native_value(self) -> int:
         return len(self.coordinator.data)

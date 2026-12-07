@@ -7,6 +7,13 @@
         "data": {
           "api_token": "Personal access token"
         }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "Discogs rejected the saved token. Enter a new personal access token.",
+        "data": {
+          "api_token": "Personal access token"
+        }
       }
     },
     "error": {
@@ -14,13 +21,27 @@
       "cannot_connect": "Could not reach Discogs."
     },
     "abort": {
-      "already_configured": "This Discogs account is already added."
+      "already_configured": "This Discogs account is already added.",
+      "reauth_successful": "Re-authentication succeeded.",
+      "wrong_account": "This token belongs to a different Discogs account."
     }
   },
   "entity": {
     "sensor": {
       "record_count": {
         "name": "Records"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Sync now",
+      "description": "Refresh the Collection from Discogs immediately.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Refresh the Collection from Discogs immediately."
+        }
       }
     }
   }

@@ -1,37 +1,14 @@
-import pytest
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
     AiohttpClientMockResponse,
 )
 
-from custom_components.vinyl_library import discogs
-
+from .conftest import FakeClock
 from .discogs_fixtures import API, collection_page, release_item
 from .helpers import add_account
 
 PAGES_PER_ACCOUNT = 40
-
-
-class FakeClock:
-    """Replaces wall-clock time, the one non-HTTP boundary of the Discogs client."""
-
-    def __init__(self) -> None:
-        self.now = 0.0
-
-    def monotonic(self) -> float:
-        return self.now
-
-    async def sleep(self, seconds: float) -> None:
-        self.now += seconds
-
-
-@pytest.fixture
-def clock(monkeypatch: pytest.MonkeyPatch) -> FakeClock:
-    clock = FakeClock()
-    monkeypatch.setattr(discogs, "_monotonic", clock.monotonic)
-    monkeypatch.setattr(discogs, "_sleep", clock.sleep)
-    return clock
 
 
 async def test_two_accounts_together_never_exceed_60_requests_per_minute(
