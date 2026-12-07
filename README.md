@@ -1,6 +1,6 @@
 # Vinyl Library
 
-A Home Assistant integration that turns your **Discogs** vinyl collection into something you use every day: browse it, pick what to play, log what you listened to, get stats, rediscover forgotten records and see how to put them away.
+A Home Assistant integration that turns your **Discogs** vinyl collection into something you use every day: browse it, pick what to play, log what you listened to, get stats, rediscover the records you rarely or never play and see how to put them away.
 
 Discogs stays the source of truth: your collection, grades and notes are read from and written to Discogs. Home Assistant only keeps a cache, plus the listening log, which Discogs cannot hold.
 
@@ -13,7 +13,7 @@ Discogs stays the source of truth: your collection, grades and notes are read fr
 - **Listening log**: one tap on "Was played", or log a play yourself with a date; delete a mistake.
 - **Stats**: totals, share of records never played, plays per week, month and year, top records, artists and genres.
 - **Rediscovery**: a pick drawn among records never played and the ones played longest ago.
-- **Shelving modes**: artist, genre, style or year. You get ordered sections with the rank of each record; no need to describe your furniture.
+- **Shelving modes**: artist, genre, style or year. You get ordered sections with the rank of each record; no need to describe your furniture. In genre mode, a genre holding more than 30 % of the library (and at least 5 records) is split into its styles ("Jazz › Free Jazz"), so a huge shelf still has sections to sample from.
 - **Several accounts**: keep them separate, or combine them into a group.
 
 ## Installation

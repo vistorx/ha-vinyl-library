@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from homeassistant.components import panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import async_get_integration
+
+from .const import DOMAIN
 
 PANEL_URL_PATH = "vinyl-library"
 STATIC_URL = "/vinyl_library_static"
@@ -15,7 +17,7 @@ FRONTEND_DIR = Path(__file__).parent / "frontend"
 
 
 async def async_register_panel(hass: HomeAssistant) -> None:
-    version = json.loads((Path(__file__).parent / "manifest.json").read_text())["version"]
+    version = (await async_get_integration(hass, DOMAIN)).version
     await hass.http.async_register_static_paths(
         [StaticPathConfig(STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
     )

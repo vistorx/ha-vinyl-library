@@ -17,9 +17,11 @@ from homeassistant.helpers.selector import (
 from .const import CONF_API_TOKEN, CONF_GROUP, CONF_USERNAME, DOMAIN
 from .discogs import DiscogsAuthError, DiscogsUnavailableError, async_create_client
 
-_TOKEN_SCHEMA = vol.Schema(
-    {vol.Required(CONF_API_TOKEN): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))}
-)
+_TOKEN = {
+    vol.Required(CONF_API_TOKEN): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+}
+_TOKEN_SCHEMA = vol.Schema(_TOKEN)
+_USER_SCHEMA = vol.Schema({**_TOKEN, vol.Optional(CONF_GROUP, default=""): str})
 
 
 class VinylLibraryConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -49,10 +51,13 @@ class VinylLibraryConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_API_TOKEN: user_input[CONF_API_TOKEN],
                         CONF_USERNAME: identity.username,
                     },
+                    options={CONF_GROUP: user_input.get(CONF_GROUP, "").strip()}
+                    if user_input.get(CONF_GROUP, "").strip()
+                    else {},
                 )
         return self.async_show_form(
             step_id="user",
-            data_schema=_TOKEN_SCHEMA,
+            data_schema=_USER_SCHEMA,
             errors=errors,
         )
 

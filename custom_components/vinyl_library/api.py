@@ -11,9 +11,8 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
-from .library import LIBRARY_KEY, Library
+from .library import LIBRARY_KEY, Library, scope_key_of
 from .models import Record
-from .shelving import MODES
 
 
 @callback
@@ -192,7 +191,13 @@ def ws_pick(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg
 )
 @_guarded
 def ws_log_play(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    when = dt_util.parse_datetime(msg["timestamp"]) if msg.get("timestamp") else None
+    when = None
+    if msg.get("timestamp"):
+        when = dt_util.parse_datetime(msg["timestamp"])
+        if when is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="invalid_timestamp"
+            )
     play = _library(hass).log_play(msg["record"], when)
     connection.send_result(msg["id"], play.as_dict())
 
@@ -252,16 +257,13 @@ def ws_shelving(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
     }
 )
 @websocket_api.require_admin
-@callback
+@_guarded
 def ws_set_setting(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
 ) -> None:
     library = _library(hass)
     if msg["scope"] not in library.scopes():
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
-        return
-    if msg["name"] == "shelving_mode" and msg["value"] not in MODES:
-        connection.send_error(msg["id"], "invalid_format", "Unknown shelving mode")
         return
     library.set_setting(msg["scope"], msg["name"], msg["value"])
     connection.send_result(msg["id"], {})
@@ -344,6 +346,9 @@ async def ws_add_record(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
 ) -> None:
     library = _library(hass)
+    if msg.get("config_entry_id") and not msg.get("scope"):
+        entry = hass.config_entries.async_get_entry(msg["config_entry_id"])
+        msg = {**msg, "scope": scope_key_of(entry)} if entry and entry.domain == DOMAIN else msg
     scope_key = _scope_key(library, msg)
     if scope_key is None:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")

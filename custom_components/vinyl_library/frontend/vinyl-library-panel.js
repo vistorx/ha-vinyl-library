@@ -563,7 +563,7 @@ const ur = [
 ], Hr = ["Generic", "No Cover", ...ur], yi = ["artist", "genre", "style", "year"];
 class Gr {
   constructor(e) {
-    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t) => this.call("log_play", { record: t }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t) => this.call("shelving", { scope: t }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
+    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t) => this.call("shelving", { scope: t }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
   }
   call(e, t = {}) {
     return this.hass.callWS({ type: `vinyl_library/${e}`, ...t });
@@ -579,6 +579,8 @@ const _i = {
   search: "Search title or artist",
   genre: "Genre",
   style: "Style",
+  year: "Year",
+  playedAt: "Played on (optional)",
   decade: "Decade (e.g. 1970)",
   notPlayedDays: "Not played for (days)",
   records: "records",
@@ -640,6 +642,8 @@ const _i = {
   search: "Rechercher un titre ou un artiste",
   genre: "Genre",
   style: "Style",
+  year: "Année",
+  playedAt: "Écouté le (facultatif)",
   decade: "Décennie (ex. 1970)",
   notPlayedDays: "Non écouté depuis (jours)",
   records: "disques",
@@ -21716,7 +21720,7 @@ const bt = 50, Ut = class Ut extends gt {
   constructor() {
     super(), this._booted = !1, this._setScope = async (e) => {
       this._scope = e.target.value, this._offset = 0, this._picked = null, this._selected = null, await this._run(() => this._refreshCurrentTab());
-    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
+    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
   }
   get api() {
     return this._api ?? (this._api = new Gr(this.hass)), this._api;
@@ -21758,6 +21762,7 @@ const bt = 50, Ut = class Ut extends gt {
       query: this._query || void 0,
       genre: this._genre || void 0,
       style: this._style || void 0,
+      year: this._year ? Number(this._year) : void 0,
       offset: this._offset,
       limit: bt
     });
@@ -21774,10 +21779,10 @@ const bt = 50, Ut = class Ut extends gt {
       this._selected = await this.api.record(e), this._plays = await this.api.plays(e);
     });
   }
-  async _wasPlayed(e) {
+  async _wasPlayed(e, t) {
     await this._run(async () => {
-      var t, n;
-      await this.api.logPlay(e), ((t = this._selected) == null ? void 0 : t.key) === e && await this._openRecord(e), ((n = this._picked) == null ? void 0 : n.key) === e && (this._picked = await this.api.record(e));
+      var n, i;
+      await this.api.logPlay(e, t), ((n = this._selected) == null ? void 0 : n.key) === e && await this._openRecord(e), ((i = this._picked) == null ? void 0 : i.key) === e && (this._picked = await this.api.record(e));
     });
   }
   async _pick(e) {
@@ -21785,14 +21790,18 @@ const bt = 50, Ut = class Ut extends gt {
       this._picked = await this.api.pick(this._scope, this._pickFilters, e);
     });
   }
+  _q(e) {
+    return this.renderRoot.querySelector(e);
+  }
   async _saveRecord(e) {
     e.preventDefault();
     const t = new FormData(e.target), n = {};
-    for (const i of ["media_condition", "sleeve_condition", "notes"]) {
-      const a = t.get(i);
-      typeof a == "string" && a !== "" && (n[i] = a);
+    for (const a of ["media_condition", "sleeve_condition"]) {
+      const o = t.get(a);
+      typeof o == "string" && o !== "" && (n[a] = o);
     }
-    await this._run(async () => {
+    const i = t.get("notes");
+    typeof i == "string" && i !== this._selected.notes && (n.notes = i), Object.keys(n).length !== 0 && await this._run(async () => {
       await this.api.updateRecord(this._selected.key, n), await this._openRecord(this._selected.key);
     });
   }
@@ -21914,6 +21923,15 @@ const bt = 50, Ut = class Ut extends gt {
       this._style = t.target.value, this._offset = 0, this._run(() => this._loadRecords());
     }}
         />
+        <input
+          id="year"
+          type="number"
+          placeholder=${e("year")}
+          .value=${this._year}
+          @change=${(t) => {
+      this._year = t.target.value, this._offset = 0, this._run(() => this._loadRecords());
+    }}
+        />
       </div>
       <p class="count">${this._total} ${e("records")}</p>
       ${this._records.length === 0 ? M`<p>${e("noRecords")}</p>` : M`<ul class="records">
@@ -21961,7 +21979,17 @@ const bt = 50, Ut = class Ut extends gt {
             ${t("plays")}: ${e.play_count} · ${t("lastPlayed")}:
             ${e.last_played ? new Date(e.last_played).toLocaleDateString(this.hass.language) : t("never")}
           </p>
-          <button id="was-played" @click=${() => this._wasPlayed(e.key)}>${t("wasPlayed")}</button>
+          <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
+          <button
+            id="was-played"
+            @click=${() => {
+      var i;
+      const n = (i = this._q("#played-at")) == null ? void 0 : i.value;
+      this._wasPlayed(e.key, n ? new Date(n).toISOString() : void 0);
+    }}
+          >
+            ${t("wasPlayed")}
+          </button>
         </div>
       </section>
       ${this.admin ? M`<form id="edit" @submit=${this._saveRecord}>
@@ -22123,6 +22151,7 @@ Ut.properties = {
   _query: { state: !0 },
   _genre: { state: !0 },
   _style: { state: !0 },
+  _year: { state: !0 },
   _selected: { state: !0 },
   _plays: { state: !0 },
   _picked: { state: !0 },

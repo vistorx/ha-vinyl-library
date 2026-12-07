@@ -5,7 +5,8 @@
         "title": "Ajouter un compte Discogs",
         "description": "Saisissez un jeton d'accès personnel Discogs (Discogs > Paramètres > Développeurs).",
         "data": {
-          "api_token": "Jeton d'accès personnel"
+          "api_token": "Jeton d'accès personnel",
+          "group": "Nom du groupe (facultatif)"
         }
       },
       "reauth_confirm": {
@@ -284,6 +285,15 @@
     },
     "search_needs_input": {
       "message": "Indiquez un code-barres, un numéro de catalogue ou un titre."
+    },
+    "account_unavailable": {
+      "message": "Le compte concerné n'est pas disponible pour le moment."
+    },
+    "invalid_setting": {
+      "message": "Cette valeur n'est pas valide pour ce réglage."
+    },
+    "invalid_timestamp": {
+      "message": "Ce n'est pas une date et une heure valides."
     }
   }
 }

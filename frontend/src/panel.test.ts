@@ -333,3 +333,52 @@ describe("language", () => {
     expect(panel.shadowRoot!.textContent).toContain("1 disques");
   });
 });
+
+describe("year filter and past plays", () => {
+  it("filters by year", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    const year = $<HTMLInputElement>(panel, "#year")!;
+    year.value = "1959";
+    year.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)?.year).toBe(1959);
+  });
+
+  it("logs a play on a chosen past date", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    $<HTMLInputElement>(panel, "#played-at")!.value = "2026-12-01T20:30";
+    $<HTMLButtonElement>(panel, "#was-played")!.click();
+    await settle(panel);
+
+    const log = calls.find((c) => c.type === "vinyl_library/log_play");
+    expect(log?.record).toBe("1:1");
+    expect(String(log?.timestamp)).toMatch(/^2026-12-0[12]T/);
+  });
+
+  it("lets an administrator clear the notes", async () => {
+    const { hass, calls } = makeHass({
+      admin: true,
+      handlers: {
+        "vinyl_library/record": () => record({ notes: "old" }),
+        "vinyl_library/update_record": () => ({}),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    const form = $<HTMLFormElement>(panel, "#edit")!;
+    (form.querySelector('[name="notes"]') as HTMLTextAreaElement).value = "";
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await settle(panel);
+
+    expect(calls.find((c) => c.type === "vinyl_library/update_record")).toMatchObject({ record: "1:1", notes: "" });
+  });
+});

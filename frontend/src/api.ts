@@ -43,6 +43,7 @@ export interface ShelvingResult {
   total: number;
   sections: {
     label: string;
+    group: string;
     count: number;
     first_rank: number;
     last_rank: number;
@@ -108,7 +109,8 @@ export class Api {
   plays = (record: string) => this.call<Play[]>("plays", { record });
   pick = (scope: string, filters: PickFilters, rediscovery: boolean) =>
     this.call<VRecord>("pick", { scope, rediscovery, ...filters });
-  logPlay = (record: string) => this.call("log_play", { record });
+  logPlay = (record: string, timestamp?: string) =>
+    this.call("log_play", { record, ...(timestamp && { timestamp }) });
   deletePlay = (play_id: string) => this.call("delete_play", { play_id });
   stats = (scope: string) => this.call<Stats>("stats", { scope });
   shelving = (scope: string) => this.call<ShelvingResult>("shelving", { scope });

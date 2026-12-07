@@ -5,7 +5,8 @@
         "title": "Add a Discogs account",
         "description": "Enter a Discogs personal access token (Discogs > Settings > Developers).",
         "data": {
-          "api_token": "Personal access token"
+          "api_token": "Personal access token",
+          "group": "Group name (optional)"
         }
       },
       "reauth_confirm": {
@@ -284,6 +285,15 @@
     },
     "search_needs_input": {
       "message": "Give a barcode, a catalogue number or a title."
+    },
+    "account_unavailable": {
+      "message": "The account that owns this is not available right now."
+    },
+    "invalid_setting": {
+      "message": "This value is not valid for this setting."
+    },
+    "invalid_timestamp": {
+      "message": "This is not a valid date and time."
     }
   }
 }

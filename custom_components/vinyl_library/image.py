@@ -22,7 +22,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     library: Library = hass.data[LIBRARY_KEY]
-    if library.is_host(entry):
+    if entry.runtime_data.hosts_scope:
         async_add_entities([PickCoverImage(hass, library, library.scope_of(entry))])
 
 

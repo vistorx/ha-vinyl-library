@@ -14,8 +14,8 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_GROUP, CONF_USERNAME, DOMAIN
-from .coordinator import VinylLibraryConfigEntry
-from .discogs import DiscogsError
+from .coordinator import VinylLibraryConfigEntry, scope_key_of_entry
+from .discogs import DiscogsAuthError, DiscogsError
 from .models import (
     FIELD_MEDIA_CONDITION,
     FIELD_NOTES,
@@ -26,7 +26,7 @@ from .models import (
 )
 from .picking import pick_record
 from .plays import Play, PlayLog
-from .shelving import shelve
+from .shelving import MODES, shelve
 from .stats import compute_stats
 
 SIGNAL_CHANGED = f"{DOMAIN}_changed"
@@ -51,9 +51,7 @@ def _group_of(entry: VinylLibraryConfigEntry) -> str:
     return str(entry.options.get(CONF_GROUP, "")).strip()
 
 
-def scope_key_of(entry: VinylLibraryConfigEntry) -> str:
-    group = _group_of(entry)
-    return f"group:{group.casefold()}" if group else f"account:{entry.entry_id}"
+scope_key_of = scope_key_of_entry
 
 
 def _creation_order(entry: VinylLibraryConfigEntry) -> tuple:
@@ -71,6 +69,7 @@ class Library:
         self._settings: dict[str, dict] = {}
         self.latest_picks: dict[str, Record] = {}
         self.plays = PlayLog(hass)
+        self._hosts: dict[str, str] = {}
 
     async def async_load(self) -> None:
         self._settings = await self._settings_store.async_load() or {}
@@ -98,9 +97,51 @@ class Library:
         return self.scopes()[scope_key_of(entry)]
 
     @callback
-    def is_host(self, entry: VinylLibraryConfigEntry) -> bool:
-        """The first Account of a Group hosts the Group's entities."""
-        return self.scope_of(entry).entries[0].entry_id == entry.entry_id
+    def loaded_entries(self, scope: Scope) -> list[VinylLibraryConfigEntry]:
+        """The Accounts of a scope that are up, oldest first."""
+        return [e for e in scope.entries if self._coordinator(e) is not None]
+
+    @callback
+    def claim_host(self, entry: VinylLibraryConfigEntry) -> bool:
+        """The first Account up claims the scope's entities and keeps them while it lives.
+
+        Synchronous on purpose: two Accounts setting up at once cannot both win.
+        """
+        scope_key = scope_key_of(entry)
+        holder_id = self._hosts.get(scope_key)
+        holder = self.hass.config_entries.async_get_entry(holder_id) if holder_id else None
+        if holder is None or holder.entry_id == entry.entry_id or self._coordinator(holder) is None:
+            self._hosts[scope_key] = entry.entry_id
+            return True
+        return False
+
+    @callback
+    def release_host(self, entry: VinylLibraryConfigEntry, scope_key: str) -> None:
+        if self._hosts.get(scope_key) == entry.entry_id:
+            del self._hosts[scope_key]
+
+    @callback
+    def reelect(self, scope_key: str) -> None:
+        """If nobody hosts a scope that has a live Account, reload that Account so it does."""
+        holder_id = self._hosts.get(scope_key)
+        holder = self.hass.config_entries.async_get_entry(holder_id) if holder_id else None
+        if holder is not None and self._coordinator(holder) is not None:
+            return
+        self._hosts.pop(scope_key, None)
+        scope = self.scopes().get(scope_key)
+        up = self.loaded_entries(scope) if scope else []
+        if up:
+            self.hass.config_entries.async_schedule_reload(up[0].entry_id)
+
+    @callback
+    def first_loaded_entry(self, scope_key: str) -> VinylLibraryConfigEntry:
+        scope = self.scopes().get(scope_key)
+        up = self.loaded_entries(scope) if scope else []
+        if not up:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="account_unavailable"
+            )
+        return up[0]
 
     @callback
     def default_scope_key(self) -> str | None:
@@ -174,6 +215,20 @@ class Library:
 
     @callback
     def set_setting(self, scope_key: str, name: str, value: str | int) -> None:
+        if name == "shelving_mode":
+            if value not in MODES:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="invalid_setting"
+                )
+        elif name == "rediscovery_share":
+            if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 100:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="invalid_setting"
+                )
+        else:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="invalid_setting"
+            )
         self._settings.setdefault(scope_key, {})[name] = value
         self._settings_store.async_delay_save(lambda: self._settings, 1)
         self.notify()
@@ -297,7 +352,9 @@ class Library:
         for entry in self.hass.config_entries.async_entries(DOMAIN):
             if entry.unique_id == account_id and self._coordinator(entry) is not None:
                 return entry
-        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="account_unavailable"
+        )
 
     def _owned(self, record_key: str) -> tuple[Record, VinylLibraryConfigEntry]:
         record = self.find_record(record_key)
@@ -311,6 +368,13 @@ class Library:
     def _check_grade(value: str | None, allowed: tuple[str, ...]) -> None:
         if value is not None and value not in allowed:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="invalid_grade")
+
+    @callback
+    def _failed(self, entry: VinylLibraryConfigEntry, err: DiscogsError) -> HomeAssistantError:
+        """A write failed: a rejected token starts re-authentication right away."""
+        if isinstance(err, DiscogsAuthError):
+            entry.async_start_reauth(self.hass)
+        return HomeAssistantError(str(err))
 
     async def _write_fields(
         self,
@@ -343,7 +407,9 @@ class Library:
         try:
             await self._write_fields(entry, record, media_condition, sleeve_condition, notes)
         except DiscogsError as err:
-            raise HomeAssistantError(str(err)) from err
+            # Some fields may already be written: show what Discogs really holds.
+            await entry.runtime_data.async_request_refresh()
+            raise self._failed(entry, err) from err
         updated = replace(
             record,
             media_condition=media_condition
@@ -373,15 +439,21 @@ class Library:
         self._check_grade(media_condition, MEDIA_GRADES)
         self._check_grade(sleeve_condition, SLEEVE_GRADES)
         scope = self.scopes()[scope_key]
-        entry = (
-            self.hass.config_entries.async_get_entry(config_entry_id)
-            if config_entry_id
-            else scope.entries[0]
-        )
-        if entry is None or entry not in scope.entries or self._coordinator(entry) is None:
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+        if config_entry_id:
+            entry = self.hass.config_entries.async_get_entry(config_entry_id)
+            if entry is None or entry not in scope.entries:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="unknown_scope"
+                )
+            if self._coordinator(entry) is None:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="account_unavailable"
+                )
+        else:
+            entry = self.first_loaded_entry(scope_key)
         coordinator = entry.runtime_data
         username = entry.data[CONF_USERNAME]
+        instance_id = None
         try:
             instance_id = await coordinator.client.async_add_release(username, release_id)
             stub = Record(
@@ -404,7 +476,10 @@ class Library:
             )
             await self._write_fields(entry, stub, media_condition, sleeve_condition, notes)
         except DiscogsError as err:
-            raise HomeAssistantError(str(err)) from err
+            if instance_id is not None:
+                # The release is on Discogs already: show it, so a retry does not duplicate it.
+                await coordinator.async_refresh()
+            raise self._failed(entry, err) from err
         await coordinator.async_refresh()
         return next((r for r in coordinator.data if r.instance_id == instance_id), None)
 
@@ -418,7 +493,7 @@ class Library:
         try:
             await entry.runtime_data.client.async_remove_record(entry.data[CONF_USERNAME], record)
         except DiscogsError as err:
-            raise HomeAssistantError(str(err)) from err
+            raise self._failed(entry, err) from err
         await entry.runtime_data.async_refresh()
 
     async def search_releases(
@@ -433,10 +508,10 @@ class Library:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="search_needs_input"
             )
-        entry = self.scopes()[scope_key].entries[0]
+        entry = self.first_loaded_entry(scope_key)
         try:
             return await entry.runtime_data.client.async_search_releases(
                 query=query, barcode=barcode, catno=catno
             )
         except DiscogsError as err:
-            raise HomeAssistantError(str(err)) from err
+            raise self._failed(entry, err) from err

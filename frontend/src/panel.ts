@@ -33,6 +33,7 @@ export class VinylLibraryPanel extends LitElement {
     _query: { state: true },
     _genre: { state: true },
     _style: { state: true },
+    _year: { state: true },
     _selected: { state: true },
     _plays: { state: true },
     _picked: { state: true },
@@ -60,6 +61,7 @@ export class VinylLibraryPanel extends LitElement {
   declare _query: string;
   declare _genre: string;
   declare _style: string;
+  declare _year: string;
   declare _selected: VRecord | null;
   declare _plays: Play[];
   declare _picked: VRecord | null;
@@ -89,6 +91,7 @@ export class VinylLibraryPanel extends LitElement {
     this._query = "";
     this._genre = "";
     this._style = "";
+    this._year = "";
     this._selected = null;
     this._plays = [];
     this._picked = null;
@@ -153,6 +156,7 @@ export class VinylLibraryPanel extends LitElement {
       query: this._query || undefined,
       genre: this._genre || undefined,
       style: this._style || undefined,
+      year: this._year ? Number(this._year) : undefined,
       offset: this._offset,
       limit: PAGE,
     });
@@ -187,9 +191,9 @@ export class VinylLibraryPanel extends LitElement {
     });
   }
 
-  private async _wasPlayed(key: string) {
+  private async _wasPlayed(key: string, timestamp?: string) {
     await this._run(async () => {
-      await this.api.logPlay(key);
+      await this.api.logPlay(key, timestamp);
       if (this._selected?.key === key) await this._openRecord(key);
       if (this._picked?.key === key) this._picked = await this.api.record(key);
     });
@@ -202,14 +206,21 @@ export class VinylLibraryPanel extends LitElement {
     });
   }
 
+  private _q(selector: string): Element | null {
+    return this.renderRoot.querySelector(selector);
+  }
+
   private async _saveRecord(event: Event) {
     event.preventDefault();
     const form = new FormData(event.target as HTMLFormElement);
     const fields: Record<string, string> = {};
-    for (const name of ["media_condition", "sleeve_condition", "notes"]) {
+    for (const name of ["media_condition", "sleeve_condition"]) {
       const value = form.get(name);
       if (typeof value === "string" && value !== "") fields[name] = value;
     }
+    const notes = form.get("notes");
+    if (typeof notes === "string" && notes !== this._selected!.notes) fields.notes = notes;
+    if (Object.keys(fields).length === 0) return;
     await this._run(async () => {
       await this.api.updateRecord(this._selected!.key, fields);
       await this._openRecord(this._selected!.key);
@@ -367,6 +378,17 @@ export class VinylLibraryPanel extends LitElement {
             void this._run(() => this._loadRecords());
           }}
         />
+        <input
+          id="year"
+          type="number"
+          placeholder=${t("year")}
+          .value=${this._year}
+          @change=${(e: Event) => {
+            this._year = (e.target as HTMLInputElement).value;
+            this._offset = 0;
+            void this._run(() => this._loadRecords());
+          }}
+        />
       </div>
       <p class="count">${this._total} ${t("records")}</p>
       ${this._records.length === 0
@@ -422,7 +444,16 @@ export class VinylLibraryPanel extends LitElement {
             ${t("plays")}: ${r.play_count} · ${t("lastPlayed")}:
             ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
           </p>
-          <button id="was-played" @click=${() => this._wasPlayed(r.key)}>${t("wasPlayed")}</button>
+          <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
+          <button
+            id="was-played"
+            @click=${() => {
+              const value = (this._q("#played-at") as HTMLInputElement | null)?.value;
+              void this._wasPlayed(r.key, value ? new Date(value).toISOString() : undefined);
+            }}
+          >
+            ${t("wasPlayed")}
+          </button>
         </div>
       </section>
       ${this.admin

@@ -143,3 +143,89 @@ async def test_the_chosen_mode_follows_the_scope_and_can_be_set_over_websocket(
 
     assert answer["success"]
     assert hass.states.get(SELECT).state == "genre"
+
+
+OTHER_GENRES = ["Rock", "Pop", "Electronic", "Funk / Soul"]
+
+
+def _jazz_heavy(jazz: int, others: int) -> list[dict]:
+    styles = ["Free Jazz", "Modal", "Bop"]
+    items = [
+        release_item(
+            i,
+            100 + i,
+            f"Jazz {i}",
+            f"Artist {i:02d}",
+            genres=["Jazz"],
+            styles=[styles[i % 3]] if i % 4 else [],
+        )
+        for i in range(jazz)
+    ]
+    items += [
+        release_item(
+            500 + i,
+            600 + i,
+            f"Other {i}",
+            f"Band {i:02d}",
+            genres=[OTHER_GENRES[i % 4]],
+            styles=[],
+        )
+        for i in range(others)
+    ]
+    return items
+
+
+async def test_a_genre_over_30_percent_of_the_library_is_split_into_styles(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_collection(aioclient_mock, _jazz_heavy(jazz=7, others=13))  # 7 of 20 = 35 %
+    await add_account(hass)
+    await _select(hass, "genre")
+
+    shelving = await _shelving(hass)
+
+    assert _labels(shelving) == [
+        "Electronic",
+        "Funk / Soul",
+        "Jazz › Bop",
+        "Jazz › Free Jazz",
+        "Jazz › Modal",
+        "Jazz › Other",
+        "Pop",
+        "Rock",
+    ]
+    assert sum(s["count"] for s in shelving["sections"]) == 20
+    jazz = [s for s in shelving["sections"] if s["label"].startswith("Jazz")]
+    assert {s["group"] for s in jazz} == {"Jazz"}
+    assert sum(s["count"] for s in jazz) == 7
+    assert all(s["count"] < 7 for s in jazz)
+
+
+async def test_a_genre_at_exactly_30_percent_is_left_whole(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_collection(aioclient_mock, _jazz_heavy(jazz=6, others=14))  # 6 of 20 = 30 %
+    await add_account(hass)
+    await _select(hass, "genre")
+
+    assert "Jazz" in _labels(await _shelving(hass))
+
+
+async def test_a_big_genre_in_a_tiny_library_is_not_split(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_collection(aioclient_mock, _jazz_heavy(jazz=3, others=1))  # 75 % but only 3 records
+    await add_account(hass)
+    await _select(hass, "genre")
+
+    assert _labels(await _shelving(hass)) == ["Jazz", "Rock"]
+
+
+async def test_other_modes_are_not_affected_by_the_genre_rule(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_collection(aioclient_mock, _jazz_heavy(jazz=7, others=13))
+    await add_account(hass)
+    await _select(hass, "year")
+
+    assert all("›" not in label for label in _labels(await _shelving(hass)))

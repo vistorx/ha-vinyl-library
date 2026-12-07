@@ -25,7 +25,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     library: Library = hass.data[LIBRARY_KEY]
-    if not library.is_host(entry):
+    if not entry.runtime_data.hosts_scope:
         return
     scope = library.scope_of(entry)
     async_add_entities(

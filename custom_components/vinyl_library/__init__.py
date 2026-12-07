@@ -5,6 +5,8 @@ from __future__ import annotations
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .api import async_register_commands
@@ -37,33 +39,53 @@ async def async_setup_entry(hass: HomeAssistant, entry: VinylLibraryConfigEntry)
     coordinator = CollectionCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    coordinator.hosts_scope = library.claim_host(entry)
     entry.async_on_unload(coordinator.async_add_listener(library.notify))
-    entry.async_on_unload(entry.add_update_listener(_reload_every_account))
+    entry.async_on_unload(entry.add_update_listener(_options_changed))
+    _remove_stale_entities(hass, entry, coordinator.scope_key)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     library.notify()
+    library.reelect(coordinator.scope_key)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: VinylLibraryConfigEntry) -> bool:
+    library: Library = hass.data[LIBRARY_KEY]
+    scope_key = entry.runtime_data.scope_key
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    hass.data[LIBRARY_KEY].notify()
+    if unloaded:
+        library.release_host(entry, scope_key)
+        library.notify()
+        library.reelect(scope_key)
     return unloaded
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: VinylLibraryConfigEntry) -> None:
     """The Group's entities may have been hosted by this Account: let the others take over."""
-    _reload_others(hass, entry)
+    hass.data[LIBRARY_KEY].reelect(scope_key_of(entry))
 
 
-@callback
-def _reload_others(hass: HomeAssistant, removed: VinylLibraryConfigEntry | None = None) -> None:
+async def _options_changed(hass: HomeAssistant, entry: VinylLibraryConfigEntry) -> None:
+    """Only a change of Group matters: re-elect the hosts of the old and the new scope."""
+    old = entry.runtime_data.scope_key
+    if scope_key_of(entry) == old:
+        return
+    hass.config_entries.async_schedule_reload(entry.entry_id)
     for other in hass.config_entries.async_entries(DOMAIN):
-        if removed is None or (
-            other.entry_id != removed.entry_id and scope_key_of(other) == scope_key_of(removed)
-        ):
+        if other.entry_id != entry.entry_id and scope_key_of(other) in (old, scope_key_of(entry)):
             hass.config_entries.async_schedule_reload(other.entry_id)
 
 
-async def _reload_every_account(hass: HomeAssistant, entry: VinylLibraryConfigEntry) -> None:
-    """Options changed (for instance the Group): re-elect which Account hosts what."""
-    _reload_others(hass)
+@callback
+def _remove_stale_entities(
+    hass: HomeAssistant, entry: VinylLibraryConfigEntry, scope_key: str
+) -> None:
+    """Entities of a scope this Account no longer belongs to would linger as orphans."""
+    entities = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(entities, entry.entry_id):
+        if not entity.unique_id.startswith(f"{scope_key}_"):
+            entities.async_remove(entity.entity_id)
+    devices = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
+        if (DOMAIN, scope_key) not in device.identifiers:
+            devices.async_update_device(device.id, remove_config_entry_id=entry.entry_id)

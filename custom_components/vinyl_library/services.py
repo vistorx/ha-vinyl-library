@@ -5,7 +5,7 @@ from __future__ import annotations
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
@@ -36,7 +36,7 @@ def async_register_services(hass: HomeAssistant) -> None:
             if entry.state is ConfigEntryState.LOADED and wanted in (None, entry.entry_id)
         ]
         if wanted and not entries:
-            raise HomeAssistantError(f"No loaded Vinyl Library account with id {wanted}")
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
         for entry in entries:
             await entry.runtime_data.async_request_refresh()
 
