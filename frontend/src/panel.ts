@@ -40,6 +40,7 @@ export class VinylLibraryPanel extends LitElement {
     _pickFilters: { state: true },
     _lastRediscovery: { state: true },
     _shelving: { state: true },
+    _allTogether: { state: true },
     _stats: { state: true },
     _results: { state: true },
     _chosen: { state: true },
@@ -68,6 +69,7 @@ export class VinylLibraryPanel extends LitElement {
   declare _pickFilters: PickFilters;
   declare _lastRediscovery: boolean;
   declare _shelving: ShelvingResult | null;
+  declare _allTogether: boolean;
   declare _stats: Stats | null;
   declare _results: SearchResult[];
   declare _chosen: SearchResult | null;
@@ -98,6 +100,7 @@ export class VinylLibraryPanel extends LitElement {
     this._pickFilters = {};
     this._lastRediscovery = false;
     this._shelving = null;
+    this._allTogether = false;
     this._stats = null;
     this._results = [];
     this._chosen = null;
@@ -174,8 +177,23 @@ export class VinylLibraryPanel extends LitElement {
 
   private async _refreshCurrentTab() {
     if (this._tab === "collection") await this._loadRecords();
-    if (this._tab === "shelving") this._shelving = await this.api.shelving(this._scope);
+    if (this._tab === "shelving") await this._loadShelving();
     if (this._tab === "stats") this._stats = await this.api.stats(this._scope);
+  }
+
+  private _currentMode(): string {
+    return this._scopes.find((s) => s.key === this._scope)?.shelving_mode ?? "artist";
+  }
+
+  private async _loadShelving(mode?: string) {
+    this._shelving = this._allTogether
+      ? await this.api.shelving("all", mode ?? this._shelving?.mode ?? this._currentMode())
+      : await this.api.shelving(this._scope, mode);
+  }
+
+  private async _toggleAll(event: Event) {
+    this._allTogether = (event.target as HTMLInputElement).checked;
+    await this._run(() => this._loadShelving(this._shelving?.mode));
   }
 
   private _goTab(tab: Tab) {
@@ -204,6 +222,14 @@ export class VinylLibraryPanel extends LitElement {
     await this._run(async () => {
       this._picked = await this.api.pick(this._scope, this._pickFilters, rediscovery);
     });
+  }
+
+  private _accountName(accountId: string): string {
+    for (const scope of this._scopes) {
+      const found = scope.accounts.find((a) => a.account_id === accountId);
+      if (found) return found.username;
+    }
+    return accountId;
   }
 
   private _genreName(genre: string): string {
@@ -243,8 +269,13 @@ export class VinylLibraryPanel extends LitElement {
   private async _setMode(event: Event) {
     const mode = (event.target as HTMLSelectElement).value;
     await this._run(async () => {
+      if (this._allTogether) {
+        await this._loadShelving(mode);
+        return;
+      }
       await this.api.setSetting(this._scope, "shelving_mode", mode);
-      this._shelving = await this.api.shelving(this._scope);
+      this._scopes = await this.api.scopes();
+      await this._loadShelving();
     });
   }
 
@@ -544,8 +575,14 @@ export class VinylLibraryPanel extends LitElement {
     const mode = this._shelving?.mode ?? scope?.shelving_mode ?? "artist";
     const modeLabel = (m: string) => t(`mode${m[0].toUpperCase()}${m.slice(1)}` as Key);
     return html`
+      ${this._scopes.length > 1
+        ? html`<label class="all">
+            <input id="all-accounts" type="checkbox" .checked=${this._allTogether} @change=${this._toggleAll} />
+            ${t("allAccounts")}
+          </label>`
+        : nothing}
       <label class="mode">${t("shelvingMode")}
-        <select id="mode" ?disabled=${!this.admin} @change=${this._setMode}>
+        <select id="mode" ?disabled=${!this.admin && !this._allTogether} @change=${this._setMode}>
           ${SHELVING_MODES.map((m) => html`<option value=${m} ?selected=${m === mode}>${modeLabel(m)}</option>`)}
         </select>
       </label>
@@ -553,7 +590,12 @@ export class VinylLibraryPanel extends LitElement {
         (s) => html`<section class="shelf">
           <h3>${s.label} <small>(${s.count} · ${s.first_rank}–${s.last_rank})</small></h3>
           <ol start=${s.first_rank}>
-            ${s.records.map((r) => html`<li>${r.title} — ${r.artist}</li>`)}
+            ${s.records.map(
+              (r) => html`<li>
+                ${r.title} — ${r.artist}
+                ${this._allTogether ? html`<small>(${this._accountName(r.account_id)})</small>` : nothing}
+              </li>`,
+            )}
           </ol>
         </section>`,
       )}

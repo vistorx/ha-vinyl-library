@@ -47,7 +47,14 @@ export interface ShelvingResult {
     count: number;
     first_rank: number;
     last_rank: number;
-    records: { key: string; title: string; artist: string; rank: number; of: number }[];
+    records: {
+      key: string;
+      account_id: string;
+      title: string;
+      artist: string;
+      rank: number;
+      of: number;
+    }[];
   }[];
 }
 
@@ -113,7 +120,8 @@ export class Api {
     this.call("log_play", { record, ...(timestamp && { timestamp }) });
   deletePlay = (play_id: string) => this.call("delete_play", { play_id });
   stats = (scope: string) => this.call<Stats>("stats", { scope });
-  shelving = (scope: string) => this.call<ShelvingResult>("shelving", { scope });
+  shelving = (scope: string, mode?: string) =>
+    this.call<ShelvingResult>("shelving", { scope, ...(mode && { mode }) });
   setSetting = (scope: string, name: string, value: string | number) =>
     this.call("set_setting", { scope, name, value });
   updateRecord = (record: string, fields: Record<string, string>) =>

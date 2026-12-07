@@ -32,6 +32,7 @@ from .stats import compute_stats
 SIGNAL_CHANGED = f"{DOMAIN}_changed"
 LIBRARY_KEY = f"{DOMAIN}_library"
 STORAGE_VERSION = 1
+ALL_ACCOUNTS = "all"
 EVENT_PICK = f"{DOMAIN}_pick"
 EVENT_PLAY_LOGGED = f"{DOMAIN}_play_logged"
 DEFAULT_SHELVING_MODE = "artist"
@@ -321,10 +322,23 @@ class Library:
         )
 
     @callback
-    def shelving(self, scope_key: str) -> dict[str, Any]:
+    def shelving(self, scope_key: str, mode: str | None = None) -> dict[str, Any]:
+        """The scope's shelving; `mode` is for one view and is not saved."""
         return shelve(
-            self.records(scope_key), self.shelving_mode(scope_key), self.hass.config.language
+            self.records(scope_key),
+            mode or self.shelving_mode(scope_key),
+            self.hass.config.language,
         )
+
+    @callback
+    def shelving_everything(self, mode: str) -> dict[str, Any]:
+        """Every Account's Records on one set of shelves, whatever the Groups."""
+        records = [r for scope in self.scopes() for r in self.records(scope)]
+        return shelve(records, mode, self.hass.config.language)
+
+    @callback
+    def all_accounts_key(self) -> str:
+        return ALL_ACCOUNTS
 
     @callback
     def record_details(

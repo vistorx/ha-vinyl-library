@@ -397,3 +397,73 @@ describe("genre names", () => {
     expect(panel.shadowRoot!.textContent).not.toContain("Non-Music");
   });
 });
+
+describe("shelving all accounts together", () => {
+  const TWO = [
+    SCOPE,
+    { ...SCOPE, key: "account:2", name: "ben", accounts: [{ entry_id: "e2", account_id: "2", username: "ben" }] },
+  ];
+  const sections = (account: string) => ({
+    mode: "artist",
+    total: 1,
+    sections: [
+      { label: "M", group: "M", count: 1, first_rank: 1, last_rank: 1,
+        records: [{ key: `${account}:1`, account_id: account, title: "Kind of Blue", artist: "Miles Davis", rank: 1, of: 1 }] },
+    ],
+  });
+
+  it("offers the choice only when there are several accounts", async () => {
+    const one = await mount(makeHass({ handlers: { "vinyl_library/shelving": () => sections("1") } }).hass);
+    $<HTMLButtonElement>(one, '[data-tab="shelving"]')!.click();
+    await settle(one);
+    expect($(one, "#all-accounts")).toBeNull();
+
+    document.body.innerHTML = "";
+    const two = await mount(
+      makeHass({ handlers: { "vinyl_library/scopes": () => TWO, "vinyl_library/shelving": () => sections("2") } }).hass,
+    );
+    $<HTMLButtonElement>(two, '[data-tab="shelving"]')!.click();
+    await settle(two);
+    expect($(two, "#all-accounts")).not.toBeNull();
+  });
+
+  it("asks for every account at once and names the owner of each record", async () => {
+    const { hass, calls } = makeHass({
+      handlers: { "vinyl_library/scopes": () => TWO, "vinyl_library/shelving": () => sections("2") },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+
+    const box = $<HTMLInputElement>(panel, "#all-accounts")!;
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    expect(calls.filter((c) => c.type === "vinyl_library/shelving").at(-1)).toMatchObject({ scope: "all" });
+    expect(panel.shadowRoot!.textContent).toContain("(ben)");
+  });
+
+  it("changes the mode of the view without saving it when all accounts are shown", async () => {
+    const { hass, calls } = makeHass({
+      admin: false,
+      handlers: { "vinyl_library/scopes": () => TWO, "vinyl_library/shelving": () => sections("1") },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    const box = $<HTMLInputElement>(panel, "#all-accounts")!;
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    const mode = $<HTMLSelectElement>(panel, "#mode")!;
+    expect(mode.disabled).toBe(false);
+    mode.value = "year";
+    mode.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    expect(calls.some((c) => c.type === "vinyl_library/set_setting")).toBe(false);
+    expect(calls.filter((c) => c.type === "vinyl_library/shelving").at(-1)).toMatchObject({ scope: "all", mode: "year" });
+  });
+});

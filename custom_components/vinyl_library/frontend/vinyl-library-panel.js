@@ -286,7 +286,7 @@ qe.elementStyles = [], qe.shadowRootOptions = { mode: "open" }, qe[vt("elementPr
  */
 const pt = globalThis, Br = (r) => r, Pt = pt.trustedTypes, Fr = Pt ? Pt.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Tn = "$lit$", Le = `lit$${Math.random().toFixed(9).slice(2)}$`, Dn = "?" + Le, ui = `<${Dn}>`, Ze = document, xt = () => Ze.createComment(""), yt = (r) => r === null || typeof r != "object" && typeof r != "function", Cr = Array.isArray, fi = (r) => Cr(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", Zt = `[ 	
 \f\r]`, st = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Lr = /-->/g, kr = />/g, Ve = RegExp(`>|${Zt}(?:([^\\s"'>=/]+)(${Zt}*=${Zt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), $r = /'/g, Ur = /"/g, Nn = /^(?:script|style|textarea|title)$/i, ci = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), M = ci(1), rt = Symbol.for("lit-noChange"), L = Symbol.for("lit-nothing"), Vr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), $r = /'/g, Ur = /"/g, Nn = /^(?:script|style|textarea|title)$/i, ci = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), M = ci(1), rt = Symbol.for("lit-noChange"), B = Symbol.for("lit-nothing"), Vr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
 function Rn(r, e) {
   if (!Cr(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Fr !== void 0 ? Fr.createHTML(e) : e;
@@ -381,7 +381,7 @@ class wt {
     return ((e = this._$AM) == null ? void 0 : e._$AU) ?? this._$Cv;
   }
   constructor(e, t, n, i) {
-    this.type = 2, this._$AH = L, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = i, this._$Cv = (i == null ? void 0 : i.isConnected) ?? !0;
+    this.type = 2, this._$AH = B, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = i, this._$Cv = (i == null ? void 0 : i.isConnected) ?? !0;
   }
   get parentNode() {
     let e = this._$AA.parentNode;
@@ -395,7 +395,7 @@ class wt {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = nt(this, e, t), yt(e) ? e === L || e == null || e === "" ? (this._$AH !== L && this._$AR(), this._$AH = L) : e !== this._$AH && e !== rt && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : fi(e) ? this.k(e) : this._(e);
+    e = nt(this, e, t), yt(e) ? e === B || e == null || e === "" ? (this._$AH !== B && this._$AR(), this._$AH = B) : e !== this._$AH && e !== rt && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : fi(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -404,7 +404,7 @@ class wt {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== L && yt(this._$AH) ? this._$AA.nextSibling.data = e : this.T(Ze.createTextNode(e)), this._$AH = e;
+    this._$AH !== B && yt(this._$AH) ? this._$AA.nextSibling.data = e : this.T(Ze.createTextNode(e)), this._$AH = e;
   }
   $(e) {
     var a;
@@ -446,7 +446,7 @@ class Vt {
     return this._$AM._$AU;
   }
   constructor(e, t, n, i, a) {
-    this.type = 1, this._$AH = L, this._$AN = void 0, this.element = e, this.name = t, this._$AM = i, this.options = a, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(new String()), this.strings = n) : this._$AH = L;
+    this.type = 1, this._$AH = B, this._$AN = void 0, this.element = e, this.name = t, this._$AM = i, this.options = a, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(new String()), this.strings = n) : this._$AH = B;
   }
   _$AI(e, t = this, n, i) {
     const a = this.strings;
@@ -455,12 +455,12 @@ class Vt {
     else {
       const s = e;
       let u, f;
-      for (e = a[0], u = 0; u < a.length - 1; u++) f = nt(this, s[n + u], t, u), f === rt && (f = this._$AH[u]), o || (o = !yt(f) || f !== this._$AH[u]), f === L ? e = L : e !== L && (e += (f ?? "") + a[u + 1]), this._$AH[u] = f;
+      for (e = a[0], u = 0; u < a.length - 1; u++) f = nt(this, s[n + u], t, u), f === rt && (f = this._$AH[u]), o || (o = !yt(f) || f !== this._$AH[u]), f === B ? e = B : e !== B && (e += (f ?? "") + a[u + 1]), this._$AH[u] = f;
     }
     o && !i && this.j(e);
   }
   j(e) {
-    e === L ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+    e === B ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
 class di extends Vt {
@@ -468,7 +468,7 @@ class di extends Vt {
     super(...arguments), this.type = 3;
   }
   j(e) {
-    this.element[this.name] = e === L ? void 0 : e;
+    this.element[this.name] = e === B ? void 0 : e;
   }
 }
 class vi extends Vt {
@@ -476,7 +476,7 @@ class vi extends Vt {
     super(...arguments), this.type = 4;
   }
   j(e) {
-    this.element.toggleAttribute(this.name, !!e && e !== L);
+    this.element.toggleAttribute(this.name, !!e && e !== B);
   }
 }
 class pi extends Vt {
@@ -484,8 +484,8 @@ class pi extends Vt {
     super(e, t, n, i, a), this.type = 5;
   }
   _$AI(e, t = this) {
-    if ((e = nt(this, e, t, 0) ?? L) === rt) return;
-    const n = this._$AH, i = e === L && n !== L || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, a = e !== L && (n === L || i);
+    if ((e = nt(this, e, t, 0) ?? B) === rt) return;
+    const n = this._$AH, i = e === B && n !== B || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, a = e !== B && (n === B || i);
     i && this.element.removeEventListener(this.name, this, n), a && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
   handleEvent(e) {
@@ -563,7 +563,7 @@ const fr = [
 ], Hr = ["Generic", "No Cover", ...fr], yi = ["artist", "genre", "style", "year"];
 class Gr {
   constructor(e) {
-    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t) => this.call("shelving", { scope: t }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
+    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, n) => this.call("shelving", { scope: t, ...n && { mode: n } }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
   }
   call(e, t = {}) {
     return this.hass.callWS({ type: `vinyl_library/${e}`, ...t });
@@ -606,6 +606,7 @@ const _i = {
   rediscover: "Pick one to rediscover",
   shelfPosition: "Shelf",
   shelvingMode: "Shelving mode",
+  allAccounts: "All accounts together",
   modeArtist: "Artist",
   modeGenre: "Genre",
   modeStyle: "Style",
@@ -670,6 +671,7 @@ const _i = {
   rediscover: "Tirer un disque à redécouvrir",
   shelfPosition: "Rangement",
   shelvingMode: "Mode de rangement",
+  allAccounts: "Tous les comptes ensemble",
   modeArtist: "Artiste",
   modeGenre: "Genre",
   modeStyle: "Style",
@@ -1055,7 +1057,7 @@ var mi = /* @__PURE__ */ (function() {
       return e - t;
     }, r;
   })()
-), F = (
+), L = (
   /** @class */
   (function() {
     function r() {
@@ -1115,7 +1117,7 @@ var mi = /* @__PURE__ */ (function() {
           return t;
         a = n[i];
       }
-      var s = i * 32 + F.numberOfTrailingZeros(a);
+      var s = i * 32 + L.numberOfTrailingZeros(a);
       return s > t ? t : s;
     }, r.prototype.getNextUnset = function(e) {
       var t = this.size;
@@ -1128,7 +1130,7 @@ var mi = /* @__PURE__ */ (function() {
           return t;
         a = ~n[i];
       }
-      var s = i * 32 + F.numberOfTrailingZeros(a);
+      var s = i * 32 + L.numberOfTrailingZeros(a);
       return s > t ? t : s;
     }, r.prototype.setBulk = function(e, t) {
       this.bits[Math.floor(e / 32)] = t;
@@ -1446,7 +1448,7 @@ var se = (
       return String.fromCharCode(e);
     }, r.SHIFT_JIS = se.SJIS.getName(), r.GB2312 = "GB2312", r.ISO88591 = se.ISO8859_1.getName(), r.EUC_JP = "EUC_JP", r.UTF8 = se.UTF8.getName(), r.PLATFORM_DEFAULT_ENCODING = r.UTF8, r.ASSUME_SHIFT_JIS = !1, r;
   })()
-), B = (
+), F = (
   /** @class */
   (function() {
     function r(e) {
@@ -1615,7 +1617,7 @@ var se = (
       return e === void 0 && (e = "X "), t === void 0 && (t = "  "), n === void 0 && (n = `
 `), this.buildToString(e, t, n);
     }, r.prototype.buildToString = function(e, t, n) {
-      for (var i = new B(), a = 0, o = this.height; a < o; a++) {
+      for (var i = new F(), a = 0, o = this.height; a < o; a++) {
         for (var s = 0, u = this.width; s < u; s++)
           i.append(this.get(s, a) ? e : t);
         i.append(n);
@@ -1839,7 +1841,7 @@ var se = (
     }, r.prototype.rotateCounterClockwise45 = function() {
       throw new Dt("This luminance source does not support rotation by 45 degrees.");
     }, r.prototype.toString = function() {
-      for (var e = new Uint8ClampedArray(this.width), t = new B(), n = 0; n < this.height; n++) {
+      for (var e = new Uint8ClampedArray(this.width), t = new F(), n = 0; n < this.height; n++) {
         for (var i = this.getRow(n, e), a = 0; a < this.width; a++) {
           var o = i[a] & 255, s = void 0;
           o < 64 ? s = "#" : o < 128 ? s = "+" : o < 192 ? s = "." : s = " ", t.append(s);
@@ -2870,7 +2872,7 @@ var Gt = (
     }, e.prototype.getGeneratorBase = function() {
       return this.generatorBase;
     }, e.prototype.toString = function() {
-      return "GF(0x" + F.toHexString(this.primitive) + "," + this.size + ")";
+      return "GF(0x" + L.toHexString(this.primitive) + "," + this.size + ")";
     }, e.prototype.equals = function(t) {
       return t === this;
     }, e.AZTEC_DATA_12 = new e(4201, 4096, 1), e.AZTEC_DATA_10 = new e(1033, 1024, 1), e.AZTEC_DATA_6 = new e(67, 64, 1), e.AZTEC_PARAM = new e(19, 16, 1), e.QR_CODE_FIELD_256 = new e(285, 256, 0), e.DATA_MATRIX_FIELD_256 = new e(301, 256, 1), e.AZTEC_DATA_8 = e.DATA_MATRIX_FIELD_256, e.MAXICODE_FIELD_64 = e.AZTEC_DATA_6, e;
@@ -3096,8 +3098,8 @@ var Wr = (
         for (var s = 0; s < a.length; s++)
           a[s] = s;
       else
-        for (var u = i + 1 + 2 * F.truncDivision(F.truncDivision(i, 2) - 1, 15), f = i / 2, c = F.truncDivision(u, 2), s = 0; s < f; s++) {
-          var h = s + F.truncDivision(s, 15);
+        for (var u = i + 1 + 2 * L.truncDivision(L.truncDivision(i, 2) - 1, 15), f = i / 2, c = L.truncDivision(u, 2), s = 0; s < f; s++) {
+          var h = s + L.truncDivision(s, 15);
           a[f - s - 1] = c - h - 1, a[f + s] = c + h + 1;
         }
       for (var s = 0, l = 0; s < n; s++) {
@@ -3641,7 +3643,7 @@ var Wr = (
         n = (n << 3) + u;
       }), n = ((n & 1) << 11) + (n >> 1);
       for (var i = 0; i < 4; i++)
-        if (F.bitCount(n ^ this.EXPECTED_CORNER_BITS[i]) <= 2)
+        if (L.bitCount(n ^ this.EXPECTED_CORNER_BITS[i]) <= 2)
           return i;
       throw new C();
     }, r.prototype.getCorrectedParameterData = function(e, t) {
@@ -3760,7 +3762,7 @@ var Wr = (
     }, r.prototype.distanceResultPoint = function(e, t) {
       return V.distance(e.getX(), e.getY(), t.getX(), t.getY());
     }, r.prototype.getDimension = function() {
-      return this.compact ? 4 * this.nbLayers + 11 : this.nbLayers <= 4 ? 4 * this.nbLayers + 15 : 4 * this.nbLayers + 2 * (F.truncDivision(this.nbLayers - 4, 8) + 1) + 15;
+      return this.compact ? 4 * this.nbLayers + 11 : this.nbLayers <= 4 ? 4 * this.nbLayers + 15 : 4 * this.nbLayers + 2 * (L.truncDivision(this.nbLayers - 4, 8) + 1) + 15;
     }, r;
   })()
 ), Mt = (
@@ -4718,7 +4720,7 @@ var fe = (
       return t.narrowLineWidth = -1, t;
     }
     return e.prototype.decodeRow = function(t, n, i) {
-      var a, o, s = this.decodeStart(n), u = this.decodeEnd(n), f = new B();
+      var a, o, s = this.decodeStart(n), u = this.decodeEnd(n), f = new F();
       e.decodeMiddle(n, s[1], u[0], f);
       var c = f.toString(), h = null;
       i != null && (h = i.get(Z.ALLOWED_LENGTHS)), h == null && (h = e.DEFAULT_ALLOWED_LENGTHS);
@@ -5471,7 +5473,7 @@ var fe = (
         }
         l >= 10 && (c |= 1 << 5 - h);
       }
-      return e.determineNumSysAndCheckDigit(new B(i), c), f;
+      return e.determineNumSysAndCheckDigit(new F(i), c), f;
     }, e.prototype.decodeEnd = function(t, n) {
       return e.findGuardPatternWithoutCounters(t, n, !0, e.MIDDLE_END_PATTERN);
     }, e.prototype.checkChecksum = function(t) {
@@ -5496,7 +5498,7 @@ var fe = (
     }, e.convertUPCEtoUPCA = function(t) {
       var n = t.slice(1, 7).split("").map(function(o) {
         return o.charCodeAt(0);
-      }), i = new B(
+      }), i = new F(
         /*12*/
       );
       i.append(t.charAt(0));
@@ -6235,7 +6237,7 @@ var fe = (
   /** @class */
   (function() {
     function r(e) {
-      this.buffer = new B(), this.information = e;
+      this.buffer = new F(), this.information = e;
     }
     return r.prototype.decodeAllCodes = function(e, t) {
       var n = t, i = null;
@@ -6550,7 +6552,7 @@ var fe = (
       return r.call(this, t) || this;
     }
     return e.prototype.parseInformation = function() {
-      var t = new B();
+      var t = new F();
       t.append("(01)");
       var n = t.length(), i = this.getGeneralDecoder().extractNumericValueFromBitArray(e.HEADER_SIZE, 4);
       return t.append(i), this.encodeCompressedGtinWithoutAI(t, e.HEADER_SIZE + 4, n), this.getGeneralDecoder().decodeAllCodes(t, e.HEADER_SIZE + 44);
@@ -6579,7 +6581,7 @@ var fe = (
       return r.call(this, t) || this;
     }
     return e.prototype.parseInformation = function() {
-      var t = new B();
+      var t = new F();
       return this.getGeneralDecoder().decodeAllCodes(t, e.HEADER_SIZE);
     }, e.HEADER_SIZE = 5, e;
   })(kn)
@@ -6638,7 +6640,7 @@ var fe = (
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() !== e.HEADER_SIZE + Rt.GTIN_SIZE + e.WEIGHT_SIZE)
         throw new C();
-      var t = new B();
+      var t = new F();
       return this.encodeCompressedGtin(t, e.HEADER_SIZE), this.encodeCompressedWeight(t, e.HEADER_SIZE + Rt.GTIN_SIZE, e.WEIGHT_SIZE), t.toString();
     }, e.HEADER_SIZE = 5, e.WEIGHT_SIZE = 15, e;
   })(Rt)
@@ -6723,7 +6725,7 @@ var fe = (
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() < e.HEADER_SIZE + Te.GTIN_SIZE)
         throw new C();
-      var t = new B();
+      var t = new F();
       this.encodeCompressedGtin(t, e.HEADER_SIZE);
       var n = this.getGeneralDecoder().extractNumericValueFromBitArray(e.HEADER_SIZE + Te.GTIN_SIZE, e.LAST_DIGIT_SIZE);
       t.append("(392"), t.append(n), t.append(")");
@@ -6756,7 +6758,7 @@ var fe = (
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() < e.HEADER_SIZE + Te.GTIN_SIZE)
         throw new C();
-      var t = new B();
+      var t = new F();
       this.encodeCompressedGtin(t, e.HEADER_SIZE);
       var n = this.getGeneralDecoder().extractNumericValueFromBitArray(e.HEADER_SIZE + Te.GTIN_SIZE, e.LAST_DIGIT_SIZE);
       t.append("(393"), t.append(n), t.append(")");
@@ -6792,7 +6794,7 @@ var fe = (
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() !== e.HEADER_SIZE + e.GTIN_SIZE + e.WEIGHT_SIZE + e.DATE_SIZE)
         throw new C();
-      var t = new B();
+      var t = new F();
       return this.encodeCompressedGtin(t, e.HEADER_SIZE), this.encodeCompressedWeight(t, e.HEADER_SIZE + e.GTIN_SIZE, e.WEIGHT_SIZE), this.encodeCompressedDate(t, e.HEADER_SIZE + e.GTIN_SIZE + e.WEIGHT_SIZE), t.toString();
     }, e.prototype.encodeCompressedDate = function(t, n) {
       var i = this.getGeneralDecoder().extractNumericValueFromBitArray(n, e.DATE_SIZE);
@@ -7578,7 +7580,7 @@ var nn = (
     }, e.prototype.reset = function() {
       this.possibleLeftPairs.length = 0, this.possibleRightPairs.length = 0;
     }, e.constructResult = function(t, n) {
-      for (var i = 4537077 * t.getValue() + n.getValue(), a = new String(i).toString(), o = new B(), s = 13 - a.length; s > 0; s--)
+      for (var i = 4537077 * t.getValue() + n.getValue(), a = new String(i).toString(), o = new F(), s = 13 - a.length; s > 0; s--)
         o.append("0");
       o.append(a);
       for (var u = 0, s = 0; s < 13; s++) {
@@ -8088,7 +8090,7 @@ var io = (
     function r() {
     }
     return r.decode = function(e) {
-      var t = new Un(e), n = new B(), i = new B(), a = new Array(), o = ie.ASCII_ENCODE;
+      var t = new Un(e), n = new F(), i = new F(), a = new Array(), o = ie.ASCII_ENCODE;
       do
         if (o === ie.ASCII_ENCODE)
           o = this.decodeAsciiSegment(t, n, i);
@@ -8723,7 +8725,7 @@ var fo = (
       e & 7;
     }
     return r.numBitsDiffering = function(e, t) {
-      return F.bitCount(e ^ t);
+      return L.bitCount(e ^ t);
     }, r.decodeFormatInformation = function(e, t) {
       var n = r.doDecodeFormatInformation(e, t);
       return n !== null ? n : r.doDecodeFormatInformation(e ^ r.FORMAT_INFO_MASK_QR, t ^ r.FORMAT_INFO_MASK_QR);
@@ -9250,7 +9252,7 @@ var q = (
     function r() {
     }
     return r.decode = function(e, t, n, i) {
-      var a = new Un(e), o = new B(), s = new Array(), u = -1, f = -1;
+      var a = new Un(e), o = new F(), s = new Array(), u = -1, f = -1;
       try {
         var c = null, h = !1, l = void 0;
         do {
@@ -16122,7 +16124,7 @@ var q = (
         i[a] = this.field.multiply(this.coefficients[a], t);
       return new r(this.field, i);
     }, r.prototype.toString = function() {
-      for (var e = new B(
+      for (var e = new F(
         /*8 * this.getDegree()*/
       ), t = this.getDegree(); t >= 0; t--) {
         var n = (
@@ -17068,7 +17070,7 @@ var q = (
       if (i - t < 0 && (i = t), i < 0) {
         if (t < 0)
           throw new qo();
-        i = F.MAX_VALUE;
+        i = L.MAX_VALUE;
       }
       this.buf = ue.copyOfUint8Array(this.buf, i);
     }, e.prototype.write = function(t) {
@@ -17140,7 +17142,7 @@ var ts = (
     function r() {
     }
     return r.decode = function(e, t) {
-      var n = new B(""), i = se.ISO8859_1;
+      var n = new F(""), i = se.ISO8859_1;
       n.enableDecoding(i);
       for (var a = 1, o = e[a++], s = new zo(); a < e[0]; ) {
         switch (o) {
@@ -17193,8 +17195,8 @@ var ts = (
         throw O.getFormatInstance();
       for (var i = new Int32Array(r.NUMBER_OF_SEQUENCE_CODEWORDS), a = 0; a < r.NUMBER_OF_SEQUENCE_CODEWORDS; a++, t++)
         i[a] = e[t];
-      n.setSegmentIndex(F.parseInt(r.decodeBase900toBase10(i, r.NUMBER_OF_SEQUENCE_CODEWORDS)));
-      var o = new B();
+      n.setSegmentIndex(L.parseInt(r.decodeBase900toBase10(i, r.NUMBER_OF_SEQUENCE_CODEWORDS)));
+      var o = new F();
       t = r.textCompaction(e, t, o), n.setFileId(o.toString());
       var s = -1;
       for (e[t] === r.BEGIN_MACRO_PDF417_OPTIONAL_FIELD && (s = t + 1); t < e[0]; )
@@ -17202,31 +17204,31 @@ var ts = (
           case r.BEGIN_MACRO_PDF417_OPTIONAL_FIELD:
             switch (t++, e[t]) {
               case r.MACRO_PDF417_OPTIONAL_FIELD_FILE_NAME:
-                var u = new B();
+                var u = new F();
                 t = r.textCompaction(e, t + 1, u), n.setFileName(u.toString());
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_SENDER:
-                var f = new B();
+                var f = new F();
                 t = r.textCompaction(e, t + 1, f), n.setSender(f.toString());
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_ADDRESSEE:
-                var c = new B();
+                var c = new F();
                 t = r.textCompaction(e, t + 1, c), n.setAddressee(c.toString());
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_SEGMENT_COUNT:
-                var h = new B();
-                t = r.numericCompaction(e, t + 1, h), n.setSegmentCount(F.parseInt(h.toString()));
+                var h = new F();
+                t = r.numericCompaction(e, t + 1, h), n.setSegmentCount(L.parseInt(h.toString()));
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_TIME_STAMP:
-                var l = new B();
+                var l = new F();
                 t = r.numericCompaction(e, t + 1, l), n.setTimestamp(ln.parseLong(l.toString()));
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_CHECKSUM:
-                var d = new B();
-                t = r.numericCompaction(e, t + 1, d), n.setChecksum(F.parseInt(d.toString()));
+                var d = new F();
+                t = r.numericCompaction(e, t + 1, d), n.setChecksum(L.parseInt(d.toString()));
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_FILE_SIZE:
-                var v = new B();
+                var v = new F();
                 t = r.numericCompaction(e, t + 1, v), n.setFileSize(ln.parseLong(v.toString()));
                 break;
               default:
@@ -17877,7 +17879,7 @@ var ts = (
     }, r.getMaxWidth = function(e, t) {
       return e == null || t == null ? 0 : Math.trunc(Math.abs(e.getX() - t.getX()));
     }, r.getMinWidth = function(e, t) {
-      return e == null || t == null ? F.MAX_VALUE : Math.trunc(Math.abs(e.getX() - t.getX()));
+      return e == null || t == null ? L.MAX_VALUE : Math.trunc(Math.abs(e.getX() - t.getX()));
     }, r.getMaxCodewordWidth = function(e) {
       return Math.floor(Math.max(Math.max(r.getMaxWidth(e[0], e[4]), r.getMaxWidth(e[6], e[2]) * U.MODULES_IN_CODEWORD / U.MODULES_IN_STOP_PATTERN), Math.max(r.getMaxWidth(e[1], e[5]), r.getMaxWidth(e[7], e[3]) * U.MODULES_IN_CODEWORD / U.MODULES_IN_STOP_PATTERN)));
     }, r.getMinCodewordWidth = function(e) {
@@ -18227,7 +18229,7 @@ var zn = (
             return !1;
       return !0;
     }, r.prototype.toString = function() {
-      for (var e = new B(), t = 0, n = this.height; t < n; ++t) {
+      for (var e = new F(), t = 0, n = this.height; t < n; ++t) {
         for (var i = this.bytes[t], a = 0, o = this.width; a < o; ++a)
           switch (i[a]) {
             case 0:
@@ -18263,7 +18265,7 @@ var zn = (
     }, r.prototype.getMatrix = function() {
       return this.matrix;
     }, r.prototype.toString = function() {
-      var e = new B();
+      var e = new F();
       return e.append(`<<
 `), e.append(" mode: "), e.append(this.mode ? this.mode.toString() : "null"), e.append(`
  ecLevel: `), e.append(this.ecLevel ? this.ecLevel.toString() : "null"), e.append(`
@@ -18367,7 +18369,7 @@ var zn = (
       if (i !== e.getSize())
         throw new K("Not all bits consumed: " + i + "/" + e.getSize());
     }, r.findMSBSet = function(e) {
-      return 32 - F.numberOfLeadingZeros(e);
+      return 32 - L.numberOfLeadingZeros(e);
     }, r.calculateBCHCode = function(e, t) {
       if (t === 0)
         throw new N("0 polynomial");
@@ -19110,7 +19112,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     return r.prototype.getEncodingMode = function() {
       return ge;
     }, r.prototype.encode = function(e) {
-      var t = new B();
+      var t = new F();
       for (t.append(0); e.hasMoreCharacters(); ) {
         var n = e.getCurrentChar();
         t.append(n), e.pos++;
@@ -19145,7 +19147,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     return r.prototype.getEncodingMode = function() {
       return ve;
     }, r.prototype.encodeMaximal = function(e) {
-      for (var t = new B(), n = 0, i = e.pos, a = 0; e.hasMoreCharacters(); ) {
+      for (var t = new F(), n = 0, i = e.pos, a = 0; e.hasMoreCharacters(); ) {
         var o = e.getCurrentChar();
         e.pos++, n = this.encodeChar(o, t), t.length() % 3 === 0 && (i = e.pos, a = t.length());
       }
@@ -19157,14 +19159,14 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       }
       t.length() > 0 && e.writeCodeword(jn), this.handleEOD(e, t);
     }, r.prototype.encode = function(e) {
-      for (var t = new B(); e.hasMoreCharacters(); ) {
+      for (var t = new F(); e.hasMoreCharacters(); ) {
         var n = e.getCurrentChar();
         e.pos++;
         var i = this.encodeChar(n, t), a = Math.floor(t.length() / 3) * 2, o = e.getCodewordCount() + a;
         e.updateSymbolInfo(o);
         var s = e.getSymbolInfo().getDataCapacity() - o;
         if (!e.hasMoreCharacters()) {
-          var u = new B();
+          var u = new F();
           for (t.length() % 3 === 2 && s !== 2 && (i = this.backtrackOneCharacter(e, t, u, i)); t.length() % 3 === 1 && (i > 3 || s !== 1); )
             i = this.backtrackOneCharacter(e, t, u, i);
           break;
@@ -19228,7 +19230,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       var n = 2;
       return n += this.encodeChar(e - 128, t), n;
     }, r.prototype.encodeToCodewords = function(e) {
-      var t = 1600 * e.charCodeAt(0) + 40 * e.charCodeAt(1) + e.charCodeAt(2) + 1, n = t / 256, i = t % 256, a = new B();
+      var t = 1600 * e.charCodeAt(0) + 40 * e.charCodeAt(1) + e.charCodeAt(2) + 1, n = t / 256, i = t % 256, a = new F();
       return a.append(n), a.append(i), a.toString();
     }, r;
   })()
@@ -19240,7 +19242,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     return r.prototype.getEncodingMode = function() {
       return he;
     }, r.prototype.encode = function(e) {
-      for (var t = new B(); e.hasMoreCharacters(); ) {
+      for (var t = new F(); e.hasMoreCharacters(); ) {
         var n = e.getCurrentChar();
         this.encodeChar(n, t), e.pos++;
         var i = t.length();
@@ -19285,7 +19287,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       var t = e.length;
       if (t === 0)
         throw new Error("StringBuilder must not be empty");
-      var n = e.charAt(0).charCodeAt(0), i = t >= 2 ? e.charAt(1).charCodeAt(0) : 0, a = t >= 3 ? e.charAt(2).charCodeAt(0) : 0, o = t >= 4 ? e.charAt(3).charCodeAt(0) : 0, s = (n << 18) + (i << 12) + (a << 6) + o, u = s >> 16 & 255, f = s >> 8 & 255, c = s & 255, h = new B();
+      var n = e.charAt(0).charCodeAt(0), i = t >= 2 ? e.charAt(1).charCodeAt(0) : 0, a = t >= 3 ? e.charAt(2).charCodeAt(0) : 0, o = t >= 4 ? e.charAt(3).charCodeAt(0) : 0, s = (n << 18) + (i << 12) + (a << 6) + o, u = s >> 16 & 255, f = s >> 8 & 255, c = s & 255, h = new F();
       return h.append(u), t >= 2 && h.append(f), t >= 3 && h.append(c), h.toString();
     }, r;
   })()
@@ -19447,13 +19449,13 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       this.msg = e, this.pos = 0, this.skipAtEnd = 0;
       for (var t = e.split("").map(function(s) {
         return s.charCodeAt(0);
-      }), n = new B(), i = 0, a = t.length; i < a; i++) {
+      }), n = new F(), i = 0, a = t.length; i < a; i++) {
         var o = String.fromCharCode(t[i] & 255);
         if (o === "?" && e.charAt(i) !== "?")
           throw new Error("Message contains characters outside ISO-8859-1 encoding.");
         n.append(o);
       }
-      this.msg = n.toString(), this.shape = 0, this.codewords = new B(), this.newEncoding = -1;
+      this.msg = n.toString(), this.shape = 0, this.codewords = new F(), this.newEncoding = -1;
     }
     return r.prototype.setSymbolShape = function(e) {
       this.shape = e;
@@ -19520,7 +19522,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     return e.prototype.getEncodingMode = function() {
       return ae;
     }, e.prototype.encode = function(t) {
-      for (var n = new B(); t.hasMoreCharacters(); ) {
+      for (var n = new F(); t.hasMoreCharacters(); ) {
         var i = t.getCurrentChar();
         t.pos++, this.encodeChar(i, n);
         var a = n.length();
@@ -19659,7 +19661,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       for (var a = 0, o = new Uint8Array(6), s = []; ; ) {
         if (t + a === e.length) {
           ue.fill(o, 0), ue.fill(s, 0);
-          var u = this.findMinimums(i, s, F.MAX_VALUE, o), f = this.getMinimumCount(o);
+          var u = this.findMinimums(i, s, L.MAX_VALUE, o), f = this.getMinimumCount(o);
           if (s[z] === u)
             return z;
           if (f === 1) {
@@ -19676,7 +19678,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         }
         var c = e.charCodeAt(t + a);
         if (a++, this.isDigit(c) ? i[z] += 0.5 : this.isExtendedASCII(c) ? (i[z] = Math.ceil(i[z]), i[z] += 2) : (i[z] = Math.ceil(i[z]), i[z]++), this.isNativeC40(c) ? i[ve] += 2 / 3 : this.isExtendedASCII(c) ? i[ve] += 8 / 3 : i[ve] += 4 / 3, this.isNativeText(c) ? i[we] += 2 / 3 : this.isExtendedASCII(c) ? i[we] += 8 / 3 : i[we] += 4 / 3, this.isNativeX12(c) ? i[ae] += 2 / 3 : this.isExtendedASCII(c) ? i[ae] += 13 / 3 : i[ae] += 10 / 3, this.isNativeEDIFACT(c) ? i[he] += 3 / 4 : this.isExtendedASCII(c) ? i[he] += 17 / 4 : i[he] += 13 / 4, this.isSpecialB256(c) ? i[ge] += 4 : i[ge]++, a >= 4) {
-          if (ue.fill(o, 0), ue.fill(s, 0), this.findMinimums(i, s, F.MAX_VALUE, o), s[z] < this.min(s[ge], s[ve], s[we], s[ae], s[he]))
+          if (ue.fill(o, 0), ue.fill(s, 0), this.findMinimums(i, s, L.MAX_VALUE, o), s[z] < this.min(s[ge], s[ve], s[we], s[ae], s[he]))
             return z;
           if (s[ge] < s[z] || s[ge] + 1 < this.min(s[ve], s[we], s[ae], s[he]))
             return ge;
@@ -19739,7 +19741,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         i++;
       return i - t;
     }, r.illegalCharacter = function(e) {
-      var t = F.toHexString(e.charCodeAt(0));
+      var t = L.toHexString(e.charCodeAt(0));
       throw t = "0000".substring(0, 4 - t.length) + t, new Error("Illegal character: " + e + " (0x" + t + ")");
     }, r;
   })()
@@ -19924,7 +19926,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     }, r.prototype.subSequence = function(e, t) {
       if (e < 0 || e > t || t > this.length())
         throw new Error("" + e);
-      for (var n = new B(), i = e; i < t; i++) {
+      for (var n = new F(), i = e; i < t; i++) {
         if (this.isECI(i))
           throw new Error("value at " + i + " is not a character but an ECI");
         n.append(this.charAt(i));
@@ -19960,7 +19962,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         for (var s = 0; s < t.length(); s++)
           a[o - 1][s] = null;
       }
-      for (var u = -1, f = F.MAX_VALUE, s = 0; s < t.length(); s++)
+      for (var u = -1, f = L.MAX_VALUE, s = 0; s < t.length(); s++)
         if (a[i][s] != null) {
           var c = a[i][s];
           c.cachedTotalSize < f && (f = c.cachedTotalSize, u = s);
@@ -20104,7 +20106,7 @@ var Gs = (
       return console.warn("addBinaryShift on SimpleToken, this simply returns a copy of this token"), new e(this, t, n);
     }, e.prototype.toString = function() {
       var t = this.value & (1 << this.bitCount) - 1;
-      return t |= 1 << this.bitCount, "<" + F.toBinaryString(t | 1 << this.bitCount).substring(1) + ">";
+      return t |= 1 << this.bitCount, "<" + L.toBinaryString(t | 1 << this.bitCount).substring(1) + ">";
     }, e;
   })(Xs)
 ), zs = /* @__PURE__ */ (function() {
@@ -20535,7 +20537,7 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
   return r.encodeBytes = function(e) {
     return r.encode(e, r.DEFAULT_EC_PERCENT, r.DEFAULT_AZTEC_LAYERS);
   }, r.encode = function(e, t, n) {
-    var i = new r1(e).encode(), a = F.truncDivision(i.getSize() * t, 100) + 11, o = i.getSize() + a, s, u, f, c, h;
+    var i = new r1(e).encode(), a = L.truncDivision(i.getSize() * t, 100) + 11, o = i.getSize() + a, s, u, f, c, h;
     if (n !== r.DEFAULT_AZTEC_LAYERS) {
       if (s = n < 0, u = Math.abs(n), u > (s ? r.MAX_NB_BITS_COMPACT : r.MAX_NB_BITS))
         throw new N(k.format("Illegal value %s for layers", n));
@@ -20564,9 +20566,9 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
       for (var d = 0; d < y.length; d++)
         y[d] = d;
     } else {
-      A = _ + 1 + 2 * F.truncDivision(F.truncDivision(_, 2) - 1, 15);
-      for (var E = F.truncDivision(_, 2), m = F.truncDivision(A, 2), d = 0; d < E; d++) {
-        var S = d + F.truncDivision(d, 15);
+      A = _ + 1 + 2 * L.truncDivision(L.truncDivision(_, 2) - 1, 15);
+      for (var E = L.truncDivision(_, 2), m = L.truncDivision(A, 2), d = 0; d < E; d++) {
+        var S = d + L.truncDivision(d, 15);
         y[E - d - 1] = m - S - 1, y[E + d] = m + S + 1;
       }
     }
@@ -20577,12 +20579,12 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
       b += P * 8;
     }
     if (r.drawModeMessage(I, s, A, x), s)
-      r.drawBullsEye(I, F.truncDivision(A, 2), 5);
+      r.drawBullsEye(I, L.truncDivision(A, 2), 5);
     else {
-      r.drawBullsEye(I, F.truncDivision(A, 2), 7);
-      for (var d = 0, R = 0; d < F.truncDivision(_, 2) - 1; d += 15, R += 16)
-        for (var $ = F.truncDivision(A, 2) & 1; $ < A; $ += 2)
-          I.set(F.truncDivision(A, 2) - R, $), I.set(F.truncDivision(A, 2) + R, $), I.set($, F.truncDivision(A, 2) - R), I.set($, F.truncDivision(A, 2) + R);
+      r.drawBullsEye(I, L.truncDivision(A, 2), 7);
+      for (var d = 0, R = 0; d < L.truncDivision(_, 2) - 1; d += 15, R += 16)
+        for (var $ = L.truncDivision(A, 2) & 1; $ < A; $ += 2)
+          I.set(L.truncDivision(A, 2) - R, $), I.set(L.truncDivision(A, 2) + R, $), I.set($, L.truncDivision(A, 2) - R), I.set($, L.truncDivision(A, 2) + R);
     }
     var Q = new Gs();
     return Q.setCompact(s), Q.setSize(A), Q.setLayers(u), Q.setCodeWords(g), Q.setMatrix(I), Q;
@@ -20595,7 +20597,7 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
     var i = new le();
     return e ? (i.appendBits(t - 1, 2), i.appendBits(n - 1, 6), i = r.generateCheckWords(i, 28, 4)) : (i.appendBits(t - 1, 5), i.appendBits(n - 1, 11), i = r.generateCheckWords(i, 40, 4)), i;
   }, r.drawModeMessage = function(e, t, n, i) {
-    var a = F.truncDivision(n, 2);
+    var a = L.truncDivision(n, 2);
     if (t)
       for (var o = 0; o < 7; o++) {
         var s = a - 3 + o;
@@ -20603,11 +20605,11 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
       }
     else
       for (var o = 0; o < 10; o++) {
-        var s = a - 5 + o + F.truncDivision(o, 5);
+        var s = a - 5 + o + L.truncDivision(o, 5);
         i.get(o) && e.set(s, a - 7), i.get(o + 10) && e.set(a + 7, s), i.get(29 - o) && e.set(s, a + 7), i.get(39 - o) && e.set(a - 7, s);
       }
   }, r.generateCheckWords = function(e, t, n) {
-    var i, a, o = e.getSize() / n, s = new zn(r.getGF(n)), u = F.truncDivision(t, n), f = r.bitsToWords(e, n, u);
+    var i, a, o = e.getSize() / n, s = new zn(r.getGF(n)), u = L.truncDivision(t, n), f = r.bitsToWords(e, n, u);
     s.encode(f, u - o);
     var c = t % n, h = new le();
     h.appendBits(0, c);
@@ -21722,7 +21724,7 @@ const bt = 50, Ut = class Ut extends gt {
   constructor() {
     super(), this._booted = !1, this._setScope = async (e) => {
       this._scope = e.target.value, this._offset = 0, this._picked = null, this._selected = null, await this._run(() => this._refreshCurrentTab());
-    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
+    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
   }
   get api() {
     return this._api ?? (this._api = new Gr(this.hass)), this._api;
@@ -21771,7 +21773,21 @@ const bt = 50, Ut = class Ut extends gt {
     this._records = e.records, this._total = e.total;
   }
   async _refreshCurrentTab() {
-    this._tab === "collection" && await this._loadRecords(), this._tab === "shelving" && (this._shelving = await this.api.shelving(this._scope)), this._tab === "stats" && (this._stats = await this.api.stats(this._scope));
+    this._tab === "collection" && await this._loadRecords(), this._tab === "shelving" && await this._loadShelving(), this._tab === "stats" && (this._stats = await this.api.stats(this._scope));
+  }
+  _currentMode() {
+    var e;
+    return ((e = this._scopes.find((t) => t.key === this._scope)) == null ? void 0 : e.shelving_mode) ?? "artist";
+  }
+  async _loadShelving(e) {
+    var t;
+    this._shelving = this._allTogether ? await this.api.shelving("all", e ?? ((t = this._shelving) == null ? void 0 : t.mode) ?? this._currentMode()) : await this.api.shelving(this._scope, e);
+  }
+  async _toggleAll(e) {
+    this._allTogether = e.target.checked, await this._run(() => {
+      var t;
+      return this._loadShelving((t = this._shelving) == null ? void 0 : t.mode);
+    });
   }
   _goTab(e) {
     this._tab = e, this._message = "", this._run(() => this._refreshCurrentTab());
@@ -21791,6 +21807,13 @@ const bt = 50, Ut = class Ut extends gt {
     this._lastRediscovery = e, await this._run(async () => {
       this._picked = await this.api.pick(this._scope, this._pickFilters, e);
     });
+  }
+  _accountName(e) {
+    for (const t of this._scopes) {
+      const n = t.accounts.find((i) => i.account_id === e);
+      if (n) return n.username;
+    }
+    return e;
   }
   _genreName(e) {
     return e === "Non-Music" ? this.t("genreNonMusic") : e;
@@ -21818,7 +21841,11 @@ const bt = 50, Ut = class Ut extends gt {
   async _setMode(e) {
     const t = e.target.value;
     await this._run(async () => {
-      await this.api.setSetting(this._scope, "shelving_mode", t), this._shelving = await this.api.shelving(this._scope);
+      if (this._allTogether) {
+        await this._loadShelving(t);
+        return;
+      }
+      await this.api.setSetting(this._scope, "shelving_mode", t), this._scopes = await this.api.scopes(), await this._loadShelving();
     });
   }
   async _runSearch() {
@@ -21873,21 +21900,21 @@ const bt = 50, Ut = class Ut extends gt {
                 ${this._scopes.map(
       (t) => M`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
     )}
-              </select>` : L}
+              </select>` : B}
         </header>
         <nav>
           ${this._tabButton("collection", "tabCollection")}
           ${this._tabButton("pick", "tabPick")} ${this._tabButton("shelving", "tabShelving")}
           ${this._tabButton("stats", "tabStats")}
-          ${this.admin ? this._tabButton("add", "tabAdd") : L}
+          ${this.admin ? this._tabButton("add", "tabAdd") : B}
         </nav>
-        ${this._error ? M`<p class="error">${this._error}</p>` : L}
-        ${this._message ? M`<p class="message">${this._message}</p>` : L}
-        ${this._tab === "collection" ? this._renderCollection() : L}
-        ${this._tab === "pick" ? this._renderPick() : L}
-        ${this._tab === "shelving" ? this._renderShelving() : L}
-        ${this._tab === "stats" ? this._renderStats() : L}
-        ${this._tab === "add" && this.admin ? this._renderAdd() : L}
+        ${this._error ? M`<p class="error">${this._error}</p>` : B}
+        ${this._message ? M`<p class="message">${this._message}</p>` : B}
+        ${this._tab === "collection" ? this._renderCollection() : B}
+        ${this._tab === "pick" ? this._renderPick() : B}
+        ${this._tab === "shelving" ? this._renderShelving() : B}
+        ${this._tab === "stats" ? this._renderStats() : B}
+        ${this._tab === "add" && this.admin ? this._renderAdd() : B}
       </div>
     `;
   }
@@ -21972,14 +21999,14 @@ const bt = 50, Ut = class Ut extends gt {
     return M`
       <button class="back" @click=${() => this._selected = null}>← ${t("close")}</button>
       <section class="detail">
-        ${e.cover_url ? M`<img class="cover" src=${e.cover_url} alt="" />` : L}
+        ${e.cover_url ? M`<img class="cover" src=${e.cover_url} alt="" />` : B}
         <div>
           <h2>${e.title}</h2>
           <p>${e.artist} · ${e.year || t("none")}</p>
           <p>${[...e.genres.map((n) => this._genreName(n)), ...e.styles].join(" · ")}</p>
           <p>${e.labels.join(", ")}</p>
           <p>${t("owner")}: ${e.owner}</p>
-          ${e.shelf ? M`<p>${t("shelfPosition")}: ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : L}
+          ${e.shelf ? M`<p>${t("shelfPosition")}: ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : B}
           <p>
             ${t("plays")}: ${e.play_count} · ${t("lastPlayed")}:
             ${e.last_played ? new Date(e.last_played).toLocaleDateString(this.hass.language) : t("never")}
@@ -22049,23 +22076,27 @@ const bt = 50, Ut = class Ut extends gt {
         <button id="rediscover" @click=${() => this._pick(!0)}>${e("rediscover")}</button>
       </div>
       ${n ? M`<section class="detail picked">
-            ${n.cover_url ? M`<img class="cover" src=${n.cover_url} alt="" />` : L}
+            ${n.cover_url ? M`<img class="cover" src=${n.cover_url} alt="" />` : B}
             <div>
               <h2>${n.title}</h2>
               <p>${n.artist} · ${n.year || e("none")}</p>
               <p>${e("owner")}: ${n.owner}</p>
-              ${n.shelf ? M`<p>${e("shelfPosition")}: ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : L}
+              ${n.shelf ? M`<p>${e("shelfPosition")}: ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : B}
               <button id="picked-was-played" @click=${() => this._wasPlayed(n.key)}>${e("wasPlayed")}</button>
             </div>
-          </section>` : L}
+          </section>` : B}
     `;
   }
   _renderShelving() {
     var a, o;
     const e = this.t, t = this._scopes.find((s) => s.key === this._scope), n = ((a = this._shelving) == null ? void 0 : a.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", i = (s) => e(`mode${s[0].toUpperCase()}${s.slice(1)}`);
     return M`
+      ${this._scopes.length > 1 ? M`<label class="all">
+            <input id="all-accounts" type="checkbox" .checked=${this._allTogether} @change=${this._toggleAll} />
+            ${e("allAccounts")}
+          </label>` : B}
       <label class="mode">${e("shelvingMode")}
-        <select id="mode" ?disabled=${!this.admin} @change=${this._setMode}>
+        <select id="mode" ?disabled=${!this.admin && !this._allTogether} @change=${this._setMode}>
           ${yi.map((s) => M`<option value=${s} ?selected=${s === n}>${i(s)}</option>`)}
         </select>
       </label>
@@ -22073,7 +22104,12 @@ const bt = 50, Ut = class Ut extends gt {
       (s) => M`<section class="shelf">
           <h3>${s.label} <small>(${s.count} · ${s.first_rank}–${s.last_rank})</small></h3>
           <ol start=${s.first_rank}>
-            ${s.records.map((u) => M`<li>${u.title} — ${u.artist}</li>`)}
+            ${s.records.map(
+        (u) => M`<li>
+                ${u.title} — ${u.artist}
+                ${this._allTogether ? M`<small>(${this._accountName(u.account_id)})</small>` : B}
+              </li>`
+      )}
           </ol>
         </section>`
     )}
@@ -22081,7 +22117,7 @@ const bt = 50, Ut = class Ut extends gt {
   }
   _renderStats() {
     const e = this.t, t = this._stats;
-    if (!t) return L;
+    if (!t) return B;
     const n = (i, a) => M`
       <h3>${e(i)}</h3>
       <ol>${a.map((o) => M`<li>${o.name} <small>(${o.plays})</small></li>`)}</ol>
@@ -22111,12 +22147,12 @@ const bt = 50, Ut = class Ut extends gt {
         <button id="add-search" @click=${() => this._runSearch()}>${e("searchBtn")}</button>
       </div>
       <div class="actions">
-        ${p1() ? M`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : L}
+        ${p1() ? M`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : B}
         <label class="photo">${e("takePhoto")}
           <input id="photo" type="file" accept="image/*" capture="environment" @change=${this._photo} />
         </label>
       </div>
-      ${this._scanning ? M`<p>${e("scanning")}</p><video playsinline muted></video>` : L}
+      ${this._scanning ? M`<p>${e("scanning")}</p><video playsinline muted></video>` : B}
       <ul class="records">
         ${this._results.map(
       (i) => M`<li class="result-row" @click=${() => this._chosen = i}>
@@ -22134,12 +22170,12 @@ const bt = 50, Ut = class Ut extends gt {
                   <select name="config_entry_id">
                     ${t.accounts.map((i) => M`<option value=${i.entry_id}>${i.username}</option>`)}
                   </select>
-                </label>` : L}
+                </label>` : B}
             <label>${e("mediaCondition")}<select name="media_condition">${this._gradeOptions(fr, null)}</select></label>
             <label>${e("sleeveCondition")}<select name="sleeve_condition">${this._gradeOptions(Hr, null)}</select></label>
             <label>${e("notes")}<textarea name="notes"></textarea></label>
             <button type="submit">${e("addBtn")}</button>
-          </form>` : L}
+          </form>` : B}
     `;
   }
 };
@@ -22163,6 +22199,7 @@ Ut.properties = {
   _pickFilters: { state: !0 },
   _lastRediscovery: { state: !0 },
   _shelving: { state: !0 },
+  _allTogether: { state: !0 },
   _stats: { state: !0 },
   _results: { state: !0 },
   _chosen: { state: !0 },

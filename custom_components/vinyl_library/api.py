@@ -12,8 +12,9 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .genres import genre_matches
-from .library import LIBRARY_KEY, Library, scope_key_of
+from .library import ALL_ACCOUNTS, LIBRARY_KEY, Library, scope_key_of
 from .models import Record
+from .shelving import MODES
 
 
 @callback
@@ -237,16 +238,25 @@ def ws_stats(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/shelving", vol.Optional("scope"): str}
+    {
+        vol.Required("type"): f"{DOMAIN}/shelving",
+        vol.Optional("scope"): str,
+        vol.Optional("mode"): vol.In(MODES),
+    }
 )
 @callback
 def ws_shelving(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     library = _library(hass)
+    if msg.get("scope") == ALL_ACCOUNTS:
+        first = library.default_scope_key()
+        mode = msg.get("mode") or (library.shelving_mode(first) if first else "artist")
+        connection.send_result(msg["id"], library.shelving_everything(mode))
+        return
     scope_key = _scope_key(library, msg)
     if scope_key is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
         return
-    connection.send_result(msg["id"], library.shelving(scope_key))
+    connection.send_result(msg["id"], library.shelving(scope_key, msg.get("mode")))
 
 
 @websocket_api.websocket_command(

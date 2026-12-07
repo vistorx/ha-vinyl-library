@@ -144,6 +144,7 @@ def shelve(records: list[Record], mode: str, language: str = "en") -> dict[str, 
         section["records"].append(
             {
                 "key": record.key,
+                "account_id": record.account_id,
                 "title": record.title,
                 "artist": record.artist,
                 "rank": rank,
