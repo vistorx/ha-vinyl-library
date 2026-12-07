@@ -1,6 +1,8 @@
 import { LitElement, css, html, nothing } from "lit";
 import {
   Api,
+  type FamiliesOverview,
+  type Family,
   MEDIA_GRADES,
   SHELVING_MODES,
   SLEEVE_GRADES,
@@ -41,6 +43,10 @@ export class VinylLibraryPanel extends LitElement {
     _lastRediscovery: { state: true },
     _shelving: { state: true },
     _allTogether: { state: true },
+    _families: { state: true },
+    _choices: { state: true },
+    _draft: { state: true },
+    _heavyOnly: { state: true },
     _stats: { state: true },
     _results: { state: true },
     _chosen: { state: true },
@@ -70,6 +76,10 @@ export class VinylLibraryPanel extends LitElement {
   declare _lastRediscovery: boolean;
   declare _shelving: ShelvingResult | null;
   declare _allTogether: boolean;
+  declare _families: FamiliesOverview | null;
+  declare _choices: Family[];
+  declare _draft: Family[];
+  declare _heavyOnly: boolean;
   declare _stats: Stats | null;
   declare _results: SearchResult[];
   declare _chosen: SearchResult | null;
@@ -101,6 +111,10 @@ export class VinylLibraryPanel extends LitElement {
     this._lastRediscovery = false;
     this._shelving = null;
     this._allTogether = false;
+    this._families = null;
+    this._choices = [];
+    this._draft = [];
+    this._heavyOnly = false;
     this._stats = null;
     this._results = [];
     this._chosen = null;
@@ -196,6 +210,101 @@ export class VinylLibraryPanel extends LitElement {
     await this._run(() => this._loadShelving(this._shelving?.mode));
   }
 
+  // ---------- families
+  private _adopt(overview: FamiliesOverview) {
+    this._families = overview;
+    this._draft = overview.families.map((f) => ({ ...f, styles: [...f.styles] }));
+    this._heavyOnly = overview.heavy_only;
+  }
+
+  private async _toggleFamilies() {
+    if (this._families) {
+      this._families = null;
+      return;
+    }
+    await this._run(async () => this._adopt(await this.api.families()));
+  }
+
+  private _patchFamily(id: string, patch: Partial<Family>) {
+    this._draft = this._draft.map((f) => (f.id === id ? { ...f, ...patch } : f));
+  }
+
+  private _familyLabel(f: Family): string {
+    return f.names?.[this.hass.language.split("-")[0]] ?? f.name;
+  }
+
+  private _renameFamily(f: Family, value: string) {
+    if (value !== this._familyLabel(f)) this._patchFamily(f.id, { name: value, names: {} });
+  }
+
+  private _moveFamily(id: string, by: number) {
+    const from = this._draft.findIndex((f) => f.id === id);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= this._draft.length) return;
+    const next = [...this._draft];
+    [next[from], next[to]] = [next[to], next[from]];
+    this._draft = next;
+  }
+
+  private _addFamily() {
+    let n = this._draft.length + 1;
+    while (this._draft.some((f) => f.id === `family_${n}`)) n++;
+    this._draft = [
+      ...this._draft,
+      {
+        id: `family_${n}`,
+        name: this.t("familyNew"),
+        names: {},
+        styles: [],
+        genres: [],
+        enabled: true,
+        priority: Math.max(0, ...this._draft.map((f) => f.priority)) + 1,
+        count: 0,
+      },
+    ];
+  }
+
+  private _fileStyle(style: string, familyId: string) {
+    if (!familyId) return;
+    const target = this._draft.find((f) => f.id === familyId);
+    if (target) this._patchFamily(familyId, { styles: [...target.styles, style] });
+  }
+
+  private _unclassified() {
+    const taken = new Set(this._draft.flatMap((f) => f.styles));
+    return (this._families?.unclassified ?? []).filter((u) => !taken.has(u.style));
+  }
+
+  private async _saveFamilies() {
+    await this._run(async () => {
+      const families = this._draft.map(({ count: _count, ...f }) => f);
+      this._adopt(await this.api.setFamilies(families, this._heavyOnly));
+      await this._loadShelving();
+      this._message = this.t("familiesSaved");
+    });
+  }
+
+  private async _applyPreset(event: Event) {
+    const preset = (event.target as HTMLSelectElement).value;
+    if (!preset) return;
+    if (this._families?.preset === "custom" && !window.confirm(this.t("confirmPreset"))) {
+      (event.target as HTMLSelectElement).value = this._families.preset;
+      return;
+    }
+    await this._run(async () => {
+      this._adopt(await this.api.applyPreset(preset));
+      await this._loadShelving();
+    });
+  }
+
+  private async _setOverride(event: Event) {
+    const family = (event.target as HTMLSelectElement).value || null;
+    await this._run(async () => {
+      await this.api.setFamilyOverride(this._selected!.key, family);
+      await this._openRecord(this._selected!.key);
+    });
+  }
+
   private _goTab(tab: Tab) {
     this._tab = tab;
     this._message = "";
@@ -206,6 +315,7 @@ export class VinylLibraryPanel extends LitElement {
     await this._run(async () => {
       this._selected = await this.api.record(key);
       this._plays = await this.api.plays(key);
+      if (this.admin) this._choices = (await this.api.families()).families;
     });
   }
 
@@ -510,6 +620,7 @@ export class VinylLibraryPanel extends LitElement {
             <dt>${t("sleeveCondition")}</dt><dd>${r.sleeve_condition ?? t("none")}</dd>
             <dt>${t("notes")}</dt><dd>${r.notes || t("none")}</dd>
           </dl>`}
+      ${this.admin ? this._renderOverride(r) : nothing}
       <h3>${t("plays")}</h3>
       <ul class="plays">
         ${this._plays.map(
@@ -520,6 +631,17 @@ export class VinylLibraryPanel extends LitElement {
         )}
       </ul>
     `;
+  }
+
+  private _renderOverride(r: VRecord) {
+    return html`<label class="override">${this.t("familyOverride")}
+      <select id="family-override" @change=${this._setOverride}>
+        <option value="" ?selected=${!r.family_override}>${this.t("familyAuto")}</option>
+        ${this._choices.map(
+          (f) => html`<option value=${f.id} ?selected=${f.id === r.family_override}>${this._familyLabel(f)}</option>`,
+        )}
+      </select>
+    </label>`;
   }
 
   private async _deletePlay(id: string, key: string) {
@@ -586,6 +708,7 @@ export class VinylLibraryPanel extends LitElement {
           ${SHELVING_MODES.map((m) => html`<option value=${m} ?selected=${m === mode}>${modeLabel(m)}</option>`)}
         </select>
       </label>
+      ${this.admin ? this._renderFamilies() : nothing}
       ${(this._shelving?.sections ?? []).map(
         (s) => html`<section class="shelf">
           <h3>${s.label} <small>(${s.count} · ${s.first_rank}–${s.last_rank})</small></h3>
@@ -599,6 +722,106 @@ export class VinylLibraryPanel extends LitElement {
           </ol>
         </section>`,
       )}
+    `;
+  }
+
+  private _renderFamilies() {
+    const t = this.t;
+    const overview = this._families;
+    const toggle = html`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
+      ${t("familiesToggle")}
+    </button>`;
+    if (!overview) return html`<div class="actions">${toggle}</div>`;
+    const presetName = (p: { id: string; names: Record<string, string> }) =>
+      p.names[this.hass.language.split("-")[0]] ?? p.names.en;
+    return html`
+      <div class="actions">${toggle}</div>
+      <section id="families" class="families">
+        <h3>${t("familiesTitle")}</h3>
+        <p><small>${t("familiesHelp")}</small></p>
+        <label>${t("familiesPreset")}
+          <select id="preset" @change=${this._applyPreset}>
+            <option value="custom" ?selected=${overview.preset === "custom"} disabled>${t("presetCustom")}</option>
+            ${overview.presets.map(
+              (p) => html`<option value=${p.id} ?selected=${p.id === overview.preset}>${presetName(p)}</option>`,
+            )}
+          </select>
+        </label>
+        <label class="inline">
+          <input
+            id="heavy-only"
+            type="checkbox"
+            .checked=${this._heavyOnly}
+            @change=${(e: Event) => (this._heavyOnly = (e.target as HTMLInputElement).checked)}
+          />
+          ${t("familiesHeavyOnly")}
+        </label>
+        ${this._draft.map(
+          (f, index) => html`<div class="family" data-family=${f.id}>
+            <label class="inline">
+              <input
+                class="f-enabled"
+                type="checkbox"
+                .checked=${f.enabled}
+                @change=${(e: Event) => this._patchFamily(f.id, { enabled: (e.target as HTMLInputElement).checked })}
+              />
+              ${t("familyEnabled")}
+            </label>
+            <label>${t("familyName")}
+              <input
+                class="f-name"
+                .value=${this._familyLabel(f)}
+                @change=${(e: Event) => this._renameFamily(f, (e.target as HTMLInputElement).value)}
+              />
+            </label>
+            <label>${t("familyPriority")}
+              <input
+                class="f-priority"
+                type="number"
+                .value=${String(f.priority)}
+                @change=${(e: Event) => this._patchFamily(f.id, { priority: Number((e.target as HTMLInputElement).value) })}
+              />
+            </label>
+            <label>${t("familyStyles")}
+              <textarea
+                class="f-styles"
+                .value=${f.styles.join(", ")}
+                @change=${(e: Event) =>
+                  this._patchFamily(f.id, {
+                    styles: (e.target as HTMLTextAreaElement).value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })}
+              ></textarea>
+            </label>
+            <small>${f.count ?? 0} ${t("familyRecords")}</small>
+            <div class="actions">
+              <button class="f-up" ?disabled=${index === 0} @click=${() => this._moveFamily(f.id, -1)}>${t("familyUp")}</button>
+              <button class="f-down" ?disabled=${index === this._draft.length - 1} @click=${() => this._moveFamily(f.id, 1)}>${t("familyDown")}</button>
+              <button class="f-delete danger" @click=${() => (this._draft = this._draft.filter((x) => x.id !== f.id))}>${t("familyDelete")}</button>
+            </div>
+          </div>`,
+        )}
+        <div class="actions">
+          <button id="family-add" @click=${() => this._addFamily()}>${t("familyAdd")}</button>
+          <button id="families-save" @click=${() => this._saveFamilies()}>${t("familiesSave")}</button>
+        </div>
+        ${this._unclassified().length
+          ? html`<h4>${t("familiesUnclassified")}</h4>
+              <ul class="unclassified">
+                ${this._unclassified().map(
+                  (u) => html`<li data-style=${u.style}>
+                    ${u.style} <small>(${u.count})</small>
+                    <select @change=${(e: Event) => this._fileStyle(u.style, (e.target as HTMLSelectElement).value)}>
+                      <option value="">${t("familiesAddTo")}</option>
+                      ${this._draft.map((f) => html`<option value=${f.id}>${this._familyLabel(f)}</option>`)}
+                    </select>
+                  </li>`,
+                )}
+              </ul>`
+          : nothing}
+      </section>
     `;
   }
 
@@ -697,6 +920,8 @@ export class VinylLibraryPanel extends LitElement {
     img.cover { width: 240px; max-width: 100%; border-radius: 8px; }
     form { display: grid; gap: 8px; max-width: 480px; }
     label { display: grid; gap: 4px; }
+    .family { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; gap: 6px; }
+    label.inline { display: flex; align-items: center; gap: 6px; }
     .error { color: var(--error-color, #b00020); }
     .message { color: var(--success-color, #2e7d32); }
     .pager { display: flex; gap: 8px; margin-top: 12px; }

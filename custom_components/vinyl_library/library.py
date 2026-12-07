@@ -16,6 +16,16 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_GROUP, CONF_USERNAME, DOMAIN
 from .coordinator import VinylLibraryConfigEntry, scope_key_of_entry
 from .discogs import DiscogsAuthError, DiscogsError
+from .families import (
+    CUSTOM,
+    FamilyConfig,
+    classify,
+    config_from_data,
+    default_config,
+    parse_families,
+    preset_config,
+    presets,
+)
 from .models import (
     FIELD_MEDIA_CONDITION,
     FIELD_NOTES,
@@ -70,11 +80,18 @@ class Library:
         self._settings: dict[str, dict] = {}
         self.latest_picks: dict[str, Record] = {}
         self.plays = PlayLog(hass)
+        self._families_store: Store[dict[str, Any]] = Store(
+            hass, STORAGE_VERSION, f"{DOMAIN}.families"
+        )
+        self.families: FamilyConfig = default_config()
         self._hosts: dict[str, str] = {}
 
     async def async_load(self) -> None:
         self._settings = await self._settings_store.async_load() or {}
         await self.plays.async_load()
+        stored = await self._families_store.async_load()
+        if stored:
+            self.families = config_from_data(stored)
 
     @callback
     def notify(self) -> None:
@@ -328,13 +345,14 @@ class Library:
             self.records(scope_key),
             mode or self.shelving_mode(scope_key),
             self.hass.config.language,
+            self.families,
         )
 
     @callback
     def shelving_everything(self, mode: str) -> dict[str, Any]:
         """Every Account's Records on one set of shelves, whatever the Groups."""
         records = [r for scope in self.scopes() for r in self.records(scope)]
-        return shelve(records, mode, self.hass.config.language)
+        return shelve(records, mode, self.hass.config.language, self.families)
 
     @callback
     def all_accounts_key(self) -> str:
@@ -350,6 +368,7 @@ class Library:
             "owner": self.owner_name(record),
             "play_count": len(plays),
             "last_played": plays[0].played_at.isoformat() if plays else None,
+            "family_override": self.families.overrides.get(record.key),
         }
         if shelf_ranks and record.key in shelf_ranks:
             details["shelf"] = shelf_ranks[record.key]
@@ -536,3 +555,75 @@ class Library:
             )
         except DiscogsError as err:
             raise self._failed(entry, err) from err
+
+    # ----- families (one list for the whole installation)
+    @callback
+    def _save_families(self) -> None:
+        self._families_store.async_delay_save(self.families.as_dict, 1)
+        self.notify()
+
+    @callback
+    def apply_preset(self, preset: str) -> None:
+        if preset not in {p["id"] for p in presets()}:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="invalid_setting"
+            )
+        self.families = replace(preset_config(preset), overrides=dict(self.families.overrides))
+        self._save_families()
+
+    @callback
+    def set_families(self, raw_families: list, heavy_only: bool) -> None:
+        try:
+            families = parse_families(raw_families, self.families.by_id())
+        except ValueError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_families",
+                translation_placeholders={"reason": str(err)},
+            ) from err
+        ids = {f.id for f in families}
+        overrides = {k: v for k, v in self.families.overrides.items() if v in ids}
+        self.families = FamilyConfig(CUSTOM, heavy_only, families, overrides)
+        self._save_families()
+
+    @callback
+    def set_family_override(self, record_key: str, family_id: str | None) -> None:
+        if self.find_record(record_key) is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unknown_record"
+            )
+        overrides = dict(self.families.overrides)
+        if family_id is None:
+            overrides.pop(record_key, None)
+        elif family_id in self.families.by_id():
+            overrides[record_key] = family_id
+        else:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="invalid_setting"
+            )
+        self.families = replace(self.families, overrides=overrides)
+        self._save_families()
+
+    @callback
+    def families_overview(self) -> dict[str, Any]:
+        """The families with how many Records each claims, and the styles no family claims."""
+        everything = [r for scope in self.scopes() for r in self.records(scope)]
+        counts: dict[str, int] = {f.id: 0 for f in self.families.families}
+        unclassified: dict[str, int] = {}
+        for record in everything:
+            family = classify(record, self.families)
+            if family is not None:
+                counts[family.id] += 1
+                continue
+            for style in record.styles:
+                unclassified[style] = unclassified.get(style, 0) + 1
+        return {
+            **self.families.as_dict(),
+            "families": [{**f.as_dict(), "count": counts[f.id]} for f in self.families.families],
+            "unclassified": [
+                {"style": style, "count": count}
+                for style, count in sorted(unclassified.items(), key=lambda kv: (-kv[1], kv[0]))
+            ],
+            "presets": presets(),
+            "records": len(everything),
+        }

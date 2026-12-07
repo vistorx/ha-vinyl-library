@@ -72,10 +72,16 @@ async def test_artist_mode_orders_a_to_z_ignoring_the_and_disambiguation(
 
 
 async def test_genre_and_style_modes_use_the_first_listed_value(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     mock_collection(aioclient_mock, _items())
     await add_account(hass)
+    # No families: plain genre sections.
+    await call_ws(
+        hass_ws_client,
+        hass,
+        {"type": "vinyl_library/set_families", "families": [], "heavy_only": False},
+    )
 
     await _select(hass, "genre")
     by_genre = await _shelving(hass)
@@ -171,9 +177,18 @@ def _genre_items(genre: str, styles_per_record: list[list[str]], start: int = 0)
     ]
 
 
-async def _shelve_genres(hass, aioclient_mock, items: list[dict], language: str = "en") -> dict:
+async def _shelve_genres(
+    hass,
+    aioclient_mock,
+    items: list[dict],
+    language: str = "en",
+    ws=None,
+    preset: str | None = None,
+) -> dict:
     mock_collection(aioclient_mock, items)
     await add_account(hass)
+    if preset:
+        await call_ws(ws, hass, {"type": "vinyl_library/apply_preset", "preset": preset})
     await _select(hass, "genre")
     hass.config.language = language  # section names follow it, entity ids must not
     return await _shelving(hass)
@@ -213,11 +228,13 @@ ROCK = [
 
 
 async def test_a_heavy_rock_genre_is_grouped_into_a_few_families_not_one_section_per_style(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     items = _genre_items("Rock", ROCK) + _filler(20)  # 20 of 40 = 50 % rock
 
-    shelving = await _shelve_genres(hass, aioclient_mock, items, language="fr")
+    shelving = await _shelve_genres(
+        hass, aioclient_mock, items, language="fr", ws=hass_ws_client, preset="rock_only"
+    )
 
     rock = [s for s in shelving["sections"] if s["group"] == "Rock"]
     assert [s["label"] for s in rock] == [
@@ -255,11 +272,13 @@ async def test_a_heavy_rock_genre_is_grouped_into_a_few_families_not_one_section
 
 
 async def test_family_names_follow_the_language_of_the_instance(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
 ) -> None:
     items = _genre_items("Rock", ROCK) + _filler(20)
 
-    shelving = await _shelve_genres(hass, aioclient_mock, items, language="en")
+    shelving = await _shelve_genres(
+        hass, aioclient_mock, items, language="en", ws=hass_ws_client, preset="rock_only"
+    )
 
     labels = [s["label"] for s in shelving["sections"] if s["group"] == "Rock"]
     assert labels == [

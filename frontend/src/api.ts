@@ -30,6 +30,27 @@ export interface VRecord {
   play_count: number;
   last_played: string | null;
   shelf?: { section: string; rank: number; of: number };
+  family_override?: string | null;
+}
+
+export interface Family {
+  id: string;
+  name: string;
+  names: Record<string, string>;
+  styles: string[];
+  genres: string[];
+  enabled: boolean;
+  priority: number;
+  count?: number;
+}
+
+export interface FamiliesOverview {
+  preset: string;
+  heavy_only: boolean;
+  families: Family[];
+  unclassified: { style: string; count: number }[];
+  presets: { id: string; names: Record<string, string> }[];
+  records: number;
 }
 
 export interface Play {
@@ -122,6 +143,12 @@ export class Api {
   stats = (scope: string) => this.call<Stats>("stats", { scope });
   shelving = (scope: string, mode?: string) =>
     this.call<ShelvingResult>("shelving", { scope, ...(mode && { mode }) });
+  families = () => this.call<FamiliesOverview>("families");
+  applyPreset = (preset: string) => this.call<FamiliesOverview>("apply_preset", { preset });
+  setFamilies = (families: Family[], heavy_only: boolean) =>
+    this.call<FamiliesOverview>("set_families", { families, heavy_only });
+  setFamilyOverride = (record: string, family: string | null) =>
+    this.call("set_family_override", { record, family });
   setSetting = (scope: string, name: string, value: string | number) =>
     this.call("set_setting", { scope, name, value });
   updateRecord = (record: string, fields: Record<string, string>) =>

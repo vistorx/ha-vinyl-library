@@ -29,6 +29,10 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_stats)
     websocket_api.async_register_command(hass, ws_shelving)
     websocket_api.async_register_command(hass, ws_set_setting)
+    websocket_api.async_register_command(hass, ws_families)
+    websocket_api.async_register_command(hass, ws_apply_preset)
+    websocket_api.async_register_command(hass, ws_set_families)
+    websocket_api.async_register_command(hass, ws_set_family_override)
     websocket_api.async_register_command(hass, ws_update_record)
     websocket_api.async_register_command(hass, ws_search_releases)
     websocket_api.async_register_command(hass, ws_add_record)
@@ -387,4 +391,57 @@ async def ws_remove_record(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
 ) -> None:
     await _library(hass).remove_record(msg["record"], msg["confirm"])
+    connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/families"})
+@callback
+def ws_families(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    connection.send_result(msg["id"], _library(hass).families_overview())
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/apply_preset", vol.Required("preset"): str}
+)
+@websocket_api.require_admin
+@_guarded
+def ws_apply_preset(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    library = _library(hass)
+    library.apply_preset(msg["preset"])
+    connection.send_result(msg["id"], library.families_overview())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_families",
+        vol.Required("families"): list,
+        vol.Required("heavy_only"): bool,
+    }
+)
+@websocket_api.require_admin
+@_guarded
+def ws_set_families(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    library = _library(hass)
+    library.set_families(msg["families"], msg["heavy_only"])
+    connection.send_result(msg["id"], library.families_overview())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_family_override",
+        vol.Required("record"): str,
+        vol.Required("family"): vol.Any(str, None),
+    }
+)
+@websocket_api.require_admin
+@_guarded
+def ws_set_family_override(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    library = _library(hass)
+    library.set_family_override(msg["record"], msg["family"])
     connection.send_result(msg["id"], {})

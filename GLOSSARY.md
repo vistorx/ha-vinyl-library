@@ -40,6 +40,10 @@ _Avoid_: Session, listen, spin
 The rule used to order **Records** for storage (for example by artist or by genre). One mode is active at a time.
 _Avoid_: Sort order, shelf layout
 
+**Family**:
+A named group of Discogs styles shelved together, whatever the genre Discogs gives the **Record** (for example every _Chanson_). A **Family** can be switched off, reordered and edited; the first enabled one, by priority, that matches a **Record** claims it. One list of **Families** is shared by the whole installation, and a **Record** can be forced into one. In genre **Shelving mode**, **Families** come before the genres.
+_Avoid_: Category, bucket, tag
+
 **Pick**:
 A **Record** chosen at random and proposed for listening. A **Pick** does not create a **Play**; the listening is confirmed separately.
 _Avoid_: Draw, suggestion, random

@@ -3,10 +3,10 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Tt = globalThis, Ar = Tt.ShadowRoot && (Tt.ShadyCSS === void 0 || Tt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Er = Symbol(), Nr = /* @__PURE__ */ new WeakMap();
+const Tt = globalThis, Ar = Tt.ShadowRoot && (Tt.ShadyCSS === void 0 || Tt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, mr = Symbol(), Nr = /* @__PURE__ */ new WeakMap();
 let On = class {
   constructor(e, t, n) {
-    if (this._$cssResult$ = !0, n !== Er) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, n !== mr) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = e, this.t = t;
   }
   get styleSheet() {
@@ -22,13 +22,13 @@ let On = class {
     return this.cssText;
   }
 };
-const Qn = (r) => new On(typeof r == "string" ? r : r + "", void 0, Er), Jn = (r, ...e) => {
+const Qn = (r) => new On(typeof r == "string" ? r : r + "", void 0, mr), Jn = (r, ...e) => {
   const t = r.length === 1 ? r[0] : e.reduce((n, i, a) => n + ((o) => {
     if (o._$cssResult$ === !0) return o.cssText;
     if (typeof o == "number") return o;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(i) + r[a + 1], r[0]);
-  return new On(t, r, Er);
+  return new On(t, r, mr);
 }, ei = (r, e) => {
   if (Ar) r.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
   else for (const t of e) {
@@ -45,7 +45,7 @@ const Qn = (r) => new On(typeof r == "string" ? r : r + "", void 0, Er), Jn = (r
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ti, defineProperty: ri, getOwnPropertyDescriptor: ni, getOwnPropertyNames: ii, getOwnPropertySymbols: ai, getPrototypeOf: oi } = Object, ke = globalThis, Pr = ke.trustedTypes, si = Pr ? Pr.emptyScript : "", Yt = ke.reactiveElementPolyfillSupport, vt = (r, e) => r, ur = { toAttribute(r, e) {
+const { is: ti, defineProperty: ri, getOwnPropertyDescriptor: ni, getOwnPropertyNames: ii, getOwnPropertySymbols: ai, getPrototypeOf: oi } = Object, ke = globalThis, Pr = ke.trustedTypes, si = Pr ? Pr.emptyScript : "", Yt = ke.reactiveElementPolyfillSupport, vt = (r, e) => r, fr = { toAttribute(r, e) {
   switch (e) {
     case Boolean:
       r = r ? si : null;
@@ -73,7 +73,7 @@ const { is: ti, defineProperty: ri, getOwnPropertyDescriptor: ni, getOwnProperty
       }
   }
   return t;
-} }, bn = (r, e) => !ti(r, e), Mr = { attribute: !0, type: String, converter: ur, reflect: !1, useDefault: !1, hasChanged: bn };
+} }, bn = (r, e) => !ti(r, e), Mr = { attribute: !0, type: String, converter: fr, reflect: !1, useDefault: !1, hasChanged: bn };
 Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), ke.litPropertyMetadata ?? (ke.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 let qe = class extends HTMLElement {
   static addInitializer(e) {
@@ -184,7 +184,7 @@ let qe = class extends HTMLElement {
     var a;
     const n = this.constructor.elementProperties.get(e), i = this.constructor._$Eu(e, n);
     if (i !== void 0 && n.reflect === !0) {
-      const o = (((a = n.converter) == null ? void 0 : a.toAttribute) !== void 0 ? n.converter : ur).toAttribute(t, n.type);
+      const o = (((a = n.converter) == null ? void 0 : a.toAttribute) !== void 0 ? n.converter : fr).toAttribute(t, n.type);
       this._$Em = e, o == null ? this.removeAttribute(i) : this.setAttribute(i, o), this._$Em = null;
     }
   }
@@ -192,10 +192,10 @@ let qe = class extends HTMLElement {
     var a, o;
     const n = this.constructor, i = n._$Eh.get(e);
     if (i !== void 0 && this._$Em !== i) {
-      const s = n.getPropertyOptions(i), u = typeof s.converter == "function" ? { fromAttribute: s.converter } : ((a = s.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? s.converter : ur;
+      const s = n.getPropertyOptions(i), f = typeof s.converter == "function" ? { fromAttribute: s.converter } : ((a = s.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? s.converter : fr;
       this._$Em = i;
-      const f = u.fromAttribute(t, s.type);
-      this[i] = f ?? ((o = this._$Ej) == null ? void 0 : o.get(i)) ?? f, this._$Em = null;
+      const u = f.fromAttribute(t, s.type);
+      this[i] = u ?? ((o = this._$Ej) == null ? void 0 : o.get(i)) ?? u, this._$Em = null;
     }
   }
   requestUpdate(e, t, n, i = !1, a) {
@@ -233,8 +233,8 @@ let qe = class extends HTMLElement {
       }
       const i = this.constructor.elementProperties;
       if (i.size > 0) for (const [a, o] of i) {
-        const { wrapped: s } = o, u = this[a];
-        s !== !0 || this._$AL.has(a) || u === void 0 || this.C(a, void 0, o, u);
+        const { wrapped: s } = o, f = this[a];
+        s !== !0 || this._$AL.has(a) || f === void 0 || this.C(a, void 0, o, f);
       }
     }
     let e = !1;
@@ -284,22 +284,22 @@ qe.elementStyles = [], qe.shadowRootOptions = { mode: "open" }, qe[vt("elementPr
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const pt = globalThis, Br = (r) => r, Pt = pt.trustedTypes, Fr = Pt ? Pt.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Tn = "$lit$", Le = `lit$${Math.random().toFixed(9).slice(2)}$`, Dn = "?" + Le, ui = `<${Dn}>`, Ze = document, xt = () => Ze.createComment(""), yt = (r) => r === null || typeof r != "object" && typeof r != "function", Cr = Array.isArray, fi = (r) => Cr(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", Zt = `[ 	
+const pt = globalThis, Br = (r) => r, Pt = pt.trustedTypes, Fr = Pt ? Pt.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Tn = "$lit$", Le = `lit$${Math.random().toFixed(9).slice(2)}$`, Dn = "?" + Le, fi = `<${Dn}>`, Ze = document, xt = () => Ze.createComment(""), yt = (r) => r === null || typeof r != "object" && typeof r != "function", Er = Array.isArray, ui = (r) => Er(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", Zt = `[ 	
 \f\r]`, st = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Lr = /-->/g, kr = />/g, Ve = RegExp(`>|${Zt}(?:([^\\s"'>=/]+)(${Zt}*=${Zt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), $r = /'/g, Ur = /"/g, Nn = /^(?:script|style|textarea|title)$/i, ci = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), M = ci(1), rt = Symbol.for("lit-noChange"), B = Symbol.for("lit-nothing"), Vr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), $r = /'/g, Ur = /"/g, Nn = /^(?:script|style|textarea|title)$/i, ci = (r) => (e, ...t) => ({ _$litType$: r, strings: e, values: t }), R = ci(1), rt = Symbol.for("lit-noChange"), B = Symbol.for("lit-nothing"), Vr = /* @__PURE__ */ new WeakMap(), We = Ze.createTreeWalker(Ze, 129);
 function Rn(r, e) {
-  if (!Cr(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  if (!Er(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Fr !== void 0 ? Fr.createHTML(e) : e;
 }
-const hi = (r, e) => {
+const li = (r, e) => {
   const t = r.length - 1, n = [];
   let i, a = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", o = st;
   for (let s = 0; s < t; s++) {
-    const u = r[s];
-    let f, c, h = -1, l = 0;
-    for (; l < u.length && (o.lastIndex = l, c = o.exec(u), c !== null); ) l = o.lastIndex, o === st ? c[1] === "!--" ? o = Lr : c[1] !== void 0 ? o = kr : c[2] !== void 0 ? (Nn.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = Ve) : c[3] !== void 0 && (o = Ve) : o === Ve ? c[0] === ">" ? (o = i ?? st, h = -1) : c[1] === void 0 ? h = -2 : (h = o.lastIndex - c[2].length, f = c[1], o = c[3] === void 0 ? Ve : c[3] === '"' ? Ur : $r) : o === Ur || o === $r ? o = Ve : o === Lr || o === kr ? o = st : (o = Ve, i = void 0);
+    const f = r[s];
+    let u, c, l = -1, h = 0;
+    for (; h < f.length && (o.lastIndex = h, c = o.exec(f), c !== null); ) h = o.lastIndex, o === st ? c[1] === "!--" ? o = Lr : c[1] !== void 0 ? o = kr : c[2] !== void 0 ? (Nn.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = Ve) : c[3] !== void 0 && (o = Ve) : o === Ve ? c[0] === ">" ? (o = i ?? st, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, u = c[1], o = c[3] === void 0 ? Ve : c[3] === '"' ? Ur : $r) : o === Ur || o === $r ? o = Ve : o === Lr || o === kr ? o = st : (o = Ve, i = void 0);
     const d = o === Ve && r[s + 1].startsWith("/>") ? " " : "";
-    a += o === st ? u + ui : h >= 0 ? (n.push(f), u.slice(0, h) + Tn + u.slice(h) + Le + d) : u + Le + (h === -2 ? s : d);
+    a += o === st ? f + fi : l >= 0 ? (n.push(u), f.slice(0, l) + Tn + f.slice(l) + Le + d) : f + Le + (l === -2 ? s : d);
   }
   return [Rn(r, a + (r[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), n];
 };
@@ -308,29 +308,29 @@ class _t {
     let i;
     this.parts = [];
     let a = 0, o = 0;
-    const s = e.length - 1, u = this.parts, [f, c] = hi(e, t);
-    if (this.el = _t.createElement(f, n), We.currentNode = this.el.content, t === 2 || t === 3) {
-      const h = this.el.content.firstChild;
-      h.replaceWith(...h.childNodes);
+    const s = e.length - 1, f = this.parts, [u, c] = li(e, t);
+    if (this.el = _t.createElement(u, n), We.currentNode = this.el.content, t === 2 || t === 3) {
+      const l = this.el.content.firstChild;
+      l.replaceWith(...l.childNodes);
     }
-    for (; (i = We.nextNode()) !== null && u.length < s; ) {
+    for (; (i = We.nextNode()) !== null && f.length < s; ) {
       if (i.nodeType === 1) {
-        if (i.hasAttributes()) for (const h of i.getAttributeNames()) if (h.endsWith(Tn)) {
-          const l = c[o++], d = i.getAttribute(h).split(Le), v = /([.?@])?(.*)/.exec(l);
-          u.push({ type: 1, index: a, name: v[2], strings: d, ctor: v[1] === "." ? di : v[1] === "?" ? vi : v[1] === "@" ? pi : Vt }), i.removeAttribute(h);
-        } else h.startsWith(Le) && (u.push({ type: 6, index: a }), i.removeAttribute(h));
+        if (i.hasAttributes()) for (const l of i.getAttributeNames()) if (l.endsWith(Tn)) {
+          const h = c[o++], d = i.getAttribute(l).split(Le), v = /([.?@])?(.*)/.exec(h);
+          f.push({ type: 1, index: a, name: v[2], strings: d, ctor: v[1] === "." ? di : v[1] === "?" ? vi : v[1] === "@" ? pi : Vt }), i.removeAttribute(l);
+        } else l.startsWith(Le) && (f.push({ type: 6, index: a }), i.removeAttribute(l));
         if (Nn.test(i.tagName)) {
-          const h = i.textContent.split(Le), l = h.length - 1;
-          if (l > 0) {
+          const l = i.textContent.split(Le), h = l.length - 1;
+          if (h > 0) {
             i.textContent = Pt ? Pt.emptyScript : "";
-            for (let d = 0; d < l; d++) i.append(h[d], xt()), We.nextNode(), u.push({ type: 2, index: ++a });
-            i.append(h[l], xt());
+            for (let d = 0; d < h; d++) i.append(l[d], xt()), We.nextNode(), f.push({ type: 2, index: ++a });
+            i.append(l[h], xt());
           }
         }
-      } else if (i.nodeType === 8) if (i.data === Dn) u.push({ type: 2, index: a });
+      } else if (i.nodeType === 8) if (i.data === Dn) f.push({ type: 2, index: a });
       else {
-        let h = -1;
-        for (; (h = i.data.indexOf(Le, h + 1)) !== -1; ) u.push({ type: 7, index: a }), h += Le.length - 1;
+        let l = -1;
+        for (; (l = i.data.indexOf(Le, l + 1)) !== -1; ) f.push({ type: 7, index: a }), l += Le.length - 1;
       }
       a++;
     }
@@ -347,7 +347,7 @@ function nt(r, e, t = r, n) {
   const a = yt(e) ? void 0 : e._$litDirective$;
   return (i == null ? void 0 : i.constructor) !== a && ((s = i == null ? void 0 : i._$AO) == null || s.call(i, !1), a === void 0 ? i = void 0 : (i = new a(r), i._$AT(r, t, n)), n !== void 0 ? (t._$Co ?? (t._$Co = []))[n] = i : t._$Cl = i), i !== void 0 && (e = nt(r, i._$AS(r, e.values), i, n)), e;
 }
-class li {
+class hi {
   constructor(e, t) {
     this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
   }
@@ -360,13 +360,13 @@ class li {
   u(e) {
     const { el: { content: t }, parts: n } = this._$AD, i = ((e == null ? void 0 : e.creationScope) ?? Ze).importNode(t, !0);
     We.currentNode = i;
-    let a = We.nextNode(), o = 0, s = 0, u = n[0];
-    for (; u !== void 0; ) {
-      if (o === u.index) {
-        let f;
-        u.type === 2 ? f = new wt(a, a.nextSibling, this, e) : u.type === 1 ? f = new u.ctor(a, u.name, u.strings, this, e) : u.type === 6 && (f = new gi(a, this, e)), this._$AV.push(f), u = n[++s];
+    let a = We.nextNode(), o = 0, s = 0, f = n[0];
+    for (; f !== void 0; ) {
+      if (o === f.index) {
+        let u;
+        f.type === 2 ? u = new wt(a, a.nextSibling, this, e) : f.type === 1 ? u = new f.ctor(a, f.name, f.strings, this, e) : f.type === 6 && (u = new gi(a, this, e)), this._$AV.push(u), f = n[++s];
       }
-      o !== (u == null ? void 0 : u.index) && (a = We.nextNode(), o++);
+      o !== (f == null ? void 0 : f.index) && (a = We.nextNode(), o++);
     }
     return We.currentNode = Ze, i;
   }
@@ -395,7 +395,7 @@ class wt {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = nt(this, e, t), yt(e) ? e === B || e == null || e === "" ? (this._$AH !== B && this._$AR(), this._$AH = B) : e !== this._$AH && e !== rt && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : fi(e) ? this.k(e) : this._(e);
+    e = nt(this, e, t), yt(e) ? e === B || e == null || e === "" ? (this._$AH !== B && this._$AR(), this._$AH = B) : e !== this._$AH && e !== rt && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : ui(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -411,7 +411,7 @@ class wt {
     const { values: t, _$litType$: n } = e, i = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = _t.createElement(Rn(n.h, n.h[0]), this.options)), n);
     if (((a = this._$AH) == null ? void 0 : a._$AD) === i) this._$AH.p(t);
     else {
-      const o = new li(i, this), s = o.u(this.options);
+      const o = new hi(i, this), s = o.u(this.options);
       o.p(t), this.T(s), this._$AH = o;
     }
   }
@@ -420,7 +420,7 @@ class wt {
     return t === void 0 && Vr.set(e.strings, t = new _t(e)), t;
   }
   k(e) {
-    Cr(this._$AH) || (this._$AH = [], this._$AR());
+    Er(this._$AH) || (this._$AH = [], this._$AR());
     const t = this._$AH;
     let n, i = 0;
     for (const a of e) i === t.length ? t.push(n = new wt(this.O(xt()), this.O(xt()), this, this.options)) : n = t[i], n._$AI(a), i++;
@@ -454,8 +454,8 @@ class Vt {
     if (a === void 0) e = nt(this, e, t, 0), o = !yt(e) || e !== this._$AH && e !== rt, o && (this._$AH = e);
     else {
       const s = e;
-      let u, f;
-      for (e = a[0], u = 0; u < a.length - 1; u++) f = nt(this, s[n + u], t, u), f === rt && (f = this._$AH[u]), o || (o = !yt(f) || f !== this._$AH[u]), f === B ? e = B : e !== B && (e += (f ?? "") + a[u + 1]), this._$AH[u] = f;
+      let f, u;
+      for (e = a[0], f = 0; f < a.length - 1; f++) u = nt(this, s[n + f], t, f), u === rt && (u = this._$AH[f]), o || (o = !yt(u) || u !== this._$AH[f]), u === B ? e = B : e !== B && (e += (u ?? "") + a[f + 1]), this._$AH[f] = u;
     }
     o && !i && this.j(e);
   }
@@ -551,7 +551,7 @@ gt._$litElement$ = !0, gt.finalized = !0, (In = je.litElementHydrateSupport) == 
 const qt = je.litElementPolyfillSupport;
 qt == null || qt({ LitElement: gt });
 (je.litElementVersions ?? (je.litElementVersions = [])).push("4.2.2");
-const fr = [
+const ur = [
   "Mint (M)",
   "Near Mint (NM or M-)",
   "Very Good Plus (VG+)",
@@ -560,10 +560,10 @@ const fr = [
   "Good (G)",
   "Fair (F)",
   "Poor (P)"
-], Hr = ["Generic", "No Cover", ...fr], yi = ["artist", "genre", "style", "year"];
+], Hr = ["Generic", "No Cover", ...ur], yi = ["artist", "genre", "style", "year"];
 class Gr {
   constructor(e) {
-    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, n) => this.call("shelving", { scope: t, ...n && { mode: n } }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
+    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, n, i) => this.call("pick", { scope: t, rediscovery: i, ...n }), this.logPlay = (t, n) => this.call("log_play", { record: t, ...n && { timestamp: n } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, n) => this.call("shelving", { scope: t, ...n && { mode: n } }), this.families = () => this.call("families"), this.applyPreset = (t) => this.call("apply_preset", { preset: t }), this.setFamilies = (t, n) => this.call("set_families", { families: t, heavy_only: n }), this.setFamilyOverride = (t, n) => this.call("set_family_override", { record: t, family: n }), this.setSetting = (t, n, i) => this.call("set_setting", { scope: t, name: n, value: i }), this.updateRecord = (t, n) => this.call("update_record", { record: t, ...n }), this.search = (t, n) => this.call("search_releases", { scope: t, ...n }), this.add = (t) => this.call("add_record", t), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
   }
   call(e, t = {}) {
     return this.hass.callWS({ type: `vinyl_library/${e}`, ...t });
@@ -607,6 +607,29 @@ const _i = {
   shelfPosition: "Shelf",
   shelvingMode: "Shelving mode",
   allAccounts: "All accounts together",
+  familiesTitle: "Shelving families",
+  familiesHelp: "A family groups Discogs styles on one shelf, whatever the genre. The family with the lowest priority number claims a record first.",
+  familiesToggle: "Shelving families",
+  familyEnabled: "On",
+  familyName: "Name",
+  familyStyles: "Styles (comma-separated)",
+  familyPriority: "Priority",
+  familyUp: "Up",
+  familyDown: "Down",
+  familyDelete: "Delete",
+  familyAdd: "Add a family",
+  familyNew: "New family",
+  familyRecords: "records",
+  familiesHeavyOnly: "Only cut a genre that holds over 30% of the library",
+  familiesPreset: "Preset",
+  presetCustom: "Custom",
+  confirmPreset: "Replace your families with this preset?",
+  familiesSave: "Save the families",
+  familiesSaved: "Families saved.",
+  familiesUnclassified: "Styles in no family",
+  familiesAddTo: "Add to…",
+  familyOverride: "Shelve in family",
+  familyAuto: "Automatic",
   modeArtist: "Artist",
   modeGenre: "Genre",
   modeStyle: "Style",
@@ -672,6 +695,29 @@ const _i = {
   shelfPosition: "Rangement",
   shelvingMode: "Mode de rangement",
   allAccounts: "Tous les comptes ensemble",
+  familiesTitle: "Familles de rangement",
+  familiesHelp: "Une famille regroupe des styles Discogs sur une même étagère, quel que soit le genre. La famille au numéro de priorité le plus bas prend un disque en premier.",
+  familiesToggle: "Familles de rangement",
+  familyEnabled: "Active",
+  familyName: "Nom",
+  familyStyles: "Styles (séparés par des virgules)",
+  familyPriority: "Priorité",
+  familyUp: "Monter",
+  familyDown: "Descendre",
+  familyDelete: "Supprimer",
+  familyAdd: "Ajouter une famille",
+  familyNew: "Nouvelle famille",
+  familyRecords: "disques",
+  familiesHeavyOnly: "Ne découper qu'un genre qui dépasse 30 % de la bibliothèque",
+  familiesPreset: "Préréglage",
+  presetCustom: "Personnalisé",
+  confirmPreset: "Remplacer vos familles par ce préréglage ?",
+  familiesSave: "Enregistrer les familles",
+  familiesSaved: "Familles enregistrées.",
+  familiesUnclassified: "Styles dans aucune famille",
+  familiesAddTo: "Ajouter à…",
+  familyOverride: "Ranger dans la famille",
+  familyAuto: "Automatique",
   modeArtist: "Artiste",
   modeGenre: "Genre",
   modeStyle: "Style",
@@ -704,16 +750,16 @@ function Ai(r) {
   const e = r != null && r.startsWith("fr") ? wi : _i;
   return (t) => e[t];
 }
-function Ei(r, e) {
+function mi(r, e) {
   var t = Object.setPrototypeOf;
   t ? t(r, e) : r.__proto__ = e;
 }
-function Ci(r, e) {
+function Ei(r, e) {
   e === void 0 && (e = r.constructor);
   var t = Error.captureStackTrace;
   t && t(r, e);
 }
-var mi = /* @__PURE__ */ (function() {
+var Ci = /* @__PURE__ */ (function() {
   var r = function(t, n) {
     return r = Object.setPrototypeOf || {
       __proto__: []
@@ -733,14 +779,14 @@ var mi = /* @__PURE__ */ (function() {
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
 })(), Si = (function(r) {
-  mi(e, r);
+  Ci(e, r);
   function e(t, n) {
     var i = this.constructor, a = r.call(this, t, n) || this;
     return Object.defineProperty(a, "name", {
       value: i.name,
       enumerable: !1,
       configurable: !0
-    }), Ei(a, i.prototype), Ci(a), a;
+    }), mi(a, i.prototype), Ei(a), a;
   }
   return e;
 })(Error), Ii = /* @__PURE__ */ (function() {
@@ -758,7 +804,7 @@ var mi = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ce = (
+})(), Ee = (
   /** @class */
   (function(r) {
     Ii(e, r);
@@ -795,7 +841,7 @@ var mi = /* @__PURE__ */ (function() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "ArgumentException", e;
-  })(Ce)
+  })(Ee)
 ), bi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -819,7 +865,7 @@ var mi = /* @__PURE__ */ (function() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "IllegalArgumentException", e;
-  })(Ce)
+  })(Ee)
 ), Pn = (
   /** @class */
   (function() {
@@ -881,7 +927,7 @@ var mi = /* @__PURE__ */ (function() {
     return e.getChecksumInstance = function() {
       return new e();
     }, e.kind = "ChecksumException", e;
-  })(Ce)
+  })(Ee)
 ), Di = (
   /** @class */
   (function() {
@@ -923,7 +969,7 @@ var mi = /* @__PURE__ */ (function() {
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), mr = (
+})(), Cr = (
   /** @class */
   (function(r) {
     Ni(e, r);
@@ -931,7 +977,7 @@ var mi = /* @__PURE__ */ (function() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "IndexOutOfBoundsException", e;
-  })(Ce)
+  })(Ee)
 ), Ri = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -957,7 +1003,7 @@ var mi = /* @__PURE__ */ (function() {
       return i.index = t, i.message = n, i;
     }
     return e.kind = "ArrayIndexOutOfBoundsException", e;
-  })(mr)
+  })(Cr)
 ), Pi = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
@@ -967,7 +1013,7 @@ var mi = /* @__PURE__ */ (function() {
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, ue = (
+}, fe = (
   /** @class */
   (function() {
     function r() {
@@ -1017,8 +1063,8 @@ var mi = /* @__PURE__ */ (function() {
           var s = o.value;
           i = 31 * i + s;
         }
-      } catch (u) {
-        t = { error: u };
+      } catch (f) {
+        t = { error: f };
       } finally {
         try {
           o && !o.done && (n = a.return) && n.call(a);
@@ -1085,7 +1131,7 @@ var mi = /* @__PURE__ */ (function() {
       return t === void 0 && (t = void 0), parseInt(e, t);
     }, r.MIN_VALUE_32_BITS = -2147483648, r.MAX_VALUE = Number.MAX_SAFE_INTEGER, r;
   })()
-), le = (
+), he = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -1140,8 +1186,8 @@ var mi = /* @__PURE__ */ (function() {
       if (t !== e) {
         t--;
         for (var n = Math.floor(e / 32), i = Math.floor(t / 32), a = this.bits, o = n; o <= i; o++) {
-          var s = o > n ? 0 : e & 31, u = o < i ? 31 : t & 31, f = (2 << u) - (1 << s);
-          a[o] |= f;
+          var s = o > n ? 0 : e & 31, f = o < i ? 31 : t & 31, u = (2 << f) - (1 << s);
+          a[o] |= u;
         }
       }
     }, r.prototype.clear = function() {
@@ -1154,7 +1200,7 @@ var mi = /* @__PURE__ */ (function() {
         return !0;
       t--;
       for (var i = Math.floor(e / 32), a = Math.floor(t / 32), o = this.bits, s = i; s <= a; s++) {
-        var u = s > i ? 0 : e & 31, f = s < a ? 31 : t & 31, c = (2 << f) - (1 << u) & 4294967295;
+        var f = s > i ? 0 : e & 31, u = s < a ? 31 : t & 31, c = (2 << u) - (1 << f) & 4294967295;
         if ((o[s] & c) !== (n ? c : 0))
           return !1;
       }
@@ -1193,11 +1239,11 @@ var mi = /* @__PURE__ */ (function() {
         o;
       }
       if (this.size !== n * 32) {
-        for (var s = n * 32 - this.size, u = e[0] >>> s, a = 1; a < n; a++) {
-          var f = e[a];
-          u |= f << 32 - s, e[a - 1] = u, u = f >>> s;
+        for (var s = n * 32 - this.size, f = e[0] >>> s, a = 1; a < n; a++) {
+          var u = e[a];
+          f |= u << 32 - s, e[a - 1] = f, f = u >>> s;
         }
-        e[n - 1] = u;
+        e[n - 1] = f;
       }
       this.bits = e;
     }, r.makeArray = function(e) {
@@ -1206,9 +1252,9 @@ var mi = /* @__PURE__ */ (function() {
       if (!(e instanceof r))
         return !1;
       var t = e;
-      return this.size === t.size && ue.equals(this.bits, t.bits);
+      return this.size === t.size && fe.equals(this.bits, t.bits);
     }, r.prototype.hashCode = function() {
-      return 31 * this.size + ue.hashCode(this.bits);
+      return 31 * this.size + fe.hashCode(this.bits);
     }, r.prototype.toString = function() {
       for (var e = "", t = 0, n = this.size; t < n; t++)
         (t & 7) === 0 && (e += " "), e += this.get(t) ? "X" : ".";
@@ -1251,7 +1297,7 @@ var Mi = /* @__PURE__ */ (function() {
     return e.getFormatInstance = function() {
       return new e();
     }, e.kind = "FormatException", e;
-  })(Ce)
+  })(Ee)
 ), Bi = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
@@ -1272,12 +1318,12 @@ var se = (
       for (var i, a, o = [], s = 3; s < arguments.length; s++)
         o[s - 3] = arguments[s];
       this.valueIdentifier = e, this.name = n, typeof t == "number" ? this.values = Int32Array.from([t]) : this.values = t, this.otherEncodingNames = o, r.VALUE_IDENTIFIER_TO_ECI.set(e, this), r.NAME_TO_ECI.set(n, this);
-      for (var u = this.values, f = 0, c = u.length; f !== c; f++) {
-        var h = u[f];
-        r.VALUES_TO_ECI.set(h, this);
+      for (var f = this.values, u = 0, c = f.length; u !== c; u++) {
+        var l = f[u];
+        r.VALUES_TO_ECI.set(l, this);
       }
       try {
-        for (var l = Bi(o), d = l.next(); !d.done; d = l.next()) {
+        for (var h = Bi(o), d = h.next(); !d.done; d = h.next()) {
           var v = d.value;
           r.NAME_TO_ECI.set(v, this);
         }
@@ -1285,7 +1331,7 @@ var se = (
         i = { error: g };
       } finally {
         try {
-          d && !d.done && (a = l.return) && a.call(l);
+          d && !d.done && (a = h.return) && a.call(h);
         } finally {
           if (i) throw i.error;
         }
@@ -1339,7 +1385,7 @@ var se = (
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "UnsupportedOperationException", e;
-  })(Ce)
+  })(Ee)
 ), Oe = (
   /** @class */
   (function() {
@@ -1391,25 +1437,25 @@ var se = (
     }, r.guessEncoding = function(e, t) {
       if (t != null && t.get(Z.CHARACTER_SET) !== void 0)
         return t.get(Z.CHARACTER_SET).toString();
-      for (var n = e.length, i = !0, a = !0, o = !0, s = 0, u = 0, f = 0, c = 0, h = 0, l = 0, d = 0, v = 0, g = 0, x = 0, _ = 0, y = e.length > 3 && e[0] === /*(byte) */
+      for (var n = e.length, i = !0, a = !0, o = !0, s = 0, f = 0, u = 0, c = 0, l = 0, h = 0, d = 0, v = 0, g = 0, x = 0, _ = 0, y = e.length > 3 && e[0] === /*(byte) */
       239 && e[1] === /*(byte) */
       187 && e[2] === /*(byte) */
       191, A = 0; A < n && (i || a || o); A++) {
-        var E = e[A] & 255;
-        o && (s > 0 ? (E & 128) === 0 ? o = !1 : s-- : (E & 128) !== 0 && ((E & 64) === 0 ? o = !1 : (s++, (E & 32) === 0 ? u++ : (s++, (E & 16) === 0 ? f++ : (s++, (E & 8) === 0 ? c++ : o = !1))))), i && (E > 127 && E < 160 ? i = !1 : E > 159 && (E < 192 || E === 215 || E === 247) && _++), a && (h > 0 ? E < 64 || E === 127 || E > 252 ? a = !1 : h-- : E === 128 || E === 160 || E > 239 ? a = !1 : E > 160 && E < 224 ? (l++, v = 0, d++, d > g && (g = d)) : E > 127 ? (h++, d = 0, v++, v > x && (x = v)) : (d = 0, v = 0));
+        var m = e[A] & 255;
+        o && (s > 0 ? (m & 128) === 0 ? o = !1 : s-- : (m & 128) !== 0 && ((m & 64) === 0 ? o = !1 : (s++, (m & 32) === 0 ? f++ : (s++, (m & 16) === 0 ? u++ : (s++, (m & 8) === 0 ? c++ : o = !1))))), i && (m > 127 && m < 160 ? i = !1 : m > 159 && (m < 192 || m === 215 || m === 247) && _++), a && (l > 0 ? m < 64 || m === 127 || m > 252 ? a = !1 : l-- : m === 128 || m === 160 || m > 239 ? a = !1 : m > 160 && m < 224 ? (h++, v = 0, d++, d > g && (g = d)) : m > 127 ? (l++, d = 0, v++, v > x && (x = v)) : (d = 0, v = 0));
       }
-      return o && s > 0 && (o = !1), a && h > 0 && (a = !1), o && (y || u + f + c > 0) ? r.UTF8 : a && (r.ASSUME_SHIFT_JIS || g >= 3 || x >= 3) ? r.SHIFT_JIS : i && a ? g === 2 && l === 2 || _ * 10 >= n ? r.SHIFT_JIS : r.ISO88591 : i ? r.ISO88591 : a ? r.SHIFT_JIS : o ? r.UTF8 : r.PLATFORM_DEFAULT_ENCODING;
+      return o && s > 0 && (o = !1), a && l > 0 && (a = !1), o && (y || f + u + c > 0) ? r.UTF8 : a && (r.ASSUME_SHIFT_JIS || g >= 3 || x >= 3) ? r.SHIFT_JIS : i && a ? g === 2 && h === 2 || _ * 10 >= n ? r.SHIFT_JIS : r.ISO88591 : i ? r.ISO88591 : a ? r.SHIFT_JIS : o ? r.UTF8 : r.PLATFORM_DEFAULT_ENCODING;
     }, r.format = function(e) {
       for (var t = [], n = 1; n < arguments.length; n++)
         t[n - 1] = arguments[n];
       var i = -1;
-      function a(s, u, f, c, h, l) {
+      function a(s, f, u, c, l, h) {
         if (s === "%%")
           return "%";
         if (t[++i] !== void 0) {
           s = c ? parseInt(c.substr(1)) : void 0;
-          var d = h ? parseInt(h.substr(1)) : void 0, v;
-          switch (l) {
+          var d = l ? parseInt(l.substr(1)) : void 0, v;
+          switch (h) {
             case "s":
               v = t[i];
               break;
@@ -1433,8 +1479,8 @@ var se = (
               break;
           }
           v = typeof v == "object" ? JSON.stringify(v) : (+v).toString(d);
-          for (var g = parseInt(f), x = f && f[0] + "" == "0" ? "0" : " "; v.length < g; )
-            v = u !== void 0 ? v + x : x + v;
+          for (var g = parseInt(u), x = u && u[0] + "" == "0" ? "0" : " "; v.length < g; )
+            v = f !== void 0 ? v + x : x + v;
           return v;
         }
       }
@@ -1496,32 +1542,32 @@ var se = (
     }, r.parseFromString = function(e, t, n) {
       if (e === null)
         throw new N("stringRepresentation cannot be null");
-      for (var i = new Array(e.length), a = 0, o = 0, s = -1, u = 0, f = 0; f < e.length; )
-        if (e.charAt(f) === `
-` || e.charAt(f) === "\r") {
+      for (var i = new Array(e.length), a = 0, o = 0, s = -1, f = 0, u = 0; u < e.length; )
+        if (e.charAt(u) === `
+` || e.charAt(u) === "\r") {
           if (a > o) {
             if (s === -1)
               s = a - o;
             else if (a - o !== s)
               throw new N("row lengths do not match");
-            o = a, u++;
+            o = a, f++;
           }
-          f++;
-        } else if (e.substring(f, f + t.length) === t)
-          f += t.length, i[a] = !0, a++;
-        else if (e.substring(f, f + n.length) === n)
-          f += n.length, i[a] = !1, a++;
+          u++;
+        } else if (e.substring(u, u + t.length) === t)
+          u += t.length, i[a] = !0, a++;
+        else if (e.substring(u, u + n.length) === n)
+          u += n.length, i[a] = !1, a++;
         else
-          throw new N("illegal character encountered: " + e.substring(f));
+          throw new N("illegal character encountered: " + e.substring(u));
       if (a > o) {
         if (s === -1)
           s = a - o;
         else if (a - o !== s)
           throw new N("row lengths do not match");
-        u++;
+        f++;
       }
-      for (var c = new r(s, u), h = 0; h < a; h++)
-        i[h] && c.set(Math.floor(h % s), Math.floor(h / s));
+      for (var c = new r(s, f), l = 0; l < a; l++)
+        i[l] && c.set(Math.floor(l % s), Math.floor(l / s));
       return c;
     }, r.prototype.get = function(e, t) {
       var n = t * this.rowSize + Math.floor(e / 32);
@@ -1538,9 +1584,9 @@ var se = (
     }, r.prototype.xor = function(e) {
       if (this.width !== e.getWidth() || this.height !== e.getHeight() || this.rowSize !== e.getRowSize())
         throw new N("input matrix dimensions do not match");
-      for (var t = new le(Math.floor(this.width / 32) + 1), n = this.rowSize, i = this.bits, a = 0, o = this.height; a < o; a++)
-        for (var s = a * n, u = e.getRow(a, t).getBitArray(), f = 0; f < n; f++)
-          i[s + f] ^= u[f];
+      for (var t = new he(Math.floor(this.width / 32) + 1), n = this.rowSize, i = this.bits, a = 0, o = this.height; a < o; a++)
+        for (var s = a * n, f = e.getRow(a, t).getBitArray(), u = 0; u < n; u++)
+          i[s + u] ^= f[u];
     }, r.prototype.clear = function() {
       for (var e = this.bits, t = e.length, n = 0; n < t; n++)
         e[n] = 0;
@@ -1552,37 +1598,37 @@ var se = (
       var a = e + n, o = t + i;
       if (o > this.height || a > this.width)
         throw new N("The region must fit inside the matrix");
-      for (var s = this.rowSize, u = this.bits, f = t; f < o; f++)
-        for (var c = f * s, h = e; h < a; h++)
-          u[c + Math.floor(h / 32)] |= 1 << (h & 31) & 4294967295;
+      for (var s = this.rowSize, f = this.bits, u = t; u < o; u++)
+        for (var c = u * s, l = e; l < a; l++)
+          f[c + Math.floor(l / 32)] |= 1 << (l & 31) & 4294967295;
     }, r.prototype.getRow = function(e, t) {
-      t == null || t.getSize() < this.width ? t = new le(this.width) : t.clear();
+      t == null || t.getSize() < this.width ? t = new he(this.width) : t.clear();
       for (var n = this.rowSize, i = this.bits, a = e * n, o = 0; o < n; o++)
         t.setBulk(o * 32, i[a + o]);
       return t;
     }, r.prototype.setRow = function(e, t) {
       Y.arraycopy(t.getBitArray(), 0, this.bits, e * this.rowSize, this.rowSize);
     }, r.prototype.rotate180 = function() {
-      for (var e = this.getWidth(), t = this.getHeight(), n = new le(e), i = new le(e), a = 0, o = Math.floor((t + 1) / 2); a < o; a++)
+      for (var e = this.getWidth(), t = this.getHeight(), n = new he(e), i = new he(e), a = 0, o = Math.floor((t + 1) / 2); a < o; a++)
         n = this.getRow(a, n), i = this.getRow(t - 1 - a, i), n.reverse(), i.reverse(), this.setRow(a, i), this.setRow(t - 1 - a, n);
     }, r.prototype.getEnclosingRectangle = function() {
-      for (var e = this.width, t = this.height, n = this.rowSize, i = this.bits, a = e, o = t, s = -1, u = -1, f = 0; f < t; f++)
+      for (var e = this.width, t = this.height, n = this.rowSize, i = this.bits, a = e, o = t, s = -1, f = -1, u = 0; u < t; u++)
         for (var c = 0; c < n; c++) {
-          var h = i[f * n + c];
-          if (h !== 0) {
-            if (f < o && (o = f), f > u && (u = f), c * 32 < a) {
-              for (var l = 0; (h << 31 - l & 4294967295) === 0; )
-                l++;
-              c * 32 + l < a && (a = c * 32 + l);
+          var l = i[u * n + c];
+          if (l !== 0) {
+            if (u < o && (o = u), u > f && (f = u), c * 32 < a) {
+              for (var h = 0; (l << 31 - h & 4294967295) === 0; )
+                h++;
+              c * 32 + h < a && (a = c * 32 + h);
             }
             if (c * 32 + 31 > s) {
-              for (var l = 31; !(h >>> l); )
-                l--;
-              c * 32 + l > s && (s = c * 32 + l);
+              for (var h = 31; !(l >>> h); )
+                h--;
+              c * 32 + h > s && (s = c * 32 + h);
             }
           }
         }
-      return s < a || u < o ? null : Int32Array.from([a, o, s - a + 1, u - o + 1]);
+      return s < a || f < o ? null : Int32Array.from([a, o, s - a + 1, f - o + 1]);
     }, r.prototype.getTopLeftOnBit = function() {
       for (var e = this.rowSize, t = this.bits, n = 0; n < t.length && t[n] === 0; )
         n++;
@@ -1609,16 +1655,16 @@ var se = (
       if (!(e instanceof r))
         return !1;
       var t = e;
-      return this.width === t.width && this.height === t.height && this.rowSize === t.rowSize && ue.equals(this.bits, t.bits);
+      return this.width === t.width && this.height === t.height && this.rowSize === t.rowSize && fe.equals(this.bits, t.bits);
     }, r.prototype.hashCode = function() {
       var e = this.width;
-      return e = 31 * e + this.width, e = 31 * e + this.height, e = 31 * e + this.rowSize, e = 31 * e + ue.hashCode(this.bits), e;
+      return e = 31 * e + this.width, e = 31 * e + this.height, e = 31 * e + this.rowSize, e = 31 * e + fe.hashCode(this.bits), e;
     }, r.prototype.toString = function(e, t, n) {
       return e === void 0 && (e = "X "), t === void 0 && (t = "  "), n === void 0 && (n = `
 `), this.buildToString(e, t, n);
     }, r.prototype.buildToString = function(e, t, n) {
       for (var i = new F(), a = 0, o = this.height; a < o; a++) {
-        for (var s = 0, u = this.width; s < u; s++)
+        for (var s = 0, f = this.width; s < f; s++)
           i.append(this.get(s, a) ? e : t);
         i.append(n);
       }
@@ -1642,7 +1688,7 @@ var se = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), C = (
+})(), E = (
   /** @class */
   (function(r) {
     Li(e, r);
@@ -1652,7 +1698,7 @@ var se = (
     return e.getNotFoundInstance = function() {
       return new e();
     }, e.kind = "NotFoundException", e;
-  })(Ce)
+  })(Ee)
 ), ki = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -1678,31 +1724,31 @@ var se = (
     }
     return e.prototype.getBlackRow = function(t, n) {
       var i = this.getLuminanceSource(), a = i.getWidth();
-      n == null || n.getSize() < a ? n = new le(a) : n.clear(), this.initArrays(a);
-      for (var o = i.getRow(t, this.luminances), s = this.buckets, u = 0; u < a; u++)
-        s[(o[u] & 255) >> e.LUMINANCE_SHIFT]++;
-      var f = e.estimateBlackPoint(s);
+      n == null || n.getSize() < a ? n = new he(a) : n.clear(), this.initArrays(a);
+      for (var o = i.getRow(t, this.luminances), s = this.buckets, f = 0; f < a; f++)
+        s[(o[f] & 255) >> e.LUMINANCE_SHIFT]++;
+      var u = e.estimateBlackPoint(s);
       if (a < 3)
-        for (var u = 0; u < a; u++)
-          (o[u] & 255) < f && n.set(u);
+        for (var f = 0; f < a; f++)
+          (o[f] & 255) < u && n.set(f);
       else
-        for (var c = o[0] & 255, h = o[1] & 255, u = 1; u < a - 1; u++) {
-          var l = o[u + 1] & 255;
-          (h * 4 - c - l) / 2 < f && n.set(u), c = h, h = l;
+        for (var c = o[0] & 255, l = o[1] & 255, f = 1; f < a - 1; f++) {
+          var h = o[f + 1] & 255;
+          (l * 4 - c - h) / 2 < u && n.set(f), c = l, l = h;
         }
       return n;
     }, e.prototype.getBlackMatrix = function() {
       var t = this.getLuminanceSource(), n = t.getWidth(), i = t.getHeight(), a = new Re(n, i);
       this.initArrays(n);
       for (var o = this.buckets, s = 1; s < 5; s++)
-        for (var u = Math.floor(i * s / 5), f = t.getRow(u, this.luminances), c = Math.floor(n * 4 / 5), h = Math.floor(n / 5); h < c; h++) {
-          var l = f[h] & 255;
-          o[l >> e.LUMINANCE_SHIFT]++;
+        for (var f = Math.floor(i * s / 5), u = t.getRow(f, this.luminances), c = Math.floor(n * 4 / 5), l = Math.floor(n / 5); l < c; l++) {
+          var h = u[l] & 255;
+          o[h >> e.LUMINANCE_SHIFT]++;
         }
       for (var d = e.estimateBlackPoint(o), v = t.getMatrix(), s = 0; s < i; s++)
-        for (var g = s * n, h = 0; h < n; h++) {
-          var l = v[g + h] & 255;
-          l < d && a.set(h, s);
+        for (var g = s * n, l = 0; l < n; l++) {
+          var h = v[g + l] & 255;
+          h < d && a.set(l, s);
         }
       return a;
     }, e.prototype.createBinarizer = function(t) {
@@ -1714,19 +1760,19 @@ var se = (
     }, e.estimateBlackPoint = function(t) {
       for (var n = t.length, i = 0, a = 0, o = 0, s = 0; s < n; s++)
         t[s] > o && (a = s, o = t[s]), t[s] > i && (i = t[s]);
-      for (var u = 0, f = 0, s = 0; s < n; s++) {
-        var c = s - a, h = t[s] * c * c;
-        h > f && (u = s, f = h);
+      for (var f = 0, u = 0, s = 0; s < n; s++) {
+        var c = s - a, l = t[s] * c * c;
+        l > u && (f = s, u = l);
       }
-      if (a > u) {
-        var l = a;
-        a = u, u = l;
+      if (a > f) {
+        var h = a;
+        a = f, f = h;
       }
-      if (u - a <= n / 16)
-        throw new C();
-      for (var d = u - 1, v = -1, s = u - 1; s > a; s--) {
-        var g = s - a, h = g * g * (u - s) * (i - t[s]);
-        h > v && (d = s, v = h);
+      if (f - a <= n / 16)
+        throw new E();
+      for (var d = f - 1, v = -1, s = f - 1; s > a; s--) {
+        var g = s - a, l = g * g * (f - s) * (i - t[s]);
+        l > v && (d = s, v = l);
       }
       return d << e.LUMINANCE_SHIFT;
     }, e.LUMINANCE_BITS = 5, e.LUMINANCE_SHIFT = 8 - e.LUMINANCE_BITS, e.LUMINANCE_BUCKETS = 1 << e.LUMINANCE_BITS, e.EMPTY = Uint8ClampedArray.from([0]), e;
@@ -1763,61 +1809,61 @@ var se = (
         (n & e.BLOCK_SIZE_MASK) !== 0 && o++;
         var s = i >> e.BLOCK_SIZE_POWER;
         (i & e.BLOCK_SIZE_MASK) !== 0 && s++;
-        var u = e.calculateBlackPoints(a, o, s, n, i), f = new Re(n, i);
-        e.calculateThresholdForBlock(a, o, s, n, i, u, f), this.matrix = f;
+        var f = e.calculateBlackPoints(a, o, s, n, i), u = new Re(n, i);
+        e.calculateThresholdForBlock(a, o, s, n, i, f, u), this.matrix = u;
       } else
         this.matrix = r.prototype.getBlackMatrix.call(this);
       return this.matrix;
     }, e.prototype.createBinarizer = function(t) {
       return new e(t);
-    }, e.calculateThresholdForBlock = function(t, n, i, a, o, s, u) {
-      for (var f = o - e.BLOCK_SIZE, c = a - e.BLOCK_SIZE, h = 0; h < i; h++) {
-        var l = h << e.BLOCK_SIZE_POWER;
-        l > f && (l = f);
-        for (var d = e.cap(h, 2, i - 3), v = 0; v < n; v++) {
+    }, e.calculateThresholdForBlock = function(t, n, i, a, o, s, f) {
+      for (var u = o - e.BLOCK_SIZE, c = a - e.BLOCK_SIZE, l = 0; l < i; l++) {
+        var h = l << e.BLOCK_SIZE_POWER;
+        h > u && (h = u);
+        for (var d = e.cap(l, 2, i - 3), v = 0; v < n; v++) {
           var g = v << e.BLOCK_SIZE_POWER;
           g > c && (g = c);
           for (var x = e.cap(v, 2, n - 3), _ = 0, y = -2; y <= 2; y++) {
             var A = s[d + y];
             _ += A[x - 2] + A[x - 1] + A[x] + A[x + 1] + A[x + 2];
           }
-          var E = _ / 25;
-          e.thresholdBlock(t, g, l, E, a, u);
+          var m = _ / 25;
+          e.thresholdBlock(t, g, h, m, a, f);
         }
       }
     }, e.cap = function(t, n, i) {
       return t < n ? n : t > i ? i : t;
     }, e.thresholdBlock = function(t, n, i, a, o, s) {
-      for (var u = 0, f = i * o + n; u < e.BLOCK_SIZE; u++, f += o)
+      for (var f = 0, u = i * o + n; f < e.BLOCK_SIZE; f++, u += o)
         for (var c = 0; c < e.BLOCK_SIZE; c++)
-          (t[f + c] & 255) <= a && s.set(n + c, i + u);
+          (t[u + c] & 255) <= a && s.set(n + c, i + f);
     }, e.calculateBlackPoints = function(t, n, i, a, o) {
-      for (var s = o - e.BLOCK_SIZE, u = a - e.BLOCK_SIZE, f = new Array(i), c = 0; c < i; c++) {
-        f[c] = new Int32Array(n);
-        var h = c << e.BLOCK_SIZE_POWER;
-        h > s && (h = s);
-        for (var l = 0; l < n; l++) {
-          var d = l << e.BLOCK_SIZE_POWER;
-          d > u && (d = u);
-          for (var v = 0, g = 255, x = 0, _ = 0, y = h * a + d; _ < e.BLOCK_SIZE; _++, y += a) {
+      for (var s = o - e.BLOCK_SIZE, f = a - e.BLOCK_SIZE, u = new Array(i), c = 0; c < i; c++) {
+        u[c] = new Int32Array(n);
+        var l = c << e.BLOCK_SIZE_POWER;
+        l > s && (l = s);
+        for (var h = 0; h < n; h++) {
+          var d = h << e.BLOCK_SIZE_POWER;
+          d > f && (d = f);
+          for (var v = 0, g = 255, x = 0, _ = 0, y = l * a + d; _ < e.BLOCK_SIZE; _++, y += a) {
             for (var A = 0; A < e.BLOCK_SIZE; A++) {
-              var E = t[y + A] & 255;
-              v += E, E < g && (g = E), E > x && (x = E);
+              var m = t[y + A] & 255;
+              v += m, m < g && (g = m), m > x && (x = m);
             }
             if (x - g > e.MIN_DYNAMIC_RANGE)
               for (_++, y += a; _ < e.BLOCK_SIZE; _++, y += a)
                 for (var A = 0; A < e.BLOCK_SIZE; A++)
                   v += t[y + A] & 255;
           }
-          var m = v >> e.BLOCK_SIZE_POWER * 2;
-          if (x - g <= e.MIN_DYNAMIC_RANGE && (m = g / 2, c > 0 && l > 0)) {
-            var S = (f[c - 1][l] + 2 * f[c][l - 1] + f[c - 1][l - 1]) / 4;
-            g < S && (m = S);
+          var C = v >> e.BLOCK_SIZE_POWER * 2;
+          if (x - g <= e.MIN_DYNAMIC_RANGE && (C = g / 2, c > 0 && h > 0)) {
+            var S = (u[c - 1][h] + 2 * u[c][h - 1] + u[c - 1][h - 1]) / 4;
+            g < S && (C = S);
           }
-          f[c][l] = m;
+          u[c][h] = C;
         }
       }
-      return f;
+      return u;
     }, e.BLOCK_SIZE_POWER = 3, e.BLOCK_SIZE = 1 << e.BLOCK_SIZE_POWER, e.BLOCK_SIZE_MASK = e.BLOCK_SIZE - 1, e.MINIMUM_DIMENSION = e.BLOCK_SIZE * 5, e.MIN_DYNAMIC_RANGE = 24, e;
   })($i)
 ), At = (
@@ -1931,26 +1977,26 @@ var se = (
       a === void 0 && (a = !1);
       var o = new Uint8ClampedArray(n * i);
       if (e.FRAME_INDEX = !e.FRAME_INDEX, e.FRAME_INDEX || !a)
-        for (var s = 0, u = 0, f = t.length; s < f; s += 4, u++) {
-          var c = void 0, h = t[s + 3];
-          if (h === 0)
+        for (var s = 0, f = 0, u = t.length; s < u; s += 4, f++) {
+          var c = void 0, l = t[s + 3];
+          if (l === 0)
             c = 255;
           else {
-            var l = t[s], d = t[s + 1], v = t[s + 2];
-            c = 306 * l + 601 * d + 117 * v + 512 >> 10;
+            var h = t[s], d = t[s + 1], v = t[s + 2];
+            c = 306 * h + 601 * d + 117 * v + 512 >> 10;
           }
-          o[u] = c;
+          o[f] = c;
         }
       else
-        for (var s = 0, u = 0, g = t.length; s < g; s += 4, u++) {
-          var c = void 0, h = t[s + 3];
-          if (h === 0)
+        for (var s = 0, f = 0, g = t.length; s < g; s += 4, f++) {
+          var c = void 0, l = t[s + 3];
+          if (l === 0)
             c = 255;
           else {
-            var l = t[s], d = t[s + 1], v = t[s + 2];
-            c = 306 * l + 601 * d + 117 * v + 512 >> 10;
+            var h = t[s], d = t[s + 1], v = t[s + 2];
+            c = 306 * h + 601 * d + 117 * v + 512 >> 10;
           }
-          o[u] = 255 - c;
+          o[f] = 255 - c;
         }
       return o;
     }, e.prototype.getRow = function(t, n) {
@@ -1977,8 +2023,8 @@ var se = (
       }
       return this.tempCanvasElement;
     }, e.prototype.rotate = function(t) {
-      var n = this.getTempCanvasElement(), i = n.getContext("2d"), a = t * e.DEGREE_TO_RADIANS, o = this.canvas.width, s = this.canvas.height, u = Math.ceil(Math.abs(Math.cos(a)) * o + Math.abs(Math.sin(a)) * s), f = Math.ceil(Math.abs(Math.sin(a)) * o + Math.abs(Math.cos(a)) * s);
-      return n.width = u, n.height = f, i.translate(u / 2, f / 2), i.rotate(a), i.drawImage(this.canvas, o / -2, s / -2), this.buffer = e.makeBufferFromCanvasImageData(n), this;
+      var n = this.getTempCanvasElement(), i = n.getContext("2d"), a = t * e.DEGREE_TO_RADIANS, o = this.canvas.width, s = this.canvas.height, f = Math.ceil(Math.abs(Math.cos(a)) * o + Math.abs(Math.sin(a)) * s), u = Math.ceil(Math.abs(Math.sin(a)) * o + Math.abs(Math.cos(a)) * s);
+      return n.width = f, n.height = u, i.translate(f / 2, u / 2), i.rotate(a), i.drawImage(this.canvas, o / -2, s / -2), this.buffer = e.makeBufferFromCanvasImageData(n), this;
     }, e.prototype.invert = function() {
       return new Ht(this);
     }, e.DEGREE_TO_RADIANS = Math.PI / 180, e.FRAME_INDEX = !0, e;
@@ -2007,22 +2053,22 @@ var se = (
   return new (t || (t = Promise))(function(a, o) {
     function s(c) {
       try {
-        f(n.next(c));
-      } catch (h) {
-        o(h);
-      }
-    }
-    function u(c) {
-      try {
-        f(n.throw(c));
-      } catch (h) {
-        o(h);
+        u(n.next(c));
+      } catch (l) {
+        o(l);
       }
     }
     function f(c) {
-      c.done ? a(c.value) : i(c.value).then(s, u);
+      try {
+        u(n.throw(c));
+      } catch (l) {
+        o(l);
+      }
     }
-    f((n = n.apply(r, e || [])).next());
+    function u(c) {
+      c.done ? a(c.value) : i(c.value).then(s, f);
+    }
+    u((n = n.apply(r, e || [])).next());
   });
 }, _e = function(r, e) {
   var t = { label: 0, sent: function() {
@@ -2032,56 +2078,56 @@ var se = (
   return o = { next: s(0), throw: s(1), return: s(2) }, typeof Symbol == "function" && (o[Symbol.iterator] = function() {
     return this;
   }), o;
-  function s(f) {
+  function s(u) {
     return function(c) {
-      return u([f, c]);
+      return f([u, c]);
     };
   }
-  function u(f) {
+  function f(u) {
     if (n) throw new TypeError("Generator is already executing.");
     for (; t; ) try {
-      if (n = 1, i && (a = f[0] & 2 ? i.return : f[0] ? i.throw || ((a = i.return) && a.call(i), 0) : i.next) && !(a = a.call(i, f[1])).done) return a;
-      switch (i = 0, a && (f = [f[0] & 2, a.value]), f[0]) {
+      if (n = 1, i && (a = u[0] & 2 ? i.return : u[0] ? i.throw || ((a = i.return) && a.call(i), 0) : i.next) && !(a = a.call(i, u[1])).done) return a;
+      switch (i = 0, a && (u = [u[0] & 2, a.value]), u[0]) {
         case 0:
         case 1:
-          a = f;
+          a = u;
           break;
         case 4:
-          return t.label++, { value: f[1], done: !1 };
+          return t.label++, { value: u[1], done: !1 };
         case 5:
-          t.label++, i = f[1], f = [0];
+          t.label++, i = u[1], u = [0];
           continue;
         case 7:
-          f = t.ops.pop(), t.trys.pop();
+          u = t.ops.pop(), t.trys.pop();
           continue;
         default:
-          if (a = t.trys, !(a = a.length > 0 && a[a.length - 1]) && (f[0] === 6 || f[0] === 2)) {
+          if (a = t.trys, !(a = a.length > 0 && a[a.length - 1]) && (u[0] === 6 || u[0] === 2)) {
             t = 0;
             continue;
           }
-          if (f[0] === 3 && (!a || f[1] > a[0] && f[1] < a[3])) {
-            t.label = f[1];
+          if (u[0] === 3 && (!a || u[1] > a[0] && u[1] < a[3])) {
+            t.label = u[1];
             break;
           }
-          if (f[0] === 6 && t.label < a[1]) {
-            t.label = a[1], a = f;
+          if (u[0] === 6 && t.label < a[1]) {
+            t.label = a[1], a = u;
             break;
           }
           if (a && t.label < a[2]) {
-            t.label = a[2], t.ops.push(f);
+            t.label = a[2], t.ops.push(u);
             break;
           }
           a[2] && t.ops.pop(), t.trys.pop();
           continue;
       }
-      f = e.call(r, t);
+      u = e.call(r, t);
     } catch (c) {
-      f = [6, c], i = 0;
+      u = [6, c], i = 0;
     } finally {
       n = a = 0;
     }
-    if (f[0] & 5) throw f[1];
-    return { value: f[0] ? f[1] : void 0, done: !0 };
+    if (u[0] & 5) throw u[1];
+    return { value: u[0] ? u[1] : void 0, done: !0 };
   }
 }, Wi = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
@@ -2157,7 +2203,7 @@ var se = (
       configurable: !0
     }), r.prototype.listVideoInputDevices = function() {
       return ye(this, void 0, void 0, function() {
-        var e, t, n, i, a, o, s, u, f, c, h, l;
+        var e, t, n, i, a, o, s, f, u, c, l, h;
         return _e(this, function(d) {
           switch (d.label) {
             case 0:
@@ -2170,14 +2216,14 @@ var se = (
               e = d.sent(), t = [];
               try {
                 for (n = Wi(e), i = n.next(); !i.done; i = n.next())
-                  a = i.value, o = a.kind === "video" ? "videoinput" : a.kind, o === "videoinput" && (s = a.deviceId || a.id, u = a.label || "Video device " + (t.length + 1), f = a.groupId, c = { deviceId: s, label: u, kind: o, groupId: f }, t.push(c));
+                  a = i.value, o = a.kind === "video" ? "videoinput" : a.kind, o === "videoinput" && (s = a.deviceId || a.id, f = a.label || "Video device " + (t.length + 1), u = a.groupId, c = { deviceId: s, label: f, kind: o, groupId: u }, t.push(c));
               } catch (v) {
-                h = { error: v };
+                l = { error: v };
               } finally {
                 try {
-                  i && !i.done && (l = n.return) && l.call(n);
+                  i && !i.done && (h = n.return) && h.call(n);
                 } finally {
-                  if (h) throw h.error;
+                  if (l) throw l.error;
                 }
               }
               return [2, t];
@@ -2477,17 +2523,17 @@ var se = (
       t === void 0 && (t = !0), n === void 0 && (n = !0), this._stopAsyncDecode = !1;
       var a = function(o, s) {
         if (i._stopAsyncDecode) {
-          s(new C("Video stream has ended before any code could be detected.")), i._stopAsyncDecode = void 0;
+          s(new E("Video stream has ended before any code could be detected.")), i._stopAsyncDecode = void 0;
           return;
         }
         try {
-          var u = i.decode(e);
-          o(u);
-        } catch (l) {
-          var f = t && l instanceof C, c = l instanceof ne || l instanceof O, h = c && n;
-          if (f || h)
+          var f = i.decode(e);
+          o(f);
+        } catch (h) {
+          var u = t && h instanceof E, c = h instanceof ne || h instanceof O, l = c && n;
+          if (u || l)
             return setTimeout(a, i._timeBetweenDecodingAttempts, o, s);
-          s(l);
+          s(h);
         }
       };
       return new Promise(function(o, s) {
@@ -2504,9 +2550,9 @@ var se = (
         try {
           var a = n.decode(e);
           t(a, null), setTimeout(i, n.timeBetweenScansMillis);
-        } catch (u) {
-          t(null, u);
-          var o = u instanceof ne || u instanceof O, s = u instanceof C;
+        } catch (f) {
+          t(null, f);
+          var o = f instanceof ne || f instanceof O, s = f instanceof E;
           (o || s) && setTimeout(i, n._timeBetweenDecodingAttempts);
         }
       };
@@ -2629,16 +2675,16 @@ var se = (
       return this.text;
     }, r;
   })()
-), hr;
+), lr;
 (function(r) {
   r[r.AZTEC = 0] = "AZTEC", r[r.CODABAR = 1] = "CODABAR", r[r.CODE_39 = 2] = "CODE_39", r[r.CODE_93 = 3] = "CODE_93", r[r.CODE_128 = 4] = "CODE_128", r[r.DATA_MATRIX = 5] = "DATA_MATRIX", r[r.EAN_8 = 6] = "EAN_8", r[r.EAN_13 = 7] = "EAN_13", r[r.ITF = 8] = "ITF", r[r.MAXICODE = 9] = "MAXICODE", r[r.PDF_417 = 10] = "PDF_417", r[r.QR_CODE = 11] = "QR_CODE", r[r.RSS_14 = 12] = "RSS_14", r[r.RSS_EXPANDED = 13] = "RSS_EXPANDED", r[r.UPC_A = 14] = "UPC_A", r[r.UPC_E = 15] = "UPC_E", r[r.UPC_EAN_EXTENSION = 16] = "UPC_EAN_EXTENSION";
-})(hr || (hr = {}));
-const D = hr;
-var lr;
+})(lr || (lr = {}));
+const D = lr;
+var hr;
 (function(r) {
   r[r.OTHER = 0] = "OTHER", r[r.ORIENTATION = 1] = "ORIENTATION", r[r.BYTE_SEGMENTS = 2] = "BYTE_SEGMENTS", r[r.ERROR_CORRECTION_LEVEL = 3] = "ERROR_CORRECTION_LEVEL", r[r.ISSUE_NUMBER = 4] = "ISSUE_NUMBER", r[r.SUGGESTED_PRICE = 5] = "SUGGESTED_PRICE", r[r.POSSIBLE_COUNTRY = 6] = "POSSIBLE_COUNTRY", r[r.UPC_EAN_EXTENSION = 7] = "UPC_EAN_EXTENSION", r[r.PDF417_EXTRA_METADATA = 8] = "PDF417_EXTRA_METADATA", r[r.STRUCTURED_APPEND_SEQUENCE = 9] = "STRUCTURED_APPEND_SEQUENCE", r[r.STRUCTURED_APPEND_PARITY = 10] = "STRUCTURED_APPEND_PARITY";
-})(lr || (lr = {}));
-const pe = lr;
+})(hr || (hr = {}));
+const pe = hr;
 var Gt = (
   /** @class */
   (function() {
@@ -2677,7 +2723,7 @@ var Gt = (
       return this.structuredAppendSequenceNumber;
     }, r;
   })()
-), ht = (
+), lt = (
   /** @class */
   (function() {
     function r() {
@@ -2723,13 +2769,13 @@ var Gt = (
         n = 0;
         for (var i = 0, a = t.length; i !== a; i++) {
           var o = t[i];
-          n = ht.addOrSubtract(n, o);
+          n = lt.addOrSubtract(n, o);
         }
         return n;
       }
       n = t[0];
-      for (var s = t.length, u = this.field, i = 1; i < s; i++)
-        n = ht.addOrSubtract(u.multiply(e, n), t[i]);
+      for (var s = t.length, f = this.field, i = 1; i < s; i++)
+        n = lt.addOrSubtract(f.multiply(e, n), t[i]);
       return n;
     }, r.prototype.addOrSubtract = function(e) {
       if (!this.field.equals(e.field))
@@ -2746,16 +2792,16 @@ var Gt = (
       var a = new Int32Array(n.length), o = n.length - t.length;
       Y.arraycopy(n, 0, a, 0, o);
       for (var s = o; s < n.length; s++)
-        a[s] = ht.addOrSubtract(t[s - o], n[s]);
+        a[s] = lt.addOrSubtract(t[s - o], n[s]);
       return new r(this.field, a);
     }, r.prototype.multiply = function(e) {
       if (!this.field.equals(e.field))
         throw new N("GenericGFPolys do not have same GenericGF field");
       if (this.isZero() || e.isZero())
         return this.field.getZero();
-      for (var t = this.coefficients, n = t.length, i = e.coefficients, a = i.length, o = new Int32Array(n + a - 1), s = this.field, u = 0; u < n; u++)
-        for (var f = t[u], c = 0; c < a; c++)
-          o[u + c] = ht.addOrSubtract(o[u + c], s.multiply(f, i[c]));
+      for (var t = this.coefficients, n = t.length, i = e.coefficients, a = i.length, o = new Int32Array(n + a - 1), s = this.field, f = 0; f < n; f++)
+        for (var u = t[f], c = 0; c < a; c++)
+          o[f + c] = lt.addOrSubtract(o[f + c], s.multiply(u, i[c]));
       return new r(s, o);
     }, r.prototype.multiplyScalar = function(e) {
       if (e === 0)
@@ -2779,8 +2825,8 @@ var Gt = (
       if (e.isZero())
         throw new N("Divide by 0");
       for (var t = this.field, n = t.getZero(), i = this, a = e.getCoefficient(e.getDegree()), o = t.inverse(a); i.getDegree() >= e.getDegree() && !i.isZero(); ) {
-        var s = i.getDegree() - e.getDegree(), u = t.multiply(i.getCoefficient(i.getDegree()), o), f = e.multiplyByMonomial(s, u), c = t.buildMonomial(s, u);
-        n = n.addOrSubtract(c), i = i.addOrSubtract(f);
+        var s = i.getDegree() - e.getDegree(), f = t.multiply(i.getCoefficient(i.getDegree()), o), u = e.multiplyByMonomial(s, f), c = t.buildMonomial(s, f);
+        n = n.addOrSubtract(c), i = i.addOrSubtract(u);
       }
       return [n, i];
     }, r.prototype.toString = function() {
@@ -2820,7 +2866,7 @@ var Gt = (
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "ArithmeticException", e;
-  })(Ce)
+  })(Ee)
 ), ji = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -2836,19 +2882,19 @@ var Gt = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ee = (
+})(), me = (
   /** @class */
   (function(r) {
     ji(e, r);
     function e(t, n, i) {
       var a = r.call(this) || this;
       a.primitive = t, a.size = n, a.generatorBase = i;
-      for (var o = new Int32Array(n), s = 1, u = 0; u < n; u++)
-        o[u] = s, s *= 2, s >= n && (s ^= t, s &= n - 1);
+      for (var o = new Int32Array(n), s = 1, f = 0; f < n; f++)
+        o[f] = s, s *= 2, s >= n && (s ^= t, s &= n - 1);
       a.expTable = o;
-      for (var f = new Int32Array(n), u = 0; u < n - 1; u++)
-        f[o[u]] = u;
-      return a.logTable = f, a.zero = new $e(a, Int32Array.from([0])), a.one = new $e(a, Int32Array.from([1])), a;
+      for (var u = new Int32Array(n), f = 0; f < n - 1; f++)
+        u[o[f]] = f;
+      return a.logTable = u, a.zero = new $e(a, Int32Array.from([0])), a.one = new $e(a, Int32Array.from([1])), a;
     }
     return e.prototype.getZero = function() {
       return this.zero;
@@ -2876,32 +2922,8 @@ var Gt = (
     }, e.prototype.equals = function(t) {
       return t === this;
     }, e.AZTEC_DATA_12 = new e(4201, 4096, 1), e.AZTEC_DATA_10 = new e(1033, 1024, 1), e.AZTEC_DATA_6 = new e(67, 64, 1), e.AZTEC_PARAM = new e(19, 16, 1), e.QR_CODE_FIELD_256 = new e(285, 256, 0), e.DATA_MATRIX_FIELD_256 = new e(301, 256, 1), e.AZTEC_DATA_8 = e.DATA_MATRIX_FIELD_256, e.MAXICODE_FIELD_64 = e.AZTEC_DATA_6, e;
-  })(ht)
+  })(lt)
 ), Yi = /* @__PURE__ */ (function() {
-  var r = function(e, t) {
-    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
-      n.__proto__ = i;
-    } || function(n, i) {
-      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
-    }, r(e, t);
-  };
-  return function(e, t) {
-    r(e, t);
-    function n() {
-      this.constructor = e;
-    }
-    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
-  };
-})(), Ct = (
-  /** @class */
-  (function(r) {
-    Yi(e, r);
-    function e() {
-      return r !== null && r.apply(this, arguments) || this;
-    }
-    return e.kind = "ReedSolomonException", e;
-  })(Ce)
-), Zi = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -2919,12 +2941,36 @@ var Gt = (
 })(), Et = (
   /** @class */
   (function(r) {
+    Yi(e, r);
+    function e() {
+      return r !== null && r.apply(this, arguments) || this;
+    }
+    return e.kind = "ReedSolomonException", e;
+  })(Ee)
+), Zi = /* @__PURE__ */ (function() {
+  var r = function(e, t) {
+    return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+      n.__proto__ = i;
+    } || function(n, i) {
+      for (var a in i) i.hasOwnProperty(a) && (n[a] = i[a]);
+    }, r(e, t);
+  };
+  return function(e, t) {
+    r(e, t);
+    function n() {
+      this.constructor = e;
+    }
+    e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
+  };
+})(), mt = (
+  /** @class */
+  (function(r) {
     Zi(e, r);
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "IllegalStateException", e;
-  })(Ce)
+  })(Ee)
 ), Xt = (
   /** @class */
   (function() {
@@ -2933,38 +2979,38 @@ var Gt = (
     }
     return r.prototype.decode = function(e, t) {
       for (var n = this.field, i = new $e(n, e), a = new Int32Array(t), o = !0, s = 0; s < t; s++) {
-        var u = i.evaluateAt(n.exp(s + n.getGeneratorBase()));
-        a[a.length - 1 - s] = u, u !== 0 && (o = !1);
+        var f = i.evaluateAt(n.exp(s + n.getGeneratorBase()));
+        a[a.length - 1 - s] = f, f !== 0 && (o = !1);
       }
       if (!o)
-        for (var f = new $e(n, a), c = this.runEuclideanAlgorithm(n.buildMonomial(t, 1), f, t), h = c[0], l = c[1], d = this.findErrorLocations(h), v = this.findErrorMagnitudes(l, d), s = 0; s < d.length; s++) {
+        for (var u = new $e(n, a), c = this.runEuclideanAlgorithm(n.buildMonomial(t, 1), u, t), l = c[0], h = c[1], d = this.findErrorLocations(l), v = this.findErrorMagnitudes(h, d), s = 0; s < d.length; s++) {
           var g = e.length - 1 - n.log(d[s]);
           if (g < 0)
-            throw new Ct("Bad error location");
-          e[g] = Ee.addOrSubtract(e[g], v[s]);
+            throw new Et("Bad error location");
+          e[g] = me.addOrSubtract(e[g], v[s]);
         }
     }, r.prototype.runEuclideanAlgorithm = function(e, t, n) {
       if (e.getDegree() < t.getDegree()) {
         var i = e;
         e = t, t = i;
       }
-      for (var a = this.field, o = e, s = t, u = a.getZero(), f = a.getOne(); s.getDegree() >= (n / 2 | 0); ) {
-        var c = o, h = u;
-        if (o = s, u = f, o.isZero())
-          throw new Ct("r_{i-1} was zero");
+      for (var a = this.field, o = e, s = t, f = a.getZero(), u = a.getOne(); s.getDegree() >= (n / 2 | 0); ) {
+        var c = o, l = f;
+        if (o = s, f = u, o.isZero())
+          throw new Et("r_{i-1} was zero");
         s = c;
-        for (var l = a.getZero(), d = o.getCoefficient(o.getDegree()), v = a.inverse(d); s.getDegree() >= o.getDegree() && !s.isZero(); ) {
+        for (var h = a.getZero(), d = o.getCoefficient(o.getDegree()), v = a.inverse(d); s.getDegree() >= o.getDegree() && !s.isZero(); ) {
           var g = s.getDegree() - o.getDegree(), x = a.multiply(s.getCoefficient(s.getDegree()), v);
-          l = l.addOrSubtract(a.buildMonomial(g, x)), s = s.addOrSubtract(o.multiplyByMonomial(g, x));
+          h = h.addOrSubtract(a.buildMonomial(g, x)), s = s.addOrSubtract(o.multiplyByMonomial(g, x));
         }
-        if (f = l.multiply(u).addOrSubtract(h), s.getDegree() >= o.getDegree())
-          throw new Et("Division algorithm failed to reduce polynomial?");
+        if (u = h.multiply(f).addOrSubtract(l), s.getDegree() >= o.getDegree())
+          throw new mt("Division algorithm failed to reduce polynomial?");
       }
-      var _ = f.getCoefficient(0);
+      var _ = u.getCoefficient(0);
       if (_ === 0)
-        throw new Ct("sigmaTilde(0) was zero");
-      var y = a.inverse(_), A = f.multiplyScalar(y), E = s.multiplyScalar(y);
-      return [A, E];
+        throw new Et("sigmaTilde(0) was zero");
+      var y = a.inverse(_), A = u.multiplyScalar(y), m = s.multiplyScalar(y);
+      return [A, m];
     }, r.prototype.findErrorLocations = function(e) {
       var t = e.getDegree();
       if (t === 1)
@@ -2972,16 +3018,16 @@ var Gt = (
       for (var n = new Int32Array(t), i = 0, a = this.field, o = 1; o < a.getSize() && i < t; o++)
         e.evaluateAt(o) === 0 && (n[i] = a.inverse(o), i++);
       if (i !== t)
-        throw new Ct("Error locator degree does not match number of roots");
+        throw new Et("Error locator degree does not match number of roots");
       return n;
     }, r.prototype.findErrorMagnitudes = function(e, t) {
       for (var n = t.length, i = new Int32Array(n), a = this.field, o = 0; o < n; o++) {
-        for (var s = a.inverse(t[o]), u = 1, f = 0; f < n; f++)
-          if (o !== f) {
-            var c = a.multiply(t[f], s), h = (c & 1) === 0 ? c | 1 : c & -2;
-            u = a.multiply(u, h);
+        for (var s = a.inverse(t[o]), f = 1, u = 0; u < n; u++)
+          if (o !== u) {
+            var c = a.multiply(t[u], s), l = (c & 1) === 0 ? c | 1 : c & -2;
+            f = a.multiply(f, l);
           }
-        i[o] = a.multiply(e.evaluateAt(s), a.inverse(u)), a.getGeneratorBase() !== 0 && (i[o] = a.multiply(i[o], s));
+        i[o] = a.multiply(e.evaluateAt(s), a.inverse(f)), a.getGeneratorBase() !== 0 && (i[o] = a.multiply(i[o], s));
       }
       return i;
     }, r;
@@ -3012,24 +3058,24 @@ var Wr = (
               break;
             s = r.readCode(e, o, 11) + 31, o += 11;
           }
-          for (var u = 0; u < s; u++) {
+          for (var f = 0; f < s; f++) {
             if (t - o < 8) {
               o = t;
               break;
             }
-            var f = r.readCode(e, o, 8);
+            var u = r.readCode(e, o, 8);
             a += /*(char)*/
-            k.castAsNonUtf8Char(f), o += 8;
+            k.castAsNonUtf8Char(u), o += 8;
           }
           i = n;
         } else {
           var c = i === de.DIGIT ? 4 : 5;
           if (t - o < c)
             break;
-          var f = r.readCode(e, o, c);
+          var u = r.readCode(e, o, c);
           o += c;
-          var h = r.getCharacter(i, f);
-          h.startsWith("CTRL_") ? (n = i, i = r.getTable(h.charAt(5)), h.charAt(6) === "L" && (n = i)) : (a += h, i = n);
+          var l = r.getCharacter(i, u);
+          l.startsWith("CTRL_") ? (n = i, i = r.getTable(l.charAt(5)), l.charAt(6) === "L" && (n = i)) : (a += l, i = n);
         }
       return a;
     }, r.getTable = function(e) {
@@ -3061,35 +3107,35 @@ var Wr = (
         case de.DIGIT:
           return r.DIGIT_TABLE[t];
         default:
-          throw new Et("Bad table");
+          throw new mt("Bad table");
       }
     }, r.prototype.correctBits = function(e) {
       var t, n;
-      this.ddata.getNbLayers() <= 2 ? (n = 6, t = Ee.AZTEC_DATA_6) : this.ddata.getNbLayers() <= 8 ? (n = 8, t = Ee.AZTEC_DATA_8) : this.ddata.getNbLayers() <= 22 ? (n = 10, t = Ee.AZTEC_DATA_10) : (n = 12, t = Ee.AZTEC_DATA_12);
+      this.ddata.getNbLayers() <= 2 ? (n = 6, t = me.AZTEC_DATA_6) : this.ddata.getNbLayers() <= 8 ? (n = 8, t = me.AZTEC_DATA_8) : this.ddata.getNbLayers() <= 22 ? (n = 10, t = me.AZTEC_DATA_10) : (n = 12, t = me.AZTEC_DATA_12);
       var i = this.ddata.getNbDatablocks(), a = e.length / n;
       if (a < i)
         throw new O();
-      for (var o = e.length % n, s = new Int32Array(a), u = 0; u < a; u++, o += n)
-        s[u] = r.readCode(e, o, n);
+      for (var o = e.length % n, s = new Int32Array(a), f = 0; f < a; f++, o += n)
+        s[f] = r.readCode(e, o, n);
       try {
-        var f = new Xt(t);
-        f.decode(s, a - i);
+        var u = new Xt(t);
+        u.decode(s, a - i);
       } catch (x) {
         throw new O(x);
       }
-      for (var c = (1 << n) - 1, h = 0, u = 0; u < i; u++) {
-        var l = s[u];
-        if (l === 0 || l === c)
+      for (var c = (1 << n) - 1, l = 0, f = 0; f < i; f++) {
+        var h = s[f];
+        if (h === 0 || h === c)
           throw new O();
-        (l === 1 || l === c - 1) && h++;
+        (h === 1 || h === c - 1) && l++;
       }
-      for (var d = new Array(i * n - h), v = 0, u = 0; u < i; u++) {
-        var l = s[u];
-        if (l === 1 || l === c - 1)
-          d.fill(l > 1, v, v + n - 1), v += n - 1;
+      for (var d = new Array(i * n - l), v = 0, f = 0; f < i; f++) {
+        var h = s[f];
+        if (h === 1 || h === c - 1)
+          d.fill(h > 1, v, v + n - 1), v += n - 1;
         else
           for (var g = n - 1; g >= 0; --g)
-            d[v++] = (l & 1 << g) !== 0;
+            d[v++] = (h & 1 << g) !== 0;
       }
       return d;
     }, r.prototype.extractBits = function(e) {
@@ -3098,15 +3144,15 @@ var Wr = (
         for (var s = 0; s < a.length; s++)
           a[s] = s;
       else
-        for (var u = i + 1 + 2 * L.truncDivision(L.truncDivision(i, 2) - 1, 15), f = i / 2, c = L.truncDivision(u, 2), s = 0; s < f; s++) {
-          var h = s + L.truncDivision(s, 15);
-          a[f - s - 1] = c - h - 1, a[f + s] = c + h + 1;
+        for (var f = i + 1 + 2 * L.truncDivision(L.truncDivision(i, 2) - 1, 15), u = i / 2, c = L.truncDivision(f, 2), s = 0; s < u; s++) {
+          var l = s + L.truncDivision(s, 15);
+          a[u - s - 1] = c - l - 1, a[u + s] = c + l + 1;
         }
-      for (var s = 0, l = 0; s < n; s++) {
+      for (var s = 0, h = 0; s < n; s++) {
         for (var d = (n - s) * 4 + (t ? 9 : 12), v = s * 2, g = i - 1 - v, x = 0; x < d; x++)
           for (var _ = x * 2, y = 0; y < 2; y++)
-            o[l + _ + y] = e.get(a[v + y], a[v + x]), o[l + 2 * d + _ + y] = e.get(a[v + x], a[g - y]), o[l + 4 * d + _ + y] = e.get(a[g - y], a[g - x]), o[l + 6 * d + _ + y] = e.get(a[g - x], a[v + y]);
-        l += d * 8;
+            o[h + _ + y] = e.get(a[v + y], a[v + x]), o[h + 2 * d + _ + y] = e.get(a[v + x], a[g - y]), o[h + 4 * d + _ + y] = e.get(a[g - y], a[g - x]), o[h + 6 * d + _ + y] = e.get(a[g - x], a[v + y]);
+        h += d * 8;
       }
       return o;
     }, r.readCode = function(e, t, n) {
@@ -3331,8 +3377,8 @@ var Wr = (
     }, r.orderBestPatterns = function(e) {
       var t = this.distance(e[0], e[1]), n = this.distance(e[1], e[2]), i = this.distance(e[0], e[2]), a, o, s;
       if (n >= t && n >= i ? (o = e[0], a = e[1], s = e[2]) : i >= n && i >= t ? (o = e[1], a = e[0], s = e[2]) : (o = e[2], a = e[0], s = e[1]), this.crossProductZ(a, o, s) < 0) {
-        var u = a;
-        a = s, s = u;
+        var f = a;
+        a = s, s = f;
       }
       e[0] = a, e[1] = o, e[2] = s;
     }, r.distance = function(e, t) {
@@ -3392,19 +3438,19 @@ var Wr = (
       this.image = e, this.height = e.getHeight(), this.width = e.getWidth(), t == null && (t = r.INIT_SIZE), n == null && (n = e.getWidth() / 2 | 0), i == null && (i = e.getHeight() / 2 | 0);
       var a = t / 2 | 0;
       if (this.leftInit = n - a, this.rightInit = n + a, this.upInit = i - a, this.downInit = i + a, this.upInit < 0 || this.leftInit < 0 || this.downInit >= this.height || this.rightInit >= this.width)
-        throw new C();
+        throw new E();
     }
     return r.prototype.detect = function() {
-      for (var e = this.leftInit, t = this.rightInit, n = this.upInit, i = this.downInit, a = !1, o = !0, s = !1, u = !1, f = !1, c = !1, h = !1, l = this.width, d = this.height; o; ) {
+      for (var e = this.leftInit, t = this.rightInit, n = this.upInit, i = this.downInit, a = !1, o = !0, s = !1, f = !1, u = !1, c = !1, l = !1, h = this.width, d = this.height; o; ) {
         o = !1;
-        for (var v = !0; (v || !u) && t < l; )
-          v = this.containsBlackPoint(n, i, t, !1), v ? (t++, o = !0, u = !0) : u || t++;
-        if (t >= l) {
+        for (var v = !0; (v || !f) && t < h; )
+          v = this.containsBlackPoint(n, i, t, !1), v ? (t++, o = !0, f = !0) : f || t++;
+        if (t >= h) {
           a = !0;
           break;
         }
-        for (var g = !0; (g || !f) && i < d; )
-          g = this.containsBlackPoint(e, t, i, !0), g ? (i++, o = !0, f = !0) : f || i++;
+        for (var g = !0; (g || !u) && i < d; )
+          g = this.containsBlackPoint(e, t, i, !0), g ? (i++, o = !0, u = !0) : u || i++;
         if (i >= d) {
           a = !0;
           break;
@@ -3415,8 +3461,8 @@ var Wr = (
           a = !0;
           break;
         }
-        for (var _ = !0; (_ || !h) && n >= 0; )
-          _ = this.containsBlackPoint(e, t, n, !0), _ ? (n--, o = !0, h = !0) : h || n--;
+        for (var _ = !0; (_ || !l) && n >= 0; )
+          _ = this.containsBlackPoint(e, t, n, !0), _ ? (n--, o = !0, l = !0) : l || n--;
         if (n < 0) {
           a = !0;
           break;
@@ -3424,43 +3470,43 @@ var Wr = (
         o && (s = !0);
       }
       if (!a && s) {
-        for (var y = t - e, A = null, E = 1; A === null && E < y; E++)
-          A = this.getBlackPointOnSegment(e, i - E, e + E, i);
+        for (var y = t - e, A = null, m = 1; A === null && m < y; m++)
+          A = this.getBlackPointOnSegment(e, i - m, e + m, i);
         if (A == null)
-          throw new C();
-        for (var m = null, E = 1; m === null && E < y; E++)
-          m = this.getBlackPointOnSegment(e, n + E, e + E, n);
-        if (m == null)
-          throw new C();
-        for (var S = null, E = 1; S === null && E < y; E++)
-          S = this.getBlackPointOnSegment(t, n + E, t - E, n);
+          throw new E();
+        for (var C = null, m = 1; C === null && m < y; m++)
+          C = this.getBlackPointOnSegment(e, n + m, e + m, n);
+        if (C == null)
+          throw new E();
+        for (var S = null, m = 1; S === null && m < y; m++)
+          S = this.getBlackPointOnSegment(t, n + m, t - m, n);
         if (S == null)
-          throw new C();
-        for (var I = null, E = 1; I === null && E < y; E++)
-          I = this.getBlackPointOnSegment(t, i - E, t - E, i);
+          throw new E();
+        for (var I = null, m = 1; I === null && m < y; m++)
+          I = this.getBlackPointOnSegment(t, i - m, t - m, i);
         if (I == null)
-          throw new C();
-        return this.centerEdges(I, A, S, m);
+          throw new E();
+        return this.centerEdges(I, A, S, C);
       } else
-        throw new C();
+        throw new E();
     }, r.prototype.getBlackPointOnSegment = function(e, t, n, i) {
-      for (var a = V.round(V.distance(e, t, n, i)), o = (n - e) / a, s = (i - t) / a, u = this.image, f = 0; f < a; f++) {
-        var c = V.round(e + f * o), h = V.round(t + f * s);
-        if (u.get(c, h))
-          return new T(c, h);
+      for (var a = V.round(V.distance(e, t, n, i)), o = (n - e) / a, s = (i - t) / a, f = this.image, u = 0; u < a; u++) {
+        var c = V.round(e + u * o), l = V.round(t + u * s);
+        if (f.get(c, l))
+          return new T(c, l);
       }
       return null;
     }, r.prototype.centerEdges = function(e, t, n, i) {
-      var a = e.getX(), o = e.getY(), s = t.getX(), u = t.getY(), f = n.getX(), c = n.getY(), h = i.getX(), l = i.getY(), d = r.CORR;
+      var a = e.getX(), o = e.getY(), s = t.getX(), f = t.getY(), u = n.getX(), c = n.getY(), l = i.getX(), h = i.getY(), d = r.CORR;
       return a < this.width / 2 ? [
-        new T(h - d, l + d),
-        new T(s + d, u + d),
-        new T(f - d, c - d),
+        new T(l - d, h + d),
+        new T(s + d, f + d),
+        new T(u - d, c - d),
         new T(a + d, o - d)
       ] : [
-        new T(h + d, l + d),
-        new T(s + d, u - d),
-        new T(f - d, c + d),
+        new T(l + d, h + d),
+        new T(s + d, f - d),
+        new T(u - d, c + d),
         new T(a - d, o - d)
       ];
     }, r.prototype.containsBlackPoint = function(e, t, n, i) {
@@ -3483,47 +3529,47 @@ var Wr = (
     }
     return r.checkAndNudgePoints = function(e, t) {
       for (var n = e.getWidth(), i = e.getHeight(), a = !0, o = 0; o < t.length && a; o += 2) {
-        var s = Math.floor(t[o]), u = Math.floor(t[o + 1]);
-        if (s < -1 || s > n || u < -1 || u > i)
-          throw new C();
-        a = !1, s === -1 ? (t[o] = 0, a = !0) : s === n && (t[o] = n - 1, a = !0), u === -1 ? (t[o + 1] = 0, a = !0) : u === i && (t[o + 1] = i - 1, a = !0);
+        var s = Math.floor(t[o]), f = Math.floor(t[o + 1]);
+        if (s < -1 || s > n || f < -1 || f > i)
+          throw new E();
+        a = !1, s === -1 ? (t[o] = 0, a = !0) : s === n && (t[o] = n - 1, a = !0), f === -1 ? (t[o + 1] = 0, a = !0) : f === i && (t[o + 1] = i - 1, a = !0);
       }
       a = !0;
       for (var o = t.length - 2; o >= 0 && a; o -= 2) {
-        var s = Math.floor(t[o]), u = Math.floor(t[o + 1]);
-        if (s < -1 || s > n || u < -1 || u > i)
-          throw new C();
-        a = !1, s === -1 ? (t[o] = 0, a = !0) : s === n && (t[o] = n - 1, a = !0), u === -1 ? (t[o + 1] = 0, a = !0) : u === i && (t[o + 1] = i - 1, a = !0);
+        var s = Math.floor(t[o]), f = Math.floor(t[o + 1]);
+        if (s < -1 || s > n || f < -1 || f > i)
+          throw new E();
+        a = !1, s === -1 ? (t[o] = 0, a = !0) : s === n && (t[o] = n - 1, a = !0), f === -1 ? (t[o + 1] = 0, a = !0) : f === i && (t[o + 1] = i - 1, a = !0);
       }
     }, r;
   })()
 ), Fn = (
   /** @class */
   (function() {
-    function r(e, t, n, i, a, o, s, u, f) {
-      this.a11 = e, this.a21 = t, this.a31 = n, this.a12 = i, this.a22 = a, this.a32 = o, this.a13 = s, this.a23 = u, this.a33 = f;
+    function r(e, t, n, i, a, o, s, f, u) {
+      this.a11 = e, this.a21 = t, this.a31 = n, this.a12 = i, this.a22 = a, this.a32 = o, this.a13 = s, this.a23 = f, this.a33 = u;
     }
-    return r.quadrilateralToQuadrilateral = function(e, t, n, i, a, o, s, u, f, c, h, l, d, v, g, x) {
-      var _ = r.quadrilateralToSquare(e, t, n, i, a, o, s, u), y = r.squareToQuadrilateral(f, c, h, l, d, v, g, x);
+    return r.quadrilateralToQuadrilateral = function(e, t, n, i, a, o, s, f, u, c, l, h, d, v, g, x) {
+      var _ = r.quadrilateralToSquare(e, t, n, i, a, o, s, f), y = r.squareToQuadrilateral(u, c, l, h, d, v, g, x);
       return y.times(_);
     }, r.prototype.transformPoints = function(e) {
-      for (var t = e.length, n = this.a11, i = this.a12, a = this.a13, o = this.a21, s = this.a22, u = this.a23, f = this.a31, c = this.a32, h = this.a33, l = 0; l < t; l += 2) {
-        var d = e[l], v = e[l + 1], g = a * d + u * v + h;
-        e[l] = (n * d + o * v + f) / g, e[l + 1] = (i * d + s * v + c) / g;
+      for (var t = e.length, n = this.a11, i = this.a12, a = this.a13, o = this.a21, s = this.a22, f = this.a23, u = this.a31, c = this.a32, l = this.a33, h = 0; h < t; h += 2) {
+        var d = e[h], v = e[h + 1], g = a * d + f * v + l;
+        e[h] = (n * d + o * v + u) / g, e[h + 1] = (i * d + s * v + c) / g;
       }
     }, r.prototype.transformPointsWithValues = function(e, t) {
-      for (var n = this.a11, i = this.a12, a = this.a13, o = this.a21, s = this.a22, u = this.a23, f = this.a31, c = this.a32, h = this.a33, l = e.length, d = 0; d < l; d++) {
-        var v = e[d], g = t[d], x = a * v + u * g + h;
-        e[d] = (n * v + o * g + f) / x, t[d] = (i * v + s * g + c) / x;
+      for (var n = this.a11, i = this.a12, a = this.a13, o = this.a21, s = this.a22, f = this.a23, u = this.a31, c = this.a32, l = this.a33, h = e.length, d = 0; d < h; d++) {
+        var v = e[d], g = t[d], x = a * v + f * g + l;
+        e[d] = (n * v + o * g + u) / x, t[d] = (i * v + s * g + c) / x;
       }
-    }, r.squareToQuadrilateral = function(e, t, n, i, a, o, s, u) {
-      var f = e - n + a - s, c = t - i + o - u;
-      if (f === 0 && c === 0)
+    }, r.squareToQuadrilateral = function(e, t, n, i, a, o, s, f) {
+      var u = e - n + a - s, c = t - i + o - f;
+      if (u === 0 && c === 0)
         return new r(n - e, a - n, e, i - t, o - i, t, 0, 0, 1);
-      var h = n - a, l = s - a, d = i - o, v = u - o, g = h * v - l * d, x = (f * v - l * c) / g, _ = (h * c - f * d) / g;
-      return new r(n - e + x * n, s - e + _ * s, e, i - t + x * i, u - t + _ * u, t, x, _, 1);
-    }, r.quadrilateralToSquare = function(e, t, n, i, a, o, s, u) {
-      return r.squareToQuadrilateral(e, t, n, i, a, o, s, u).buildAdjoint();
+      var l = n - a, h = s - a, d = i - o, v = f - o, g = l * v - h * d, x = (u * v - h * c) / g, _ = (l * c - u * d) / g;
+      return new r(n - e + x * n, s - e + _ * s, e, i - t + x * i, f - t + _ * f, t, x, _, 1);
+    }, r.quadrilateralToSquare = function(e, t, n, i, a, o, s, f) {
+      return r.squareToQuadrilateral(e, t, n, i, a, o, s, f).buildAdjoint();
     }, r.prototype.buildAdjoint = function() {
       return new r(this.a22 * this.a33 - this.a23 * this.a32, this.a23 * this.a31 - this.a21 * this.a33, this.a21 * this.a32 - this.a22 * this.a31, this.a13 * this.a32 - this.a12 * this.a33, this.a11 * this.a33 - this.a13 * this.a31, this.a12 * this.a31 - this.a11 * this.a32, this.a12 * this.a23 - this.a13 * this.a22, this.a13 * this.a21 - this.a11 * this.a23, this.a11 * this.a22 - this.a12 * this.a21);
     }, r.prototype.times = function(e) {
@@ -3552,21 +3598,21 @@ var Wr = (
     function e() {
       return r !== null && r.apply(this, arguments) || this;
     }
-    return e.prototype.sampleGrid = function(t, n, i, a, o, s, u, f, c, h, l, d, v, g, x, _, y, A, E) {
-      var m = Fn.quadrilateralToQuadrilateral(a, o, s, u, f, c, h, l, d, v, g, x, _, y, A, E);
-      return this.sampleGridWithTransform(t, n, i, m);
+    return e.prototype.sampleGrid = function(t, n, i, a, o, s, f, u, c, l, h, d, v, g, x, _, y, A, m) {
+      var C = Fn.quadrilateralToQuadrilateral(a, o, s, f, u, c, l, h, d, v, g, x, _, y, A, m);
+      return this.sampleGridWithTransform(t, n, i, C);
     }, e.prototype.sampleGridWithTransform = function(t, n, i, a) {
       if (n <= 0 || i <= 0)
-        throw new C();
-      for (var o = new Re(n, i), s = new Float32Array(2 * n), u = 0; u < i; u++) {
-        for (var f = s.length, c = u + 0.5, h = 0; h < f; h += 2)
-          s[h] = h / 2 + 0.5, s[h + 1] = c;
+        throw new E();
+      for (var o = new Re(n, i), s = new Float32Array(2 * n), f = 0; f < i; f++) {
+        for (var u = s.length, c = f + 0.5, l = 0; l < u; l += 2)
+          s[l] = l / 2 + 0.5, s[l + 1] = c;
         a.transformPoints(s), zr.checkAndNudgePoints(t, s);
         try {
-          for (var h = 0; h < f; h += 2)
-            t.get(Math.floor(s[h]), Math.floor(s[h + 1])) && o.set(h / 2, u);
+          for (var l = 0; l < u; l += 2)
+            t.get(Math.floor(s[l]), Math.floor(s[l + 1])) && o.set(l / 2, f);
         } catch {
-          throw new C();
+          throw new E();
         }
       }
       return o;
@@ -3621,7 +3667,7 @@ var Wr = (
       return new qi(a, o, this.compact, this.nbDataBlocks, this.nbLayers);
     }, r.prototype.extractParameters = function(e) {
       if (!this.isValidPoint(e[0]) || !this.isValidPoint(e[1]) || !this.isValidPoint(e[2]) || !this.isValidPoint(e[3]))
-        throw new C();
+        throw new E();
       var t = 2 * this.nbCenterLayers, n = new Int32Array([
         this.sampleLine(e[0], e[1], t),
         this.sampleLine(e[1], e[2], t),
@@ -3639,43 +3685,43 @@ var Wr = (
     }, r.prototype.getRotation = function(e, t) {
       var n = 0;
       e.forEach(function(a, o, s) {
-        var u = (a >> t - 2 << 1) + (a & 1);
-        n = (n << 3) + u;
+        var f = (a >> t - 2 << 1) + (a & 1);
+        n = (n << 3) + f;
       }), n = ((n & 1) << 11) + (n >> 1);
       for (var i = 0; i < 4; i++)
         if (L.bitCount(n ^ this.EXPECTED_CORNER_BITS[i]) <= 2)
           return i;
-      throw new C();
+      throw new E();
     }, r.prototype.getCorrectedParameterData = function(e, t) {
       var n, i;
       t ? (n = 7, i = 2) : (n = 10, i = 4);
       for (var a = n - i, o = new Int32Array(n), s = n - 1; s >= 0; --s)
         o[s] = e & 15, e >>= 4;
       try {
-        var u = new Xt(Ee.AZTEC_PARAM);
-        u.decode(o, a);
+        var f = new Xt(me.AZTEC_PARAM);
+        f.decode(o, a);
       } catch {
-        throw new C();
+        throw new E();
       }
-      for (var f = 0, s = 0; s < i; s++)
-        f = (f << 4) + o[s];
-      return f;
+      for (var u = 0, s = 0; s < i; s++)
+        u = (u << 4) + o[s];
+      return u;
     }, r.prototype.getBullsEyeCorners = function(e) {
       var t = e, n = e, i = e, a = e, o = !0;
       for (this.nbCenterLayers = 1; this.nbCenterLayers < 9; this.nbCenterLayers++) {
-        var s = this.getFirstDifferent(t, o, 1, -1), u = this.getFirstDifferent(n, o, 1, 1), f = this.getFirstDifferent(i, o, -1, 1), c = this.getFirstDifferent(a, o, -1, -1);
+        var s = this.getFirstDifferent(t, o, 1, -1), f = this.getFirstDifferent(n, o, 1, 1), u = this.getFirstDifferent(i, o, -1, 1), c = this.getFirstDifferent(a, o, -1, -1);
         if (this.nbCenterLayers > 2) {
-          var h = this.distancePoint(c, s) * this.nbCenterLayers / (this.distancePoint(a, t) * (this.nbCenterLayers + 2));
-          if (h < 0.75 || h > 1.25 || !this.isWhiteOrBlackRectangle(s, u, f, c))
+          var l = this.distancePoint(c, s) * this.nbCenterLayers / (this.distancePoint(a, t) * (this.nbCenterLayers + 2));
+          if (l < 0.75 || l > 1.25 || !this.isWhiteOrBlackRectangle(s, f, u, c))
             break;
         }
-        t = s, n = u, i = f, a = c, o = !o;
+        t = s, n = f, i = u, a = c, o = !o;
       }
       if (this.nbCenterLayers !== 5 && this.nbCenterLayers !== 7)
-        throw new C();
+        throw new E();
       this.compact = this.nbCenterLayers === 5;
-      var l = new T(t.getX() + 0.5, t.getY() - 0.5), d = new T(n.getX() + 0.5, n.getY() + 0.5), v = new T(i.getX() - 0.5, i.getY() + 0.5), g = new T(a.getX() - 0.5, a.getY() - 0.5);
-      return this.expandSquare([l, d, v, g], 2 * this.nbCenterLayers - 3, 2 * this.nbCenterLayers);
+      var h = new T(t.getX() + 0.5, t.getY() - 0.5), d = new T(n.getX() + 0.5, n.getY() + 0.5), v = new T(i.getX() - 0.5, i.getY() + 0.5), g = new T(a.getX() - 0.5, a.getY() - 0.5);
+      return this.expandSquare([h, d, v, g], 2 * this.nbCenterLayers - 3, 2 * this.nbCenterLayers);
     }, r.prototype.getMatrixCenter = function() {
       var e, t, n, i;
       try {
@@ -3685,33 +3731,33 @@ var Wr = (
         var o = this.image.getWidth() / 2, s = this.image.getHeight() / 2;
         e = this.getFirstDifferent(new Ae(o + 7, s - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new Ae(o + 7, s + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new Ae(o - 7, s + 7), !1, -1, 1).toResultPoint(), i = this.getFirstDifferent(new Ae(o - 7, s - 7), !1, -1, -1).toResultPoint();
       }
-      var u = V.round((e.getX() + i.getX() + t.getX() + n.getX()) / 4), f = V.round((e.getY() + i.getY() + t.getY() + n.getY()) / 4);
+      var f = V.round((e.getX() + i.getX() + t.getX() + n.getX()) / 4), u = V.round((e.getY() + i.getY() + t.getY() + n.getY()) / 4);
       try {
-        var a = new vr(this.image, 15, u, f).detect();
+        var a = new vr(this.image, 15, f, u).detect();
         e = a[0], t = a[1], n = a[2], i = a[3];
       } catch {
-        e = this.getFirstDifferent(new Ae(u + 7, f - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new Ae(u + 7, f + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new Ae(u - 7, f + 7), !1, -1, 1).toResultPoint(), i = this.getFirstDifferent(new Ae(u - 7, f - 7), !1, -1, -1).toResultPoint();
+        e = this.getFirstDifferent(new Ae(f + 7, u - 7), !1, 1, -1).toResultPoint(), t = this.getFirstDifferent(new Ae(f + 7, u + 7), !1, 1, 1).toResultPoint(), n = this.getFirstDifferent(new Ae(f - 7, u + 7), !1, -1, 1).toResultPoint(), i = this.getFirstDifferent(new Ae(f - 7, u - 7), !1, -1, -1).toResultPoint();
       }
-      return u = V.round((e.getX() + i.getX() + t.getX() + n.getX()) / 4), f = V.round((e.getY() + i.getY() + t.getY() + n.getY()) / 4), new Ae(u, f);
+      return f = V.round((e.getX() + i.getX() + t.getX() + n.getX()) / 4), u = V.round((e.getY() + i.getY() + t.getY() + n.getY()) / 4), new Ae(f, u);
     }, r.prototype.getMatrixCornerPoints = function(e) {
       return this.expandSquare(e, 2 * this.nbCenterLayers, this.getDimension());
     }, r.prototype.sampleGrid = function(e, t, n, i, a) {
-      var o = Ir.getInstance(), s = this.getDimension(), u = s / 2 - this.nbCenterLayers, f = s / 2 + this.nbCenterLayers;
+      var o = Ir.getInstance(), s = this.getDimension(), f = s / 2 - this.nbCenterLayers, u = s / 2 + this.nbCenterLayers;
       return o.sampleGrid(
         e,
         s,
         s,
-        u,
-        u,
+        f,
+        f,
         // topleft
-        f,
         u,
+        f,
         // topright
-        f,
-        f,
-        // bottomright
         u,
+        u,
+        // bottomright
         f,
+        u,
         // bottomleft
         t.getX(),
         t.getY(),
@@ -3723,8 +3769,8 @@ var Wr = (
         a.getY()
       );
     }, r.prototype.sampleLine = function(e, t, n) {
-      for (var i = 0, a = this.distanceResultPoint(e, t), o = a / n, s = e.getX(), u = e.getY(), f = o * (t.getX() - e.getX()) / a, c = o * (t.getY() - e.getY()) / a, h = 0; h < n; h++)
-        this.image.get(V.round(s + h * f), V.round(u + h * c)) && (i |= 1 << n - h - 1);
+      for (var i = 0, a = this.distanceResultPoint(e, t), o = a / n, s = e.getX(), f = e.getY(), u = o * (t.getX() - e.getX()) / a, c = o * (t.getY() - e.getY()) / a, l = 0; l < n; l++)
+        this.image.get(V.round(s + l * u), V.round(f + l * c)) && (i |= 1 << n - l - 1);
       return i;
     }, r.prototype.isWhiteOrBlackRectangle = function(e, t, n, i) {
       var a = 3;
@@ -3735,10 +3781,10 @@ var Wr = (
       var s = this.getColor(e, t);
       return s !== o || (s = this.getColor(t, n), s !== o) ? !1 : (s = this.getColor(n, i), s === o);
     }, r.prototype.getColor = function(e, t) {
-      for (var n = this.distancePoint(e, t), i = (t.getX() - e.getX()) / n, a = (t.getY() - e.getY()) / n, o = 0, s = e.getX(), u = e.getY(), f = this.image.get(e.getX(), e.getY()), c = Math.ceil(n), h = 0; h < c; h++)
-        s += i, u += a, this.image.get(V.round(s), V.round(u)) !== f && o++;
-      var l = o / n;
-      return l > 0.1 && l < 0.9 ? 0 : l <= 0.1 === f ? 1 : -1;
+      for (var n = this.distancePoint(e, t), i = (t.getX() - e.getX()) / n, a = (t.getY() - e.getY()) / n, o = 0, s = e.getX(), f = e.getY(), u = this.image.get(e.getX(), e.getY()), c = Math.ceil(n), l = 0; l < c; l++)
+        s += i, f += a, this.image.get(V.round(s), V.round(f)) !== u && o++;
+      var h = o / n;
+      return h > 0.1 && h < 0.9 ? 0 : h <= 0.1 === u ? 1 : -1;
     }, r.prototype.getFirstDifferent = function(e, t, n, i) {
       for (var a = e.getX() + n, o = e.getY() + i; this.isValid(a, o) && this.image.get(a, o) === t; )
         a += n, o += i;
@@ -3748,9 +3794,9 @@ var Wr = (
         o += i;
       return o -= i, new Ae(a, o);
     }, r.prototype.expandSquare = function(e, t, n) {
-      var i = n / (2 * t), a = e[0].getX() - e[2].getX(), o = e[0].getY() - e[2].getY(), s = (e[0].getX() + e[2].getX()) / 2, u = (e[0].getY() + e[2].getY()) / 2, f = new T(s + i * a, u + i * o), c = new T(s - i * a, u - i * o);
-      a = e[1].getX() - e[3].getX(), o = e[1].getY() - e[3].getY(), s = (e[1].getX() + e[3].getX()) / 2, u = (e[1].getY() + e[3].getY()) / 2;
-      var h = new T(s + i * a, u + i * o), l = new T(s - i * a, u - i * o), d = [f, h, c, l];
+      var i = n / (2 * t), a = e[0].getX() - e[2].getX(), o = e[0].getY() - e[2].getY(), s = (e[0].getX() + e[2].getX()) / 2, f = (e[0].getY() + e[2].getY()) / 2, u = new T(s + i * a, f + i * o), c = new T(s - i * a, f - i * o);
+      a = e[1].getX() - e[3].getX(), o = e[1].getY() - e[3].getY(), s = (e[1].getX() + e[3].getX()) / 2, f = (e[1].getY() + e[3].getY()) / 2;
+      var l = new T(s + i * a, f + i * o), h = new T(s - i * a, f - i * o), d = [u, l, c, h];
       return d;
     }, r.prototype.isValid = function(e, t) {
       return e >= 0 && e < this.image.getWidth() && t > 0 && t < this.image.getHeight();
@@ -3776,20 +3822,20 @@ var Wr = (
       try {
         var s = i.detectMirror(!1);
         a = s.getPoints(), this.reportFoundResultPoints(t, a), o = new Wr().decode(s);
-      } catch (h) {
-        n = h;
+      } catch (l) {
+        n = l;
       }
       if (o == null)
         try {
           var s = i.detectMirror(!0);
           a = s.getPoints(), this.reportFoundResultPoints(t, a), o = new Wr().decode(s);
-        } catch (h) {
-          throw n ?? h;
+        } catch (l) {
+          throw n ?? l;
         }
-      var u = new xe(o.getText(), o.getRawBytes(), o.getNumBits(), a, D.AZTEC, Y.currentTimeMillis()), f = o.getByteSegments();
-      f != null && u.putMetadata(pe.BYTE_SEGMENTS, f);
+      var f = new xe(o.getText(), o.getRawBytes(), o.getNumBits(), a, D.AZTEC, Y.currentTimeMillis()), u = o.getByteSegments();
+      u != null && f.putMetadata(pe.BYTE_SEGMENTS, u);
       var c = o.getECLevel();
-      return c != null && u.putMetadata(pe.ERROR_CORRECTION_LEVEL, c), u;
+      return c != null && f.putMetadata(pe.ERROR_CORRECTION_LEVEL, c), f;
     }, r.prototype.reportFoundResultPoints = function(e, t) {
       if (e != null) {
         var n = e.get(Z.NEED_RESULT_POINT_CALLBACK);
@@ -3823,7 +3869,7 @@ var Wr = (
   }
   return e;
 })(at);
-var fe = (
+var ue = (
   /** @class */
   (function() {
     function r() {
@@ -3836,20 +3882,20 @@ var fe = (
         if (n && e.isRotateSupported()) {
           var i = e.rotateCounterClockwise(), a = this.doDecode(i, t), o = a.getResultMetadata(), s = 270;
           o !== null && o.get(pe.ORIENTATION) === !0 && (s = s + o.get(pe.ORIENTATION) % 360), a.putMetadata(pe.ORIENTATION, s);
-          var u = a.getResultPoints();
-          if (u !== null)
-            for (var f = i.getHeight(), c = 0; c < u.length; c++)
-              u[c] = new T(f - u[c].getY() - 1, u[c].getX());
+          var f = a.getResultPoints();
+          if (f !== null)
+            for (var u = i.getHeight(), c = 0; c < f.length; c++)
+              f[c] = new T(u - f[c].getY() - 1, f[c].getX());
           return a;
         } else
-          throw new C();
+          throw new E();
       }
     }, r.prototype.reset = function() {
     }, r.prototype.doDecode = function(e, t) {
-      var n = e.getWidth(), i = e.getHeight(), a = new le(n), o = t && t.get(Z.TRY_HARDER) === !0, s = Math.max(1, i >> (o ? 8 : 5)), u;
-      o ? u = i : u = 15;
-      for (var f = Math.trunc(i / 2), c = 0; c < u; c++) {
-        var h = Math.trunc((c + 1) / 2), l = (c & 1) === 0, d = f + s * (l ? h : -h);
+      var n = e.getWidth(), i = e.getHeight(), a = new he(n), o = t && t.get(Z.TRY_HARDER) === !0, s = Math.max(1, i >> (o ? 8 : 5)), f;
+      o ? f = i : f = 15;
+      for (var u = Math.trunc(i / 2), c = 0; c < f; c++) {
+        var l = Math.trunc((c + 1) / 2), h = (c & 1) === 0, d = u + s * (h ? l : -l);
         if (d < 0 || d >= i)
           break;
         try {
@@ -3865,13 +3911,13 @@ var fe = (
             }), A.delete(Z.NEED_RESULT_POINT_CALLBACK), t = A;
           }
           try {
-            var E = g.decodeRow(d, a, t);
+            var m = g.decodeRow(d, a, t);
             if (y === 1) {
-              E.putMetadata(pe.ORIENTATION, 180);
-              var m = E.getResultPoints();
-              m !== null && (m[0] = new T(n - m[0].getX() - 1, m[0].getY()), m[1] = new T(n - m[1].getX() - 1, m[1].getY()));
+              m.putMetadata(pe.ORIENTATION, 180);
+              var C = m.getResultPoints();
+              C !== null && (C[0] = new T(n - C[0].getX() - 1, C[0].getY()), C[1] = new T(n - C[1].getX() - 1, C[1].getY()));
             }
-            return { value: E };
+            return { value: m };
           } catch {
           }
         }, g = this, x = 0; x < 2; x++) {
@@ -3880,45 +3926,45 @@ var fe = (
             return _.value;
         }
       }
-      throw new C();
+      throw new E();
     }, r.recordPattern = function(e, t, n) {
       for (var i = n.length, a = 0; a < i; a++)
         n[a] = 0;
       var o = e.getSize();
       if (t >= o)
-        throw new C();
-      for (var s = !e.get(t), u = 0, f = t; f < o; ) {
-        if (e.get(f) !== s)
-          n[u]++;
+        throw new E();
+      for (var s = !e.get(t), f = 0, u = t; u < o; ) {
+        if (e.get(u) !== s)
+          n[f]++;
         else {
-          if (++u === i)
+          if (++f === i)
             break;
-          n[u] = 1, s = !s;
+          n[f] = 1, s = !s;
         }
-        f++;
+        u++;
       }
-      if (!(u === i || u === i - 1 && f === o))
-        throw new C();
+      if (!(f === i || f === i - 1 && u === o))
+        throw new E();
     }, r.recordPatternInReverse = function(e, t, n) {
       for (var i = n.length, a = e.get(t); t > 0 && i >= 0; )
         e.get(--t) !== a && (i--, a = !a);
       if (i >= 0)
-        throw new C();
+        throw new E();
       r.recordPattern(e, t + 1, n);
     }, r.patternMatchVariance = function(e, t, n) {
       for (var i = e.length, a = 0, o = 0, s = 0; s < i; s++)
         a += e[s], o += t[s];
       if (a < o)
         return Number.POSITIVE_INFINITY;
-      var u = a / o;
-      n *= u;
-      for (var f = 0, c = 0; c < i; c++) {
-        var h = e[c], l = t[c] * u, d = h > l ? h - l : l - h;
+      var f = a / o;
+      n *= f;
+      for (var u = 0, c = 0; c < i; c++) {
+        var l = e[c], h = t[c] * f, d = l > h ? l - h : h - l;
         if (d > n)
           return Number.POSITIVE_INFINITY;
-        f += d;
+        u += d;
       }
-      return f / a;
+      return u / a;
     }, r;
   })()
 ), ra = /* @__PURE__ */ (function() {
@@ -3944,35 +3990,35 @@ var fe = (
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.findStartPattern = function(t) {
-      for (var n = t.getSize(), i = t.getNextSet(0), a = 0, o = Int32Array.from([0, 0, 0, 0, 0, 0]), s = i, u = !1, f = 6, c = i; c < n; c++)
-        if (t.get(c) !== u)
+      for (var n = t.getSize(), i = t.getNextSet(0), a = 0, o = Int32Array.from([0, 0, 0, 0, 0, 0]), s = i, f = !1, u = 6, c = i; c < n; c++)
+        if (t.get(c) !== f)
           o[a]++;
         else {
-          if (a === f - 1) {
-            for (var h = e.MAX_AVG_VARIANCE, l = -1, d = e.CODE_START_A; d <= e.CODE_START_C; d++) {
-              var v = fe.patternMatchVariance(o, e.CODE_PATTERNS[d], e.MAX_INDIVIDUAL_VARIANCE);
-              v < h && (h = v, l = d);
+          if (a === u - 1) {
+            for (var l = e.MAX_AVG_VARIANCE, h = -1, d = e.CODE_START_A; d <= e.CODE_START_C; d++) {
+              var v = ue.patternMatchVariance(o, e.CODE_PATTERNS[d], e.MAX_INDIVIDUAL_VARIANCE);
+              v < l && (l = v, h = d);
             }
-            if (l >= 0 && t.isRange(Math.max(0, s - (c - s) / 2), s, !1))
-              return Int32Array.from([s, c, l]);
+            if (h >= 0 && t.isRange(Math.max(0, s - (c - s) / 2), s, !1))
+              return Int32Array.from([s, c, h]);
             s += o[0] + o[1], o = o.slice(2, o.length), o[a - 1] = 0, o[a] = 0, a--;
           } else
             a++;
-          o[a] = 1, u = !u;
+          o[a] = 1, f = !f;
         }
-      throw new C();
+      throw new E();
     }, e.decodeCode = function(t, n, i) {
-      fe.recordPattern(t, i, n);
+      ue.recordPattern(t, i, n);
       for (var a = e.MAX_AVG_VARIANCE, o = -1, s = 0; s < e.CODE_PATTERNS.length; s++) {
-        var u = e.CODE_PATTERNS[s], f = this.patternMatchVariance(n, u, e.MAX_INDIVIDUAL_VARIANCE);
-        f < a && (a = f, o = s);
+        var f = e.CODE_PATTERNS[s], u = this.patternMatchVariance(n, f, e.MAX_INDIVIDUAL_VARIANCE);
+        u < a && (a = u, o = s);
       }
       if (o >= 0)
         return o;
-      throw new C();
+      throw new E();
     }, e.prototype.decodeRow = function(t, n, i) {
-      var a = i && i.get(Z.ASSUME_GS1) === !0, o = e.findStartPattern(n), s = o[2], u = 0, f = new Uint8Array(20);
-      f[u++] = s;
+      var a = i && i.get(Z.ASSUME_GS1) === !0, o = e.findStartPattern(n), s = o[2], f = 0, u = new Uint8Array(20);
+      u[f++] = s;
       var c;
       switch (s) {
         case e.CODE_START_A:
@@ -3987,9 +4033,9 @@ var fe = (
         default:
           throw new O();
       }
-      for (var h = !1, l = !1, d = "", v = o[0], g = o[1], x = Int32Array.from([0, 0, 0, 0, 0, 0]), _ = 0, y = 0, A = s, E = 0, m = !0, S = !1, I = !1; !h; ) {
-        var b = l;
-        switch (l = !1, _ = y, y = e.decodeCode(n, x, g), f[u++] = y, y !== e.CODE_STOP && (m = !0), y !== e.CODE_STOP && (E++, A += E * y), v = g, g += x.reduce(function(zt, jt) {
+      for (var l = !1, h = !1, d = "", v = o[0], g = o[1], x = Int32Array.from([0, 0, 0, 0, 0, 0]), _ = 0, y = 0, A = s, m = 0, C = !0, S = !1, I = !1; !l; ) {
+        var b = h;
+        switch (h = !1, _ = y, y = e.decodeCode(n, x, g), u[f++] = y, y !== e.CODE_STOP && (C = !0), y !== e.CODE_STOP && (m++, A += m * y), v = g, g += x.reduce(function(zt, jt) {
           return zt + jt;
         }, 0), y) {
           case e.CODE_START_A:
@@ -4004,7 +4050,7 @@ var fe = (
             else if (y < 96)
               I === S ? d += String.fromCharCode(y - 64) : d += String.fromCharCode(y + 64), I = !1;
             else
-              switch (y !== e.CODE_STOP && (m = !1), y) {
+              switch (y !== e.CODE_STOP && (C = !1), y) {
                 case e.CODE_FNC_1:
                   a && (d.length === 0 ? d += "]C1" : d += "");
                   break;
@@ -4015,7 +4061,7 @@ var fe = (
                   !S && I ? (S = !0, I = !1) : S && I ? (S = !1, I = !1) : I = !0;
                   break;
                 case e.CODE_SHIFT:
-                  l = !0, c = e.CODE_CODE_B;
+                  h = !0, c = e.CODE_CODE_B;
                   break;
                 case e.CODE_CODE_B:
                   c = e.CODE_CODE_B;
@@ -4024,7 +4070,7 @@ var fe = (
                   c = e.CODE_CODE_C;
                   break;
                 case e.CODE_STOP:
-                  h = !0;
+                  l = !0;
                   break;
               }
             break;
@@ -4032,7 +4078,7 @@ var fe = (
             if (y < 96)
               I === S ? d += String.fromCharCode(32 + y) : d += String.fromCharCode(32 + y + 128), I = !1;
             else
-              switch (y !== e.CODE_STOP && (m = !1), y) {
+              switch (y !== e.CODE_STOP && (C = !1), y) {
                 case e.CODE_FNC_1:
                   a && (d.length === 0 ? d += "]C1" : d += "");
                   break;
@@ -4043,7 +4089,7 @@ var fe = (
                   !S && I ? (S = !0, I = !1) : S && I ? (S = !1, I = !1) : I = !0;
                   break;
                 case e.CODE_SHIFT:
-                  l = !0, c = e.CODE_CODE_A;
+                  h = !0, c = e.CODE_CODE_A;
                   break;
                 case e.CODE_CODE_A:
                   c = e.CODE_CODE_A;
@@ -4052,7 +4098,7 @@ var fe = (
                   c = e.CODE_CODE_C;
                   break;
                 case e.CODE_STOP:
-                  h = !0;
+                  l = !0;
                   break;
               }
             break;
@@ -4060,7 +4106,7 @@ var fe = (
             if (y < 100)
               y < 10 && (d += "0"), d += y;
             else
-              switch (y !== e.CODE_STOP && (m = !1), y) {
+              switch (y !== e.CODE_STOP && (C = !1), y) {
                 case e.CODE_FNC_1:
                   a && (d.length === 0 ? d += "]C1" : d += "");
                   break;
@@ -4071,26 +4117,26 @@ var fe = (
                   c = e.CODE_CODE_B;
                   break;
                 case e.CODE_STOP:
-                  h = !0;
+                  l = !0;
                   break;
               }
             break;
         }
         b && (c = c === e.CODE_CODE_A ? e.CODE_CODE_B : e.CODE_CODE_A);
       }
-      var P = g - v;
+      var M = g - v;
       if (g = n.getNextUnset(g), !n.isRange(g, Math.min(n.getSize(), g + (g - v) / 2), !1))
-        throw new C();
-      if (A -= E * _, A % 103 !== _)
+        throw new E();
+      if (A -= m * _, A % 103 !== _)
         throw new ne();
-      var R = d.length;
-      if (R === 0)
-        throw new C();
-      R > 0 && m && (c === e.CODE_CODE_C ? d = d.substring(0, R - 2) : d = d.substring(0, R - 1));
-      for (var te = (o[1] + o[0]) / 2, $ = v + P / 2, Q = f.length, me = new Uint8Array(Q), Pe = 0; Pe < Q; Pe++)
-        me[Pe] = f[Pe];
+      var P = d.length;
+      if (P === 0)
+        throw new E();
+      P > 0 && C && (c === e.CODE_CODE_C ? d = d.substring(0, P - 2) : d = d.substring(0, P - 1));
+      for (var te = (o[1] + o[0]) / 2, $ = v + M / 2, Q = u.length, Ce = new Uint8Array(Q), Pe = 0; Pe < Q; Pe++)
+        Ce[Pe] = u[Pe];
       var Wt = [new T(te, t), new T($, t)];
-      return new xe(d, me, 0, Wt, D.CODE_128, (/* @__PURE__ */ new Date()).getTime());
+      return new xe(d, Ce, 0, Wt, D.CODE_128, (/* @__PURE__ */ new Date()).getTime());
     }, e.CODE_PATTERNS = [
       Int32Array.from([2, 1, 2, 2, 2, 2]),
       Int32Array.from([2, 2, 2, 1, 2, 2]),
@@ -4200,7 +4246,7 @@ var fe = (
       Int32Array.from([2, 1, 1, 2, 3, 2]),
       Int32Array.from([2, 3, 3, 1, 1, 1, 2])
     ], e.MAX_AVG_VARIANCE = 0.25, e.MAX_INDIVIDUAL_VARIANCE = 0.7, e.CODE_SHIFT = 98, e.CODE_CODE_C = 99, e.CODE_CODE_B = 100, e.CODE_CODE_A = 101, e.CODE_FNC_1 = 102, e.CODE_FNC_2 = 97, e.CODE_FNC_3 = 96, e.CODE_FNC_4_A = 101, e.CODE_FNC_4_B = 100, e.CODE_START_A = 103, e.CODE_START_B = 104, e.CODE_START_C = 105, e.CODE_STOP = 106, e;
-  })(fe)
+  })(ue)
 ), na = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -4235,19 +4281,19 @@ var fe = (
       return i.usingCheckDigit = t, i.extendedMode = n, i.decodeRowResult = "", i.counters = new Int32Array(9), i;
     }
     return e.prototype.decodeRow = function(t, n, i) {
-      var a, o, s, u, f = this.counters;
-      f.fill(0), this.decodeRowResult = "";
-      var c = e.findAsteriskPattern(n, f), h = n.getNextSet(c[1]), l = n.getSize(), d, v;
+      var a, o, s, f, u = this.counters;
+      u.fill(0), this.decodeRowResult = "";
+      var c = e.findAsteriskPattern(n, u), l = n.getNextSet(c[1]), h = n.getSize(), d, v;
       do {
-        e.recordPattern(n, h, f);
-        var g = e.toNarrowWidePattern(f);
+        e.recordPattern(n, l, u);
+        var g = e.toNarrowWidePattern(u);
         if (g < 0)
-          throw new C();
-        d = e.patternToChar(g), this.decodeRowResult += d, v = h;
+          throw new E();
+        d = e.patternToChar(g), this.decodeRowResult += d, v = l;
         try {
-          for (var x = (a = void 0, Qt(f)), _ = x.next(); !_.done; _ = x.next()) {
+          for (var x = (a = void 0, Qt(u)), _ = x.next(); !_.done; _ = x.next()) {
             var y = _.value;
-            h += y;
+            l += y;
           }
         } catch (Q) {
           a = { error: Q };
@@ -4258,81 +4304,81 @@ var fe = (
             if (a) throw a.error;
           }
         }
-        h = n.getNextSet(h);
+        l = n.getNextSet(l);
       } while (d !== "*");
       this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 1);
       var A = 0;
       try {
-        for (var E = Qt(f), m = E.next(); !m.done; m = E.next()) {
-          var y = m.value;
+        for (var m = Qt(u), C = m.next(); !C.done; C = m.next()) {
+          var y = C.value;
           A += y;
         }
       } catch (Q) {
         s = { error: Q };
       } finally {
         try {
-          m && !m.done && (u = E.return) && u.call(E);
+          C && !C.done && (f = m.return) && f.call(m);
         } finally {
           if (s) throw s.error;
         }
       }
-      var S = h - v - A;
-      if (h !== l && S * 2 < A)
-        throw new C();
+      var S = l - v - A;
+      if (l !== h && S * 2 < A)
+        throw new E();
       if (this.usingCheckDigit) {
-        for (var I = this.decodeRowResult.length - 1, b = 0, P = 0; P < I; P++)
-          b += e.ALPHABET_STRING.indexOf(this.decodeRowResult.charAt(P));
+        for (var I = this.decodeRowResult.length - 1, b = 0, M = 0; M < I; M++)
+          b += e.ALPHABET_STRING.indexOf(this.decodeRowResult.charAt(M));
         if (this.decodeRowResult.charAt(I) !== e.ALPHABET_STRING.charAt(b % 43))
           throw new ne();
         this.decodeRowResult = this.decodeRowResult.substring(0, I);
       }
       if (this.decodeRowResult.length === 0)
-        throw new C();
-      var R;
-      this.extendedMode ? R = e.decodeExtended(this.decodeRowResult) : R = this.decodeRowResult;
+        throw new E();
+      var P;
+      this.extendedMode ? P = e.decodeExtended(this.decodeRowResult) : P = this.decodeRowResult;
       var te = (c[1] + c[0]) / 2, $ = v + A / 2;
-      return new xe(R, null, 0, [new T(te, t), new T($, t)], D.CODE_39, (/* @__PURE__ */ new Date()).getTime());
+      return new xe(P, null, 0, [new T(te, t), new T($, t)], D.CODE_39, (/* @__PURE__ */ new Date()).getTime());
     }, e.findAsteriskPattern = function(t, n) {
-      for (var i = t.getSize(), a = t.getNextSet(0), o = 0, s = a, u = !1, f = n.length, c = a; c < i; c++)
-        if (t.get(c) !== u)
+      for (var i = t.getSize(), a = t.getNextSet(0), o = 0, s = a, f = !1, u = n.length, c = a; c < i; c++)
+        if (t.get(c) !== f)
           n[o]++;
         else {
-          if (o === f - 1) {
+          if (o === u - 1) {
             if (this.toNarrowWidePattern(n) === e.ASTERISK_ENCODING && t.isRange(Math.max(0, s - Math.floor((c - s) / 2)), s, !1))
               return [s, c];
             s += n[0] + n[1], n.copyWithin(0, 2, 2 + o - 1), n[o - 1] = 0, n[o] = 0, o--;
           } else
             o++;
-          n[o] = 1, u = !u;
+          n[o] = 1, f = !f;
         }
-      throw new C();
+      throw new E();
     }, e.toNarrowWidePattern = function(t) {
       var n, i, a = t.length, o = 0, s;
       do {
-        var u = 2147483647;
+        var f = 2147483647;
         try {
-          for (var f = (n = void 0, Qt(t)), c = f.next(); !c.done; c = f.next()) {
-            var h = c.value;
-            h < u && h > o && (u = h);
+          for (var u = (n = void 0, Qt(t)), c = u.next(); !c.done; c = u.next()) {
+            var l = c.value;
+            l < f && l > o && (f = l);
           }
         } catch (g) {
           n = { error: g };
         } finally {
           try {
-            c && !c.done && (i = f.return) && i.call(f);
+            c && !c.done && (i = u.return) && i.call(u);
           } finally {
             if (n) throw n.error;
           }
         }
-        o = u, s = 0;
-        for (var l = 0, d = 0, v = 0; v < a; v++) {
-          var h = t[v];
-          h > o && (d |= 1 << a - 1 - v, s++, l += h);
+        o = f, s = 0;
+        for (var h = 0, d = 0, v = 0; v < a; v++) {
+          var l = t[v];
+          l > o && (d |= 1 << a - 1 - v, s++, h += l);
         }
         if (s === 3) {
           for (var v = 0; v < a && s > 0; v++) {
-            var h = t[v];
-            if (h > o && (s--, h * 2 >= l))
+            var l = t[v];
+            if (l > o && (s--, l * 2 >= h))
               return -1;
           }
           return d;
@@ -4345,55 +4391,55 @@ var fe = (
           return e.ALPHABET_STRING.charAt(n);
       if (t === e.ASTERISK_ENCODING)
         return "*";
-      throw new C();
+      throw new E();
     }, e.decodeExtended = function(t) {
       for (var n = t.length, i = "", a = 0; a < n; a++) {
         var o = t.charAt(a);
         if (o === "+" || o === "$" || o === "%" || o === "/") {
-          var s = t.charAt(a + 1), u = "\0";
+          var s = t.charAt(a + 1), f = "\0";
           switch (o) {
             case "+":
               if (s >= "A" && s <= "Z")
-                u = String.fromCharCode(s.charCodeAt(0) + 32);
+                f = String.fromCharCode(s.charCodeAt(0) + 32);
               else
                 throw new O();
               break;
             case "$":
               if (s >= "A" && s <= "Z")
-                u = String.fromCharCode(s.charCodeAt(0) - 64);
+                f = String.fromCharCode(s.charCodeAt(0) - 64);
               else
                 throw new O();
               break;
             case "%":
               if (s >= "A" && s <= "E")
-                u = String.fromCharCode(s.charCodeAt(0) - 38);
+                f = String.fromCharCode(s.charCodeAt(0) - 38);
               else if (s >= "F" && s <= "J")
-                u = String.fromCharCode(s.charCodeAt(0) - 11);
+                f = String.fromCharCode(s.charCodeAt(0) - 11);
               else if (s >= "K" && s <= "O")
-                u = String.fromCharCode(s.charCodeAt(0) + 16);
+                f = String.fromCharCode(s.charCodeAt(0) + 16);
               else if (s >= "P" && s <= "T")
-                u = String.fromCharCode(s.charCodeAt(0) + 43);
+                f = String.fromCharCode(s.charCodeAt(0) + 43);
               else if (s === "U")
-                u = "\0";
+                f = "\0";
               else if (s === "V")
-                u = "@";
+                f = "@";
               else if (s === "W")
-                u = "`";
+                f = "`";
               else if (s === "X" || s === "Y" || s === "Z")
-                u = "";
+                f = "";
               else
                 throw new O();
               break;
             case "/":
               if (s >= "A" && s <= "O")
-                u = String.fromCharCode(s.charCodeAt(0) - 32);
+                f = String.fromCharCode(s.charCodeAt(0) - 32);
               else if (s === "Z")
-                u = ":";
+                f = ":";
               else
                 throw new O();
               break;
           }
-          i += u, a++;
+          i += f, a++;
         } else
           i += o;
       }
@@ -4444,7 +4490,7 @@ var fe = (
       42
       // /-%
     ], e.ASTERISK_ENCODING = 148, e;
-  })(fe)
+  })(ue)
 ), ia = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -4478,22 +4524,22 @@ var fe = (
       return t.decodeRowResult = "", t.counters = new Int32Array(6), t;
     }
     return e.prototype.decodeRow = function(t, n, i) {
-      var a, o, s, u, f = this.findAsteriskPattern(n), c = n.getNextSet(f[1]), h = n.getSize(), l = this.counters;
-      l.fill(0), this.decodeRowResult = "";
+      var a, o, s, f, u = this.findAsteriskPattern(n), c = n.getNextSet(u[1]), l = n.getSize(), h = this.counters;
+      h.fill(0), this.decodeRowResult = "";
       var d, v;
       do {
-        e.recordPattern(n, c, l);
-        var g = this.toPattern(l);
+        e.recordPattern(n, c, h);
+        var g = this.toPattern(h);
         if (g < 0)
-          throw new C();
+          throw new E();
         d = this.patternToChar(g), this.decodeRowResult += d, v = c;
         try {
-          for (var x = (a = void 0, Jt(l)), _ = x.next(); !_.done; _ = x.next()) {
+          for (var x = (a = void 0, Jt(h)), _ = x.next(); !_.done; _ = x.next()) {
             var y = _.value;
             c += y;
           }
-        } catch (P) {
-          a = { error: P };
+        } catch (M) {
+          a = { error: M };
         } finally {
           try {
             _ && !_.done && (o = x.return) && o.call(x);
@@ -4506,48 +4552,48 @@ var fe = (
       this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 1);
       var A = 0;
       try {
-        for (var E = Jt(l), m = E.next(); !m.done; m = E.next()) {
-          var y = m.value;
+        for (var m = Jt(h), C = m.next(); !C.done; C = m.next()) {
+          var y = C.value;
           A += y;
         }
-      } catch (P) {
-        s = { error: P };
+      } catch (M) {
+        s = { error: M };
       } finally {
         try {
-          m && !m.done && (u = E.return) && u.call(E);
+          C && !C.done && (f = m.return) && f.call(m);
         } finally {
           if (s) throw s.error;
         }
       }
-      if (c === h || !n.get(c))
-        throw new C();
+      if (c === l || !n.get(c))
+        throw new E();
       if (this.decodeRowResult.length < 2)
-        throw new C();
+        throw new E();
       this.checkChecksums(this.decodeRowResult), this.decodeRowResult = this.decodeRowResult.substring(0, this.decodeRowResult.length - 2);
-      var S = this.decodeExtended(this.decodeRowResult), I = (f[1] + f[0]) / 2, b = v + A / 2;
+      var S = this.decodeExtended(this.decodeRowResult), I = (u[1] + u[0]) / 2, b = v + A / 2;
       return new xe(S, null, 0, [new T(I, t), new T(b, t)], D.CODE_93, (/* @__PURE__ */ new Date()).getTime());
     }, e.prototype.findAsteriskPattern = function(t) {
       var n = t.getSize(), i = t.getNextSet(0);
       this.counters.fill(0);
-      for (var a = this.counters, o = i, s = !1, u = a.length, f = 0, c = i; c < n; c++)
+      for (var a = this.counters, o = i, s = !1, f = a.length, u = 0, c = i; c < n; c++)
         if (t.get(c) !== s)
-          a[f]++;
+          a[u]++;
         else {
-          if (f === u - 1) {
+          if (u === f - 1) {
             if (this.toPattern(a) === e.ASTERISK_ENCODING)
               return new Int32Array([o, c]);
-            o += a[0] + a[1], a.copyWithin(0, 2, 2 + f - 1), a[f - 1] = 0, a[f] = 0, f--;
+            o += a[0] + a[1], a.copyWithin(0, 2, 2 + u - 1), a[u - 1] = 0, a[u] = 0, u--;
           } else
-            f++;
-          a[f] = 1, s = !s;
+            u++;
+          a[u] = 1, s = !s;
         }
-      throw new C();
+      throw new E();
     }, e.prototype.toPattern = function(t) {
       var n, i, a = 0;
       try {
         for (var o = Jt(t), s = o.next(); !s.done; s = o.next()) {
-          var u = s.value;
-          a += u;
+          var f = s.value;
+          a += f;
         }
       } catch (v) {
         n = { error: v };
@@ -4558,72 +4604,72 @@ var fe = (
           if (n) throw n.error;
         }
       }
-      for (var f = 0, c = t.length, h = 0; h < c; h++) {
-        var l = Math.round(t[h] * 9 / a);
-        if (l < 1 || l > 4)
+      for (var u = 0, c = t.length, l = 0; l < c; l++) {
+        var h = Math.round(t[l] * 9 / a);
+        if (h < 1 || h > 4)
           return -1;
-        if ((h & 1) === 0)
-          for (var d = 0; d < l; d++)
-            f = f << 1 | 1;
+        if ((l & 1) === 0)
+          for (var d = 0; d < h; d++)
+            u = u << 1 | 1;
         else
-          f <<= l;
+          u <<= h;
       }
-      return f;
+      return u;
     }, e.prototype.patternToChar = function(t) {
       for (var n = 0; n < e.CHARACTER_ENCODINGS.length; n++)
         if (e.CHARACTER_ENCODINGS[n] === t)
           return e.ALPHABET_STRING.charAt(n);
-      throw new C();
+      throw new E();
     }, e.prototype.decodeExtended = function(t) {
       for (var n = t.length, i = "", a = 0; a < n; a++) {
         var o = t.charAt(a);
         if (o >= "a" && o <= "d") {
           if (a >= n - 1)
             throw new O();
-          var s = t.charAt(a + 1), u = "\0";
+          var s = t.charAt(a + 1), f = "\0";
           switch (o) {
             case "d":
               if (s >= "A" && s <= "Z")
-                u = String.fromCharCode(s.charCodeAt(0) + 32);
+                f = String.fromCharCode(s.charCodeAt(0) + 32);
               else
                 throw new O();
               break;
             case "a":
               if (s >= "A" && s <= "Z")
-                u = String.fromCharCode(s.charCodeAt(0) - 64);
+                f = String.fromCharCode(s.charCodeAt(0) - 64);
               else
                 throw new O();
               break;
             case "b":
               if (s >= "A" && s <= "E")
-                u = String.fromCharCode(s.charCodeAt(0) - 38);
+                f = String.fromCharCode(s.charCodeAt(0) - 38);
               else if (s >= "F" && s <= "J")
-                u = String.fromCharCode(s.charCodeAt(0) - 11);
+                f = String.fromCharCode(s.charCodeAt(0) - 11);
               else if (s >= "K" && s <= "O")
-                u = String.fromCharCode(s.charCodeAt(0) + 16);
+                f = String.fromCharCode(s.charCodeAt(0) + 16);
               else if (s >= "P" && s <= "T")
-                u = String.fromCharCode(s.charCodeAt(0) + 43);
+                f = String.fromCharCode(s.charCodeAt(0) + 43);
               else if (s === "U")
-                u = "\0";
+                f = "\0";
               else if (s === "V")
-                u = "@";
+                f = "@";
               else if (s === "W")
-                u = "`";
+                f = "`";
               else if (s >= "X" && s <= "Z")
-                u = "";
+                f = "";
               else
                 throw new O();
               break;
             case "c":
               if (s >= "A" && s <= "O")
-                u = String.fromCharCode(s.charCodeAt(0) - 32);
+                f = String.fromCharCode(s.charCodeAt(0) - 32);
               else if (s === "Z")
-                u = ":";
+                f = ":";
               else
                 throw new O();
               break;
           }
-          i += u, a++;
+          i += f, a++;
         } else
           i += o;
       }
@@ -4686,7 +4732,7 @@ var fe = (
       306,
       350
     ], e.ASTERISK_ENCODING = e.CHARACTER_ENCODINGS[47], e;
-  })(fe)
+  })(ue)
 ), aa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -4720,22 +4766,22 @@ var fe = (
       return t.narrowLineWidth = -1, t;
     }
     return e.prototype.decodeRow = function(t, n, i) {
-      var a, o, s = this.decodeStart(n), u = this.decodeEnd(n), f = new F();
-      e.decodeMiddle(n, s[1], u[0], f);
-      var c = f.toString(), h = null;
-      i != null && (h = i.get(Z.ALLOWED_LENGTHS)), h == null && (h = e.DEFAULT_ALLOWED_LENGTHS);
-      var l = c.length, d = !1, v = 0;
+      var a, o, s = this.decodeStart(n), f = this.decodeEnd(n), u = new F();
+      e.decodeMiddle(n, s[1], f[0], u);
+      var c = u.toString(), l = null;
+      i != null && (l = i.get(Z.ALLOWED_LENGTHS)), l == null && (l = e.DEFAULT_ALLOWED_LENGTHS);
+      var h = c.length, d = !1, v = 0;
       try {
-        for (var g = oa(h), x = g.next(); !x.done; x = g.next()) {
+        for (var g = oa(l), x = g.next(); !x.done; x = g.next()) {
           var _ = x.value;
-          if (l === _) {
+          if (h === _) {
             d = !0;
             break;
           }
           _ > v && (v = _);
         }
-      } catch (E) {
-        a = { error: E };
+      } catch (m) {
+        a = { error: m };
       } finally {
         try {
           x && !x.done && (o = g.return) && o.call(g);
@@ -4743,9 +4789,9 @@ var fe = (
           if (a) throw a.error;
         }
       }
-      if (!d && l > v && (d = !0), !d)
+      if (!d && h > v && (d = !0), !d)
         throw new O();
-      var y = [new T(s[1], t), new T(u[0], t)], A = new xe(
+      var y = [new T(s[1], t), new T(f[0], t)], A = new xe(
         c,
         null,
         // no natural byte representation for these barcodes
@@ -4756,16 +4802,16 @@ var fe = (
       );
       return A;
     }, e.decodeMiddle = function(t, n, i, a) {
-      var o = new Int32Array(10), s = new Int32Array(5), u = new Int32Array(5);
-      for (o.fill(0), s.fill(0), u.fill(0); n < i; ) {
-        fe.recordPattern(t, n, o);
-        for (var f = 0; f < 5; f++) {
-          var c = 2 * f;
-          s[f] = o[c], u[f] = o[c + 1];
+      var o = new Int32Array(10), s = new Int32Array(5), f = new Int32Array(5);
+      for (o.fill(0), s.fill(0), f.fill(0); n < i; ) {
+        ue.recordPattern(t, n, o);
+        for (var u = 0; u < 5; u++) {
+          var c = 2 * u;
+          s[u] = o[c], f[u] = o[c + 1];
         }
-        var h = e.decodeDigit(s);
-        a.append(h.toString()), h = this.decodeDigit(u), a.append(h.toString()), o.forEach(function(l) {
-          n += l;
+        var l = e.decodeDigit(s);
+        a.append(l.toString()), l = this.decodeDigit(f), a.append(l.toString()), o.forEach(function(h) {
+          n += h;
         });
       }
     }, e.prototype.decodeStart = function(t) {
@@ -4777,11 +4823,11 @@ var fe = (
       for (var a = n - 1; i > 0 && a >= 0 && !t.get(a); a--)
         i--;
       if (i !== 0)
-        throw new C();
+        throw new E();
     }, e.skipWhiteSpace = function(t) {
       var n = t.getSize(), i = t.getNextSet(0);
       if (i === n)
-        throw new C();
+        throw new E();
       return i;
     }, e.prototype.decodeEnd = function(t) {
       t.reverse();
@@ -4790,7 +4836,7 @@ var fe = (
         try {
           i = e.findGuardPattern(t, n, e.END_PATTERN_REVERSED[0]);
         } catch (o) {
-          o instanceof C && (i = e.findGuardPattern(t, n, e.END_PATTERN_REVERSED[1]));
+          o instanceof E && (i = e.findGuardPattern(t, n, e.END_PATTERN_REVERSED[1]));
         }
         this.validateQuietZone(t, i[0]);
         var a = i[0];
@@ -4799,29 +4845,29 @@ var fe = (
         t.reverse();
       }
     }, e.findGuardPattern = function(t, n, i) {
-      var a = i.length, o = new Int32Array(a), s = t.getSize(), u = !1, f = 0, c = n;
+      var a = i.length, o = new Int32Array(a), s = t.getSize(), f = !1, u = 0, c = n;
       o.fill(0);
-      for (var h = n; h < s; h++)
-        if (t.get(h) !== u)
-          o[f]++;
+      for (var l = n; l < s; l++)
+        if (t.get(l) !== f)
+          o[u]++;
         else {
-          if (f === a - 1) {
-            if (fe.patternMatchVariance(o, i, e.MAX_INDIVIDUAL_VARIANCE) < e.MAX_AVG_VARIANCE)
-              return [c, h];
-            c += o[0] + o[1], Y.arraycopy(o, 2, o, 0, f - 1), o[f - 1] = 0, o[f] = 0, f--;
+          if (u === a - 1) {
+            if (ue.patternMatchVariance(o, i, e.MAX_INDIVIDUAL_VARIANCE) < e.MAX_AVG_VARIANCE)
+              return [c, l];
+            c += o[0] + o[1], Y.arraycopy(o, 2, o, 0, u - 1), o[u - 1] = 0, o[u] = 0, u--;
           } else
-            f++;
-          o[f] = 1, u = !u;
+            u++;
+          o[u] = 1, f = !f;
         }
-      throw new C();
+      throw new E();
     }, e.decodeDigit = function(t) {
       for (var n = e.MAX_AVG_VARIANCE, i = -1, a = e.PATTERNS.length, o = 0; o < a; o++) {
-        var s = e.PATTERNS[o], u = fe.patternMatchVariance(t, s, e.MAX_INDIVIDUAL_VARIANCE);
-        u < n ? (n = u, i = o) : u === n && (i = -1);
+        var s = e.PATTERNS[o], f = ue.patternMatchVariance(t, s, e.MAX_INDIVIDUAL_VARIANCE);
+        f < n ? (n = f, i = o) : f === n && (i = -1);
       }
       if (i >= 0)
         return i % 10;
-      throw new C();
+      throw new E();
     }, e.PATTERNS = [
       Int32Array.from([1, 1, 2, 2, 1]),
       Int32Array.from([2, 1, 1, 1, 2]),
@@ -4849,7 +4895,7 @@ var fe = (
       Int32Array.from([1, 1, 3])
       // 3x
     ], e;
-  })(fe)
+  })(ue)
 ), sa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -4878,8 +4924,8 @@ var fe = (
         o = Int32Array.from([0, 0, 0]), i = e.findGuardPattern(t, a, !1, this.START_END_PATTERN, o);
         var s = i[0];
         a = i[1];
-        var u = s - (a - s);
-        u >= 0 && (n = t.isRange(u, s, !1));
+        var f = s - (a - s);
+        f >= 0 && (n = t.isRange(f, s, !1));
       }
       return i;
     }, e.checkChecksum = function(t) {
@@ -4912,31 +4958,31 @@ var fe = (
     }, e.findGuardPattern = function(t, n, i, a, o) {
       var s = t.getSize();
       n = i ? t.getNextUnset(n) : t.getNextSet(n);
-      for (var u = 0, f = n, c = a.length, h = i, l = n; l < s; l++)
-        if (t.get(l) !== h)
-          o[u]++;
+      for (var f = 0, u = n, c = a.length, l = i, h = n; h < s; h++)
+        if (t.get(h) !== l)
+          o[f]++;
         else {
-          if (u === c - 1) {
-            if (fe.patternMatchVariance(o, a, e.MAX_INDIVIDUAL_VARIANCE) < e.MAX_AVG_VARIANCE)
-              return Int32Array.from([f, l]);
-            f += o[0] + o[1];
-            for (var d = o.slice(2, o.length), v = 0; v < u - 1; v++)
+          if (f === c - 1) {
+            if (ue.patternMatchVariance(o, a, e.MAX_INDIVIDUAL_VARIANCE) < e.MAX_AVG_VARIANCE)
+              return Int32Array.from([u, h]);
+            u += o[0] + o[1];
+            for (var d = o.slice(2, o.length), v = 0; v < f - 1; v++)
               o[v] = d[v];
-            o[u - 1] = 0, o[u] = 0, u--;
+            o[f - 1] = 0, o[f] = 0, f--;
           } else
-            u++;
-          o[u] = 1, h = !h;
+            f++;
+          o[f] = 1, l = !l;
         }
-      throw new C();
+      throw new E();
     }, e.decodeDigit = function(t, n, i, a) {
       this.recordPattern(t, i, n);
-      for (var o = this.MAX_AVG_VARIANCE, s = -1, u = a.length, f = 0; f < u; f++) {
-        var c = a[f], h = fe.patternMatchVariance(n, c, e.MAX_INDIVIDUAL_VARIANCE);
-        h < o && (o = h, s = f);
+      for (var o = this.MAX_AVG_VARIANCE, s = -1, f = a.length, u = 0; u < f; u++) {
+        var c = a[u], l = ue.patternMatchVariance(n, c, e.MAX_INDIVIDUAL_VARIANCE);
+        l < o && (o = l, s = u);
       }
       if (s >= 0)
         return s;
-      throw new C();
+      throw new E();
     }, e.MAX_AVG_VARIANCE = 0.48, e.MAX_INDIVIDUAL_VARIANCE = 0.7, e.START_END_PATTERN = Int32Array.from([1, 1, 1]), e.MIDDLE_PATTERN = Int32Array.from([1, 1, 1, 1, 1]), e.END_PATTERN = Int32Array.from([1, 1, 1, 1, 1, 1]), e.L_PATTERNS = [
       Int32Array.from([3, 2, 1, 1]),
       Int32Array.from([2, 2, 2, 1]),
@@ -4949,8 +4995,8 @@ var fe = (
       Int32Array.from([1, 2, 1, 3]),
       Int32Array.from([3, 1, 1, 2])
     ], e;
-  })(fe)
-), ua = function(r) {
+  })(ue)
+), fa = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -4959,46 +5005,46 @@ var fe = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, fa = (
+}, ua = (
   /** @class */
   (function() {
     function r() {
       this.CHECK_DIGIT_ENCODINGS = [24, 20, 18, 17, 12, 6, 3, 10, 9, 5], this.decodeMiddleCounters = Int32Array.from([0, 0, 0, 0]), this.decodeRowStringBuffer = "";
     }
     return r.prototype.decodeRow = function(e, t, n) {
-      var i = this.decodeRowStringBuffer, a = this.decodeMiddle(t, n, i), o = i.toString(), s = r.parseExtensionString(o), u = [
+      var i = this.decodeRowStringBuffer, a = this.decodeMiddle(t, n, i), o = i.toString(), s = r.parseExtensionString(o), f = [
         new T((n[0] + n[1]) / 2, e),
         new T(a, e)
-      ], f = new xe(o, null, 0, u, D.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
-      return s != null && f.putAllMetadata(s), f;
+      ], u = new xe(o, null, 0, f, D.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
+      return s != null && u.putAllMetadata(s), u;
     }, r.prototype.decodeMiddle = function(e, t, n) {
       var i, a, o = this.decodeMiddleCounters;
       o[0] = 0, o[1] = 0, o[2] = 0, o[3] = 0;
-      for (var s = e.getSize(), u = t[1], f = 0, c = 0; c < 5 && u < s; c++) {
-        var h = it.decodeDigit(e, o, u, it.L_AND_G_PATTERNS);
-        n += String.fromCharCode(48 + h % 10);
+      for (var s = e.getSize(), f = t[1], u = 0, c = 0; c < 5 && f < s; c++) {
+        var l = it.decodeDigit(e, o, f, it.L_AND_G_PATTERNS);
+        n += String.fromCharCode(48 + l % 10);
         try {
-          for (var l = (i = void 0, ua(o)), d = l.next(); !d.done; d = l.next()) {
+          for (var h = (i = void 0, fa(o)), d = h.next(); !d.done; d = h.next()) {
             var v = d.value;
-            u += v;
+            f += v;
           }
         } catch (x) {
           i = { error: x };
         } finally {
           try {
-            d && !d.done && (a = l.return) && a.call(l);
+            d && !d.done && (a = h.return) && a.call(h);
           } finally {
             if (i) throw i.error;
           }
         }
-        h >= 10 && (f |= 1 << 4 - c), c !== 4 && (u = e.getNextSet(u), u = e.getNextUnset(u));
+        l >= 10 && (u |= 1 << 4 - c), c !== 4 && (f = e.getNextSet(f), f = e.getNextUnset(f));
       }
       if (n.length !== 5)
-        throw new C();
-      var g = this.determineCheckDigit(f);
+        throw new E();
+      var g = this.determineCheckDigit(u);
       if (r.extensionChecksum(n.toString()) !== g)
-        throw new C();
-      return u;
+        throw new E();
+      return f;
     }, r.extensionChecksum = function(e) {
       for (var t = e.length, n = 0, i = t - 2; i >= 0; i -= 2)
         n += e.charAt(i).charCodeAt(0) - 48;
@@ -5010,7 +5056,7 @@ var fe = (
       for (var t = 0; t < 10; t++)
         if (e === this.CHECK_DIGIT_ENCODINGS[t])
           return t;
-      throw new C();
+      throw new E();
     }, r.parseExtensionString = function(e) {
       if (e.length !== 5)
         return null;
@@ -5053,50 +5099,50 @@ var fe = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, ha = (
+}, la = (
   /** @class */
   (function() {
     function r() {
       this.decodeMiddleCounters = Int32Array.from([0, 0, 0, 0]), this.decodeRowStringBuffer = "";
     }
     return r.prototype.decodeRow = function(e, t, n) {
-      var i = this.decodeRowStringBuffer, a = this.decodeMiddle(t, n, i), o = i.toString(), s = r.parseExtensionString(o), u = [
+      var i = this.decodeRowStringBuffer, a = this.decodeMiddle(t, n, i), o = i.toString(), s = r.parseExtensionString(o), f = [
         new T((n[0] + n[1]) / 2, e),
         new T(a, e)
-      ], f = new xe(o, null, 0, u, D.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
-      return s != null && f.putAllMetadata(s), f;
+      ], u = new xe(o, null, 0, f, D.UPC_EAN_EXTENSION, (/* @__PURE__ */ new Date()).getTime());
+      return s != null && u.putAllMetadata(s), u;
     }, r.prototype.decodeMiddle = function(e, t, n) {
       var i, a, o = this.decodeMiddleCounters;
       o[0] = 0, o[1] = 0, o[2] = 0, o[3] = 0;
-      for (var s = e.getSize(), u = t[1], f = 0, c = 0; c < 2 && u < s; c++) {
-        var h = it.decodeDigit(e, o, u, it.L_AND_G_PATTERNS);
-        n += String.fromCharCode(48 + h % 10);
+      for (var s = e.getSize(), f = t[1], u = 0, c = 0; c < 2 && f < s; c++) {
+        var l = it.decodeDigit(e, o, f, it.L_AND_G_PATTERNS);
+        n += String.fromCharCode(48 + l % 10);
         try {
-          for (var l = (i = void 0, ca(o)), d = l.next(); !d.done; d = l.next()) {
+          for (var h = (i = void 0, ca(o)), d = h.next(); !d.done; d = h.next()) {
             var v = d.value;
-            u += v;
+            f += v;
           }
         } catch (g) {
           i = { error: g };
         } finally {
           try {
-            d && !d.done && (a = l.return) && a.call(l);
+            d && !d.done && (a = h.return) && a.call(h);
           } finally {
             if (i) throw i.error;
           }
         }
-        h >= 10 && (f |= 1 << 1 - c), c !== 1 && (u = e.getNextSet(u), u = e.getNextUnset(u));
+        l >= 10 && (u |= 1 << 1 - c), c !== 1 && (f = e.getNextSet(f), f = e.getNextUnset(f));
       }
       if (n.length !== 2)
-        throw new C();
-      if (parseInt(n.toString()) % 4 !== f)
-        throw new C();
-      return u;
+        throw new E();
+      if (parseInt(n.toString()) % 4 !== u)
+        throw new E();
+      return f;
     }, r.parseExtensionString = function(e) {
       return e.length !== 2 ? null : /* @__PURE__ */ new Map([[pe.ISSUE_NUMBER, parseInt(e)]]);
     }, r;
   })()
-), la = (
+), ha = (
   /** @class */
   (function() {
     function r() {
@@ -5104,10 +5150,10 @@ var fe = (
     return r.decodeRow = function(e, t, n) {
       var i = it.findGuardPattern(t, n, !1, this.EXTENSION_START_PATTERN, new Int32Array(this.EXTENSION_START_PATTERN.length).fill(0));
       try {
-        var a = new fa();
+        var a = new ua();
         return a.decodeRow(e, t, i);
       } catch {
-        var o = new ha();
+        var o = new la();
         return o.decodeRow(e, t, i);
       }
     }, r.EXTENSION_START_PATTERN = Int32Array.from([1, 1, 2]), r;
@@ -5149,42 +5195,42 @@ var fe = (
         var s = new T((a[0] + a[1]) / 2, t);
         o.foundPossibleResultPoint(s);
       }
-      var u = this.decodeMiddle(n, a, this.decodeRowStringBuffer), f = u.rowOffset, c = u.resultString;
+      var f = this.decodeMiddle(n, a, this.decodeRowStringBuffer), u = f.rowOffset, c = f.resultString;
       if (o != null) {
-        var h = new T(f, t);
-        o.foundPossibleResultPoint(h);
+        var l = new T(u, t);
+        o.foundPossibleResultPoint(l);
       }
-      var l = e.decodeEnd(n, f);
+      var h = e.decodeEnd(n, u);
       if (o != null) {
-        var d = new T((l[0] + l[1]) / 2, t);
+        var d = new T((h[0] + h[1]) / 2, t);
         o.foundPossibleResultPoint(d);
       }
-      var v = l[1], g = v + (v - l[0]);
+      var v = h[1], g = v + (v - h[0]);
       if (g >= n.getSize() || !n.isRange(v, g, !1))
-        throw new C();
+        throw new E();
       var x = c.toString();
       if (x.length < 8)
         throw new O();
       if (!e.checkChecksum(x))
         throw new ne();
-      var _ = (a[1] + a[0]) / 2, y = (l[1] + l[0]) / 2, A = this.getBarcodeFormat(), E = [new T(_, t), new T(y, t)], m = new xe(x, null, 0, E, A, (/* @__PURE__ */ new Date()).getTime()), S = 0;
+      var _ = (a[1] + a[0]) / 2, y = (h[1] + h[0]) / 2, A = this.getBarcodeFormat(), m = [new T(_, t), new T(y, t)], C = new xe(x, null, 0, m, A, (/* @__PURE__ */ new Date()).getTime()), S = 0;
       try {
-        var I = la.decodeRow(t, n, l[1]);
-        m.putMetadata(pe.UPC_EAN_EXTENSION, I.getText()), m.putAllMetadata(I.getResultMetadata()), m.addResultPoints(I.getResultPoints()), S = I.getText().length;
+        var I = ha.decodeRow(t, n, h[1]);
+        C.putMetadata(pe.UPC_EAN_EXTENSION, I.getText()), C.putAllMetadata(I.getResultMetadata()), C.addResultPoints(I.getResultPoints()), S = I.getText().length;
       } catch {
       }
       var b = i == null ? null : i.get(Z.ALLOWED_EAN_EXTENSIONS);
       if (b != null) {
-        var P = !1;
-        for (var R in b)
-          if (S.toString() === R) {
-            P = !0;
+        var M = !1;
+        for (var P in b)
+          if (S.toString() === P) {
+            M = !0;
             break;
           }
-        if (!P)
-          throw new C();
+        if (!M)
+          throw new E();
       }
-      return A === D.EAN_13 || D.UPC_A, m;
+      return A === D.EAN_13 || D.UPC_A, C;
     }, e.checkChecksum = function(t) {
       return e.checkStandardUPCEANChecksum(t);
     }, e.checkStandardUPCEANChecksum = function(t) {
@@ -5245,18 +5291,18 @@ var fe = (
       return t.decodeMiddleCounters = Int32Array.from([0, 0, 0, 0]), t;
     }
     return e.prototype.decodeMiddle = function(t, n, i) {
-      var a, o, s, u, f = this.decodeMiddleCounters;
-      f[0] = 0, f[1] = 0, f[2] = 0, f[3] = 0;
-      for (var c = t.getSize(), h = n[1], l = 0, d = 0; d < 6 && h < c; d++) {
-        var v = oe.decodeDigit(t, f, h, oe.L_AND_G_PATTERNS);
+      var a, o, s, f, u = this.decodeMiddleCounters;
+      u[0] = 0, u[1] = 0, u[2] = 0, u[3] = 0;
+      for (var c = t.getSize(), l = n[1], h = 0, d = 0; d < 6 && l < c; d++) {
+        var v = oe.decodeDigit(t, u, l, oe.L_AND_G_PATTERNS);
         i += String.fromCharCode(48 + v % 10);
         try {
-          for (var g = (a = void 0, qr(f)), x = g.next(); !x.done; x = g.next()) {
+          for (var g = (a = void 0, qr(u)), x = g.next(); !x.done; x = g.next()) {
             var _ = x.value;
-            h += _;
+            l += _;
           }
-        } catch (m) {
-          a = { error: m };
+        } catch (C) {
+          a = { error: C };
         } finally {
           try {
             x && !x.done && (o = g.return) && o.call(g);
@@ -5264,37 +5310,37 @@ var fe = (
             if (a) throw a.error;
           }
         }
-        v >= 10 && (l |= 1 << 5 - d);
+        v >= 10 && (h |= 1 << 5 - d);
       }
-      i = e.determineFirstDigit(i, l);
-      var y = oe.findGuardPattern(t, h, !0, oe.MIDDLE_PATTERN, new Int32Array(oe.MIDDLE_PATTERN.length).fill(0));
-      h = y[1];
-      for (var d = 0; d < 6 && h < c; d++) {
-        var v = oe.decodeDigit(t, f, h, oe.L_PATTERNS);
+      i = e.determineFirstDigit(i, h);
+      var y = oe.findGuardPattern(t, l, !0, oe.MIDDLE_PATTERN, new Int32Array(oe.MIDDLE_PATTERN.length).fill(0));
+      l = y[1];
+      for (var d = 0; d < 6 && l < c; d++) {
+        var v = oe.decodeDigit(t, u, l, oe.L_PATTERNS);
         i += String.fromCharCode(48 + v);
         try {
-          for (var A = (s = void 0, qr(f)), E = A.next(); !E.done; E = A.next()) {
-            var _ = E.value;
-            h += _;
+          for (var A = (s = void 0, qr(u)), m = A.next(); !m.done; m = A.next()) {
+            var _ = m.value;
+            l += _;
           }
         } catch (I) {
           s = { error: I };
         } finally {
           try {
-            E && !E.done && (u = A.return) && u.call(A);
+            m && !m.done && (f = A.return) && f.call(A);
           } finally {
             if (s) throw s.error;
           }
         }
       }
-      return { rowOffset: h, resultString: i };
+      return { rowOffset: l, resultString: i };
     }, e.prototype.getBarcodeFormat = function() {
       return D.EAN_13;
     }, e.determineFirstDigit = function(t, n) {
       for (var i = 0; i < 10; i++)
         if (n === this.FIRST_DIGIT_ENCODINGS[i])
           return t = String.fromCharCode(48 + i) + t, t;
-      throw new C();
+      throw new E();
     }, e.FIRST_DIGIT_ENCODINGS = [0, 11, 13, 14, 19, 25, 28, 21, 22, 26], e;
   })(oe)
 ), pa = /* @__PURE__ */ (function() {
@@ -5330,18 +5376,18 @@ var fe = (
       return t.decodeMiddleCounters = Int32Array.from([0, 0, 0, 0]), t;
     }
     return e.prototype.decodeMiddle = function(t, n, i) {
-      var a, o, s, u, f = this.decodeMiddleCounters;
-      f[0] = 0, f[1] = 0, f[2] = 0, f[3] = 0;
-      for (var c = t.getSize(), h = n[1], l = 0; l < 4 && h < c; l++) {
-        var d = oe.decodeDigit(t, f, h, oe.L_PATTERNS);
+      var a, o, s, f, u = this.decodeMiddleCounters;
+      u[0] = 0, u[1] = 0, u[2] = 0, u[3] = 0;
+      for (var c = t.getSize(), l = n[1], h = 0; h < 4 && l < c; h++) {
+        var d = oe.decodeDigit(t, u, l, oe.L_PATTERNS);
         i += String.fromCharCode(48 + d);
         try {
-          for (var v = (a = void 0, Qr(f)), g = v.next(); !g.done; g = v.next()) {
+          for (var v = (a = void 0, Qr(u)), g = v.next(); !g.done; g = v.next()) {
             var x = g.value;
-            h += x;
+            l += x;
           }
-        } catch (E) {
-          a = { error: E };
+        } catch (m) {
+          a = { error: m };
         } finally {
           try {
             g && !g.done && (o = v.return) && o.call(v);
@@ -5350,27 +5396,27 @@ var fe = (
           }
         }
       }
-      var _ = oe.findGuardPattern(t, h, !0, oe.MIDDLE_PATTERN, new Int32Array(oe.MIDDLE_PATTERN.length).fill(0));
-      h = _[1];
-      for (var l = 0; l < 4 && h < c; l++) {
-        var d = oe.decodeDigit(t, f, h, oe.L_PATTERNS);
+      var _ = oe.findGuardPattern(t, l, !0, oe.MIDDLE_PATTERN, new Int32Array(oe.MIDDLE_PATTERN.length).fill(0));
+      l = _[1];
+      for (var h = 0; h < 4 && l < c; h++) {
+        var d = oe.decodeDigit(t, u, l, oe.L_PATTERNS);
         i += String.fromCharCode(48 + d);
         try {
-          for (var y = (s = void 0, Qr(f)), A = y.next(); !A.done; A = y.next()) {
+          for (var y = (s = void 0, Qr(u)), A = y.next(); !A.done; A = y.next()) {
             var x = A.value;
-            h += x;
+            l += x;
           }
         } catch (S) {
           s = { error: S };
         } finally {
           try {
-            A && !A.done && (u = y.return) && u.call(y);
+            A && !A.done && (f = y.return) && f.call(y);
           } finally {
             if (s) throw s.error;
           }
         }
       }
-      return { rowOffset: h, resultString: i };
+      return { rowOffset: l, resultString: i };
     }, e.prototype.getBarcodeFormat = function() {
       return D.EAN_8;
     }, e;
@@ -5412,7 +5458,7 @@ var fe = (
         var i = new xe(n.substring(1), null, null, t.getResultPoints(), D.UPC_A);
         return t.getResultMetadata() != null && i.putAllMetadata(t.getResultMetadata()), i;
       } else
-        throw new C();
+        throw new E();
     }, e.prototype.reset = function() {
       this.ean13Reader.reset();
     }, e;
@@ -5454,13 +5500,13 @@ var fe = (
         return x;
       });
       s[0] = 0, s[1] = 0, s[2] = 0, s[3] = 0;
-      for (var u = t.getSize(), f = n[1], c = 0, h = 0; h < 6 && f < u; h++) {
-        var l = e.decodeDigit(t, s, f, e.L_AND_G_PATTERNS);
-        i += String.fromCharCode(48 + l % 10);
+      for (var f = t.getSize(), u = n[1], c = 0, l = 0; l < 6 && u < f; l++) {
+        var h = e.decodeDigit(t, s, u, e.L_AND_G_PATTERNS);
+        i += String.fromCharCode(48 + h % 10);
         try {
           for (var d = (a = void 0, ya(s)), v = d.next(); !v.done; v = d.next()) {
             var g = v.value;
-            f += g;
+            u += g;
           }
         } catch (x) {
           a = { error: x };
@@ -5471,9 +5517,9 @@ var fe = (
             if (a) throw a.error;
           }
         }
-        l >= 10 && (c |= 1 << 5 - h);
+        h >= 10 && (c |= 1 << 5 - l);
       }
-      return e.determineNumSysAndCheckDigit(new F(i), c), f;
+      return e.determineNumSysAndCheckDigit(new F(i), c), u;
     }, e.prototype.decodeEnd = function(t, n) {
       return e.findGuardPatternWithoutCounters(t, n, !0, e.MIDDLE_END_PATTERN);
     }, e.prototype.checkChecksum = function(t) {
@@ -5492,7 +5538,7 @@ var fe = (
             );
             return;
           }
-      throw C.getNotFoundInstance();
+      throw E.getNotFoundInstance();
     }, e.prototype.getBarcodeFormat = function() {
       return D.UPC_E;
     }, e.convertUPCEtoUPCA = function(t) {
@@ -5560,11 +5606,11 @@ var fe = (
     return e.prototype.decodeRow = function(t, n, i) {
       var a, o;
       try {
-        for (var s = rn(this.readers), u = s.next(); !u.done; u = s.next()) {
-          var f = u.value;
+        for (var s = rn(this.readers), f = s.next(); !f.done; f = s.next()) {
+          var u = f.value;
           try {
-            var c = f.decodeRow(t, n, i), h = c.getBarcodeFormat() === D.EAN_13 && c.getText().charAt(0) === "0", l = i == null ? null : i.get(Z.POSSIBLE_FORMATS), d = l == null || l.includes(D.UPC_A);
-            if (h && d) {
+            var c = u.decodeRow(t, n, i), l = c.getBarcodeFormat() === D.EAN_13 && c.getText().charAt(0) === "0", h = i == null ? null : i.get(Z.POSSIBLE_FORMATS), d = h == null || h.includes(D.UPC_A);
+            if (l && d) {
               var v = c.getRawBytes(), g = new xe(c.getText().substring(1), v, v ? v.length : null, c.getResultPoints(), D.UPC_A);
               return g.putAllMetadata(c.getResultMetadata()), g;
             }
@@ -5576,12 +5622,12 @@ var fe = (
         a = { error: x };
       } finally {
         try {
-          u && !u.done && (o = s.return) && o.call(s);
+          f && !f.done && (o = s.return) && o.call(s);
         } finally {
           if (a) throw a.error;
         }
       }
-      throw new C();
+      throw new E();
     }, e.prototype.reset = function() {
       var t, n;
       try {
@@ -5599,7 +5645,7 @@ var fe = (
         }
       }
     }, e;
-  })(fe)
+  })(ue)
 ), wa = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -5647,10 +5693,10 @@ var fe = (
     return e.prototype.decodeRow = function(t, n, i) {
       var a = this.getValidRowData(n);
       if (!a)
-        throw new C();
+        throw new E();
       var o = this.codaBarDecodeRow(a.row);
       if (!o)
-        throw new C();
+        throw new E();
       return new xe(o, null, 0, [new T(a.left, t), new T(a.right, t)], D.CODABAR, (/* @__PURE__ */ new Date()).getTime());
     }, e.prototype.getValidRowData = function(t) {
       var n = t.toArray(), i = n.indexOf(!0);
@@ -5660,15 +5706,15 @@ var fe = (
       if (a <= i)
         return null;
       n = n.slice(i, a + 1);
-      for (var o = [], s = n[0], u = 1, f = 1; f < n.length; f++)
-        n[f] === s ? u++ : (s = n[f], o.push(u), u = 1);
-      return o.push(u), o.length < 23 && (o.length + 1) % 8 !== 0 ? null : { row: o, left: i, right: a };
+      for (var o = [], s = n[0], f = 1, u = 1; u < n.length; u++)
+        n[u] === s ? f++ : (s = n[u], o.push(f), f = 1);
+      return o.push(f), o.length < 23 && (o.length + 1) % 8 !== 0 ? null : { row: o, left: i, right: a };
     }, e.prototype.codaBarDecodeRow = function(t) {
-      for (var n = [], i = Math.ceil(t.reduce(function(u, f) {
-        return (u + f) / 2;
+      for (var n = [], i = Math.ceil(t.reduce(function(f, u) {
+        return (f + u) / 2;
       }, 0)); t.length > 0; ) {
-        var a = t.splice(0, 8).splice(0, 7), o = a.map(function(u) {
-          return u < i ? "n" : "w";
+        var a = t.splice(0, 8).splice(0, 7), o = a.map(function(f) {
+          return f < i ? "n" : "w";
         }).join("");
         if (this.CODA_BAR_CHAR_SET[o] === void 0)
           return null;
@@ -5680,8 +5726,8 @@ var fe = (
       var n = /^[A-D].{1,}[A-D]$/;
       return n.test(t);
     }, e;
-  })(fe)
-), Ea = /* @__PURE__ */ (function() {
+  })(ue)
+), ma = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -5696,7 +5742,7 @@ var fe = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Ca = function(r) {
+})(), Ea = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5708,7 +5754,7 @@ var fe = (
 }, Xe = (
   /** @class */
   (function(r) {
-    Ea(e, r);
+    ma(e, r);
     function e() {
       var t = r.call(this) || this;
       return t.decodeFinderCounters = new Int32Array(4), t.dataCharacterCounters = new Int32Array(8), t.oddRoundingErrors = new Array(4), t.evenRoundingErrors = new Array(4), t.oddCounts = new Array(t.dataCharacterCounters.length / 2), t.evenCounts = new Array(t.dataCharacterCounters.length / 2), t;
@@ -5727,9 +5773,9 @@ var fe = (
       return this.evenCounts;
     }, e.prototype.parseFinderValue = function(t, n) {
       for (var i = 0; i < n.length; i++)
-        if (fe.patternMatchVariance(t, n[i], e.MAX_INDIVIDUAL_VARIANCE) < e.MAX_AVG_VARIANCE)
+        if (ue.patternMatchVariance(t, n[i], e.MAX_INDIVIDUAL_VARIANCE) < e.MAX_AVG_VARIANCE)
           return i;
-      throw new C();
+      throw new E();
     }, e.count = function(t) {
       return V.sum(new Int32Array(t));
     }, e.increment = function(t, n) {
@@ -5743,26 +5789,26 @@ var fe = (
     }, e.isFinderPattern = function(t) {
       var n, i, a = t[0] + t[1], o = a + t[2] + t[3], s = a / o;
       if (s >= e.MIN_FINDER_PATTERN_RATIO && s <= e.MAX_FINDER_PATTERN_RATIO) {
-        var u = Number.MAX_SAFE_INTEGER, f = Number.MIN_SAFE_INTEGER;
+        var f = Number.MAX_SAFE_INTEGER, u = Number.MIN_SAFE_INTEGER;
         try {
-          for (var c = Ca(t), h = c.next(); !h.done; h = c.next()) {
-            var l = h.value;
-            l > f && (f = l), l < u && (u = l);
+          for (var c = Ea(t), l = c.next(); !l.done; l = c.next()) {
+            var h = l.value;
+            h > u && (u = h), h < f && (f = h);
           }
         } catch (d) {
           n = { error: d };
         } finally {
           try {
-            h && !h.done && (i = c.return) && i.call(c);
+            l && !l.done && (i = c.return) && i.call(c);
           } finally {
             if (n) throw n.error;
           }
         }
-        return f < 10 * u;
+        return u < 10 * f;
       }
       return !1;
     }, e.MAX_AVG_VARIANCE = 0.2, e.MAX_INDIVIDUAL_VARIANCE = 0.45, e.MIN_FINDER_PATTERN_RATIO = 9.5 / 12, e.MAX_FINDER_PATTERN_RATIO = 12.5 / 14, e;
-  })(fe)
+  })(ue)
 ), Bt = (
   /** @class */
   (function() {
@@ -5805,7 +5851,7 @@ var fe = (
       return this.value;
     }, r;
   })()
-), ma = function(r) {
+), Ca = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -5822,27 +5868,27 @@ var fe = (
     return r.getRSSvalue = function(e, t, n) {
       var i, a, o = 0;
       try {
-        for (var s = ma(e), u = s.next(); !u.done; u = s.next()) {
-          var f = u.value;
-          o += f;
+        for (var s = Ca(e), f = s.next(); !f.done; f = s.next()) {
+          var u = f.value;
+          o += u;
         }
       } catch (y) {
         i = { error: y };
       } finally {
         try {
-          u && !u.done && (a = s.return) && a.call(s);
+          f && !f.done && (a = s.return) && a.call(s);
         } finally {
           if (i) throw i.error;
         }
       }
-      for (var c = 0, h = 0, l = e.length, d = 0; d < l - 1; d++) {
+      for (var c = 0, l = 0, h = e.length, d = 0; d < h - 1; d++) {
         var v = void 0;
-        for (v = 1, h |= 1 << d; v < e[d]; v++, h &= ~(1 << d)) {
-          var g = r.combins(o - v - 1, l - d - 2);
-          if (n && h === 0 && o - v - (l - d - 1) >= l - d - 1 && (g -= r.combins(o - v - (l - d), l - d - 2)), l - d - 1 > 1) {
-            for (var x = 0, _ = o - v - (l - d - 2); _ > t; _--)
-              x += r.combins(o - v - _ - 1, l - d - 3);
-            g -= x * (l - 1 - d);
+        for (v = 1, l |= 1 << d; v < e[d]; v++, l &= ~(1 << d)) {
+          var g = r.combins(o - v - 1, h - d - 2);
+          if (n && l === 0 && o - v - (h - d - 1) >= h - d - 1 && (g -= r.combins(o - v - (h - d), h - d - 2)), h - d - 1 > 1) {
+            for (var x = 0, _ = o - v - (h - d - 2); _ > t; _--)
+              x += r.combins(o - v - _ - 1, h - d - 3);
+            g -= x * (h - 1 - d);
           } else o - v > t && g--;
           c += g;
         }
@@ -5867,14 +5913,14 @@ var fe = (
     return r.buildBitArray = function(e) {
       var t = e.length * 2 - 1;
       e[e.length - 1].getRightChar() == null && (t -= 1);
-      for (var n = 12 * t, i = new le(n), a = 0, o = e[0], s = o.getRightChar().getValue(), u = 11; u >= 0; --u)
-        (s & 1 << u) !== 0 && i.set(a), a++;
-      for (var u = 1; u < e.length; ++u) {
-        for (var f = e[u], c = f.getLeftChar().getValue(), h = 11; h >= 0; --h)
-          (c & 1 << h) !== 0 && i.set(a), a++;
-        if (f.getRightChar() !== null)
-          for (var l = f.getRightChar().getValue(), h = 11; h >= 0; --h)
-            (l & 1 << h) !== 0 && i.set(a), a++;
+      for (var n = 12 * t, i = new he(n), a = 0, o = e[0], s = o.getRightChar().getValue(), f = 11; f >= 0; --f)
+        (s & 1 << f) !== 0 && i.set(a), a++;
+      for (var f = 1; f < e.length; ++f) {
+        for (var u = e[f], c = u.getLeftChar().getValue(), l = 11; l >= 0; --l)
+          (c & 1 << l) !== 0 && i.set(a), a++;
+        if (u.getRightChar() !== null)
+          for (var h = u.getRightChar().getValue(), l = 11; l >= 0; --l)
+            (h & 1 << l) !== 0 && i.set(a), a++;
       }
       return i;
     }, r;
@@ -6000,7 +6046,7 @@ var fe = (
       return this.firstDigit === e.FNC1 || this.secondDigit === e.FNC1;
     }, e.FNC1 = 10, e;
   })(Or)
-), mt = function(r) {
+), Ct = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -6015,15 +6061,15 @@ var fe = (
     function r() {
     }
     return r.parseFieldsInGeneralPurpose = function(e) {
-      var t, n, i, a, o, s, u, f;
+      var t, n, i, a, o, s, f, u;
       if (!e)
         return null;
       if (e.length < 2)
-        throw new C();
+        throw new E();
       var c = e.substring(0, 2);
       try {
-        for (var h = mt(r.TWO_DIGIT_DATA_LENGTH), l = h.next(); !l.done; l = h.next()) {
-          var d = l.value;
+        for (var l = Ct(r.TWO_DIGIT_DATA_LENGTH), h = l.next(); !h.done; h = l.next()) {
+          var d = h.value;
           if (d[0] === c)
             return d[1] === r.VARIABLE_LENGTH ? r.processVariableAI(2, d[2], e) : r.processFixedAI(2, d[1], e);
         }
@@ -6031,16 +6077,16 @@ var fe = (
         t = { error: S };
       } finally {
         try {
-          l && !l.done && (n = h.return) && n.call(h);
+          h && !h.done && (n = l.return) && n.call(l);
         } finally {
           if (t) throw t.error;
         }
       }
       if (e.length < 3)
-        throw new C();
+        throw new E();
       var v = e.substring(0, 3);
       try {
-        for (var g = mt(r.THREE_DIGIT_DATA_LENGTH), x = g.next(); !x.done; x = g.next()) {
+        for (var g = Ct(r.THREE_DIGIT_DATA_LENGTH), x = g.next(); !x.done; x = g.next()) {
           var d = x.value;
           if (d[0] === v)
             return d[1] === r.VARIABLE_LENGTH ? r.processVariableAI(3, d[2], e) : r.processFixedAI(3, d[1], e);
@@ -6055,7 +6101,7 @@ var fe = (
         }
       }
       try {
-        for (var _ = mt(r.THREE_DIGIT_PLUS_DIGIT_DATA_LENGTH), y = _.next(); !y.done; y = _.next()) {
+        for (var _ = Ct(r.THREE_DIGIT_PLUS_DIGIT_DATA_LENGTH), y = _.next(); !y.done; y = _.next()) {
           var d = y.value;
           if (d[0] === v)
             return d[1] === r.VARIABLE_LENGTH ? r.processVariableAI(4, d[2], e) : r.processFixedAI(4, d[1], e);
@@ -6070,37 +6116,37 @@ var fe = (
         }
       }
       if (e.length < 4)
-        throw new C();
+        throw new E();
       var A = e.substring(0, 4);
       try {
-        for (var E = mt(r.FOUR_DIGIT_DATA_LENGTH), m = E.next(); !m.done; m = E.next()) {
-          var d = m.value;
+        for (var m = Ct(r.FOUR_DIGIT_DATA_LENGTH), C = m.next(); !C.done; C = m.next()) {
+          var d = C.value;
           if (d[0] === A)
             return d[1] === r.VARIABLE_LENGTH ? r.processVariableAI(4, d[2], e) : r.processFixedAI(4, d[1], e);
         }
       } catch (S) {
-        u = { error: S };
+        f = { error: S };
       } finally {
         try {
-          m && !m.done && (f = E.return) && f.call(E);
+          C && !C.done && (u = m.return) && u.call(m);
         } finally {
-          if (u) throw u.error;
+          if (f) throw f.error;
         }
       }
-      throw new C();
+      throw new E();
     }, r.processFixedAI = function(e, t, n) {
       if (n.length < e)
-        throw new C();
+        throw new E();
       var i = n.substring(0, e);
       if (n.length < e + t)
-        throw new C();
-      var a = n.substring(e, e + t), o = n.substring(e + t), s = "(" + i + ")" + a, u = r.parseFieldsInGeneralPurpose(o);
-      return u == null ? s : s + u;
+        throw new E();
+      var a = n.substring(e, e + t), o = n.substring(e + t), s = "(" + i + ")" + a, f = r.parseFieldsInGeneralPurpose(o);
+      return f == null ? s : s + f;
     }, r.processVariableAI = function(e, t, n) {
       var i = n.substring(0, e), a;
       n.length < e + t ? a = n.length : a = e + t;
-      var o = n.substring(e, a), s = n.substring(a), u = "(" + i + ")" + o, f = r.parseFieldsInGeneralPurpose(s);
-      return f == null ? u : u + f;
+      var o = n.substring(e, a), s = n.substring(a), f = "(" + i + ")" + o, u = r.parseFieldsInGeneralPurpose(s);
+      return u == null ? f : f + u;
     }, r.VARIABLE_LENGTH = [], r.TWO_DIGIT_DATA_LENGTH = [
       ["00", 18],
       ["01", 14],
@@ -6448,7 +6494,7 @@ var fe = (
           i = "/";
           break;
         default:
-          throw new Et("Decoding invalid alphanumeric value: " + n);
+          throw new mt("Decoding invalid alphanumeric value: " + n);
       }
       return new be(e + 6, i);
     }, r.prototype.isAlphaTo646ToAlphaLatch = function(e) {
@@ -6610,7 +6656,7 @@ var fe = (
     return e.prototype.encodeCompressedWeight = function(t, n, i) {
       var a = this.getGeneralDecoder().extractNumericValueFromBitArray(n, i);
       this.addWeightCode(t, a);
-      for (var o = this.checkWeight(a), s = 1e5, u = 0; u < 5; ++u)
+      for (var o = this.checkWeight(a), s = 1e5, f = 0; f < 5; ++f)
         o / s === 0 && t.append("0"), s /= 10;
       t.append(o);
     }, e;
@@ -6639,7 +6685,7 @@ var fe = (
     }
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() !== e.HEADER_SIZE + Rt.GTIN_SIZE + e.WEIGHT_SIZE)
-        throw new C();
+        throw new E();
       var t = new F();
       return this.encodeCompressedGtin(t, e.HEADER_SIZE), this.encodeCompressedWeight(t, e.HEADER_SIZE + Rt.GTIN_SIZE, e.WEIGHT_SIZE), t.toString();
     }, e.HEADER_SIZE = 5, e.WEIGHT_SIZE = 15, e;
@@ -6724,7 +6770,7 @@ var fe = (
     }
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() < e.HEADER_SIZE + Te.GTIN_SIZE)
-        throw new C();
+        throw new E();
       var t = new F();
       this.encodeCompressedGtin(t, e.HEADER_SIZE);
       var n = this.getGeneralDecoder().extractNumericValueFromBitArray(e.HEADER_SIZE + Te.GTIN_SIZE, e.LAST_DIGIT_SIZE);
@@ -6757,7 +6803,7 @@ var fe = (
     }
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() < e.HEADER_SIZE + Te.GTIN_SIZE)
-        throw new C();
+        throw new E();
       var t = new F();
       this.encodeCompressedGtin(t, e.HEADER_SIZE);
       var n = this.getGeneralDecoder().extractNumericValueFromBitArray(e.HEADER_SIZE + Te.GTIN_SIZE, e.LAST_DIGIT_SIZE);
@@ -6793,7 +6839,7 @@ var fe = (
     }
     return e.prototype.parseInformation = function() {
       if (this.getInformation().getSize() !== e.HEADER_SIZE + e.GTIN_SIZE + e.WEIGHT_SIZE + e.DATE_SIZE)
-        throw new C();
+        throw new E();
       var t = new F();
       return this.encodeCompressedGtin(t, e.HEADER_SIZE), this.encodeCompressedWeight(t, e.HEADER_SIZE + e.GTIN_SIZE, e.WEIGHT_SIZE), this.encodeCompressedDate(t, e.HEADER_SIZE + e.GTIN_SIZE + e.WEIGHT_SIZE), t.toString();
     }, e.prototype.encodeCompressedDate = function(t, n) {
@@ -6854,7 +6900,7 @@ function za(r) {
         return new Me(r, "320", "17");
     }
   } catch (i) {
-    throw console.log(i), new Et("unknown decoder: " + r);
+    throw console.log(i), new mt("unknown decoder: " + r);
   }
 }
 var nn = (
@@ -6959,9 +7005,9 @@ var nn = (
         try {
           this.pairs.push(this.retrieveNextPair(n, this.pairs, t));
         } catch (s) {
-          if (s instanceof C) {
+          if (s instanceof E) {
             if (!this.pairs.length)
-              throw new C();
+              throw new E();
             i = !0;
           }
         }
@@ -6973,7 +7019,7 @@ var nn = (
         if (o != null || (o = this.checkRowsBoolean(!0), o != null))
           return o;
       }
-      throw new C();
+      throw new E();
     }, e.prototype.checkRowsBoolean = function(t) {
       if (this.rows.length > 25)
         return this.rows.length = 0, null;
@@ -6990,15 +7036,15 @@ var nn = (
         var s = this.rows[o];
         this.pairs.length = 0;
         try {
-          for (var u = (i = void 0, Be(t)), f = u.next(); !f.done; f = u.next()) {
-            var c = f.value;
+          for (var f = (i = void 0, Be(t)), u = f.next(); !u.done; u = f.next()) {
+            var c = u.value;
             this.pairs.push(c.getPairs());
           }
-        } catch (l) {
-          i = { error: l };
+        } catch (h) {
+          i = { error: h };
         } finally {
           try {
-            f && !f.done && (a = u.return) && a.call(u);
+            u && !u.done && (a = f.return) && a.call(f);
           } finally {
             if (i) throw i.error;
           }
@@ -7006,28 +7052,28 @@ var nn = (
         if (this.pairs.push(s.getPairs()), !!e.isValidSequence(this.pairs)) {
           if (this.checkChecksum())
             return this.pairs;
-          var h = new Array(t);
-          h.push(s);
+          var l = new Array(t);
+          l.push(s);
           try {
-            return this.checkRows(h, o + 1);
-          } catch (l) {
-            console.log(l);
+            return this.checkRows(l, o + 1);
+          } catch (h) {
+            console.log(h);
           }
         }
       }
-      throw new C();
+      throw new E();
     }, e.isValidSequence = function(t) {
       var n, i;
       try {
         for (var a = Be(e.FINDER_PATTERN_SEQUENCES), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           if (!(t.length > s.length)) {
-            for (var u = !0, f = 0; f < t.length; f++)
-              if (t[f].getFinderPattern().getValue() !== s[f]) {
-                u = !1;
+            for (var f = !0, u = 0; u < t.length; u++)
+              if (t[u].getFinderPattern().getValue() !== s[u]) {
+                f = !1;
                 break;
               }
-            if (u)
+            if (f)
               return !0;
           }
         }
@@ -7052,36 +7098,36 @@ var nn = (
       }
       o || a || e.isPartialRow(this.pairs, this.rows) || (this.rows.push(i, new ja(this.pairs, t, n)), this.removePartialRows(this.pairs, this.rows));
     }, e.prototype.removePartialRows = function(t, n) {
-      var i, a, o, s, u, f;
+      var i, a, o, s, f, u;
       try {
-        for (var c = Be(n), h = c.next(); !h.done; h = c.next()) {
-          var l = h.value;
-          if (l.getPairs().length !== t.length) {
+        for (var c = Be(n), l = c.next(); !l.done; l = c.next()) {
+          var h = l.value;
+          if (h.getPairs().length !== t.length) {
             var d = !0;
             try {
-              for (var v = (o = void 0, Be(l.getPairs())), g = v.next(); !g.done; g = v.next()) {
+              for (var v = (o = void 0, Be(h.getPairs())), g = v.next(); !g.done; g = v.next()) {
                 var x = g.value, _ = !1;
                 try {
-                  for (var y = (u = void 0, Be(t)), A = y.next(); !A.done; A = y.next()) {
-                    var E = A.value;
-                    if (nn.equals(x, E)) {
+                  for (var y = (f = void 0, Be(t)), A = y.next(); !A.done; A = y.next()) {
+                    var m = A.value;
+                    if (nn.equals(x, m)) {
                       _ = !0;
                       break;
                     }
                   }
-                } catch (m) {
-                  u = { error: m };
+                } catch (C) {
+                  f = { error: C };
                 } finally {
                   try {
-                    A && !A.done && (f = y.return) && f.call(y);
+                    A && !A.done && (u = y.return) && u.call(y);
                   } finally {
-                    if (u) throw u.error;
+                    if (f) throw f.error;
                   }
                 }
                 _ || (d = !1);
               }
-            } catch (m) {
-              o = { error: m };
+            } catch (C) {
+              o = { error: C };
             } finally {
               try {
                 g && !g.done && (s = v.return) && s.call(v);
@@ -7091,38 +7137,38 @@ var nn = (
             }
           }
         }
-      } catch (m) {
-        i = { error: m };
+      } catch (C) {
+        i = { error: C };
       } finally {
         try {
-          h && !h.done && (a = c.return) && a.call(c);
+          l && !l.done && (a = c.return) && a.call(c);
         } finally {
           if (i) throw i.error;
         }
       }
     }, e.isPartialRow = function(t, n) {
-      var i, a, o, s, u, f;
+      var i, a, o, s, f, u;
       try {
-        for (var c = Be(n), h = c.next(); !h.done; h = c.next()) {
-          var l = h.value, d = !0;
+        for (var c = Be(n), l = c.next(); !l.done; l = c.next()) {
+          var h = l.value, d = !0;
           try {
             for (var v = (o = void 0, Be(t)), g = v.next(); !g.done; g = v.next()) {
               var x = g.value, _ = !1;
               try {
-                for (var y = (u = void 0, Be(l.getPairs())), A = y.next(); !A.done; A = y.next()) {
-                  var E = A.value;
-                  if (x.equals(E)) {
+                for (var y = (f = void 0, Be(h.getPairs())), A = y.next(); !A.done; A = y.next()) {
+                  var m = A.value;
+                  if (x.equals(m)) {
                     _ = !0;
                     break;
                   }
                 }
-              } catch (m) {
-                u = { error: m };
+              } catch (C) {
+                f = { error: C };
               } finally {
                 try {
-                  A && !A.done && (f = y.return) && f.call(y);
+                  A && !A.done && (u = y.return) && u.call(y);
                 } finally {
-                  if (u) throw u.error;
+                  if (f) throw f.error;
                 }
               }
               if (!_) {
@@ -7130,8 +7176,8 @@ var nn = (
                 break;
               }
             }
-          } catch (m) {
-            o = { error: m };
+          } catch (C) {
+            o = { error: C };
           } finally {
             try {
               g && !g.done && (s = v.return) && s.call(v);
@@ -7142,11 +7188,11 @@ var nn = (
           if (d)
             return !0;
         }
-      } catch (m) {
-        i = { error: m };
+      } catch (C) {
+        i = { error: C };
       } finally {
         try {
-          h && !h.done && (a = c.return) && a.call(c);
+          l && !l.done && (a = c.return) && a.call(c);
         } finally {
           if (i) throw i.error;
         }
@@ -7155,17 +7201,17 @@ var nn = (
     }, e.prototype.getRows = function() {
       return this.rows;
     }, e.constructResult = function(t) {
-      var n = Sa.buildBitArray(t), i = za(n), a = i.parseInformation(), o = t[0].getFinderPattern().getResultPoints(), s = t[t.length - 1].getFinderPattern().getResultPoints(), u = [o[0], o[1], s[0], s[1]];
-      return new xe(a, null, null, u, D.RSS_EXPANDED, null);
+      var n = Sa.buildBitArray(t), i = za(n), a = i.parseInformation(), o = t[0].getFinderPattern().getResultPoints(), s = t[t.length - 1].getFinderPattern().getResultPoints(), f = [o[0], o[1], s[0], s[1]];
+      return new xe(a, null, null, f, D.RSS_EXPANDED, null);
     }, e.prototype.checkChecksum = function() {
       var t = this.pairs.get(0), n = t.getLeftChar(), i = t.getRightChar();
       if (i === null)
         return !1;
       for (var a = i.getChecksumPortion(), o = 2, s = 1; s < this.pairs.size(); ++s) {
-        var u = this.pairs.get(s);
-        a += u.getLeftChar().getChecksumPortion(), o++;
-        var f = u.getRightChar();
-        f != null && (a += f.getChecksumPortion(), o++);
+        var f = this.pairs.get(s);
+        a += f.getLeftChar().getChecksumPortion(), o++;
+        var u = f.getRightChar();
+        u != null && (a += u.getChecksumPortion(), o++);
       }
       a %= 211;
       var c = 211 * (o - 4) + a;
@@ -7176,20 +7222,20 @@ var nn = (
     }, e.prototype.retrieveNextPair = function(t, n, i) {
       var a = n.length % 2 === 0;
       this.startFromEven && (a = !a);
-      var o, s = !0, u = -1;
+      var o, s = !0, f = -1;
       do
-        this.findNextPair(t, n, u), o = this.parseFoundFinderPattern(t, i, a), o === null ? u = e.getNextSecondBar(t, this.startEnd[0]) : s = !1;
+        this.findNextPair(t, n, f), o = this.parseFoundFinderPattern(t, i, a), o === null ? f = e.getNextSecondBar(t, this.startEnd[0]) : s = !1;
       while (s);
-      var f = this.decodeDataCharacter(t, o, a, !0);
+      var u = this.decodeDataCharacter(t, o, a, !0);
       if (!this.isEmptyPair(n) && n[n.length - 1].mustBeLast())
-        throw new C();
+        throw new E();
       var c;
       try {
         c = this.decodeDataCharacter(t, o, a, !1);
-      } catch (h) {
-        c = null, console.log(h);
+      } catch (l) {
+        c = null, console.log(l);
       }
-      return new nn(f, c, o, !0);
+      return new nn(u, c, o, !0);
     }, e.prototype.isEmptyPair = function(t) {
       return t.length === 0;
     }, e.prototype.findNextPair = function(t, n, i) {
@@ -7201,28 +7247,28 @@ var nn = (
       else if (this.isEmptyPair(n))
         s = 0;
       else {
-        var u = n[n.length - 1];
-        s = u.getFinderPattern().getStartEnd()[1];
+        var f = n[n.length - 1];
+        s = f.getFinderPattern().getStartEnd()[1];
       }
-      var f = n.length % 2 !== 0;
-      this.startFromEven && (f = !f);
+      var u = n.length % 2 !== 0;
+      this.startFromEven && (u = !u);
       for (var c = !1; s < o && (c = !t.get(s), !!c); )
         s++;
-      for (var h = 0, l = s, d = s; d < o; d++)
+      for (var l = 0, h = s, d = s; d < o; d++)
         if (t.get(d) !== c)
-          a[h]++;
+          a[l]++;
         else {
-          if (h === 3) {
-            if (f && e.reverseCounters(a), e.isFinderPattern(a)) {
-              this.startEnd[0] = l, this.startEnd[1] = d;
+          if (l === 3) {
+            if (u && e.reverseCounters(a), e.isFinderPattern(a)) {
+              this.startEnd[0] = h, this.startEnd[1] = d;
               return;
             }
-            f && e.reverseCounters(a), l += a[0] + a[1], a[0] = a[2], a[1] = a[3], a[2] = 0, a[3] = 0, h--;
+            u && e.reverseCounters(a), h += a[0] + a[1], a[0] = a[2], a[1] = a[3], a[2] = 0, a[3] = 0, l--;
           } else
-            h++;
-          a[h] = 1, c = !c;
+            l++;
+          a[l] = 1, c = !c;
         }
-      throw new C();
+      throw new E();
     }, e.reverseCounters = function(t) {
       for (var n = t.length, i = 0; i < n / 2; ++i) {
         var a = t[i];
@@ -7231,16 +7277,16 @@ var nn = (
     }, e.prototype.parseFoundFinderPattern = function(t, n, i) {
       var a, o, s;
       if (i) {
-        for (var u = this.startEnd[0] - 1; u >= 0 && !t.get(u); )
-          u--;
-        u++, a = this.startEnd[0] - u, o = u, s = this.startEnd[1];
+        for (var f = this.startEnd[0] - 1; f >= 0 && !t.get(f); )
+          f--;
+        f++, a = this.startEnd[0] - f, o = f, s = this.startEnd[1];
       } else
         o = this.startEnd[0], s = t.getNextUnset(this.startEnd[1] + 1), a = s - this.startEnd[1];
-      var f = this.getDecodeFinderCounters();
-      Y.arraycopy(f, 0, f, 1, f.length - 1), f[0] = a;
+      var u = this.getDecodeFinderCounters();
+      Y.arraycopy(u, 0, u, 1, u.length - 1), u[0] = a;
       var c;
       try {
-        c = this.parseFinderValue(f, e.FINDER_PATTERNS);
+        c = this.parseFinderValue(u, e.FINDER_PATTERNS);
       } catch {
         return null;
       }
@@ -7252,94 +7298,94 @@ var nn = (
         e.recordPatternInReverse(t, n.getStartEnd()[0], o);
       else {
         e.recordPattern(t, n.getStartEnd()[1], o);
-        for (var u = 0, f = o.length - 1; u < f; u++, f--) {
-          var c = o[u];
-          o[u] = o[f], o[f] = c;
+        for (var f = 0, u = o.length - 1; f < u; f++, u--) {
+          var c = o[f];
+          o[f] = o[u], o[u] = c;
         }
       }
-      var h = 17, l = V.sum(new Int32Array(o)) / h, d = (n.getStartEnd()[1] - n.getStartEnd()[0]) / 15;
-      if (Math.abs(l - d) / d > 0.3)
-        throw new C();
-      for (var v = this.getOddCounts(), g = this.getEvenCounts(), x = this.getOddRoundingErrors(), _ = this.getEvenRoundingErrors(), u = 0; u < o.length; u++) {
-        var y = 1 * o[u] / l, A = y + 0.5;
+      var l = 17, h = V.sum(new Int32Array(o)) / l, d = (n.getStartEnd()[1] - n.getStartEnd()[0]) / 15;
+      if (Math.abs(h - d) / d > 0.3)
+        throw new E();
+      for (var v = this.getOddCounts(), g = this.getEvenCounts(), x = this.getOddRoundingErrors(), _ = this.getEvenRoundingErrors(), f = 0; f < o.length; f++) {
+        var y = 1 * o[f] / h, A = y + 0.5;
         if (A < 1) {
           if (y < 0.3)
-            throw new C();
+            throw new E();
           A = 1;
         } else if (A > 8) {
           if (y > 8.7)
-            throw new C();
+            throw new E();
           A = 8;
         }
-        var E = u / 2;
-        (u & 1) === 0 ? (v[E] = A, x[E] = y - A) : (g[E] = A, _[E] = y - A);
+        var m = f / 2;
+        (f & 1) === 0 ? (v[m] = A, x[m] = y - A) : (g[m] = A, _[m] = y - A);
       }
-      this.adjustOddEvenCounts(h);
-      for (var m = 4 * n.getValue() + (i ? 0 : 2) + (a ? 0 : 1) - 1, S = 0, I = 0, u = v.length - 1; u >= 0; u--) {
+      this.adjustOddEvenCounts(l);
+      for (var C = 4 * n.getValue() + (i ? 0 : 2) + (a ? 0 : 1) - 1, S = 0, I = 0, f = v.length - 1; f >= 0; f--) {
         if (e.isNotA1left(n, i, a)) {
-          var b = e.WEIGHTS[m][2 * u];
-          I += v[u] * b;
+          var b = e.WEIGHTS[C][2 * f];
+          I += v[f] * b;
         }
-        S += v[u];
+        S += v[f];
       }
-      for (var P = 0, u = g.length - 1; u >= 0; u--)
+      for (var M = 0, f = g.length - 1; f >= 0; f--)
         if (e.isNotA1left(n, i, a)) {
-          var b = e.WEIGHTS[m][2 * u + 1];
-          P += g[u] * b;
+          var b = e.WEIGHTS[C][2 * f + 1];
+          M += g[f] * b;
         }
-      var R = I + P;
+      var P = I + M;
       if ((S & 1) !== 0 || S > 13 || S < 4)
-        throw new C();
-      var te = (13 - S) / 2, $ = e.SYMBOL_WIDEST[te], Q = 9 - $, me = Qe.getRSSvalue(v, $, !0), Pe = Qe.getRSSvalue(g, Q, !1), Wt = e.EVEN_TOTAL_SUBSET[te], zt = e.GSUM[te], jt = me * Wt + Pe + zt;
-      return new Bt(jt, R);
+        throw new E();
+      var te = (13 - S) / 2, $ = e.SYMBOL_WIDEST[te], Q = 9 - $, Ce = Qe.getRSSvalue(v, $, !0), Pe = Qe.getRSSvalue(g, Q, !1), Wt = e.EVEN_TOTAL_SUBSET[te], zt = e.GSUM[te], jt = Ce * Wt + Pe + zt;
+      return new Bt(jt, P);
     }, e.isNotA1left = function(t, n, i) {
       return !(t.getValue() === 0 && n && i);
     }, e.prototype.adjustOddEvenCounts = function(t) {
       var n = V.sum(new Int32Array(this.getOddCounts())), i = V.sum(new Int32Array(this.getEvenCounts())), a = !1, o = !1;
       n > 13 ? o = !0 : n < 4 && (a = !0);
-      var s = !1, u = !1;
-      i > 13 ? u = !0 : i < 4 && (s = !0);
-      var f = n + i - t, c = (n & 1) === 1, h = (i & 1) === 0;
-      if (f === 1)
+      var s = !1, f = !1;
+      i > 13 ? f = !0 : i < 4 && (s = !0);
+      var u = n + i - t, c = (n & 1) === 1, l = (i & 1) === 0;
+      if (u === 1)
         if (c) {
-          if (h)
-            throw new C();
+          if (l)
+            throw new E();
           o = !0;
         } else {
-          if (!h)
-            throw new C();
-          u = !0;
+          if (!l)
+            throw new E();
+          f = !0;
         }
-      else if (f === -1)
+      else if (u === -1)
         if (c) {
-          if (h)
-            throw new C();
+          if (l)
+            throw new E();
           a = !0;
         } else {
-          if (!h)
-            throw new C();
+          if (!l)
+            throw new E();
           s = !0;
         }
-      else if (f === 0) {
+      else if (u === 0) {
         if (c) {
-          if (!h)
-            throw new C();
-          n < i ? (a = !0, u = !0) : (o = !0, s = !0);
-        } else if (h)
-          throw new C();
+          if (!l)
+            throw new E();
+          n < i ? (a = !0, f = !0) : (o = !0, s = !0);
+        } else if (l)
+          throw new E();
       } else
-        throw new C();
+        throw new E();
       if (a) {
         if (o)
-          throw new C();
+          throw new E();
         e.increment(this.getOddCounts(), this.getOddRoundingErrors());
       }
       if (o && e.decrement(this.getOddCounts(), this.getOddRoundingErrors()), s) {
-        if (u)
-          throw new C();
+        if (f)
+          throw new E();
         e.increment(this.getEvenCounts(), this.getOddRoundingErrors());
       }
-      u && e.decrement(this.getEvenCounts(), this.getEvenRoundingErrors());
+      f && e.decrement(this.getEvenCounts(), this.getEvenRoundingErrors());
     }, e.SYMBOL_WIDEST = [7, 5, 4, 3, 1], e.EVEN_TOTAL_SUBSET = [4, 20, 52, 104, 204], e.GSUM = [0, 348, 1388, 2948, 3988], e.FINDER_PATTERNS = [
       Int32Array.from([1, 8, 4, 1]),
       Int32Array.from([3, 6, 4, 1]),
@@ -7520,13 +7566,13 @@ var nn = (
       return t.possibleLeftPairs = [], t.possibleRightPairs = [], t;
     }
     return e.prototype.decodeRow = function(t, n, i) {
-      var a, o, s, u, f = this.decodePair(n, !1, t, i);
-      e.addOrTally(this.possibleLeftPairs, f), n.reverse();
+      var a, o, s, f, u = this.decodePair(n, !1, t, i);
+      e.addOrTally(this.possibleLeftPairs, u), n.reverse();
       var c = this.decodePair(n, !0, t, i);
       e.addOrTally(this.possibleRightPairs, c), n.reverse();
       try {
-        for (var h = tr(this.possibleLeftPairs), l = h.next(); !l.done; l = h.next()) {
-          var d = l.value;
+        for (var l = tr(this.possibleLeftPairs), h = l.next(); !h.done; h = l.next()) {
+          var d = h.value;
           if (d.getCount() > 1)
             try {
               for (var v = (s = void 0, tr(this.possibleRightPairs)), g = v.next(); !g.done; g = v.next()) {
@@ -7538,7 +7584,7 @@ var nn = (
               s = { error: _ };
             } finally {
               try {
-                g && !g.done && (u = v.return) && u.call(v);
+                g && !g.done && (f = v.return) && f.call(v);
               } finally {
                 if (s) throw s.error;
               }
@@ -7548,21 +7594,21 @@ var nn = (
         a = { error: _ };
       } finally {
         try {
-          l && !l.done && (o = h.return) && o.call(h);
+          h && !h.done && (o = l.return) && o.call(l);
         } finally {
           if (a) throw a.error;
         }
       }
-      throw new C();
+      throw new E();
     }, e.addOrTally = function(t, n) {
       var i, a;
       if (n != null) {
         var o = !1;
         try {
-          for (var s = tr(t), u = s.next(); !u.done; u = s.next()) {
-            var f = u.value;
-            if (f.getValue() === n.getValue()) {
-              f.incrementCount(), o = !0;
+          for (var s = tr(t), f = s.next(); !f.done; f = s.next()) {
+            var u = f.value;
+            if (u.getValue() === n.getValue()) {
+              u.incrementCount(), o = !0;
               break;
             }
           }
@@ -7570,7 +7616,7 @@ var nn = (
           i = { error: c };
         } finally {
           try {
-            u && !u.done && (a = s.return) && a.call(s);
+            f && !f.done && (a = s.return) && a.call(s);
           } finally {
             if (i) throw i.error;
           }
@@ -7583,25 +7629,25 @@ var nn = (
       for (var i = 4537077 * t.getValue() + n.getValue(), a = new String(i).toString(), o = new F(), s = 13 - a.length; s > 0; s--)
         o.append("0");
       o.append(a);
-      for (var u = 0, s = 0; s < 13; s++) {
-        var f = o.charAt(s).charCodeAt(0) - 48;
-        u += (s & 1) === 0 ? 3 * f : f;
+      for (var f = 0, s = 0; s < 13; s++) {
+        var u = o.charAt(s).charCodeAt(0) - 48;
+        f += (s & 1) === 0 ? 3 * u : u;
       }
-      u = 10 - u % 10, u === 10 && (u = 0), o.append(u.toString());
-      var c = t.getFinderPattern().getResultPoints(), h = n.getFinderPattern().getResultPoints();
-      return new xe(o.toString(), null, 0, [c[0], c[1], h[0], h[1]], D.RSS_14, (/* @__PURE__ */ new Date()).getTime());
+      f = 10 - f % 10, f === 10 && (f = 0), o.append(f.toString());
+      var c = t.getFinderPattern().getResultPoints(), l = n.getFinderPattern().getResultPoints();
+      return new xe(o.toString(), null, 0, [c[0], c[1], l[0], l[1]], D.RSS_14, (/* @__PURE__ */ new Date()).getTime());
     }, e.checkChecksum = function(t, n) {
       var i = (t.getChecksumPortion() + 16 * n.getChecksumPortion()) % 79, a = 9 * t.getFinderPattern().getValue() + n.getFinderPattern().getValue();
       return a > 72 && a--, a > 8 && a--, i === a;
     }, e.prototype.decodePair = function(t, n, i, a) {
       try {
-        var o = this.findFinderPattern(t, n), s = this.parseFoundFinderPattern(t, i, n, o), u = a == null ? null : a.get(Z.NEED_RESULT_POINT_CALLBACK);
-        if (u != null) {
-          var f = (o[0] + o[1]) / 2;
-          n && (f = t.getSize() - 1 - f), u.foundPossibleResultPoint(new T(f, i));
+        var o = this.findFinderPattern(t, n), s = this.parseFoundFinderPattern(t, i, n, o), f = a == null ? null : a.get(Z.NEED_RESULT_POINT_CALLBACK);
+        if (f != null) {
+          var u = (o[0] + o[1]) / 2;
+          n && (u = t.getSize() - 1 - u), f.foundPossibleResultPoint(new T(u, i));
         }
-        var c = this.decodeDataCharacter(t, s, !0), h = this.decodeDataCharacter(t, s, !1);
-        return new qa(1597 * c.getValue() + h.getValue(), c.getChecksumPortion() + 4 * h.getChecksumPortion(), s);
+        var c = this.decodeDataCharacter(t, s, !0), l = this.decodeDataCharacter(t, s, !1);
+        return new qa(1597 * c.getValue() + l.getValue(), c.getChecksumPortion() + 4 * l.getChecksumPortion(), s);
       } catch {
         return null;
       }
@@ -7609,107 +7655,107 @@ var nn = (
       for (var a = this.getDataCharacterCounters(), o = 0; o < a.length; o++)
         a[o] = 0;
       if (i)
-        fe.recordPatternInReverse(t, n.getStartEnd()[0], a);
+        ue.recordPatternInReverse(t, n.getStartEnd()[0], a);
       else {
-        fe.recordPattern(t, n.getStartEnd()[1] + 1, a);
-        for (var s = 0, u = a.length - 1; s < u; s++, u--) {
-          var f = a[s];
-          a[s] = a[u], a[u] = f;
+        ue.recordPattern(t, n.getStartEnd()[1] + 1, a);
+        for (var s = 0, f = a.length - 1; s < f; s++, f--) {
+          var u = a[s];
+          a[s] = a[f], a[f] = u;
         }
       }
-      for (var c = i ? 16 : 15, h = V.sum(new Int32Array(a)) / c, l = this.getOddCounts(), d = this.getEvenCounts(), v = this.getOddRoundingErrors(), g = this.getEvenRoundingErrors(), s = 0; s < a.length; s++) {
-        var x = a[s] / h, _ = Math.floor(x + 0.5);
+      for (var c = i ? 16 : 15, l = V.sum(new Int32Array(a)) / c, h = this.getOddCounts(), d = this.getEvenCounts(), v = this.getOddRoundingErrors(), g = this.getEvenRoundingErrors(), s = 0; s < a.length; s++) {
+        var x = a[s] / l, _ = Math.floor(x + 0.5);
         _ < 1 ? _ = 1 : _ > 8 && (_ = 8);
         var y = Math.floor(s / 2);
-        (s & 1) === 0 ? (l[y] = _, v[y] = x - _) : (d[y] = _, g[y] = x - _);
+        (s & 1) === 0 ? (h[y] = _, v[y] = x - _) : (d[y] = _, g[y] = x - _);
       }
       this.adjustOddEvenCounts(i, c);
-      for (var A = 0, E = 0, s = l.length - 1; s >= 0; s--)
-        E *= 9, E += l[s], A += l[s];
-      for (var m = 0, S = 0, s = d.length - 1; s >= 0; s--)
-        m *= 9, m += d[s], S += d[s];
-      var I = E + 3 * m;
+      for (var A = 0, m = 0, s = h.length - 1; s >= 0; s--)
+        m *= 9, m += h[s], A += h[s];
+      for (var C = 0, S = 0, s = d.length - 1; s >= 0; s--)
+        C *= 9, C += d[s], S += d[s];
+      var I = m + 3 * C;
       if (i) {
         if ((A & 1) !== 0 || A > 12 || A < 4)
-          throw new C();
-        var b = (12 - A) / 2, P = e.OUTSIDE_ODD_WIDEST[b], R = 9 - P, te = Qe.getRSSvalue(l, P, !1), $ = Qe.getRSSvalue(d, R, !0), Q = e.OUTSIDE_EVEN_TOTAL_SUBSET[b], me = e.OUTSIDE_GSUM[b];
-        return new Bt(te * Q + $ + me, I);
+          throw new E();
+        var b = (12 - A) / 2, M = e.OUTSIDE_ODD_WIDEST[b], P = 9 - M, te = Qe.getRSSvalue(h, M, !1), $ = Qe.getRSSvalue(d, P, !0), Q = e.OUTSIDE_EVEN_TOTAL_SUBSET[b], Ce = e.OUTSIDE_GSUM[b];
+        return new Bt(te * Q + $ + Ce, I);
       } else {
         if ((S & 1) !== 0 || S > 10 || S < 4)
-          throw new C();
-        var b = (10 - S) / 2, P = e.INSIDE_ODD_WIDEST[b], R = 9 - P, te = Qe.getRSSvalue(l, P, !0), $ = Qe.getRSSvalue(d, R, !1), Pe = e.INSIDE_ODD_TOTAL_SUBSET[b], me = e.INSIDE_GSUM[b];
-        return new Bt($ * Pe + te + me, I);
+          throw new E();
+        var b = (10 - S) / 2, M = e.INSIDE_ODD_WIDEST[b], P = 9 - M, te = Qe.getRSSvalue(h, M, !0), $ = Qe.getRSSvalue(d, P, !1), Pe = e.INSIDE_ODD_TOTAL_SUBSET[b], Ce = e.INSIDE_GSUM[b];
+        return new Bt($ * Pe + te + Ce, I);
       }
     }, e.prototype.findFinderPattern = function(t, n) {
       var i = this.getDecodeFinderCounters();
       i[0] = 0, i[1] = 0, i[2] = 0, i[3] = 0;
       for (var a = t.getSize(), o = !1, s = 0; s < a && (o = !t.get(s), n !== o); )
         s++;
-      for (var u = 0, f = s, c = s; c < a; c++)
+      for (var f = 0, u = s, c = s; c < a; c++)
         if (t.get(c) !== o)
-          i[u]++;
+          i[f]++;
         else {
-          if (u === 3) {
+          if (f === 3) {
             if (Xe.isFinderPattern(i))
-              return [f, c];
-            f += i[0] + i[1], i[0] = i[2], i[1] = i[3], i[2] = 0, i[3] = 0, u--;
+              return [u, c];
+            u += i[0] + i[1], i[0] = i[2], i[1] = i[3], i[2] = 0, i[3] = 0, f--;
           } else
-            u++;
-          i[u] = 1, o = !o;
+            f++;
+          i[f] = 1, o = !o;
         }
-      throw new C();
+      throw new E();
     }, e.prototype.parseFoundFinderPattern = function(t, n, i, a) {
       for (var o = t.get(a[0]), s = a[0] - 1; s >= 0 && o !== t.get(s); )
         s--;
       s++;
-      var u = a[0] - s, f = this.getDecodeFinderCounters(), c = new Int32Array(f.length);
-      Y.arraycopy(f, 0, c, 1, f.length - 1), c[0] = u;
-      var h = this.parseFinderValue(c, e.FINDER_PATTERNS), l = s, d = a[1];
-      return i && (l = t.getSize() - 1 - l, d = t.getSize() - 1 - d), new Ln(h, [s, a[1]], l, d, n);
+      var f = a[0] - s, u = this.getDecodeFinderCounters(), c = new Int32Array(u.length);
+      Y.arraycopy(u, 0, c, 1, u.length - 1), c[0] = f;
+      var l = this.parseFinderValue(c, e.FINDER_PATTERNS), h = s, d = a[1];
+      return i && (h = t.getSize() - 1 - h, d = t.getSize() - 1 - d), new Ln(l, [s, a[1]], h, d, n);
     }, e.prototype.adjustOddEvenCounts = function(t, n) {
-      var i = V.sum(new Int32Array(this.getOddCounts())), a = V.sum(new Int32Array(this.getEvenCounts())), o = !1, s = !1, u = !1, f = !1;
-      t ? (i > 12 ? s = !0 : i < 4 && (o = !0), a > 12 ? f = !0 : a < 4 && (u = !0)) : (i > 11 ? s = !0 : i < 5 && (o = !0), a > 10 ? f = !0 : a < 4 && (u = !0));
-      var c = i + a - n, h = (i & 1) === (t ? 1 : 0), l = (a & 1) === 1;
+      var i = V.sum(new Int32Array(this.getOddCounts())), a = V.sum(new Int32Array(this.getEvenCounts())), o = !1, s = !1, f = !1, u = !1;
+      t ? (i > 12 ? s = !0 : i < 4 && (o = !0), a > 12 ? u = !0 : a < 4 && (f = !0)) : (i > 11 ? s = !0 : i < 5 && (o = !0), a > 10 ? u = !0 : a < 4 && (f = !0));
+      var c = i + a - n, l = (i & 1) === (t ? 1 : 0), h = (a & 1) === 1;
       if (c === 1)
-        if (h) {
-          if (l)
-            throw new C();
+        if (l) {
+          if (h)
+            throw new E();
           s = !0;
         } else {
-          if (!l)
-            throw new C();
-          f = !0;
-        }
-      else if (c === -1)
-        if (h) {
-          if (l)
-            throw new C();
-          o = !0;
-        } else {
-          if (!l)
-            throw new C();
+          if (!h)
+            throw new E();
           u = !0;
         }
+      else if (c === -1)
+        if (l) {
+          if (h)
+            throw new E();
+          o = !0;
+        } else {
+          if (!h)
+            throw new E();
+          f = !0;
+        }
       else if (c === 0) {
-        if (h) {
-          if (!l)
-            throw new C();
-          i < a ? (o = !0, f = !0) : (s = !0, u = !0);
-        } else if (l)
-          throw new C();
+        if (l) {
+          if (!h)
+            throw new E();
+          i < a ? (o = !0, u = !0) : (s = !0, f = !0);
+        } else if (h)
+          throw new E();
       } else
-        throw new C();
+        throw new E();
       if (o) {
         if (s)
-          throw new C();
+          throw new E();
         Xe.increment(this.getOddCounts(), this.getOddRoundingErrors());
       }
-      if (s && Xe.decrement(this.getOddCounts(), this.getOddRoundingErrors()), u) {
-        if (f)
-          throw new C();
+      if (s && Xe.decrement(this.getOddCounts(), this.getOddRoundingErrors()), f) {
+        if (u)
+          throw new E();
         Xe.increment(this.getEvenCounts(), this.getOddRoundingErrors());
       }
-      f && Xe.decrement(this.getEvenCounts(), this.getEvenRoundingErrors());
+      u && Xe.decrement(this.getEvenCounts(), this.getEvenRoundingErrors());
     }, e.OUTSIDE_EVEN_TOTAL_SUBSET = [1, 10, 34, 70, 126], e.INSIDE_ODD_TOTAL_SUBSET = [4, 20, 48, 81], e.OUTSIDE_GSUM = [0, 161, 961, 2015, 2715], e.INSIDE_GSUM = [0, 336, 1036, 1516], e.OUTSIDE_ODD_WIDEST = [8, 6, 4, 3, 1], e.INSIDE_ODD_WIDEST = [2, 4, 6, 8], e.FINDER_PATTERNS = [
       Int32Array.from([3, 8, 2, 1]),
       Int32Array.from([3, 5, 5, 1]),
@@ -7753,13 +7799,13 @@ var nn = (
           return this.readers[a].decodeRow(t, n, i);
         } catch {
         }
-      throw new C();
+      throw new E();
     }, e.prototype.reset = function() {
       this.readers.forEach(function(t) {
         return t.reset();
       });
     }, e;
-  })(fe)
+  })(ue)
 ), eo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -7820,24 +7866,24 @@ var on = function(r) {
   /** @class */
   (function() {
     function r(e, t, n, i, a, o) {
-      var s, u;
+      var s, f;
       this.versionNumber = e, this.symbolSizeRows = t, this.symbolSizeColumns = n, this.dataRegionSizeRows = i, this.dataRegionSizeColumns = a, this.ecBlocks = o;
-      var f = 0, c = o.getECCodewords(), h = o.getECBlocks();
+      var u = 0, c = o.getECCodewords(), l = o.getECBlocks();
       try {
-        for (var l = on(h), d = l.next(); !d.done; d = l.next()) {
+        for (var h = on(l), d = h.next(); !d.done; d = h.next()) {
           var v = d.value;
-          f += v.getCount() * (v.getDataCodewords() + c);
+          u += v.getCount() * (v.getDataCodewords() + c);
         }
       } catch (g) {
         s = { error: g };
       } finally {
         try {
-          d && !d.done && (u = l.return) && u.call(l);
+          d && !d.done && (f = h.return) && f.call(h);
         } finally {
           if (s) throw s.error;
         }
       }
-      this.totalCodewords = f;
+      this.totalCodewords = u;
     }
     return r.prototype.getVersionNumber = function() {
       return this.versionNumber;
@@ -7863,8 +7909,8 @@ var on = function(r) {
           if (s.symbolSizeRows === e && s.symbolSizeColumns === t)
             return s;
         }
-      } catch (u) {
-        n = { error: u };
+      } catch (f) {
+        n = { error: f };
       } finally {
         try {
           o && !o.done && (i = a.return) && i.call(a);
@@ -7925,14 +7971,14 @@ var on = function(r) {
       var t = e.getHeight(), n = e.getWidth();
       return to.getVersionForDimensions(t, n);
     }, r.prototype.readCodewords = function() {
-      var e = new Int8Array(this.version.getTotalCodewords()), t = 0, n = 4, i = 0, a = this.mappingBitMatrix.getHeight(), o = this.mappingBitMatrix.getWidth(), s = !1, u = !1, f = !1, c = !1;
+      var e = new Int8Array(this.version.getTotalCodewords()), t = 0, n = 4, i = 0, a = this.mappingBitMatrix.getHeight(), o = this.mappingBitMatrix.getWidth(), s = !1, f = !1, u = !1, c = !1;
       do
         if (n === a && i === 0 && !s)
           e[t++] = this.readCorner1(a, o) & 255, n -= 2, i += 2, s = !0;
-        else if (n === a - 2 && i === 0 && (o & 3) !== 0 && !u)
-          e[t++] = this.readCorner2(a, o) & 255, n -= 2, i += 2, u = !0;
-        else if (n === a + 4 && i === 2 && (o & 7) === 0 && !f)
-          e[t++] = this.readCorner3(a, o) & 255, n -= 2, i += 2, f = !0;
+        else if (n === a - 2 && i === 0 && (o & 3) !== 0 && !f)
+          e[t++] = this.readCorner2(a, o) & 255, n -= 2, i += 2, f = !0;
+        else if (n === a + 4 && i === 2 && (o & 7) === 0 && !u)
+          e[t++] = this.readCorner3(a, o) & 255, n -= 2, i += 2, u = !0;
         else if (n === a - 2 && i === 0 && (o & 7) === 4 && !c)
           e[t++] = this.readCorner4(a, o) & 255, n -= 2, i += 2, c = !0;
         else {
@@ -7970,14 +8016,14 @@ var on = function(r) {
       var t = this.version.getSymbolSizeRows(), n = this.version.getSymbolSizeColumns();
       if (e.getHeight() !== t)
         throw new N("Dimension of bitMatrix must match the version size");
-      for (var i = this.version.getDataRegionSizeRows(), a = this.version.getDataRegionSizeColumns(), o = t / i | 0, s = n / a | 0, u = o * i, f = s * a, c = new Re(f, u), h = 0; h < o; ++h)
-        for (var l = h * i, d = 0; d < s; ++d)
+      for (var i = this.version.getDataRegionSizeRows(), a = this.version.getDataRegionSizeColumns(), o = t / i | 0, s = n / a | 0, f = o * i, u = s * a, c = new Re(u, f), l = 0; l < o; ++l)
+        for (var h = l * i, d = 0; d < s; ++d)
           for (var v = d * a, g = 0; g < i; ++g)
-            for (var x = h * (i + 2) + 1 + g, _ = l + g, y = 0; y < a; ++y) {
+            for (var x = l * (i + 2) + 1 + g, _ = h + g, y = 0; y < a; ++y) {
               var A = d * (a + 2) + 1 + y;
               if (e.get(A, x)) {
-                var E = v + y;
-                c.set(E, _);
+                var m = v + y;
+                c.set(m, _);
               }
             }
       return c;
@@ -7999,30 +8045,30 @@ var on = function(r) {
       this.numDataCodewords = e, this.codewords = t;
     }
     return r.getDataBlocks = function(e, t) {
-      var n, i, a, o, s = t.getECBlocks(), u = 0, f = s.getECBlocks();
+      var n, i, a, o, s = t.getECBlocks(), f = 0, u = s.getECBlocks();
       try {
-        for (var c = sn(f), h = c.next(); !h.done; h = c.next()) {
-          var l = h.value;
-          u += l.getCount();
+        for (var c = sn(u), l = c.next(); !l.done; l = c.next()) {
+          var h = l.value;
+          f += h.getCount();
         }
-      } catch (me) {
-        n = { error: me };
+      } catch (Ce) {
+        n = { error: Ce };
       } finally {
         try {
-          h && !h.done && (i = c.return) && i.call(c);
+          l && !l.done && (i = c.return) && i.call(c);
         } finally {
           if (n) throw n.error;
         }
       }
-      var d = new Array(u), v = 0;
+      var d = new Array(f), v = 0;
       try {
-        for (var g = sn(f), x = g.next(); !x.done; x = g.next())
-          for (var l = x.value, _ = 0; _ < l.getCount(); _++) {
-            var y = l.getDataCodewords(), A = s.getECCodewords() + y;
+        for (var g = sn(u), x = g.next(); !x.done; x = g.next())
+          for (var h = x.value, _ = 0; _ < h.getCount(); _++) {
+            var y = h.getDataCodewords(), A = s.getECCodewords() + y;
             d[v++] = new r(y, new Uint8Array(A));
           }
-      } catch (me) {
-        a = { error: me };
+      } catch (Ce) {
+        a = { error: Ce };
       } finally {
         try {
           x && !x.done && (o = g.return) && o.call(g);
@@ -8030,14 +8076,14 @@ var on = function(r) {
           if (a) throw a.error;
         }
       }
-      for (var E = d[0].codewords.length, m = E - s.getECCodewords(), S = m - 1, I = 0, _ = 0; _ < S; _++)
+      for (var m = d[0].codewords.length, C = m - s.getECCodewords(), S = C - 1, I = 0, _ = 0; _ < S; _++)
         for (var b = 0; b < v; b++)
           d[b].codewords[_] = e[I++];
-      for (var P = t.getVersionNumber() === 24, R = P ? 8 : v, b = 0; b < R; b++)
-        d[b].codewords[m - 1] = e[I++];
-      for (var te = d[0].codewords.length, _ = m; _ < te; _++)
+      for (var M = t.getVersionNumber() === 24, P = M ? 8 : v, b = 0; b < P; b++)
+        d[b].codewords[C - 1] = e[I++];
+      for (var te = d[0].codewords.length, _ = C; _ < te; _++)
         for (var b = 0; b < v; b++) {
-          var $ = P ? (b + 8) % v : b, Q = P && $ > 7 ? _ - 1 : _;
+          var $ = M ? (b + 8) % v : b, Q = M && $ > 7 ? _ - 1 : _;
           d[$].codewords[Q] = e[I++];
         }
       if (I !== e.length)
@@ -8064,15 +8110,15 @@ var on = function(r) {
         throw new N("" + e);
       var t = 0, n = this.bitOffset, i = this.byteOffset, a = this.bytes;
       if (n > 0) {
-        var o = 8 - n, s = e < o ? e : o, u = o - s, f = 255 >> 8 - s << u;
-        t = (a[i] & f) >> u, e -= s, n += s, n === 8 && (n = 0, i++);
+        var o = 8 - n, s = e < o ? e : o, f = o - s, u = 255 >> 8 - s << f;
+        t = (a[i] & u) >> f, e -= s, n += s, n === 8 && (n = 0, i++);
       }
       if (e > 0) {
         for (; e >= 8; )
           t = t << 8 | a[i] & 255, i++, e -= 8;
         if (e > 0) {
-          var u = 8 - e, f = 255 >> u << u;
-          t = t << e | (a[i] & f) >> u, n += e;
+          var f = 8 - e, u = 255 >> f << f;
+          t = t << e | (a[i] & u) >> f, n += e;
         }
       }
       return this.bitOffset = n, this.byteOffset = i, t;
@@ -8178,26 +8224,26 @@ var io = (
           return;
         this.parseTwoBytes(o, e.readBits(8), i);
         for (var s = 0; s < 3; s++) {
-          var u = i[s];
+          var f = i[s];
           switch (a) {
             case 0:
-              if (u < 3)
-                a = u + 1;
-              else if (u < this.C40_BASIC_SET_CHARS.length) {
-                var f = this.C40_BASIC_SET_CHARS[u];
-                n ? (t.append(String.fromCharCode(f.charCodeAt(0) + 128)), n = !1) : t.append(f);
+              if (f < 3)
+                a = f + 1;
+              else if (f < this.C40_BASIC_SET_CHARS.length) {
+                var u = this.C40_BASIC_SET_CHARS[f];
+                n ? (t.append(String.fromCharCode(u.charCodeAt(0) + 128)), n = !1) : t.append(u);
               } else
                 throw new O();
               break;
             case 1:
-              n ? (t.append(String.fromCharCode(u + 128)), n = !1) : t.append(String.fromCharCode(u)), a = 0;
+              n ? (t.append(String.fromCharCode(f + 128)), n = !1) : t.append(String.fromCharCode(f)), a = 0;
               break;
             case 2:
-              if (u < this.C40_SHIFT2_SET_CHARS.length) {
-                var f = this.C40_SHIFT2_SET_CHARS[u];
-                n ? (t.append(String.fromCharCode(f.charCodeAt(0) + 128)), n = !1) : t.append(f);
+              if (f < this.C40_SHIFT2_SET_CHARS.length) {
+                var u = this.C40_SHIFT2_SET_CHARS[f];
+                n ? (t.append(String.fromCharCode(u.charCodeAt(0) + 128)), n = !1) : t.append(u);
               } else
-                switch (u) {
+                switch (f) {
                   case 27:
                     t.append("");
                     break;
@@ -8210,7 +8256,7 @@ var io = (
               a = 0;
               break;
             case 3:
-              n ? (t.append(String.fromCharCode(u + 224)), n = !1) : t.append(String.fromCharCode(u + 96)), a = 0;
+              n ? (t.append(String.fromCharCode(f + 224)), n = !1) : t.append(String.fromCharCode(f + 96)), a = 0;
               break;
             default:
               throw new O();
@@ -8227,26 +8273,26 @@ var io = (
           return;
         this.parseTwoBytes(o, e.readBits(8), i);
         for (var s = 0; s < 3; s++) {
-          var u = i[s];
+          var f = i[s];
           switch (a) {
             case 0:
-              if (u < 3)
-                a = u + 1;
-              else if (u < this.TEXT_BASIC_SET_CHARS.length) {
-                var f = this.TEXT_BASIC_SET_CHARS[u];
-                n ? (t.append(String.fromCharCode(f.charCodeAt(0) + 128)), n = !1) : t.append(f);
+              if (f < 3)
+                a = f + 1;
+              else if (f < this.TEXT_BASIC_SET_CHARS.length) {
+                var u = this.TEXT_BASIC_SET_CHARS[f];
+                n ? (t.append(String.fromCharCode(u.charCodeAt(0) + 128)), n = !1) : t.append(u);
               } else
                 throw new O();
               break;
             case 1:
-              n ? (t.append(String.fromCharCode(u + 128)), n = !1) : t.append(String.fromCharCode(u)), a = 0;
+              n ? (t.append(String.fromCharCode(f + 128)), n = !1) : t.append(String.fromCharCode(f)), a = 0;
               break;
             case 2:
-              if (u < this.TEXT_SHIFT2_SET_CHARS.length) {
-                var f = this.TEXT_SHIFT2_SET_CHARS[u];
-                n ? (t.append(String.fromCharCode(f.charCodeAt(0) + 128)), n = !1) : t.append(f);
+              if (f < this.TEXT_SHIFT2_SET_CHARS.length) {
+                var u = this.TEXT_SHIFT2_SET_CHARS[f];
+                n ? (t.append(String.fromCharCode(u.charCodeAt(0) + 128)), n = !1) : t.append(u);
               } else
-                switch (u) {
+                switch (f) {
                   case 27:
                     t.append("");
                     break;
@@ -8259,9 +8305,9 @@ var io = (
               a = 0;
               break;
             case 3:
-              if (u < this.TEXT_SHIFT3_SET_CHARS.length) {
-                var f = this.TEXT_SHIFT3_SET_CHARS[u];
-                n ? (t.append(String.fromCharCode(f.charCodeAt(0) + 128)), n = !1) : t.append(f), a = 0;
+              if (f < this.TEXT_SHIFT3_SET_CHARS.length) {
+                var u = this.TEXT_SHIFT3_SET_CHARS[f];
+                n ? (t.append(String.fromCharCode(u.charCodeAt(0) + 128)), n = !1) : t.append(u), a = 0;
               } else
                 throw new O();
               break;
@@ -8326,16 +8372,16 @@ var io = (
       var i = 1 + e.getByteOffset(), a = this.unrandomize255State(e.readBits(8), i++), o;
       if (a === 0 ? o = e.available() / 8 | 0 : a < 250 ? o = a : o = 250 * (a - 249) + this.unrandomize255State(e.readBits(8), i++), o < 0)
         throw new O();
-      for (var s = new Uint8Array(o), u = 0; u < o; u++) {
+      for (var s = new Uint8Array(o), f = 0; f < o; f++) {
         if (e.available() < 8)
           throw new O();
-        s[u] = this.unrandomize255State(e.readBits(8), i++);
+        s[f] = this.unrandomize255State(e.readBits(8), i++);
       }
       n.push(s);
       try {
         t.append(Oe.decode(s, k.ISO88591));
-      } catch (f) {
-        throw new Et("Platform does not support required encoding: " + f.message);
+      } catch (u) {
+        throw new mt("Platform does not support required encoding: " + u.message);
       }
     }, r.unrandomize255State = function(e, t) {
       var n = 149 * t % 255 + 1, i = e - n;
@@ -8498,31 +8544,31 @@ var io = (
   /** @class */
   (function() {
     function r() {
-      this.rsDecoder = new Xt(Ee.DATA_MATRIX_FIELD_256);
+      this.rsDecoder = new Xt(me.DATA_MATRIX_FIELD_256);
     }
     return r.prototype.decode = function(e) {
-      var t, n, i = new ro(e), a = i.getVersion(), o = i.readCodewords(), s = no.getDataBlocks(o, a), u = 0;
+      var t, n, i = new ro(e), a = i.getVersion(), o = i.readCodewords(), s = no.getDataBlocks(o, a), f = 0;
       try {
-        for (var f = ao(s), c = f.next(); !c.done; c = f.next()) {
-          var h = c.value;
-          u += h.getNumDataCodewords();
+        for (var u = ao(s), c = u.next(); !c.done; c = u.next()) {
+          var l = c.value;
+          f += l.getNumDataCodewords();
         }
       } catch (A) {
         t = { error: A };
       } finally {
         try {
-          c && !c.done && (n = f.return) && n.call(f);
+          c && !c.done && (n = u.return) && n.call(u);
         } finally {
           if (t) throw t.error;
         }
       }
-      for (var l = new Uint8Array(u), d = s.length, v = 0; v < d; v++) {
+      for (var h = new Uint8Array(f), d = s.length, v = 0; v < d; v++) {
         var g = s[v], x = g.getCodewords(), _ = g.getNumDataCodewords();
         this.correctErrors(x, _);
         for (var y = 0; y < _; y++)
-          l[y * d + v] = x[y];
+          h[y * d + v] = x[y];
       }
-      return io.decode(l);
+      return io.decode(h);
     }, r.prototype.correctErrors = function(e, t) {
       var n = new Int32Array(e);
       try {
@@ -8543,12 +8589,12 @@ var io = (
     return r.prototype.detect = function() {
       var e = this.rectangleDetector.detect(), t = this.detectSolid1(e);
       if (t = this.detectSolid2(t), t[3] = this.correctTopRight(t), !t[3])
-        throw new C();
+        throw new E();
       t = this.shiftToModuleCenter(t);
-      var n = t[0], i = t[1], a = t[2], o = t[3], s = this.transitionsBetween(n, o) + 1, u = this.transitionsBetween(a, o) + 1;
-      (s & 1) === 1 && (s += 1), (u & 1) === 1 && (u += 1), 4 * s < 7 * u && 4 * u < 7 * s && (s = u = Math.max(s, u));
-      var f = r.sampleGrid(this.image, n, i, a, o, s, u);
-      return new Sr(f, [n, i, a, o]);
+      var n = t[0], i = t[1], a = t[2], o = t[3], s = this.transitionsBetween(n, o) + 1, f = this.transitionsBetween(a, o) + 1;
+      (s & 1) === 1 && (s += 1), (f & 1) === 1 && (f += 1), 4 * s < 7 * f && 4 * f < 7 * s && (s = f = Math.max(s, f));
+      var u = r.sampleGrid(this.image, n, i, a, o, s, f);
+      return new Sr(u, [n, i, a, o]);
     }, r.shiftPoint = function(e, t, n) {
       var i = (t.getX() - e.getX()) / (n + 1), a = (t.getY() - e.getY()) / (n + 1);
       return new T(e.getX() + i, e.getY() + a);
@@ -8556,45 +8602,45 @@ var io = (
       var i = e.getX(), a = e.getY();
       return i < t ? i -= 1 : i += 1, a < n ? a -= 1 : a += 1, new T(i, a);
     }, r.prototype.detectSolid1 = function(e) {
-      var t = e[0], n = e[1], i = e[3], a = e[2], o = this.transitionsBetween(t, n), s = this.transitionsBetween(n, i), u = this.transitionsBetween(i, a), f = this.transitionsBetween(a, t), c = o, h = [a, t, n, i];
-      return c > s && (c = s, h[0] = t, h[1] = n, h[2] = i, h[3] = a), c > u && (c = u, h[0] = n, h[1] = i, h[2] = a, h[3] = t), c > f && (h[0] = i, h[1] = a, h[2] = t, h[3] = n), h;
+      var t = e[0], n = e[1], i = e[3], a = e[2], o = this.transitionsBetween(t, n), s = this.transitionsBetween(n, i), f = this.transitionsBetween(i, a), u = this.transitionsBetween(a, t), c = o, l = [a, t, n, i];
+      return c > s && (c = s, l[0] = t, l[1] = n, l[2] = i, l[3] = a), c > f && (c = f, l[0] = n, l[1] = i, l[2] = a, l[3] = t), c > u && (l[0] = i, l[1] = a, l[2] = t, l[3] = n), l;
     }, r.prototype.detectSolid2 = function(e) {
-      var t = e[0], n = e[1], i = e[2], a = e[3], o = this.transitionsBetween(t, a), s = r.shiftPoint(n, i, (o + 1) * 4), u = r.shiftPoint(i, n, (o + 1) * 4), f = this.transitionsBetween(s, t), c = this.transitionsBetween(u, a);
-      return f < c ? (e[0] = t, e[1] = n, e[2] = i, e[3] = a) : (e[0] = n, e[1] = i, e[2] = a, e[3] = t), e;
+      var t = e[0], n = e[1], i = e[2], a = e[3], o = this.transitionsBetween(t, a), s = r.shiftPoint(n, i, (o + 1) * 4), f = r.shiftPoint(i, n, (o + 1) * 4), u = this.transitionsBetween(s, t), c = this.transitionsBetween(f, a);
+      return u < c ? (e[0] = t, e[1] = n, e[2] = i, e[3] = a) : (e[0] = n, e[1] = i, e[2] = a, e[3] = t), e;
     }, r.prototype.correctTopRight = function(e) {
-      var t = e[0], n = e[1], i = e[2], a = e[3], o = this.transitionsBetween(t, a), s = this.transitionsBetween(n, a), u = r.shiftPoint(t, n, (s + 1) * 4), f = r.shiftPoint(i, n, (o + 1) * 4);
-      o = this.transitionsBetween(u, a), s = this.transitionsBetween(f, a);
-      var c = new T(a.getX() + (i.getX() - n.getX()) / (o + 1), a.getY() + (i.getY() - n.getY()) / (o + 1)), h = new T(a.getX() + (t.getX() - n.getX()) / (s + 1), a.getY() + (t.getY() - n.getY()) / (s + 1));
+      var t = e[0], n = e[1], i = e[2], a = e[3], o = this.transitionsBetween(t, a), s = this.transitionsBetween(n, a), f = r.shiftPoint(t, n, (s + 1) * 4), u = r.shiftPoint(i, n, (o + 1) * 4);
+      o = this.transitionsBetween(f, a), s = this.transitionsBetween(u, a);
+      var c = new T(a.getX() + (i.getX() - n.getX()) / (o + 1), a.getY() + (i.getY() - n.getY()) / (o + 1)), l = new T(a.getX() + (t.getX() - n.getX()) / (s + 1), a.getY() + (t.getY() - n.getY()) / (s + 1));
       if (!this.isValid(c))
-        return this.isValid(h) ? h : null;
-      if (!this.isValid(h))
+        return this.isValid(l) ? l : null;
+      if (!this.isValid(l))
         return c;
-      var l = this.transitionsBetween(u, c) + this.transitionsBetween(f, c), d = this.transitionsBetween(u, h) + this.transitionsBetween(f, h);
-      return l > d ? c : h;
+      var h = this.transitionsBetween(f, c) + this.transitionsBetween(u, c), d = this.transitionsBetween(f, l) + this.transitionsBetween(u, l);
+      return h > d ? c : l;
     }, r.prototype.shiftToModuleCenter = function(e) {
-      var t = e[0], n = e[1], i = e[2], a = e[3], o = this.transitionsBetween(t, a) + 1, s = this.transitionsBetween(i, a) + 1, u = r.shiftPoint(t, n, s * 4), f = r.shiftPoint(i, n, o * 4);
-      o = this.transitionsBetween(u, a) + 1, s = this.transitionsBetween(f, a) + 1, (o & 1) === 1 && (o += 1), (s & 1) === 1 && (s += 1);
-      var c = (t.getX() + n.getX() + i.getX() + a.getX()) / 4, h = (t.getY() + n.getY() + i.getY() + a.getY()) / 4;
-      t = r.moveAway(t, c, h), n = r.moveAway(n, c, h), i = r.moveAway(i, c, h), a = r.moveAway(a, c, h);
-      var l, d;
-      return u = r.shiftPoint(t, n, s * 4), u = r.shiftPoint(u, a, o * 4), l = r.shiftPoint(n, t, s * 4), l = r.shiftPoint(l, i, o * 4), f = r.shiftPoint(i, a, s * 4), f = r.shiftPoint(f, n, o * 4), d = r.shiftPoint(a, i, s * 4), d = r.shiftPoint(d, t, o * 4), [u, l, f, d];
+      var t = e[0], n = e[1], i = e[2], a = e[3], o = this.transitionsBetween(t, a) + 1, s = this.transitionsBetween(i, a) + 1, f = r.shiftPoint(t, n, s * 4), u = r.shiftPoint(i, n, o * 4);
+      o = this.transitionsBetween(f, a) + 1, s = this.transitionsBetween(u, a) + 1, (o & 1) === 1 && (o += 1), (s & 1) === 1 && (s += 1);
+      var c = (t.getX() + n.getX() + i.getX() + a.getX()) / 4, l = (t.getY() + n.getY() + i.getY() + a.getY()) / 4;
+      t = r.moveAway(t, c, l), n = r.moveAway(n, c, l), i = r.moveAway(i, c, l), a = r.moveAway(a, c, l);
+      var h, d;
+      return f = r.shiftPoint(t, n, s * 4), f = r.shiftPoint(f, a, o * 4), h = r.shiftPoint(n, t, s * 4), h = r.shiftPoint(h, i, o * 4), u = r.shiftPoint(i, a, s * 4), u = r.shiftPoint(u, n, o * 4), d = r.shiftPoint(a, i, s * 4), d = r.shiftPoint(d, t, o * 4), [f, h, u, d];
     }, r.prototype.isValid = function(e) {
       return e.getX() >= 0 && e.getX() < this.image.getWidth() && e.getY() > 0 && e.getY() < this.image.getHeight();
     }, r.sampleGrid = function(e, t, n, i, a, o, s) {
-      var u = Ir.getInstance();
-      return u.sampleGrid(e, o, s, 0.5, 0.5, o - 0.5, 0.5, o - 0.5, s - 0.5, 0.5, s - 0.5, t.getX(), t.getY(), a.getX(), a.getY(), i.getX(), i.getY(), n.getX(), n.getY());
+      var f = Ir.getInstance();
+      return f.sampleGrid(e, o, s, 0.5, 0.5, o - 0.5, 0.5, o - 0.5, s - 0.5, 0.5, s - 0.5, t.getX(), t.getY(), a.getX(), a.getY(), i.getX(), i.getY(), n.getX(), n.getY());
     }, r.prototype.transitionsBetween = function(e, t) {
       var n = Math.trunc(e.getX()), i = Math.trunc(e.getY()), a = Math.trunc(t.getX()), o = Math.trunc(t.getY()), s = Math.abs(o - i) > Math.abs(a - n);
       if (s) {
-        var u = n;
-        n = i, i = u, u = a, a = o, o = u;
+        var f = n;
+        n = i, i = f, f = a, a = o, o = f;
       }
-      for (var f = Math.abs(a - n), c = Math.abs(o - i), h = -f / 2, l = i < o ? 1 : -1, d = n < a ? 1 : -1, v = 0, g = this.image.get(s ? i : n, s ? n : i), x = n, _ = i; x !== a; x += d) {
+      for (var u = Math.abs(a - n), c = Math.abs(o - i), l = -u / 2, h = i < o ? 1 : -1, d = n < a ? 1 : -1, v = 0, g = this.image.get(s ? i : n, s ? n : i), x = n, _ = i; x !== a; x += d) {
         var y = this.image.get(s ? _ : x, s ? x : _);
-        if (y !== g && (v++, g = y), h += c, h > 0) {
+        if (y !== g && (v++, g = y), l += c, l > 0) {
           if (_ === o)
             break;
-          _ += l, h -= f;
+          _ += h, l -= u;
         }
       }
       return v;
@@ -8616,36 +8662,36 @@ var io = (
         var o = new so(e.getBlackMatrix()).detect();
         n = this.decoder.decode(o.getBits()), i = o.getPoints();
       }
-      var s = n.getRawBytes(), u = new xe(n.getText(), s, 8 * s.length, i, D.DATA_MATRIX, Y.currentTimeMillis()), f = n.getByteSegments();
-      f != null && u.putMetadata(pe.BYTE_SEGMENTS, f);
+      var s = n.getRawBytes(), f = new xe(n.getText(), s, 8 * s.length, i, D.DATA_MATRIX, Y.currentTimeMillis()), u = n.getByteSegments();
+      u != null && f.putMetadata(pe.BYTE_SEGMENTS, u);
       var c = n.getECLevel();
-      return c != null && u.putMetadata(pe.ERROR_CORRECTION_LEVEL, c), u;
+      return c != null && f.putMetadata(pe.ERROR_CORRECTION_LEVEL, c), f;
     }, r.prototype.reset = function() {
     }, r.extractPureBits = function(e) {
       var t = e.getTopLeftOnBit(), n = e.getBottomRightOnBit();
       if (t == null || n == null)
-        throw new C();
-      var i = this.moduleSize(t, e), a = t[1], o = n[1], s = t[0], u = n[0], f = (u - s + 1) / i, c = (o - a + 1) / i;
-      if (f <= 0 || c <= 0)
-        throw new C();
-      var h = i / 2;
-      a += h, s += h;
-      for (var l = new Re(f, c), d = 0; d < c; d++)
-        for (var v = a + d * i, g = 0; g < f; g++)
-          e.get(s + g * i, v) && l.set(g, d);
-      return l;
+        throw new E();
+      var i = this.moduleSize(t, e), a = t[1], o = n[1], s = t[0], f = n[0], u = (f - s + 1) / i, c = (o - a + 1) / i;
+      if (u <= 0 || c <= 0)
+        throw new E();
+      var l = i / 2;
+      a += l, s += l;
+      for (var h = new Re(u, c), d = 0; d < c; d++)
+        for (var v = a + d * i, g = 0; g < u; g++)
+          e.get(s + g * i, v) && h.set(g, d);
+      return h;
     }, r.moduleSize = function(e, t) {
       for (var n = t.getWidth(), i = e[0], a = e[1]; i < n && t.get(i, a); )
         i++;
       if (i === n)
-        throw new C();
+        throw new E();
       var o = i - e[0];
       if (o === 0)
-        throw new C();
+        throw new E();
       return o;
     }, r.NO_POINTS = [], r;
   })()
-), uo = /* @__PURE__ */ (function() {
+), fo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -8662,7 +8708,7 @@ var io = (
   };
 })();
 (function(r) {
-  uo(e, r);
+  fo(e, r);
   function e(t) {
     return t === void 0 && (t = 500), r.call(this, new Ft(), t) || this;
   }
@@ -8672,7 +8718,7 @@ var et;
 (function(r) {
   r[r.L = 0] = "L", r[r.M = 1] = "M", r[r.Q = 2] = "Q", r[r.H = 3] = "H";
 })(et || (et = {}));
-var fo = (
+var uo = (
   /** @class */
   (function() {
     function r(e, t, n) {
@@ -8721,7 +8767,7 @@ var fo = (
   /** @class */
   (function() {
     function r(e) {
-      this.errorCorrectionLevel = fo.forBits(e >> 3 & 3), this.dataMask = /*(byte) */
+      this.errorCorrectionLevel = uo.forBits(e >> 3 & 3), this.dataMask = /*(byte) */
       e & 7;
     }
     return r.numBitsDiffering = function(e, t) {
@@ -8732,18 +8778,18 @@ var fo = (
     }, r.doDecodeFormatInformation = function(e, t) {
       var n, i, a = Number.MAX_SAFE_INTEGER, o = 0;
       try {
-        for (var s = co(r.FORMAT_INFO_DECODE_LOOKUP), u = s.next(); !u.done; u = s.next()) {
-          var f = u.value, c = f[0];
+        for (var s = co(r.FORMAT_INFO_DECODE_LOOKUP), f = s.next(); !f.done; f = s.next()) {
+          var u = f.value, c = u[0];
           if (c === e || c === t)
-            return new r(f[1]);
-          var h = r.numBitsDiffering(e, c);
-          h < a && (o = f[1], a = h), e !== t && (h = r.numBitsDiffering(t, c), h < a && (o = f[1], a = h));
+            return new r(u[1]);
+          var l = r.numBitsDiffering(e, c);
+          l < a && (o = u[1], a = l), e !== t && (l = r.numBitsDiffering(t, c), l < a && (o = u[1], a = l));
         }
-      } catch (l) {
-        n = { error: l };
+      } catch (h) {
+        n = { error: h };
       } finally {
         try {
-          u && !u.done && (i = s.return) && i.call(s);
+          f && !f.done && (i = s.return) && i.call(s);
         } finally {
           if (n) throw n.error;
         }
@@ -8795,7 +8841,7 @@ var fo = (
       Int32Array.from([11245, 31])
     ], r;
   })()
-), ho = function(r) {
+), lo = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -8817,12 +8863,12 @@ var fo = (
     }, r.prototype.getNumBlocks = function() {
       var e, t, n = 0, i = this.ecBlocks;
       try {
-        for (var a = ho(i), o = a.next(); !o.done; o = a.next()) {
+        for (var a = lo(i), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           n += s.getCount();
         }
-      } catch (u) {
-        e = { error: u };
+      } catch (f) {
+        e = { error: f };
       } finally {
         try {
           o && !o.done && (t = a.return) && t.call(a);
@@ -8849,7 +8895,7 @@ var fo = (
       return this.dataCodewords;
     }, r;
   })()
-), lo = function(r) {
+), ho = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -8865,17 +8911,17 @@ var fo = (
       for (var n, i, a = [], o = 2; o < arguments.length; o++)
         a[o - 2] = arguments[o];
       this.versionNumber = e, this.alignmentPatternCenters = t, this.ecBlocks = a;
-      var s = 0, u = a[0].getECCodewordsPerBlock(), f = a[0].getECBlocks();
+      var s = 0, f = a[0].getECCodewordsPerBlock(), u = a[0].getECBlocks();
       try {
-        for (var c = lo(f), h = c.next(); !h.done; h = c.next()) {
-          var l = h.value;
-          s += l.getCount() * (l.getDataCodewords() + u);
+        for (var c = ho(u), l = c.next(); !l.done; l = c.next()) {
+          var h = l.value;
+          s += h.getCount() * (h.getDataCodewords() + f);
         }
       } catch (d) {
         n = { error: d };
       } finally {
         try {
-          h && !h.done && (i = c.return) && i.call(c);
+          l && !l.done && (i = c.return) && i.call(c);
         } finally {
           if (n) throw n.error;
         }
@@ -9004,7 +9050,7 @@ var fo = (
 (function(r) {
   r[r.DATA_MASK_000 = 0] = "DATA_MASK_000", r[r.DATA_MASK_001 = 1] = "DATA_MASK_001", r[r.DATA_MASK_010 = 2] = "DATA_MASK_010", r[r.DATA_MASK_011 = 3] = "DATA_MASK_011", r[r.DATA_MASK_100 = 4] = "DATA_MASK_100", r[r.DATA_MASK_101 = 5] = "DATA_MASK_101", r[r.DATA_MASK_110 = 6] = "DATA_MASK_110", r[r.DATA_MASK_111 = 7] = "DATA_MASK_111";
 })(ce || (ce = {}));
-var un = (
+var fn = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -9115,22 +9161,22 @@ var un = (
       var i = this.isMirror ? this.bitMatrix.get(t, e) : this.bitMatrix.get(e, t);
       return i ? n << 1 | 1 : n << 1;
     }, r.prototype.readCodewords = function() {
-      var e = this.readFormatInformation(), t = this.readVersion(), n = un.values.get(e.getDataMask()), i = this.bitMatrix.getHeight();
+      var e = this.readFormatInformation(), t = this.readVersion(), n = fn.values.get(e.getDataMask()), i = this.bitMatrix.getHeight();
       n.unmaskBitMatrix(this.bitMatrix, i);
-      for (var a = t.buildFunctionPattern(), o = !0, s = new Uint8Array(t.getTotalCodewords()), u = 0, f = 0, c = 0, h = i - 1; h > 0; h -= 2) {
-        h === 6 && h--;
-        for (var l = 0; l < i; l++)
-          for (var d = o ? i - 1 - l : l, v = 0; v < 2; v++)
-            a.get(h - v, d) || (c++, f <<= 1, this.bitMatrix.get(h - v, d) && (f |= 1), c === 8 && (s[u++] = /*(byte) */
-            f, c = 0, f = 0));
+      for (var a = t.buildFunctionPattern(), o = !0, s = new Uint8Array(t.getTotalCodewords()), f = 0, u = 0, c = 0, l = i - 1; l > 0; l -= 2) {
+        l === 6 && l--;
+        for (var h = 0; h < i; h++)
+          for (var d = o ? i - 1 - h : h, v = 0; v < 2; v++)
+            a.get(l - v, d) || (c++, u <<= 1, this.bitMatrix.get(l - v, d) && (u |= 1), c === 8 && (s[f++] = /*(byte) */
+            u, c = 0, u = 0));
         o = !o;
       }
-      if (u !== t.getTotalCodewords())
+      if (f !== t.getTotalCodewords())
         throw new O();
       return s;
     }, r.prototype.remask = function() {
       if (this.parsedFormatInfo !== null) {
-        var e = un.values.get(this.parsedFormatInfo.getDataMask()), t = this.bitMatrix.getHeight();
+        var e = fn.values.get(this.parsedFormatInfo.getDataMask()), t = this.bitMatrix.getHeight();
         e.unmaskBitMatrix(this.bitMatrix, t);
       }
     }, r.prototype.setMirror = function(e) {
@@ -9141,7 +9187,7 @@ var un = (
           e.get(t, i) !== e.get(i, t) && (e.flip(i, t), e.flip(t, i));
     }, r;
   })()
-), fn = function(r) {
+), un = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -9160,27 +9206,27 @@ var un = (
       var i, a, o, s;
       if (e.length !== t.getTotalCodewords())
         throw new N();
-      var u = t.getECBlocksForLevel(n), f = 0, c = u.getECBlocks();
+      var f = t.getECBlocksForLevel(n), u = 0, c = f.getECBlocks();
       try {
-        for (var h = fn(c), l = h.next(); !l.done; l = h.next()) {
-          var d = l.value;
-          f += d.getCount();
+        for (var l = un(c), h = l.next(); !h.done; h = l.next()) {
+          var d = h.value;
+          u += d.getCount();
         }
       } catch (Q) {
         i = { error: Q };
       } finally {
         try {
-          l && !l.done && (a = h.return) && a.call(h);
+          h && !h.done && (a = l.return) && a.call(l);
         } finally {
           if (i) throw i.error;
         }
       }
-      var v = new Array(f), g = 0;
+      var v = new Array(u), g = 0;
       try {
-        for (var x = fn(c), _ = x.next(); !_.done; _ = x.next())
+        for (var x = un(c), _ = x.next(); !_.done; _ = x.next())
           for (var d = _.value, y = 0; y < d.getCount(); y++) {
-            var A = d.getDataCodewords(), E = u.getECCodewordsPerBlock() + A;
-            v[g++] = new r(A, new Uint8Array(E));
+            var A = d.getDataCodewords(), m = f.getECCodewordsPerBlock() + A;
+            v[g++] = new r(A, new Uint8Array(m));
           }
       } catch (Q) {
         o = { error: Q };
@@ -9191,22 +9237,22 @@ var un = (
           if (o) throw o.error;
         }
       }
-      for (var m = v[0].codewords.length, S = v.length - 1; S >= 0; ) {
+      for (var C = v[0].codewords.length, S = v.length - 1; S >= 0; ) {
         var I = v[S].codewords.length;
-        if (I === m)
+        if (I === C)
           break;
         S--;
       }
       S++;
-      for (var b = m - u.getECCodewordsPerBlock(), P = 0, y = 0; y < b; y++)
-        for (var R = 0; R < g; R++)
-          v[R].codewords[y] = e[P++];
-      for (var R = S; R < g; R++)
-        v[R].codewords[b] = e[P++];
+      for (var b = C - f.getECCodewordsPerBlock(), M = 0, y = 0; y < b; y++)
+        for (var P = 0; P < g; P++)
+          v[P].codewords[y] = e[M++];
+      for (var P = S; P < g; P++)
+        v[P].codewords[b] = e[M++];
       for (var te = v[0].codewords.length, y = b; y < te; y++)
-        for (var R = 0; R < g; R++) {
-          var $ = R < S ? y : y + 1;
-          v[R].codewords[$] = e[P++];
+        for (var P = 0; P < g; P++) {
+          var $ = P < S ? y : y + 1;
+          v[P].codewords[$] = e[M++];
         }
       return v;
     }, r.prototype.getNumDataCodewords = function() {
@@ -9252,27 +9298,27 @@ var q = (
     function r() {
     }
     return r.decode = function(e, t, n, i) {
-      var a = new Un(e), o = new F(), s = new Array(), u = -1, f = -1;
+      var a = new Un(e), o = new F(), s = new Array(), f = -1, u = -1;
       try {
-        var c = null, h = !1, l = void 0;
+        var c = null, l = !1, h = void 0;
         do {
           if (a.available() < 4)
-            l = q.TERMINATOR;
+            h = q.TERMINATOR;
           else {
             var d = a.readBits(4);
-            l = q.forBits(d);
+            h = q.forBits(d);
           }
-          switch (l) {
+          switch (h) {
             case q.TERMINATOR:
               break;
             case q.FNC1_FIRST_POSITION:
             case q.FNC1_SECOND_POSITION:
-              h = !0;
+              l = !0;
               break;
             case q.STRUCTURED_APPEND:
               if (a.available() < 16)
                 throw new O();
-              u = a.readBits(8), f = a.readBits(8);
+              f = a.readBits(8), u = a.readBits(8);
               break;
             case q.ECI:
               var v = r.parseECIValue(a);
@@ -9280,17 +9326,17 @@ var q = (
                 throw new O();
               break;
             case q.HANZI:
-              var g = a.readBits(4), x = a.readBits(l.getCharacterCountBits(t));
+              var g = a.readBits(4), x = a.readBits(h.getCharacterCountBits(t));
               g === r.GB2312_SUBSET && r.decodeHanziSegment(a, o, x);
               break;
             default:
-              var _ = a.readBits(l.getCharacterCountBits(t));
-              switch (l) {
+              var _ = a.readBits(h.getCharacterCountBits(t));
+              switch (h) {
                 case q.NUMERIC:
                   r.decodeNumericSegment(a, o, _);
                   break;
                 case q.ALPHANUMERIC:
-                  r.decodeAlphanumericSegment(a, o, _, h);
+                  r.decodeAlphanumericSegment(a, o, _, l);
                   break;
                 case q.BYTE:
                   r.decodeByteSegment(a, o, _, c, s, i);
@@ -9303,11 +9349,11 @@ var q = (
               }
               break;
           }
-        } while (l !== q.TERMINATOR);
+        } while (h !== q.TERMINATOR);
       } catch {
         throw new O();
       }
-      return new Gt(e, o.toString(), s.length === 0 ? null : s, n === null ? null : n.toString(), u, f);
+      return new Gt(e, o.toString(), s.length === 0 ? null : s, n === null ? null : n.toString(), f, u);
     }, r.decodeHanziSegment = function(e, t, n) {
       if (n * 13 > e.available())
         throw new O();
@@ -9319,8 +9365,8 @@ var q = (
       }
       try {
         t.append(Oe.decode(i, k.GB2312));
-      } catch (u) {
-        throw new O(u);
+      } catch (f) {
+        throw new O(f);
       }
     }, r.decodeKanjiSegment = function(e, t, n) {
       if (n * 13 > e.available())
@@ -9333,19 +9379,19 @@ var q = (
       }
       try {
         t.append(Oe.decode(i, k.SHIFT_JIS));
-      } catch (u) {
-        throw new O(u);
+      } catch (f) {
+        throw new O(f);
       }
     }, r.decodeByteSegment = function(e, t, n, i, a, o) {
       if (8 * n > e.available())
         throw new O();
-      for (var s = new Uint8Array(n), u = 0; u < n; u++)
-        s[u] = /*(byte) */
+      for (var s = new Uint8Array(n), f = 0; f < n; f++)
+        s[f] = /*(byte) */
         e.readBits(8);
-      var f;
-      i === null ? f = k.guessEncoding(s, o) : f = i.getName();
+      var u;
+      i === null ? u = k.guessEncoding(s, o) : u = i.getName();
       try {
-        t.append(Oe.decode(s, f));
+        t.append(Oe.decode(s, u));
       } catch (c) {
         throw new O(c);
       }
@@ -9436,7 +9482,7 @@ var q = (
   /** @class */
   (function() {
     function r() {
-      this.rsDecoder = new Xt(Ee.QR_CODE_FIELD_256);
+      this.rsDecoder = new Xt(me.QR_CODE_FIELD_256);
     }
     return r.prototype.decodeBooleanArray = function(e, t) {
       return this.decodeBitMatrix(Re.parseFromBooleanArray(e), t);
@@ -9455,28 +9501,28 @@ var q = (
         throw i !== null ? i : o;
       }
     }, r.prototype.decodeBitMatrixParser = function(e, t) {
-      var n, i, a, o, s = e.readVersion(), u = e.readFormatInformation().getErrorCorrectionLevel(), f = e.readCodewords(), c = po.getDataBlocks(f, s, u), h = 0;
+      var n, i, a, o, s = e.readVersion(), f = e.readFormatInformation().getErrorCorrectionLevel(), u = e.readCodewords(), c = po.getDataBlocks(u, s, f), l = 0;
       try {
-        for (var l = cn(c), d = l.next(); !d.done; d = l.next()) {
+        for (var h = cn(c), d = h.next(); !d.done; d = h.next()) {
           var v = d.value;
-          h += v.getNumDataCodewords();
+          l += v.getNumDataCodewords();
         }
       } catch (S) {
         n = { error: S };
       } finally {
         try {
-          d && !d.done && (i = l.return) && i.call(l);
+          d && !d.done && (i = h.return) && i.call(h);
         } finally {
           if (n) throw n.error;
         }
       }
-      var g = new Uint8Array(h), x = 0;
+      var g = new Uint8Array(l), x = 0;
       try {
         for (var _ = cn(c), y = _.next(); !y.done; y = _.next()) {
-          var v = y.value, A = v.getCodewords(), E = v.getNumDataCodewords();
-          this.correctErrors(A, E);
-          for (var m = 0; m < E; m++)
-            g[x++] = A[m];
+          var v = y.value, A = v.getCodewords(), m = v.getNumDataCodewords();
+          this.correctErrors(A, m);
+          for (var C = 0; C < m; C++)
+            g[x++] = A[C];
         }
       } catch (S) {
         a = { error: S };
@@ -9487,7 +9533,7 @@ var q = (
           if (a) throw a.error;
         }
       }
-      return go.decode(g, s, u, t);
+      return go.decode(g, s, f, t);
     }, r.prototype.correctErrors = function(e, t) {
       var n = new Int32Array(e);
       try {
@@ -9550,37 +9596,37 @@ var q = (
       this.image = e, this.startX = t, this.startY = n, this.width = i, this.height = a, this.moduleSize = o, this.resultPointCallback = s, this.possibleCenters = [], this.crossCheckStateCount = new Int32Array(3);
     }
     return r.prototype.find = function() {
-      for (var e = this.startX, t = this.height, n = this.width, i = e + n, a = this.startY + t / 2, o = new Int32Array(3), s = this.image, u = 0; u < t; u++) {
-        var f = a + ((u & 1) === 0 ? Math.floor((u + 1) / 2) : -Math.floor((u + 1) / 2));
+      for (var e = this.startX, t = this.height, n = this.width, i = e + n, a = this.startY + t / 2, o = new Int32Array(3), s = this.image, f = 0; f < t; f++) {
+        var u = a + ((f & 1) === 0 ? Math.floor((f + 1) / 2) : -Math.floor((f + 1) / 2));
         o[0] = 0, o[1] = 0, o[2] = 0;
-        for (var c = e; c < i && !s.get(c, f); )
+        for (var c = e; c < i && !s.get(c, u); )
           c++;
-        for (var h = 0; c < i; ) {
-          if (s.get(c, f))
-            if (h === 1)
+        for (var l = 0; c < i; ) {
+          if (s.get(c, u))
+            if (l === 1)
               o[1]++;
-            else if (h === 2) {
+            else if (l === 2) {
               if (this.foundPatternCross(o)) {
-                var l = this.handlePossibleCenter(o, f, c);
-                if (l !== null)
-                  return l;
+                var h = this.handlePossibleCenter(o, u, c);
+                if (h !== null)
+                  return h;
               }
-              o[0] = o[2], o[1] = 1, o[2] = 0, h = 1;
+              o[0] = o[2], o[1] = 1, o[2] = 0, l = 1;
             } else
-              o[++h]++;
+              o[++l]++;
           else
-            h === 1 && h++, o[h]++;
+            l === 1 && l++, o[l]++;
           c++;
         }
         if (this.foundPatternCross(o)) {
-          var l = this.handlePossibleCenter(o, f, i);
-          if (l !== null)
-            return l;
+          var h = this.handlePossibleCenter(o, u, i);
+          if (h !== null)
+            return h;
         }
       }
       if (this.possibleCenters.length !== 0)
         return this.possibleCenters[0];
-      throw new C();
+      throw new E();
     }, r.centerFromEnd = function(e, t) {
       return t - e[2] - e[1] / 2;
     }, r.prototype.foundPatternCross = function(e) {
@@ -9591,56 +9637,56 @@ var q = (
     }, r.prototype.crossCheckVertical = function(e, t, n, i) {
       var a = this.image, o = a.getHeight(), s = this.crossCheckStateCount;
       s[0] = 0, s[1] = 0, s[2] = 0;
-      for (var u = e; u >= 0 && a.get(t, u) && s[1] <= n; )
-        s[1]++, u--;
-      if (u < 0 || s[1] > n)
+      for (var f = e; f >= 0 && a.get(t, f) && s[1] <= n; )
+        s[1]++, f--;
+      if (f < 0 || s[1] > n)
         return NaN;
-      for (; u >= 0 && !a.get(t, u) && s[0] <= n; )
-        s[0]++, u--;
+      for (; f >= 0 && !a.get(t, f) && s[0] <= n; )
+        s[0]++, f--;
       if (s[0] > n)
         return NaN;
-      for (u = e + 1; u < o && a.get(t, u) && s[1] <= n; )
-        s[1]++, u++;
-      if (u === o || s[1] > n)
+      for (f = e + 1; f < o && a.get(t, f) && s[1] <= n; )
+        s[1]++, f++;
+      if (f === o || s[1] > n)
         return NaN;
-      for (; u < o && !a.get(t, u) && s[2] <= n; )
-        s[2]++, u++;
+      for (; f < o && !a.get(t, f) && s[2] <= n; )
+        s[2]++, f++;
       if (s[2] > n)
         return NaN;
-      var f = s[0] + s[1] + s[2];
-      return 5 * Math.abs(f - i) >= 2 * i ? NaN : this.foundPatternCross(s) ? r.centerFromEnd(s, u) : NaN;
+      var u = s[0] + s[1] + s[2];
+      return 5 * Math.abs(u - i) >= 2 * i ? NaN : this.foundPatternCross(s) ? r.centerFromEnd(s, f) : NaN;
     }, r.prototype.handlePossibleCenter = function(e, t, n) {
-      var i, a, o = e[0] + e[1] + e[2], s = r.centerFromEnd(e, n), u = this.crossCheckVertical(
+      var i, a, o = e[0] + e[1] + e[2], s = r.centerFromEnd(e, n), f = this.crossCheckVertical(
         t,
         /*(int) */
         s,
         2 * e[1],
         o
       );
-      if (!isNaN(u)) {
-        var f = (e[0] + e[1] + e[2]) / 3;
+      if (!isNaN(f)) {
+        var u = (e[0] + e[1] + e[2]) / 3;
         try {
-          for (var c = wo(this.possibleCenters), h = c.next(); !h.done; h = c.next()) {
-            var l = h.value;
-            if (l.aboutEquals(f, u, s))
-              return l.combineEstimate(u, s, f);
+          for (var c = wo(this.possibleCenters), l = c.next(); !l.done; l = c.next()) {
+            var h = l.value;
+            if (h.aboutEquals(u, f, s))
+              return h.combineEstimate(f, s, u);
           }
         } catch (v) {
           i = { error: v };
         } finally {
           try {
-            h && !h.done && (a = c.return) && a.call(c);
+            l && !l.done && (a = c.return) && a.call(c);
           } finally {
             if (i) throw i.error;
           }
         }
-        var d = new _o(s, u, f);
+        var d = new _o(s, f, u);
         this.possibleCenters.push(d), this.resultPointCallback !== null && this.resultPointCallback !== void 0 && this.resultPointCallback.foundPossibleResultPoint(d);
       }
       return null;
     }, r;
   })()
-), Eo = /* @__PURE__ */ (function() {
+), mo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -9655,10 +9701,10 @@ var q = (
     }
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
-})(), Co = (
+})(), Eo = (
   /** @class */
   (function(r) {
-    Eo(e, r);
+    mo(e, r);
     function e(t, n, i, a) {
       var o = r.call(this, t, n) || this;
       return o.estimatedModuleSize = i, o.count = a, a === void 0 && (o.count = 1), o;
@@ -9674,11 +9720,11 @@ var q = (
       }
       return !1;
     }, e.prototype.combineEstimate = function(t, n, i) {
-      var a = this.count + 1, o = (this.count * this.getX() + n) / a, s = (this.count * this.getY() + t) / a, u = (this.count * this.estimatedModuleSize + i) / a;
-      return new e(o, s, u, a);
+      var a = this.count + 1, o = (this.count * this.getX() + n) / a, s = (this.count * this.getY() + t) / a, f = (this.count * this.estimatedModuleSize + i) / a;
+      return new e(o, s, f, a);
     }, e;
   })(T)
-), mo = (
+), Co = (
   /** @class */
   (function() {
     function r(e) {
@@ -9692,7 +9738,7 @@ var q = (
       return this.topRight;
     }, r;
   })()
-), ut = function(r) {
+), ft = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -9714,40 +9760,40 @@ var q = (
     }, r.prototype.find = function(e) {
       var t = e != null && e.get(Z.TRY_HARDER) !== void 0, n = e != null && e.get(Z.PURE_BARCODE) !== void 0, i = this.image, a = i.getHeight(), o = i.getWidth(), s = Math.floor(3 * a / (4 * r.MAX_MODULES));
       (s < r.MIN_SKIP || t) && (s = r.MIN_SKIP);
-      for (var u = !1, f = new Int32Array(5), c = s - 1; c < a && !u; c += s) {
-        f[0] = 0, f[1] = 0, f[2] = 0, f[3] = 0, f[4] = 0;
-        for (var h = 0, l = 0; l < o; l++)
-          if (i.get(l, c))
-            (h & 1) === 1 && h++, f[h]++;
-          else if ((h & 1) === 0)
-            if (h === 4)
-              if (r.foundPatternCross(f)) {
-                var d = this.handlePossibleCenter(f, c, l, n);
+      for (var f = !1, u = new Int32Array(5), c = s - 1; c < a && !f; c += s) {
+        u[0] = 0, u[1] = 0, u[2] = 0, u[3] = 0, u[4] = 0;
+        for (var l = 0, h = 0; h < o; h++)
+          if (i.get(h, c))
+            (l & 1) === 1 && l++, u[l]++;
+          else if ((l & 1) === 0)
+            if (l === 4)
+              if (r.foundPatternCross(u)) {
+                var d = this.handlePossibleCenter(u, c, h, n);
                 if (d === !0)
                   if (s = 2, this.hasSkipped === !0)
-                    u = this.haveMultiplyConfirmedCenters();
+                    f = this.haveMultiplyConfirmedCenters();
                   else {
                     var v = this.findRowSkip();
-                    v > f[2] && (c += v - f[2] - s, l = o - 1);
+                    v > u[2] && (c += v - u[2] - s, h = o - 1);
                   }
                 else {
-                  f[0] = f[2], f[1] = f[3], f[2] = f[4], f[3] = 1, f[4] = 0, h = 3;
+                  u[0] = u[2], u[1] = u[3], u[2] = u[4], u[3] = 1, u[4] = 0, l = 3;
                   continue;
                 }
-                h = 0, f[0] = 0, f[1] = 0, f[2] = 0, f[3] = 0, f[4] = 0;
+                l = 0, u[0] = 0, u[1] = 0, u[2] = 0, u[3] = 0, u[4] = 0;
               } else
-                f[0] = f[2], f[1] = f[3], f[2] = f[4], f[3] = 1, f[4] = 0, h = 3;
+                u[0] = u[2], u[1] = u[3], u[2] = u[4], u[3] = 1, u[4] = 0, l = 3;
             else
-              f[++h]++;
+              u[++l]++;
           else
-            f[h]++;
-        if (r.foundPatternCross(f)) {
-          var d = this.handlePossibleCenter(f, c, o, n);
-          d === !0 && (s = f[0], this.hasSkipped && (u = this.haveMultiplyConfirmedCenters()));
+            u[l]++;
+        if (r.foundPatternCross(u)) {
+          var d = this.handlePossibleCenter(u, c, o, n);
+          d === !0 && (s = u[0], this.hasSkipped && (f = this.haveMultiplyConfirmedCenters()));
         }
       }
       var g = this.selectBestPatterns();
-      return T.orderBestPatterns(g), new mo(g);
+      return T.orderBestPatterns(g), new Co(g);
     }, r.centerFromEnd = function(e, t) {
       return t - e[4] - e[3] - e[2] / 2;
     }, r.foundPatternCross = function(e) {
@@ -9777,75 +9823,75 @@ var q = (
         a[0]++, o++;
       if (a[0] > n)
         return !1;
-      var u = s.getHeight(), f = s.getWidth();
-      for (o = 1; e + o < u && t + o < f && s.get(t + o, e + o); )
+      var f = s.getHeight(), u = s.getWidth();
+      for (o = 1; e + o < f && t + o < u && s.get(t + o, e + o); )
         a[2]++, o++;
-      if (e + o >= u || t + o >= f)
+      if (e + o >= f || t + o >= u)
         return !1;
-      for (; e + o < u && t + o < f && !s.get(t + o, e + o) && a[3] < n; )
+      for (; e + o < f && t + o < u && !s.get(t + o, e + o) && a[3] < n; )
         a[3]++, o++;
-      if (e + o >= u || t + o >= f || a[3] >= n)
+      if (e + o >= f || t + o >= u || a[3] >= n)
         return !1;
-      for (; e + o < u && t + o < f && s.get(t + o, e + o) && a[4] < n; )
+      for (; e + o < f && t + o < u && s.get(t + o, e + o) && a[4] < n; )
         a[4]++, o++;
       if (a[4] >= n)
         return !1;
       var c = a[0] + a[1] + a[2] + a[3] + a[4];
       return Math.abs(c - i) < 2 * i && r.foundPatternCross(a);
     }, r.prototype.crossCheckVertical = function(e, t, n, i) {
-      for (var a = this.image, o = a.getHeight(), s = this.getCrossCheckStateCount(), u = e; u >= 0 && a.get(t, u); )
-        s[2]++, u--;
-      if (u < 0)
+      for (var a = this.image, o = a.getHeight(), s = this.getCrossCheckStateCount(), f = e; f >= 0 && a.get(t, f); )
+        s[2]++, f--;
+      if (f < 0)
         return NaN;
-      for (; u >= 0 && !a.get(t, u) && s[1] <= n; )
-        s[1]++, u--;
-      if (u < 0 || s[1] > n)
+      for (; f >= 0 && !a.get(t, f) && s[1] <= n; )
+        s[1]++, f--;
+      if (f < 0 || s[1] > n)
         return NaN;
-      for (; u >= 0 && a.get(t, u) && s[0] <= n; )
-        s[0]++, u--;
+      for (; f >= 0 && a.get(t, f) && s[0] <= n; )
+        s[0]++, f--;
       if (s[0] > n)
         return NaN;
-      for (u = e + 1; u < o && a.get(t, u); )
-        s[2]++, u++;
-      if (u === o)
+      for (f = e + 1; f < o && a.get(t, f); )
+        s[2]++, f++;
+      if (f === o)
         return NaN;
-      for (; u < o && !a.get(t, u) && s[3] < n; )
-        s[3]++, u++;
-      if (u === o || s[3] >= n)
+      for (; f < o && !a.get(t, f) && s[3] < n; )
+        s[3]++, f++;
+      if (f === o || s[3] >= n)
         return NaN;
-      for (; u < o && a.get(t, u) && s[4] < n; )
-        s[4]++, u++;
+      for (; f < o && a.get(t, f) && s[4] < n; )
+        s[4]++, f++;
       if (s[4] >= n)
         return NaN;
-      var f = s[0] + s[1] + s[2] + s[3] + s[4];
-      return 5 * Math.abs(f - i) >= 2 * i ? NaN : r.foundPatternCross(s) ? r.centerFromEnd(s, u) : NaN;
+      var u = s[0] + s[1] + s[2] + s[3] + s[4];
+      return 5 * Math.abs(u - i) >= 2 * i ? NaN : r.foundPatternCross(s) ? r.centerFromEnd(s, f) : NaN;
     }, r.prototype.crossCheckHorizontal = function(e, t, n, i) {
-      for (var a = this.image, o = a.getWidth(), s = this.getCrossCheckStateCount(), u = e; u >= 0 && a.get(u, t); )
-        s[2]++, u--;
-      if (u < 0)
+      for (var a = this.image, o = a.getWidth(), s = this.getCrossCheckStateCount(), f = e; f >= 0 && a.get(f, t); )
+        s[2]++, f--;
+      if (f < 0)
         return NaN;
-      for (; u >= 0 && !a.get(u, t) && s[1] <= n; )
-        s[1]++, u--;
-      if (u < 0 || s[1] > n)
+      for (; f >= 0 && !a.get(f, t) && s[1] <= n; )
+        s[1]++, f--;
+      if (f < 0 || s[1] > n)
         return NaN;
-      for (; u >= 0 && a.get(u, t) && s[0] <= n; )
-        s[0]++, u--;
+      for (; f >= 0 && a.get(f, t) && s[0] <= n; )
+        s[0]++, f--;
       if (s[0] > n)
         return NaN;
-      for (u = e + 1; u < o && a.get(u, t); )
-        s[2]++, u++;
-      if (u === o)
+      for (f = e + 1; f < o && a.get(f, t); )
+        s[2]++, f++;
+      if (f === o)
         return NaN;
-      for (; u < o && !a.get(u, t) && s[3] < n; )
-        s[3]++, u++;
-      if (u === o || s[3] >= n)
+      for (; f < o && !a.get(f, t) && s[3] < n; )
+        s[3]++, f++;
+      if (f === o || s[3] >= n)
         return NaN;
-      for (; u < o && a.get(u, t) && s[4] < n; )
-        s[4]++, u++;
+      for (; f < o && a.get(f, t) && s[4] < n; )
+        s[4]++, f++;
       if (s[4] >= n)
         return NaN;
-      var f = s[0] + s[1] + s[2] + s[3] + s[4];
-      return 5 * Math.abs(f - i) >= i ? NaN : r.foundPatternCross(s) ? r.centerFromEnd(s, u) : NaN;
+      var u = s[0] + s[1] + s[2] + s[3] + s[4];
+      return 5 * Math.abs(u - i) >= i ? NaN : r.foundPatternCross(s) ? r.centerFromEnd(s, f) : NaN;
     }, r.prototype.handlePossibleCenter = function(e, t, n, i) {
       var a = e[0] + e[1] + e[2] + e[3] + e[4], o = r.centerFromEnd(e, n), s = this.crossCheckVertical(
         t,
@@ -9869,15 +9915,15 @@ var q = (
         e[2],
         a
       )))) {
-        for (var u = a / 7, f = !1, c = this.possibleCenters, h = 0, l = c.length; h < l; h++) {
-          var d = c[h];
-          if (d.aboutEquals(u, s, o)) {
-            c[h] = d.combineEstimate(s, o, u), f = !0;
+        for (var f = a / 7, u = !1, c = this.possibleCenters, l = 0, h = c.length; l < h; l++) {
+          var d = c[l];
+          if (d.aboutEquals(f, s, o)) {
+            c[l] = d.combineEstimate(s, o, f), u = !0;
             break;
           }
         }
-        if (!f) {
-          var v = new Co(o, s, u);
+        if (!u) {
+          var v = new Eo(o, s, f);
           c.push(v), this.resultPointCallback !== null && this.resultPointCallback !== void 0 && this.resultPointCallback.foundPossibleResultPoint(v);
         }
         return !0;
@@ -9889,7 +9935,7 @@ var q = (
         return 0;
       var i = null;
       try {
-        for (var a = ut(this.possibleCenters), o = a.next(); !o.done; o = a.next()) {
+        for (var a = ft(this.possibleCenters), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           if (s.getCount() >= r.CENTER_QUORUM)
             if (i == null)
@@ -9898,8 +9944,8 @@ var q = (
               return this.hasSkipped = !0, /*(int) */
               Math.floor((Math.abs(i.getX() - s.getX()) - Math.abs(i.getY() - s.getY())) / 2);
         }
-      } catch (u) {
-        e = { error: u };
+      } catch (f) {
+        e = { error: f };
       } finally {
         try {
           o && !o.done && (t = a.return) && t.call(a);
@@ -9911,26 +9957,26 @@ var q = (
     }, r.prototype.haveMultiplyConfirmedCenters = function() {
       var e, t, n, i, a = 0, o = 0, s = this.possibleCenters.length;
       try {
-        for (var u = ut(this.possibleCenters), f = u.next(); !f.done; f = u.next()) {
-          var c = f.value;
+        for (var f = ft(this.possibleCenters), u = f.next(); !u.done; u = f.next()) {
+          var c = u.value;
           c.getCount() >= r.CENTER_QUORUM && (a++, o += c.getEstimatedModuleSize());
         }
       } catch (g) {
         e = { error: g };
       } finally {
         try {
-          f && !f.done && (t = u.return) && t.call(u);
+          u && !u.done && (t = f.return) && t.call(f);
         } finally {
           if (e) throw e.error;
         }
       }
       if (a < 3)
         return !1;
-      var h = o / s, l = 0;
+      var l = o / s, h = 0;
       try {
-        for (var d = ut(this.possibleCenters), v = d.next(); !v.done; v = d.next()) {
+        for (var d = ft(this.possibleCenters), v = d.next(); !v.done; v = d.next()) {
           var c = v.value;
-          l += Math.abs(c.getEstimatedModuleSize() - h);
+          h += Math.abs(c.getEstimatedModuleSize() - l);
         }
       } catch (g) {
         n = { error: g };
@@ -9941,37 +9987,37 @@ var q = (
           if (n) throw n.error;
         }
       }
-      return l <= 0.05 * o;
+      return h <= 0.05 * o;
     }, r.prototype.selectBestPatterns = function() {
       var e, t, n, i, a = this.possibleCenters.length;
       if (a < 3)
-        throw new C();
+        throw new E();
       var o = this.possibleCenters, s;
       if (a > 3) {
-        var u = 0, f = 0;
+        var f = 0, u = 0;
         try {
-          for (var c = ut(this.possibleCenters), h = c.next(); !h.done; h = c.next()) {
-            var l = h.value, d = l.getEstimatedModuleSize();
-            u += d, f += d * d;
+          for (var c = ft(this.possibleCenters), l = c.next(); !l.done; l = c.next()) {
+            var h = l.value, d = h.getEstimatedModuleSize();
+            f += d, u += d * d;
           }
-        } catch (m) {
-          e = { error: m };
+        } catch (C) {
+          e = { error: C };
         } finally {
           try {
-            h && !h.done && (t = c.return) && t.call(c);
+            l && !l.done && (t = c.return) && t.call(c);
           } finally {
             if (e) throw e.error;
           }
         }
-        s = u / a;
-        var v = Math.sqrt(f / a - s * s);
+        s = f / a;
+        var v = Math.sqrt(u / a - s * s);
         o.sort(
           /**
            * <p>Orders by furthest from average</p>
            */
           // FurthestFromAverageComparator implements Comparator<FinderPattern>
-          function(m, S) {
-            var I = Math.abs(S.getEstimatedModuleSize() - s), b = Math.abs(m.getEstimatedModuleSize() - s);
+          function(C, S) {
+            var I = Math.abs(S.getEstimatedModuleSize() - s), b = Math.abs(C.getEstimatedModuleSize() - s);
             return I < b ? -1 : I > b ? 1 : 0;
           }
         );
@@ -9981,11 +10027,11 @@ var q = (
         }
       }
       if (o.length > 3) {
-        var u = 0;
+        var f = 0;
         try {
-          for (var y = ut(o), A = y.next(); !A.done; A = y.next()) {
-            var E = A.value;
-            u += E.getEstimatedModuleSize();
+          for (var y = ft(o), A = y.next(); !A.done; A = y.next()) {
+            var m = A.value;
+            f += m.getEstimatedModuleSize();
           }
         } catch (S) {
           n = { error: S };
@@ -9996,15 +10042,15 @@ var q = (
             if (n) throw n.error;
           }
         }
-        s = u / o.length, o.sort(
+        s = f / o.length, o.sort(
           /**
            * <p>Orders by {@link FinderPattern#getCount()}, descending.</p>
            */
           // CenterComparator implements Comparator<FinderPattern>
           function(S, I) {
             if (I.getCount() === S.getCount()) {
-              var b = Math.abs(I.getEstimatedModuleSize() - s), P = Math.abs(S.getEstimatedModuleSize() - s);
-              return b < P ? 1 : b > P ? -1 : 0;
+              var b = Math.abs(I.getEstimatedModuleSize() - s), M = Math.abs(S.getEstimatedModuleSize() - s);
+              return b < M ? 1 : b > M ? -1 : 0;
             } else
               return I.getCount() - S.getCount();
           }
@@ -10037,28 +10083,28 @@ var q = (
     }, r.prototype.processFinderPatternInfo = function(e) {
       var t = e.getTopLeft(), n = e.getTopRight(), i = e.getBottomLeft(), a = this.calculateModuleSize(t, n, i);
       if (a < 1)
-        throw new C("No pattern found in proccess finder.");
-      var o = r.computeDimension(t, n, i, a), s = Ye.getProvisionalVersionForDimension(o), u = s.getDimensionForVersion() - 7, f = null;
+        throw new E("No pattern found in proccess finder.");
+      var o = r.computeDimension(t, n, i, a), s = Ye.getProvisionalVersionForDimension(o), f = s.getDimensionForVersion() - 7, u = null;
       if (s.getAlignmentPatternCenters().length > 0)
-        for (var c = n.getX() - t.getX() + i.getX(), h = n.getY() - t.getY() + i.getY(), l = 1 - 3 / u, d = (
+        for (var c = n.getX() - t.getX() + i.getX(), l = n.getY() - t.getY() + i.getY(), h = 1 - 3 / f, d = (
           /*(int) */
-          Math.floor(t.getX() + l * (c - t.getX()))
+          Math.floor(t.getX() + h * (c - t.getX()))
         ), v = (
           /*(int) */
-          Math.floor(t.getY() + l * (h - t.getY()))
+          Math.floor(t.getY() + h * (l - t.getY()))
         ), g = 4; g <= 16; g <<= 1)
           try {
-            f = this.findAlignmentInRegion(a, d, v, g);
+            u = this.findAlignmentInRegion(a, d, v, g);
             break;
           } catch (A) {
-            if (!(A instanceof C))
+            if (!(A instanceof E))
               throw A;
           }
-      var x = r.createTransform(t, n, i, f, o), _ = r.sampleGrid(this.image, x, o), y;
-      return f === null ? y = [i, t, n] : y = [i, t, n, f], new Sr(_, y);
+      var x = r.createTransform(t, n, i, u, o), _ = r.sampleGrid(this.image, x, o), y;
+      return u === null ? y = [i, t, n] : y = [i, t, n, u], new Sr(_, y);
     }, r.createTransform = function(e, t, n, i, a) {
-      var o = a - 3.5, s, u, f, c;
-      return i !== null ? (s = i.getX(), u = i.getY(), f = o - 3, c = f) : (s = t.getX() - e.getX() + n.getX(), u = t.getY() - e.getY() + n.getY(), f = o, c = o), Fn.quadrilateralToQuadrilateral(3.5, 3.5, o, 3.5, f, c, 3.5, o, e.getX(), e.getY(), t.getX(), t.getY(), s, u, n.getX(), n.getY());
+      var o = a - 3.5, s, f, u, c;
+      return i !== null ? (s = i.getX(), f = i.getY(), u = o - 3, c = u) : (s = t.getX() - e.getX() + n.getX(), f = t.getY() - e.getY() + n.getY(), u = o, c = o), Fn.quadrilateralToQuadrilateral(3.5, 3.5, o, 3.5, u, c, 3.5, o, e.getX(), e.getY(), t.getX(), t.getY(), s, f, n.getX(), n.getY());
     }, r.sampleGrid = function(e, t, n) {
       var i = Ir.getInstance();
       return i.sampleGridWithTransform(e, n, n, t);
@@ -10074,7 +10120,7 @@ var q = (
           s--;
           break;
         case 3:
-          throw new C("Dimensions could be not found.");
+          throw new E("Dimensions could be not found.");
       }
       return s;
     }, r.prototype.calculateModuleSize = function(e, t, n) {
@@ -10105,45 +10151,45 @@ var q = (
       s < 0 ? (o = e / /*(float) */
       (e - s), s = 0) : s >= this.image.getWidth() && (o = (this.image.getWidth() - 1 - e) / /*(float) */
       (s - e), s = this.image.getWidth() - 1);
-      var u = (
+      var f = (
         /*(int) */
         Math.floor(t - (i - t) * o)
       );
-      return o = 1, u < 0 ? (o = t / /*(float) */
-      (t - u), u = 0) : u >= this.image.getHeight() && (o = (this.image.getHeight() - 1 - t) / /*(float) */
-      (u - t), u = this.image.getHeight() - 1), s = /*(int) */
-      Math.floor(e + (s - e) * o), a += this.sizeOfBlackWhiteBlackRun(e, t, s, u), a - 1;
+      return o = 1, f < 0 ? (o = t / /*(float) */
+      (t - f), f = 0) : f >= this.image.getHeight() && (o = (this.image.getHeight() - 1 - t) / /*(float) */
+      (f - t), f = this.image.getHeight() - 1), s = /*(int) */
+      Math.floor(e + (s - e) * o), a += this.sizeOfBlackWhiteBlackRun(e, t, s, f), a - 1;
     }, r.prototype.sizeOfBlackWhiteBlackRun = function(e, t, n, i) {
       var a = Math.abs(i - t) > Math.abs(n - e);
       if (a) {
         var o = e;
         e = t, t = o, o = n, n = i, i = o;
       }
-      for (var s = Math.abs(n - e), u = Math.abs(i - t), f = -s / 2, c = e < n ? 1 : -1, h = t < i ? 1 : -1, l = 0, d = n + c, v = e, g = t; v !== d; v += c) {
+      for (var s = Math.abs(n - e), f = Math.abs(i - t), u = -s / 2, c = e < n ? 1 : -1, l = t < i ? 1 : -1, h = 0, d = n + c, v = e, g = t; v !== d; v += c) {
         var x = a ? g : v, _ = a ? v : g;
-        if (l === 1 === this.image.get(x, _)) {
-          if (l === 2)
+        if (h === 1 === this.image.get(x, _)) {
+          if (h === 2)
             return V.distance(v, g, e, t);
-          l++;
+          h++;
         }
-        if (f += u, f > 0) {
+        if (u += f, u > 0) {
           if (g === i)
             break;
-          g += h, f -= s;
+          g += l, u -= s;
         }
       }
-      return l === 2 ? V.distance(n + c, i, e, t) : NaN;
+      return h === 2 ? V.distance(n + c, i, e, t) : NaN;
     }, r.prototype.findAlignmentInRegion = function(e, t, n, i) {
       var a = (
         /*(int) */
         Math.floor(i * e)
       ), o = Math.max(0, t - a), s = Math.min(this.image.getWidth() - 1, t + a);
       if (s - o < e * 3)
-        throw new C("Alignment top exceeds estimated module size.");
-      var u = Math.max(0, n - a), f = Math.min(this.image.getHeight() - 1, n + a);
-      if (f - u < e * 3)
-        throw new C("Alignment bottom exceeds estimated module size.");
-      var c = new Ao(this.image, o, u, s - o, f - u, e, this.resultPointCallback);
+        throw new E("Alignment top exceeds estimated module size.");
+      var f = Math.max(0, n - a), u = Math.min(this.image.getHeight() - 1, n + a);
+      if (u - f < e * 3)
+        throw new E("Alignment bottom exceeds estimated module size.");
+      var c = new Ao(this.image, o, f, s - o, u - f, e, this.resultPointCallback);
       return c.find();
     }, r;
   })()
@@ -10165,61 +10211,61 @@ var q = (
         n = this.decoder.decodeBitMatrix(o.getBits(), t), i = o.getPoints();
       }
       n.getOther() instanceof Hn && n.getOther().applyMirroredCorrection(i);
-      var s = new xe(n.getText(), n.getRawBytes(), void 0, i, D.QR_CODE, void 0), u = n.getByteSegments();
-      u !== null && s.putMetadata(pe.BYTE_SEGMENTS, u);
-      var f = n.getECLevel();
-      return f !== null && s.putMetadata(pe.ERROR_CORRECTION_LEVEL, f), n.hasStructuredAppend() && (s.putMetadata(pe.STRUCTURED_APPEND_SEQUENCE, n.getStructuredAppendSequenceNumber()), s.putMetadata(pe.STRUCTURED_APPEND_PARITY, n.getStructuredAppendParity())), s;
+      var s = new xe(n.getText(), n.getRawBytes(), void 0, i, D.QR_CODE, void 0), f = n.getByteSegments();
+      f !== null && s.putMetadata(pe.BYTE_SEGMENTS, f);
+      var u = n.getECLevel();
+      return u !== null && s.putMetadata(pe.ERROR_CORRECTION_LEVEL, u), n.hasStructuredAppend() && (s.putMetadata(pe.STRUCTURED_APPEND_SEQUENCE, n.getStructuredAppendSequenceNumber()), s.putMetadata(pe.STRUCTURED_APPEND_PARITY, n.getStructuredAppendParity())), s;
     }, r.prototype.reset = function() {
     }, r.extractPureBits = function(e) {
       var t = e.getTopLeftOnBit(), n = e.getBottomRightOnBit();
       if (t === null || n === null)
-        throw new C();
-      var i = this.moduleSize(t, e), a = t[1], o = n[1], s = t[0], u = n[0];
-      if (s >= u || a >= o)
-        throw new C();
-      if (o - a !== u - s && (u = s + (o - a), u >= e.getWidth()))
-        throw new C();
-      var f = Math.round((u - s + 1) / i), c = Math.round((o - a + 1) / i);
-      if (f <= 0 || c <= 0)
-        throw new C();
-      if (c !== f)
-        throw new C();
-      var h = (
+        throw new E();
+      var i = this.moduleSize(t, e), a = t[1], o = n[1], s = t[0], f = n[0];
+      if (s >= f || a >= o)
+        throw new E();
+      if (o - a !== f - s && (f = s + (o - a), f >= e.getWidth()))
+        throw new E();
+      var u = Math.round((f - s + 1) / i), c = Math.round((o - a + 1) / i);
+      if (u <= 0 || c <= 0)
+        throw new E();
+      if (c !== u)
+        throw new E();
+      var l = (
         /*(int) */
         Math.floor(i / 2)
       );
-      a += h, s += h;
-      var l = s + /*(int) */
-      Math.floor((f - 1) * i) - u;
-      if (l > 0) {
-        if (l > h)
-          throw new C();
-        s -= l;
+      a += l, s += l;
+      var h = s + /*(int) */
+      Math.floor((u - 1) * i) - f;
+      if (h > 0) {
+        if (h > l)
+          throw new E();
+        s -= h;
       }
       var d = a + /*(int) */
       Math.floor((c - 1) * i) - o;
       if (d > 0) {
-        if (d > h)
-          throw new C();
+        if (d > l)
+          throw new E();
         a -= d;
       }
-      for (var v = new Re(f, c), g = 0; g < c; g++)
+      for (var v = new Re(u, c), g = 0; g < c; g++)
         for (var x = a + /*(int) */
-        Math.floor(g * i), _ = 0; _ < f; _++)
+        Math.floor(g * i), _ = 0; _ < u; _++)
           e.get(s + /*(int) */
           Math.floor(_ * i), x) && v.set(_, g);
       return v;
     }, r.moduleSize = function(e, t) {
-      for (var n = t.getHeight(), i = t.getWidth(), a = e[0], o = e[1], s = !0, u = 0; a < i && o < n; ) {
+      for (var n = t.getHeight(), i = t.getWidth(), a = e[0], o = e[1], s = !0, f = 0; a < i && o < n; ) {
         if (s !== t.get(a, o)) {
-          if (++u === 5)
+          if (++f === 5)
             break;
           s = !s;
         }
         a++, o++;
       }
       if (a === i || o === n)
-        throw new C();
+        throw new E();
       return (a - e[0]) / 7;
     }, r.NO_POINTS = new Array(), r;
   })()
@@ -10247,11 +10293,11 @@ var q = (
       var i = new Int32Array(e.length), a = 0;
       try {
         for (var o = Oo(e), s = o.next(); !s.done; s = o.next()) {
-          var u = s.value;
-          i[a++] = u;
+          var f = s.value;
+          i[a++] = f;
         }
-      } catch (f) {
-        t = { error: f };
+      } catch (u) {
+        t = { error: u };
       } finally {
         try {
           s && !s.done && (n = o.return) && n.call(o);
@@ -10261,7 +10307,7 @@ var q = (
       }
       return i;
     }, r.getCodeword = function(e) {
-      var t = ue.binarySearch(r.SYMBOL_TABLE, e & 262143);
+      var t = fe.binarySearch(r.SYMBOL_TABLE, e & 262143);
       return t < 0 ? -1 : (r.CODEWORD_TABLE[t] - 1) % r.NUMBER_OF_CODEWORDS;
     }, r.NUMBER_OF_CODEWORDS = 929, r.MAX_CODEWORDS_IN_BARCODE = r.NUMBER_OF_CODEWORDS - 1, r.MIN_ROWS_IN_BARCODE = 3, r.MAX_ROWS_IN_BARCODE = 90, r.MODULES_IN_CODEWORD = 17, r.MODULES_IN_STOP_PATTERN = 18, r.BARS_IN_MODULE = 8, r.EMPTY_INT_ARRAY = new Int32Array([]), r.SYMBOL_TABLE = Int32Array.from([
       66142,
@@ -15871,22 +15917,22 @@ var q = (
       var i = e.getBlackMatrix(), a = r.detect(n, i);
       return a.length || (i = i.clone(), i.rotate180(), a = r.detect(n, i)), new bo(i, a);
     }, r.detect = function(e, t) {
-      for (var n, i, a = new Array(), o = 0, s = 0, u = !1; o < t.getHeight(); ) {
-        var f = r.findVertices(t, o, s);
-        if (f[0] == null && f[3] == null) {
-          if (!u)
+      for (var n, i, a = new Array(), o = 0, s = 0, f = !1; o < t.getHeight(); ) {
+        var u = r.findVertices(t, o, s);
+        if (u[0] == null && u[3] == null) {
+          if (!f)
             break;
-          u = !1, s = 0;
+          f = !1, s = 0;
           try {
-            for (var c = (n = void 0, To(a)), h = c.next(); !h.done; h = c.next()) {
-              var l = h.value;
-              l[1] != null && (o = Math.trunc(Math.max(o, l[1].getY()))), l[3] != null && (o = Math.max(o, Math.trunc(l[3].getY())));
+            for (var c = (n = void 0, To(a)), l = c.next(); !l.done; l = c.next()) {
+              var h = l.value;
+              h[1] != null && (o = Math.trunc(Math.max(o, h[1].getY()))), h[3] != null && (o = Math.max(o, Math.trunc(h[3].getY())));
             }
           } catch (d) {
             n = { error: d };
           } finally {
             try {
-              h && !h.done && (i = c.return) && i.call(c);
+              l && !l.done && (i = c.return) && i.call(c);
             } finally {
               if (n) throw n.error;
             }
@@ -15894,9 +15940,9 @@ var q = (
           o += r.ROW_STEP;
           continue;
         }
-        if (u = !0, a.push(f), !e)
+        if (f = !0, a.push(u), !e)
           break;
-        f[2] != null ? (s = Math.trunc(f[2].getX()), o = Math.trunc(f[2].getY())) : (s = Math.trunc(f[4].getX()), o = Math.trunc(f[4].getY()));
+        u[2] != null ? (s = Math.trunc(u[2].getX()), o = Math.trunc(u[2].getY())) : (s = Math.trunc(u[4].getX()), o = Math.trunc(u[4].getY()));
       }
       return a;
     }, r.findVertices = function(e, t, n) {
@@ -15906,56 +15952,56 @@ var q = (
       for (var i = 0; i < n.length; i++)
         e[n[i]] = t[i];
     }, r.findRowsWithPattern = function(e, t, n, i, a, o) {
-      for (var s = new Array(4), u = !1, f = new Int32Array(o.length); i < t; i += r.ROW_STEP) {
-        var c = r.findGuardPattern(e, a, i, n, !1, o, f);
+      for (var s = new Array(4), f = !1, u = new Int32Array(o.length); i < t; i += r.ROW_STEP) {
+        var c = r.findGuardPattern(e, a, i, n, !1, o, u);
         if (c != null) {
           for (; i > 0; ) {
-            var h = r.findGuardPattern(e, a, --i, n, !1, o, f);
-            if (h != null)
-              c = h;
+            var l = r.findGuardPattern(e, a, --i, n, !1, o, u);
+            if (l != null)
+              c = l;
             else {
               i++;
               break;
             }
           }
-          s[0] = new T(c[0], i), s[1] = new T(c[1], i), u = !0;
+          s[0] = new T(c[0], i), s[1] = new T(c[1], i), f = !0;
           break;
         }
       }
-      var l = i + 1;
-      if (u) {
-        for (var d = 0, h = Int32Array.from([Math.trunc(s[0].getX()), Math.trunc(s[1].getX())]); l < t; l++) {
-          var c = r.findGuardPattern(e, h[0], l, n, !1, o, f);
-          if (c != null && Math.abs(h[0] - c[0]) < r.MAX_PATTERN_DRIFT && Math.abs(h[1] - c[1]) < r.MAX_PATTERN_DRIFT)
-            h = c, d = 0;
+      var h = i + 1;
+      if (f) {
+        for (var d = 0, l = Int32Array.from([Math.trunc(s[0].getX()), Math.trunc(s[1].getX())]); h < t; h++) {
+          var c = r.findGuardPattern(e, l[0], h, n, !1, o, u);
+          if (c != null && Math.abs(l[0] - c[0]) < r.MAX_PATTERN_DRIFT && Math.abs(l[1] - c[1]) < r.MAX_PATTERN_DRIFT)
+            l = c, d = 0;
           else {
             if (d > r.SKIPPED_ROW_COUNT_MAX)
               break;
             d++;
           }
         }
-        l -= d + 1, s[2] = new T(h[0], l), s[3] = new T(h[1], l);
+        h -= d + 1, s[2] = new T(l[0], h), s[3] = new T(l[1], h);
       }
-      return l - i < r.BARCODE_MIN_HEIGHT && ue.fill(s, null), s;
+      return h - i < r.BARCODE_MIN_HEIGHT && fe.fill(s, null), s;
     }, r.findGuardPattern = function(e, t, n, i, a, o, s) {
-      ue.fillWithin(s, 0, s.length, 0);
-      for (var u = t, f = 0; e.get(u, n) && u > 0 && f++ < r.MAX_PIXEL_DRIFT; )
-        u--;
-      for (var c = u, h = 0, l = o.length, d = a; c < i; c++) {
+      fe.fillWithin(s, 0, s.length, 0);
+      for (var f = t, u = 0; e.get(f, n) && f > 0 && u++ < r.MAX_PIXEL_DRIFT; )
+        f--;
+      for (var c = f, l = 0, h = o.length, d = a; c < i; c++) {
         var v = e.get(c, n);
         if (v !== d)
-          s[h]++;
+          s[l]++;
         else {
-          if (h === l - 1) {
+          if (l === h - 1) {
             if (r.patternMatchVariance(s, o, r.MAX_INDIVIDUAL_VARIANCE) < r.MAX_AVG_VARIANCE)
-              return new Int32Array([u, c]);
-            u += s[0] + s[1], Y.arraycopy(s, 2, s, 0, h - 1), s[h - 1] = 0, s[h] = 0, h--;
+              return new Int32Array([f, c]);
+            f += s[0] + s[1], Y.arraycopy(s, 2, s, 0, l - 1), s[l - 1] = 0, s[l] = 0, l--;
           } else
-            h++;
-          s[h] = 1, d = !d;
+            l++;
+          s[l] = 1, d = !d;
         }
       }
-      return h === l - 1 && r.patternMatchVariance(s, o, r.MAX_INDIVIDUAL_VARIANCE) < r.MAX_AVG_VARIANCE ? new Int32Array([u, c - 1]) : null;
+      return l === h - 1 && r.patternMatchVariance(s, o, r.MAX_INDIVIDUAL_VARIANCE) < r.MAX_AVG_VARIANCE ? new Int32Array([f, c - 1]) : null;
     }, r.patternMatchVariance = function(e, t, n) {
       for (var i = e.length, a = 0, o = 0, s = 0; s < i; s++)
         a += e[s], o += t[s];
@@ -15964,18 +16010,18 @@ var q = (
           /*Float.POSITIVE_INFINITY*/
           1 / 0
         );
-      var u = a / o;
-      n *= u;
-      for (var f = 0, c = 0; c < i; c++) {
-        var h = e[c], l = t[c] * u, d = h > l ? h - l : l - h;
+      var f = a / o;
+      n *= f;
+      for (var u = 0, c = 0; c < i; c++) {
+        var l = e[c], h = t[c] * f, d = l > h ? l - h : h - l;
         if (d > n)
           return (
             /*Float.POSITIVE_INFINITY*/
             1 / 0
           );
-        f += d;
+        u += d;
       }
-      return f / a;
+      return u / a;
     }, r.INDEXES_START_PATTERN = Int32Array.from([0, 4, 1, 5]), r.INDEXES_STOP_PATTERN = Int32Array.from([6, 2, 7, 3]), r.MAX_AVG_VARIANCE = 0.42, r.MAX_INDIVIDUAL_VARIANCE = 0.8, r.START_PATTERN = Int32Array.from([8, 1, 1, 1, 1, 1, 1, 3]), r.STOP_PATTERN = Int32Array.from([7, 1, 1, 3, 1, 1, 1, 2, 1]), r.MAX_PIXEL_DRIFT = 3, r.MAX_PATTERN_DRIFT = 5, r.SKIPPED_ROW_COUNT_MAX = 25, r.ROW_STEP = 5, r.BARCODE_MIN_HEIGHT = 10, r;
   })()
 ), No = function(r) {
@@ -16030,8 +16076,8 @@ var q = (
             var s = o.value;
             i = this.field.add(i, s);
           }
-        } catch (h) {
-          t = { error: h };
+        } catch (l) {
+          t = { error: l };
         } finally {
           try {
             o && !o.done && (n = a.return) && n.call(a);
@@ -16041,15 +16087,15 @@ var q = (
         }
         return i;
       }
-      for (var u = (
+      for (var f = (
         /*int*/
         this.coefficients[0]
-      ), f = (
+      ), u = (
         /*int*/
         this.coefficients.length
-      ), c = 1; c < f; c++)
-        u = this.field.add(this.field.multiply(e, u), this.coefficients[c]);
-      return u;
+      ), c = 1; c < u; c++)
+        f = this.field.add(this.field.multiply(e, f), this.coefficients[c]);
+      return f;
     }, r.prototype.add = function(e) {
       if (!this.field.equals(e.field))
         throw new N("ModulusPolys do not have same ModulusGF field");
@@ -16088,11 +16134,11 @@ var q = (
         /*int*/
         i.length
       ), o = new Int32Array(n + a - 1), s = 0; s < n; s++)
-        for (var u = (
+        for (var f = (
           /*int*/
           t[s]
-        ), f = 0; f < a; f++)
-          o[s + f] = this.field.add(o[s + f], this.field.multiply(u, i[f]));
+        ), u = 0; u < a; u++)
+          o[s + u] = this.field.add(o[s + u], this.field.multiply(f, i[u]));
       return new r(this.field, o);
     }, r.prototype.negative = function() {
       for (var e = (
@@ -16223,55 +16269,55 @@ var q = (
       this.field = Mo.PDF417_GF;
     }
     return r.prototype.decode = function(e, t, n) {
-      for (var i, a, o = new ze(this.field, e), s = new Int32Array(t), u = !1, f = t; f > 0; f--) {
-        var c = o.evaluateAt(this.field.exp(f));
-        s[t - f] = c, c !== 0 && (u = !0);
+      for (var i, a, o = new ze(this.field, e), s = new Int32Array(t), f = !1, u = t; u > 0; u--) {
+        var c = o.evaluateAt(this.field.exp(u));
+        s[t - u] = c, c !== 0 && (f = !0);
       }
-      if (!u)
+      if (!f)
         return 0;
-      var h = this.field.getOne();
+      var l = this.field.getOne();
       if (n != null)
         try {
-          for (var l = Bo(n), d = l.next(); !d.done; d = l.next()) {
+          for (var h = Bo(n), d = h.next(); !d.done; d = h.next()) {
             var v = d.value, g = this.field.exp(e.length - 1 - v), x = new ze(this.field, new Int32Array([this.field.subtract(0, g), 1]));
-            h = h.multiply(x);
+            l = l.multiply(x);
           }
         } catch (b) {
           i = { error: b };
         } finally {
           try {
-            d && !d.done && (a = l.return) && a.call(l);
+            d && !d.done && (a = h.return) && a.call(h);
           } finally {
             if (i) throw i.error;
           }
         }
-      for (var _ = new ze(this.field, s), y = this.runEuclideanAlgorithm(this.field.buildMonomial(t, 1), _, t), A = y[0], E = y[1], m = this.findErrorLocations(A), S = this.findErrorMagnitudes(E, A, m), f = 0; f < m.length; f++) {
-        var I = e.length - 1 - this.field.log(m[f]);
+      for (var _ = new ze(this.field, s), y = this.runEuclideanAlgorithm(this.field.buildMonomial(t, 1), _, t), A = y[0], m = y[1], C = this.findErrorLocations(A), S = this.findErrorMagnitudes(m, A, C), u = 0; u < C.length; u++) {
+        var I = e.length - 1 - this.field.log(C[u]);
         if (I < 0)
           throw ne.getChecksumInstance();
-        e[I] = this.field.subtract(e[I], S[f]);
+        e[I] = this.field.subtract(e[I], S[u]);
       }
-      return m.length;
+      return C.length;
     }, r.prototype.runEuclideanAlgorithm = function(e, t, n) {
       if (e.getDegree() < t.getDegree()) {
         var i = e;
         e = t, t = i;
       }
-      for (var a = e, o = t, s = this.field.getZero(), u = this.field.getOne(); o.getDegree() >= Math.round(n / 2); ) {
-        var f = a, c = s;
-        if (a = o, s = u, a.isZero())
+      for (var a = e, o = t, s = this.field.getZero(), f = this.field.getOne(); o.getDegree() >= Math.round(n / 2); ) {
+        var u = a, c = s;
+        if (a = o, s = f, a.isZero())
           throw ne.getChecksumInstance();
-        o = f;
-        for (var h = this.field.getZero(), l = a.getCoefficient(a.getDegree()), d = this.field.inverse(l); o.getDegree() >= a.getDegree() && !o.isZero(); ) {
+        o = u;
+        for (var l = this.field.getZero(), h = a.getCoefficient(a.getDegree()), d = this.field.inverse(h); o.getDegree() >= a.getDegree() && !o.isZero(); ) {
           var v = o.getDegree() - a.getDegree(), g = this.field.multiply(o.getCoefficient(o.getDegree()), d);
-          h = h.add(this.field.buildMonomial(v, g)), o = o.subtract(a.multiplyByMonomial(v, g));
+          l = l.add(this.field.buildMonomial(v, g)), o = o.subtract(a.multiplyByMonomial(v, g));
         }
-        u = h.multiply(s).subtract(c).negative();
+        f = l.multiply(s).subtract(c).negative();
       }
-      var x = u.getCoefficient(0);
+      var x = f.getCoefficient(0);
       if (x === 0)
         throw ne.getChecksumInstance();
-      var _ = this.field.inverse(x), y = u.multiply(_), A = o.multiply(_);
+      var _ = this.field.inverse(x), y = f.multiply(_), A = o.multiply(_);
       return [y, A];
     }, r.prototype.findErrorLocations = function(e) {
       for (var t = e.getDegree(), n = new Int32Array(t), i = 0, a = 1; a < this.field.getSize() && i < t; a++)
@@ -16282,11 +16328,11 @@ var q = (
     }, r.prototype.findErrorMagnitudes = function(e, t, n) {
       for (var i = t.getDegree(), a = new Int32Array(i), o = 1; o <= i; o++)
         a[i - o] = this.field.multiply(o, t.getCoefficient(o));
-      for (var s = new ze(this.field, a), u = n.length, f = new Int32Array(u), o = 0; o < u; o++) {
-        var c = this.field.inverse(n[o]), h = this.field.subtract(0, e.evaluateAt(c)), l = this.field.inverse(s.evaluateAt(c));
-        f[o] = this.field.multiply(h, l);
+      for (var s = new ze(this.field, a), f = n.length, u = new Int32Array(f), o = 0; o < f; o++) {
+        var c = this.field.inverse(n[o]), l = this.field.subtract(0, e.evaluateAt(c)), h = this.field.inverse(s.evaluateAt(c));
+        u[o] = this.field.multiply(l, h);
       }
-      return f;
+      return u;
     }, r;
   })()
 ), gr = (
@@ -16298,7 +16344,7 @@ var q = (
     return r.prototype.constructor_1 = function(e, t, n, i, a) {
       var o = t == null || n == null, s = i == null || a == null;
       if (o && s)
-        throw new C();
+        throw new E();
       o ? (t = new T(0, i.getY()), n = new T(0, a.getY())) : s && (i = new T(e.getWidth() - 1, t.getY()), a = new T(e.getWidth() - 1, n.getY())), this.image = e, this.topLeft = t, this.bottomLeft = n, this.topRight = i, this.bottomRight = a, this.minX = Math.trunc(Math.min(t.getX(), n.getX())), this.maxX = Math.trunc(Math.max(i.getX(), a.getX())), this.minY = Math.trunc(Math.min(t.getY(), i.getY())), this.maxY = Math.trunc(Math.max(n.getY(), a.getY()));
     }, r.prototype.constructor_2 = function(e) {
       this.image = e.image, this.topLeft = e.getTopLeft(), this.bottomLeft = e.getBottomLeft(), this.topRight = e.getTopRight(), this.bottomRight = e.getBottomRight(), this.minX = e.getMinX(), this.maxX = e.getMaxX(), this.minY = e.getMinY(), this.maxY = e.getMaxY();
@@ -16307,15 +16353,15 @@ var q = (
     }, r.prototype.addMissingRows = function(e, t, n) {
       var i = this.topLeft, a = this.bottomLeft, o = this.topRight, s = this.bottomRight;
       if (e > 0) {
-        var u = n ? this.topLeft : this.topRight, f = Math.trunc(u.getY() - e);
-        f < 0 && (f = 0);
-        var c = new T(u.getX(), f);
+        var f = n ? this.topLeft : this.topRight, u = Math.trunc(f.getY() - e);
+        u < 0 && (u = 0);
+        var c = new T(f.getX(), u);
         n ? i = c : o = c;
       }
       if (t > 0) {
-        var h = n ? this.bottomLeft : this.bottomRight, l = Math.trunc(h.getY() + t);
-        l >= this.image.getHeight() && (l = this.image.getHeight() - 1);
-        var d = new T(h.getX(), l);
+        var l = n ? this.bottomLeft : this.bottomRight, h = Math.trunc(l.getY() + t);
+        h >= this.image.getHeight() && (h = this.image.getHeight() - 1);
+        var d = new T(l.getX(), h);
         n ? a = d : s = d;
       }
       return new r(this.image, i, a, o, s);
@@ -16363,13 +16409,13 @@ var q = (
     }
     return r.form = function(e, t) {
       var n = -1;
-      function i(o, s, u, f, c, h) {
+      function i(o, s, f, u, c, l) {
         if (o === "%%")
           return "%";
         if (t[++n] !== void 0) {
-          o = f ? parseInt(f.substr(1)) : void 0;
-          var l = c ? parseInt(c.substr(1)) : void 0, d;
-          switch (h) {
+          o = u ? parseInt(u.substr(1)) : void 0;
+          var h = c ? parseInt(c.substr(1)) : void 0, d;
+          switch (l) {
             case "s":
               d = t[n];
               break;
@@ -16386,14 +16432,14 @@ var q = (
               d = parseFloat(t[n]).toExponential(o);
               break;
             case "x":
-              d = parseInt(t[n]).toString(l || 16);
+              d = parseInt(t[n]).toString(h || 16);
               break;
             case "d":
-              d = parseFloat(parseInt(t[n], l || 10).toPrecision(o)).toFixed(0);
+              d = parseFloat(parseInt(t[n], h || 10).toPrecision(o)).toFixed(0);
               break;
           }
-          d = typeof d == "object" ? JSON.stringify(d) : (+d).toString(l);
-          for (var v = parseInt(u), g = u && u[0] + "" == "0" ? "0" : " "; d.length < v; )
+          d = typeof d == "object" ? JSON.stringify(d) : (+d).toString(h);
+          for (var v = parseInt(f), g = f && f[0] + "" == "0" ? "0" : " "; d.length < v; )
             d = s !== void 0 ? d + g : g + d;
           return d;
         }
@@ -16454,8 +16500,8 @@ var q = (
           }
           n.format("%3d: %3d|%3d%n", i++, s.getRowNumber(), s.getValue());
         }
-      } catch (u) {
-        e = { error: u };
+      } catch (f) {
+        e = { error: f };
       } finally {
         try {
           o && !o.done && (t = a.return) && t.call(a);
@@ -16491,7 +16537,7 @@ var q = (
     }
   }
   return a;
-}, lt = (
+}, ht = (
   /** @class */
   (function() {
     function r() {
@@ -16502,24 +16548,24 @@ var q = (
       var t = this.values.get(e);
       t == null && (t = 0), t++, this.values.set(e, t);
     }, r.prototype.getValue = function() {
-      var e, t, n = -1, i = new Array(), a = function(h, l) {
+      var e, t, n = -1, i = new Array(), a = function(l, h) {
         var d = {
           getKey: function() {
-            return h;
+            return l;
           },
           getValue: function() {
-            return l;
+            return h;
           }
         };
         d.getValue() > n ? (n = d.getValue(), i = [], i.push(d.getKey())) : d.getValue() === n && i.push(d.getKey());
       };
       try {
         for (var o = $o(this.values.entries()), s = o.next(); !s.done; s = o.next()) {
-          var u = Uo(s.value, 2), f = u[0], c = u[1];
-          a(f, c);
+          var f = Uo(s.value, 2), u = f[0], c = f[1];
+          a(u, c);
         }
-      } catch (h) {
-        e = { error: h };
+      } catch (l) {
+        e = { error: l };
       } finally {
         try {
           s && !s.done && (t = o.return) && t.call(o);
@@ -16556,7 +16602,7 @@ var q = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, hn = (
+}, ln = (
   /** @class */
   (function(r) {
     Vo(e, r);
@@ -16583,21 +16629,21 @@ var q = (
     }, e.prototype.adjustCompleteIndicatorColumnRowNumbers = function(t) {
       var n = this.getCodewords();
       this.setRowNumbers(), this.removeIncorrectCodewords(n, t);
-      for (var i = this.getBoundingBox(), a = this._isLeft ? i.getTopLeft() : i.getTopRight(), o = this._isLeft ? i.getBottomLeft() : i.getBottomRight(), s = this.imageRowToCodewordIndex(Math.trunc(a.getY())), u = this.imageRowToCodewordIndex(Math.trunc(o.getY())), f = -1, c = 1, h = 0, l = s; l < u; l++)
-        if (n[l] != null) {
-          var d = n[l], v = d.getRowNumber() - f;
+      for (var i = this.getBoundingBox(), a = this._isLeft ? i.getTopLeft() : i.getTopRight(), o = this._isLeft ? i.getBottomLeft() : i.getBottomRight(), s = this.imageRowToCodewordIndex(Math.trunc(a.getY())), f = this.imageRowToCodewordIndex(Math.trunc(o.getY())), u = -1, c = 1, l = 0, h = s; h < f; h++)
+        if (n[h] != null) {
+          var d = n[h], v = d.getRowNumber() - u;
           if (v === 0)
-            h++;
+            l++;
           else if (v === 1)
-            c = Math.max(c, h), h = 1, f = d.getRowNumber();
-          else if (v < 0 || d.getRowNumber() >= t.getRowCount() || v > l)
-            n[l] = null;
+            c = Math.max(c, l), l = 1, u = d.getRowNumber();
+          else if (v < 0 || d.getRowNumber() >= t.getRowCount() || v > h)
+            n[h] = null;
           else {
             var g = void 0;
             c > 2 ? g = (c - 2) * v : g = v;
-            for (var x = g >= l, _ = 1; _ <= g && !x; _++)
-              x = n[l - _] != null;
-            x ? n[l] = null : (f = d.getRowNumber(), h = 1);
+            for (var x = g >= h, _ = 1; _ <= g && !x; _++)
+              x = n[h - _] != null;
+            x ? n[h] = null : (u = d.getRowNumber(), l = 1);
           }
         }
     }, e.prototype.getRowHeights = function() {
@@ -16608,12 +16654,12 @@ var q = (
       var a = new Int32Array(i.getRowCount());
       try {
         for (var o = rr(this.getCodewords()), s = o.next(); !s.done; s = o.next()) {
-          var u = s.value;
-          if (u != null) {
-            var f = u.getRowNumber();
-            if (f >= a.length)
+          var f = s.value;
+          if (f != null) {
+            var u = f.getRowNumber();
+            if (u >= a.length)
               continue;
-            a[f]++;
+            a[u]++;
           }
         }
       } catch (c) {
@@ -16627,30 +16673,30 @@ var q = (
       }
       return a;
     }, e.prototype.adjustIncompleteIndicatorColumnRowNumbers = function(t) {
-      for (var n = this.getBoundingBox(), i = this._isLeft ? n.getTopLeft() : n.getTopRight(), a = this._isLeft ? n.getBottomLeft() : n.getBottomRight(), o = this.imageRowToCodewordIndex(Math.trunc(i.getY())), s = this.imageRowToCodewordIndex(Math.trunc(a.getY())), u = this.getCodewords(), f = -1, c = o; c < s; c++)
-        if (u[c] != null) {
-          var h = u[c];
-          h.setRowNumberAsRowIndicatorColumn();
-          var l = h.getRowNumber() - f;
-          l === 0 || (l === 1 ? f = h.getRowNumber() : h.getRowNumber() >= t.getRowCount() ? u[c] = null : f = h.getRowNumber());
+      for (var n = this.getBoundingBox(), i = this._isLeft ? n.getTopLeft() : n.getTopRight(), a = this._isLeft ? n.getBottomLeft() : n.getBottomRight(), o = this.imageRowToCodewordIndex(Math.trunc(i.getY())), s = this.imageRowToCodewordIndex(Math.trunc(a.getY())), f = this.getCodewords(), u = -1, c = o; c < s; c++)
+        if (f[c] != null) {
+          var l = f[c];
+          l.setRowNumberAsRowIndicatorColumn();
+          var h = l.getRowNumber() - u;
+          h === 0 || (h === 1 ? u = l.getRowNumber() : l.getRowNumber() >= t.getRowCount() ? f[c] = null : u = l.getRowNumber());
         }
     }, e.prototype.getBarcodeMetadata = function() {
-      var t, n, i = this.getCodewords(), a = new lt(), o = new lt(), s = new lt(), u = new lt();
+      var t, n, i = this.getCodewords(), a = new ht(), o = new ht(), s = new ht(), f = new ht();
       try {
-        for (var f = rr(i), c = f.next(); !c.done; c = f.next()) {
-          var h = c.value;
-          if (h != null) {
-            h.setRowNumberAsRowIndicatorColumn();
-            var l = h.getValue() % 30, d = h.getRowNumber();
+        for (var u = rr(i), c = u.next(); !c.done; c = u.next()) {
+          var l = c.value;
+          if (l != null) {
+            l.setRowNumberAsRowIndicatorColumn();
+            var h = l.getValue() % 30, d = l.getRowNumber();
             switch (this._isLeft || (d += 2), d % 3) {
               case 0:
-                o.setValue(l * 3 + 1);
+                o.setValue(h * 3 + 1);
                 break;
               case 1:
-                u.setValue(l / 3), s.setValue(l % 3);
+                f.setValue(h / 3), s.setValue(h % 3);
                 break;
               case 2:
-                a.setValue(l + 1);
+                a.setValue(h + 1);
                 break;
             }
           }
@@ -16659,14 +16705,14 @@ var q = (
         t = { error: g };
       } finally {
         try {
-          c && !c.done && (n = f.return) && n.call(f);
+          c && !c.done && (n = u.return) && n.call(u);
         } finally {
           if (t) throw t.error;
         }
       }
-      if (a.getValue().length === 0 || o.getValue().length === 0 || s.getValue().length === 0 || u.getValue().length === 0 || a.getValue()[0] < 1 || o.getValue()[0] + s.getValue()[0] < U.MIN_ROWS_IN_BARCODE || o.getValue()[0] + s.getValue()[0] > U.MAX_ROWS_IN_BARCODE)
+      if (a.getValue().length === 0 || o.getValue().length === 0 || s.getValue().length === 0 || f.getValue().length === 0 || a.getValue()[0] < 1 || o.getValue()[0] + s.getValue()[0] < U.MIN_ROWS_IN_BARCODE || o.getValue()[0] + s.getValue()[0] > U.MAX_ROWS_IN_BARCODE)
         return null;
-      var v = new Lo(a.getValue()[0], o.getValue()[0], s.getValue()[0], u.getValue()[0]);
+      var v = new Lo(a.getValue()[0], o.getValue()[0], s.getValue()[0], f.getValue()[0]);
       return this.removeIncorrectCodewords(i, v), v;
     }, e.prototype.removeIncorrectCodewords = function(t, n) {
       for (var i = 0; i < t.length; i++) {
@@ -16767,21 +16813,21 @@ var q = (
     }, r.prototype.adjustRowNumbers = function(e, t, n) {
       var i, a;
       if (this.detectionResultColumns[e - 1] != null) {
-        var o = n[t], s = this.detectionResultColumns[e - 1].getCodewords(), u = s;
-        this.detectionResultColumns[e + 1] != null && (u = this.detectionResultColumns[e + 1].getCodewords());
-        var f = new Array(14);
-        f[2] = s[t], f[3] = u[t], t > 0 && (f[0] = n[t - 1], f[4] = s[t - 1], f[5] = u[t - 1]), t > 1 && (f[8] = n[t - 2], f[10] = s[t - 2], f[11] = u[t - 2]), t < n.length - 1 && (f[1] = n[t + 1], f[6] = s[t + 1], f[7] = u[t + 1]), t < n.length - 2 && (f[9] = n[t + 2], f[12] = s[t + 2], f[13] = u[t + 2]);
+        var o = n[t], s = this.detectionResultColumns[e - 1].getCodewords(), f = s;
+        this.detectionResultColumns[e + 1] != null && (f = this.detectionResultColumns[e + 1].getCodewords());
+        var u = new Array(14);
+        u[2] = s[t], u[3] = f[t], t > 0 && (u[0] = n[t - 1], u[4] = s[t - 1], u[5] = f[t - 1]), t > 1 && (u[8] = n[t - 2], u[10] = s[t - 2], u[11] = f[t - 2]), t < n.length - 1 && (u[1] = n[t + 1], u[6] = s[t + 1], u[7] = f[t + 1]), t < n.length - 2 && (u[9] = n[t + 2], u[12] = s[t + 2], u[13] = f[t + 2]);
         try {
-          for (var c = Ho(f), h = c.next(); !h.done; h = c.next()) {
-            var l = h.value;
-            if (r.adjustRowNumber(o, l))
+          for (var c = Ho(u), l = c.next(); !l.done; l = c.next()) {
+            var h = l.value;
+            if (r.adjustRowNumber(o, h))
               return;
           }
         } catch (d) {
           i = { error: d };
         } finally {
           try {
-            h && !h.done && (a = c.return) && a.call(c);
+            l && !l.done && (a = c.return) && a.call(c);
           } finally {
             if (i) throw i.error;
           }
@@ -16896,12 +16942,12 @@ var q = (
       var a = dr.MAX_VALUE, o = -1;
       this.bSymbolTableReady || r.initialize();
       for (var s = 0; s < r.RATIOS_TABLE.length; s++) {
-        for (var u = 0, f = r.RATIOS_TABLE[s], c = 0; c < U.BARS_IN_MODULE; c++) {
-          var h = Math.fround(f[c] - n[c]);
-          if (u += Math.fround(h * h), u >= a)
+        for (var f = 0, u = r.RATIOS_TABLE[s], c = 0; c < U.BARS_IN_MODULE; c++) {
+          var l = Math.fround(u[c] - n[c]);
+          if (f += Math.fround(l * l), f >= a)
             break;
         }
-        u < a && (a = u, o = U.SYMBOL_TABLE[s]);
+        f < a && (a = f, o = U.SYMBOL_TABLE[s]);
       }
       return o;
     }, r.bSymbolTableReady = !1, r.RATIOS_TABLE = new Array(U.SYMBOL_TABLE.length).map(function(e) {
@@ -16960,7 +17006,7 @@ var q = (
       this.timestamp = e;
     }, r;
   })()
-), ln = (
+), hn = (
   /** @class */
   (function() {
     function r() {
@@ -16992,7 +17038,7 @@ var q = (
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "NullPointerException", e;
-  })(Ce)
+  })(Ee)
 ), Zo = (
   /** @class */
   (function() {
@@ -17004,7 +17050,7 @@ var q = (
       if (e == null)
         throw new Yo();
       if (t < 0 || t > e.length || n < 0 || t + n > e.length || t + n < 0)
-        throw new mr();
+        throw new Cr();
       if (n === 0)
         return;
       for (var i = 0; i < n; i++)
@@ -17036,7 +17082,7 @@ var q = (
       return r !== null && r.apply(this, arguments) || this;
     }
     return e;
-  })(Ce)
+  })(Ee)
 ), Qo = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
@@ -17072,20 +17118,20 @@ var q = (
           throw new qo();
         i = L.MAX_VALUE;
       }
-      this.buf = ue.copyOfUint8Array(this.buf, i);
+      this.buf = fe.copyOfUint8Array(this.buf, i);
     }, e.prototype.write = function(t) {
       this.ensureCapacity(this.count + 1), this.buf[this.count] = /*(byte)*/
       t, this.count += 1;
     }, e.prototype.writeBytesOffset = function(t, n, i) {
       if (n < 0 || n > t.length || i < 0 || n + i - t.length > 0)
-        throw new mr();
+        throw new Cr();
       this.ensureCapacity(this.count + i), Y.arraycopy(t, n, this.buf, this.count, i), this.count += i;
     }, e.prototype.writeTo = function(t) {
       t.writeBytesOffset(this.buf, 0, this.count);
     }, e.prototype.reset = function() {
       this.count = 0;
     }, e.prototype.toByteArray = function() {
-      return ue.copyOfUint8Array(this.buf, this.count);
+      return fe.copyOfUint8Array(this.buf, this.count);
     }, e.prototype.size = function() {
       return this.count;
     }, e.prototype.toString = function(t) {
@@ -17188,8 +17234,8 @@ var ts = (
       }
       if (n.length() === 0)
         throw O.getFormatInstance();
-      var u = new Gt(null, n.toString(), null, t);
-      return u.setOther(s), u;
+      var f = new Gt(null, n.toString(), null, t);
+      return f.setOther(s), f;
     }, r.decodeMacroBlock = function(e, t, n) {
       if (t + r.NUMBER_OF_SEQUENCE_CODEWORDS > e[0])
         throw O.getFormatInstance();
@@ -17204,24 +17250,24 @@ var ts = (
           case r.BEGIN_MACRO_PDF417_OPTIONAL_FIELD:
             switch (t++, e[t]) {
               case r.MACRO_PDF417_OPTIONAL_FIELD_FILE_NAME:
-                var u = new F();
-                t = r.textCompaction(e, t + 1, u), n.setFileName(u.toString());
+                var f = new F();
+                t = r.textCompaction(e, t + 1, f), n.setFileName(f.toString());
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_SENDER:
-                var f = new F();
-                t = r.textCompaction(e, t + 1, f), n.setSender(f.toString());
+                var u = new F();
+                t = r.textCompaction(e, t + 1, u), n.setSender(u.toString());
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_ADDRESSEE:
                 var c = new F();
                 t = r.textCompaction(e, t + 1, c), n.setAddressee(c.toString());
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_SEGMENT_COUNT:
-                var h = new F();
-                t = r.numericCompaction(e, t + 1, h), n.setSegmentCount(L.parseInt(h.toString()));
+                var l = new F();
+                t = r.numericCompaction(e, t + 1, l), n.setSegmentCount(L.parseInt(l.toString()));
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_TIME_STAMP:
-                var l = new F();
-                t = r.numericCompaction(e, t + 1, l), n.setTimestamp(ln.parseLong(l.toString()));
+                var h = new F();
+                t = r.numericCompaction(e, t + 1, h), n.setTimestamp(hn.parseLong(h.toString()));
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_CHECKSUM:
                 var d = new F();
@@ -17229,7 +17275,7 @@ var ts = (
                 break;
               case r.MACRO_PDF417_OPTIONAL_FIELD_FILE_SIZE:
                 var v = new F();
-                t = r.numericCompaction(e, t + 1, v), n.setFileSize(ln.parseLong(v.toString()));
+                t = r.numericCompaction(e, t + 1, v), n.setFileSize(hn.parseLong(v.toString()));
                 break;
               default:
                 throw O.getFormatInstance();
@@ -17243,16 +17289,16 @@ var ts = (
         }
       if (s !== -1) {
         var g = t - s;
-        n.isLastSegment() && g--, n.setOptionalData(ue.copyOfRange(e, s, s + g));
+        n.isLastSegment() && g--, n.setOptionalData(fe.copyOfRange(e, s, s + g));
       }
       return t;
     }, r.textCompaction = function(e, t, n) {
       for (var i = new Int32Array((e[0] - t) * 2), a = new Int32Array((e[0] - t) * 2), o = 0, s = !1; t < e[0] && !s; ) {
-        var u = e[t++];
-        if (u < r.TEXT_COMPACTION_MODE_LATCH)
-          i[o] = u / 30, i[o + 1] = u % 30, o += 2;
+        var f = e[t++];
+        if (f < r.TEXT_COMPACTION_MODE_LATCH)
+          i[o] = f / 30, i[o + 1] = f % 30, o += 2;
         else
-          switch (u) {
+          switch (f) {
             case r.TEXT_COMPACTION_MODE_LATCH:
               i[o++] = r.TEXT_COMPACTION_MODE_LATCH;
               break;
@@ -17265,26 +17311,26 @@ var ts = (
               t--, s = !0;
               break;
             case r.MODE_SHIFT_TO_BYTE_COMPACTION_MODE:
-              i[o] = r.MODE_SHIFT_TO_BYTE_COMPACTION_MODE, u = e[t++], a[o] = u, o++;
+              i[o] = r.MODE_SHIFT_TO_BYTE_COMPACTION_MODE, f = e[t++], a[o] = f, o++;
               break;
           }
       }
       return r.decodeTextCompaction(i, a, o, n), t;
     }, r.decodeTextCompaction = function(e, t, n, i) {
       for (var a = j.ALPHA, o = j.ALPHA, s = 0; s < n; ) {
-        var u = e[s], f = (
+        var f = e[s], u = (
           /*char*/
           ""
         );
         switch (a) {
           case j.ALPHA:
-            if (u < 26)
-              f = /*(char)('A' + subModeCh) */
-              String.fromCharCode(65 + u);
+            if (f < 26)
+              u = /*(char)('A' + subModeCh) */
+              String.fromCharCode(65 + f);
             else
-              switch (u) {
+              switch (f) {
                 case 26:
-                  f = " ";
+                  u = " ";
                   break;
                 case r.LL:
                   a = j.LOWER;
@@ -17307,13 +17353,13 @@ var ts = (
               }
             break;
           case j.LOWER:
-            if (u < 26)
-              f = /*(char)('a' + subModeCh)*/
-              String.fromCharCode(97 + u);
+            if (f < 26)
+              u = /*(char)('a' + subModeCh)*/
+              String.fromCharCode(97 + f);
             else
-              switch (u) {
+              switch (f) {
                 case 26:
-                  f = " ";
+                  u = " ";
                   break;
                 case r.AS:
                   o = a, a = j.ALPHA_SHIFT;
@@ -17336,15 +17382,15 @@ var ts = (
               }
             break;
           case j.MIXED:
-            if (u < r.PL)
-              f = r.MIXED_CHARS[u];
+            if (f < r.PL)
+              u = r.MIXED_CHARS[f];
             else
-              switch (u) {
+              switch (f) {
                 case r.PL:
                   a = j.PUNCT;
                   break;
                 case 26:
-                  f = " ";
+                  u = " ";
                   break;
                 case r.LL:
                   a = j.LOWER;
@@ -17367,10 +17413,10 @@ var ts = (
               }
             break;
           case j.PUNCT:
-            if (u < r.PAL)
-              f = r.PUNCT_CHARS[u];
+            if (f < r.PAL)
+              u = r.PUNCT_CHARS[f];
             else
-              switch (u) {
+              switch (f) {
                 case r.PAL:
                   a = j.ALPHA;
                   break;
@@ -17386,13 +17432,13 @@ var ts = (
               }
             break;
           case j.ALPHA_SHIFT:
-            if (a = o, u < 26)
-              f = /*(char)('A' + subModeCh)*/
-              String.fromCharCode(65 + u);
+            if (a = o, f < 26)
+              u = /*(char)('A' + subModeCh)*/
+              String.fromCharCode(65 + f);
             else
-              switch (u) {
+              switch (f) {
                 case 26:
-                  f = " ";
+                  u = " ";
                   break;
                 case r.TEXT_COMPACTION_MODE_LATCH:
                   a = j.ALPHA;
@@ -17400,10 +17446,10 @@ var ts = (
               }
             break;
           case j.PUNCT_SHIFT:
-            if (a = o, u < r.PAL)
-              f = r.PUNCT_CHARS[u];
+            if (a = o, f < r.PAL)
+              u = r.PUNCT_CHARS[f];
             else
-              switch (u) {
+              switch (f) {
                 case r.PAL:
                   a = j.ALPHA;
                   break;
@@ -17419,17 +17465,17 @@ var ts = (
               }
             break;
         }
-        f !== "" && i.append(f), s++;
+        u !== "" && i.append(u), s++;
       }
     }, r.byteCompaction = function(e, t, n, i, a) {
-      var o = new Jo(), s = 0, u = (
+      var o = new Jo(), s = 0, f = (
         /*long*/
         0
-      ), f = !1;
+      ), u = !1;
       switch (e) {
         case r.BYTE_COMPACTION_MODE_LATCH:
-          for (var c = new Int32Array(6), h = t[i++]; i < t[0] && !f; )
-            switch (c[s++] = h, u = 900 * u + h, h = t[i++], h) {
+          for (var c = new Int32Array(6), l = t[i++]; i < t[0] && !u; )
+            switch (c[s++] = l, f = 900 * f + l, l = t[i++], l) {
               case r.TEXT_COMPACTION_MODE_LATCH:
               case r.BYTE_COMPACTION_MODE_LATCH:
               case r.NUMERIC_COMPACTION_MODE_LATCH:
@@ -17437,20 +17483,20 @@ var ts = (
               case r.BEGIN_MACRO_PDF417_CONTROL_BLOCK:
               case r.BEGIN_MACRO_PDF417_OPTIONAL_FIELD:
               case r.MACRO_PDF417_TERMINATOR:
-                i--, f = !0;
+                i--, u = !0;
                 break;
               default:
                 if (s % 5 === 0 && s > 0) {
-                  for (var l = 0; l < 6; ++l)
+                  for (var h = 0; h < 6; ++h)
                     o.write(
                       /*(byte)*/
-                      Number(Fe(u) >> Fe(8 * (5 - l)))
+                      Number(Fe(f) >> Fe(8 * (5 - h)))
                     );
-                  u = 0, s = 0;
+                  f = 0, s = 0;
                 }
                 break;
             }
-          i === t[0] && h < r.TEXT_COMPACTION_MODE_LATCH && (c[s++] = h);
+          i === t[0] && l < r.TEXT_COMPACTION_MODE_LATCH && (c[s++] = l);
           for (var d = 0; d < s; d++)
             o.write(
               /*(byte)*/
@@ -17458,10 +17504,10 @@ var ts = (
             );
           break;
         case r.BYTE_COMPACTION_MODE_LATCH_6:
-          for (; i < t[0] && !f; ) {
+          for (; i < t[0] && !u; ) {
             var v = t[i++];
             if (v < r.TEXT_COMPACTION_MODE_LATCH)
-              s++, u = 900 * u + v;
+              s++, f = 900 * f + v;
             else
               switch (v) {
                 case r.TEXT_COMPACTION_MODE_LATCH:
@@ -17471,16 +17517,16 @@ var ts = (
                 case r.BEGIN_MACRO_PDF417_CONTROL_BLOCK:
                 case r.BEGIN_MACRO_PDF417_OPTIONAL_FIELD:
                 case r.MACRO_PDF417_TERMINATOR:
-                  i--, f = !0;
+                  i--, u = !0;
                   break;
               }
             if (s % 5 === 0 && s > 0) {
-              for (var l = 0; l < 6; ++l)
+              for (var h = 0; h < 6; ++h)
                 o.write(
                   /*(byte)*/
-                  Number(Fe(u) >> Fe(8 * (5 - l)))
+                  Number(Fe(f) >> Fe(8 * (5 - h)))
                 );
-              u = 0, s = 0;
+              f = 0, s = 0;
             }
           }
           break;
@@ -17515,7 +17561,7 @@ var ts = (
     }, r.TEXT_COMPACTION_MODE_LATCH = 900, r.BYTE_COMPACTION_MODE_LATCH = 901, r.NUMERIC_COMPACTION_MODE_LATCH = 902, r.BYTE_COMPACTION_MODE_LATCH_6 = 924, r.ECI_USER_DEFINED = 925, r.ECI_GENERAL_PURPOSE = 926, r.ECI_CHARSET = 927, r.BEGIN_MACRO_PDF417_CONTROL_BLOCK = 928, r.BEGIN_MACRO_PDF417_OPTIONAL_FIELD = 923, r.MACRO_PDF417_TERMINATOR = 922, r.MODE_SHIFT_TO_BYTE_COMPACTION_MODE = 913, r.MAX_NUMERIC_CODEWORDS = 15, r.MACRO_PDF417_OPTIONAL_FIELD_FILE_NAME = 0, r.MACRO_PDF417_OPTIONAL_FIELD_SEGMENT_COUNT = 1, r.MACRO_PDF417_OPTIONAL_FIELD_TIME_STAMP = 2, r.MACRO_PDF417_OPTIONAL_FIELD_SENDER = 3, r.MACRO_PDF417_OPTIONAL_FIELD_ADDRESSEE = 4, r.MACRO_PDF417_OPTIONAL_FIELD_FILE_SIZE = 5, r.MACRO_PDF417_OPTIONAL_FIELD_CHECKSUM = 6, r.PL = 25, r.LL = 27, r.AS = 27, r.ML = 28, r.AL = 28, r.PS = 29, r.PAL = 29, r.PUNCT_CHARS = `;<>@[\\]_\`~!\r	,:
 -.$/"|*()?{}'`, r.MIXED_CHARS = "0123456789&\r	,:#-.$/+%*=^", r.EXP900 = Xn() ? es() : [], r.NUMBER_OF_SEQUENCE_CODEWORDS = 2, r;
   })()
-), ft = function(r) {
+), ut = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -17530,36 +17576,36 @@ var ts = (
     function r() {
     }
     return r.decode = function(e, t, n, i, a, o, s) {
-      for (var u = new gr(e, t, n, i, a), f = null, c = null, h, l = !0; ; l = !1) {
-        if (t != null && (f = r.getRowIndicatorColumn(e, u, t, !0, o, s)), i != null && (c = r.getRowIndicatorColumn(e, u, i, !1, o, s)), h = r.merge(f, c), h == null)
-          throw C.getNotFoundInstance();
-        var d = h.getBoundingBox();
-        if (l && d != null && (d.getMinY() < u.getMinY() || d.getMaxY() > u.getMaxY()))
-          u = d;
+      for (var f = new gr(e, t, n, i, a), u = null, c = null, l, h = !0; ; h = !1) {
+        if (t != null && (u = r.getRowIndicatorColumn(e, f, t, !0, o, s)), i != null && (c = r.getRowIndicatorColumn(e, f, i, !1, o, s)), l = r.merge(u, c), l == null)
+          throw E.getNotFoundInstance();
+        var d = l.getBoundingBox();
+        if (h && d != null && (d.getMinY() < f.getMinY() || d.getMaxY() > f.getMaxY()))
+          f = d;
         else
           break;
       }
-      h.setBoundingBox(u);
-      var v = h.getBarcodeColumnCount() + 1;
-      h.setDetectionResultColumn(0, f), h.setDetectionResultColumn(v, c);
-      for (var g = f != null, x = 1; x <= v; x++) {
+      l.setBoundingBox(f);
+      var v = l.getBarcodeColumnCount() + 1;
+      l.setDetectionResultColumn(0, u), l.setDetectionResultColumn(v, c);
+      for (var g = u != null, x = 1; x <= v; x++) {
         var _ = g ? x : v - x;
-        if (h.getDetectionResultColumn(_) === /* null */
+        if (l.getDetectionResultColumn(_) === /* null */
         void 0) {
           var y = void 0;
-          _ === 0 || _ === v ? y = new hn(u, _ === 0) : y = new Gn(u), h.setDetectionResultColumn(_, y);
-          for (var A = -1, E = A, m = u.getMinY(); m <= u.getMaxY(); m++) {
-            if (A = r.getStartColumn(h, _, m, g), A < 0 || A > u.getMaxX()) {
-              if (E === -1)
+          _ === 0 || _ === v ? y = new ln(f, _ === 0) : y = new Gn(f), l.setDetectionResultColumn(_, y);
+          for (var A = -1, m = A, C = f.getMinY(); C <= f.getMaxY(); C++) {
+            if (A = r.getStartColumn(l, _, C, g), A < 0 || A > f.getMaxX()) {
+              if (m === -1)
                 continue;
-              A = E;
+              A = m;
             }
-            var S = r.detectCodeword(e, u.getMinX(), u.getMaxX(), g, A, m, o, s);
-            S != null && (y.setCodeword(m, S), E = A, o = Math.min(o, S.getWidth()), s = Math.max(s, S.getWidth()));
+            var S = r.detectCodeword(e, f.getMinX(), f.getMaxX(), g, A, C, o, s);
+            S != null && (y.setCodeword(C, S), m = A, o = Math.min(o, S.getWidth()), s = Math.max(s, S.getWidth()));
           }
         }
       }
-      return r.createDecoderResult(h);
+      return r.createDecoderResult(l);
     }, r.merge = function(e, t) {
       if (e == null && t == null)
         return null;
@@ -17577,36 +17623,36 @@ var ts = (
         return null;
       var a = r.getMax(i), o = 0;
       try {
-        for (var s = ft(i), u = s.next(); !u.done; u = s.next()) {
-          var f = u.value;
-          if (o += a - f, f > 0)
+        for (var s = ut(i), f = s.next(); !f.done; f = s.next()) {
+          var u = f.value;
+          if (o += a - u, u > 0)
             break;
         }
       } catch (d) {
         t = { error: d };
       } finally {
         try {
-          u && !u.done && (n = s.return) && n.call(s);
+          f && !f.done && (n = s.return) && n.call(s);
         } finally {
           if (t) throw t.error;
         }
       }
-      for (var c = e.getCodewords(), h = 0; o > 0 && c[h] == null; h++)
+      for (var c = e.getCodewords(), l = 0; o > 0 && c[l] == null; l++)
         o--;
-      for (var l = 0, h = i.length - 1; h >= 0 && (l += a - i[h], !(i[h] > 0)); h--)
+      for (var h = 0, l = i.length - 1; l >= 0 && (h += a - i[l], !(i[l] > 0)); l--)
         ;
-      for (var h = c.length - 1; l > 0 && c[h] == null; h--)
-        l--;
-      return e.getBoundingBox().addMissingRows(o, l, e.isLeft());
+      for (var l = c.length - 1; h > 0 && c[l] == null; l--)
+        h--;
+      return e.getBoundingBox().addMissingRows(o, h, e.isLeft());
     }, r.getMax = function(e) {
       var t, n, i = -1;
       try {
-        for (var a = ft(e), o = a.next(); !o.done; o = a.next()) {
+        for (var a = ut(e), o = a.next(); !o.done; o = a.next()) {
           var s = o.value;
           i = Math.max(i, s);
         }
-      } catch (u) {
-        t = { error: u };
+      } catch (f) {
+        t = { error: f };
       } finally {
         try {
           o && !o.done && (n = a.return) && n.call(a);
@@ -17622,17 +17668,17 @@ var ts = (
       var i;
       return t == null || (i = t.getBarcodeMetadata()) == null ? n : n.getColumnCount() !== i.getColumnCount() && n.getErrorCorrectionLevel() !== i.getErrorCorrectionLevel() && n.getRowCount() !== i.getRowCount() ? null : n;
     }, r.getRowIndicatorColumn = function(e, t, n, i, a, o) {
-      for (var s = new hn(t, i), u = 0; u < 2; u++)
-        for (var f = u === 0 ? 1 : -1, c = Math.trunc(Math.trunc(n.getX())), h = Math.trunc(Math.trunc(n.getY())); h <= t.getMaxY() && h >= t.getMinY(); h += f) {
-          var l = r.detectCodeword(e, 0, e.getWidth(), i, c, h, a, o);
-          l != null && (s.setCodeword(h, l), i ? c = l.getStartX() : c = l.getEndX());
+      for (var s = new ln(t, i), f = 0; f < 2; f++)
+        for (var u = f === 0 ? 1 : -1, c = Math.trunc(Math.trunc(n.getX())), l = Math.trunc(Math.trunc(n.getY())); l <= t.getMaxY() && l >= t.getMinY(); l += u) {
+          var h = r.detectCodeword(e, 0, e.getWidth(), i, c, l, a, o);
+          h != null && (s.setCodeword(l, h), i ? c = h.getStartX() : c = h.getEndX());
         }
       return s;
     }, r.adjustCodewordCount = function(e, t) {
       var n = t[0][1], i = n.getValue(), a = e.getBarcodeColumnCount() * e.getBarcodeRowCount() - r.getNumberOfECCodeWords(e.getBarcodeECLevel());
       if (i.length === 0) {
         if (a < 1 || a > U.MAX_CODEWORDS_IN_BARCODE)
-          throw C.getNotFoundInstance();
+          throw E.getNotFoundInstance();
         n.setValue(a);
       } else i[0] !== a && n.setValue(a);
     }, r.createDecoderResult = function(e) {
@@ -17645,31 +17691,31 @@ var ts = (
         /*Collection<Integer>*/
         new Array()
       ), s = 0; s < e.getBarcodeRowCount(); s++)
-        for (var u = 0; u < e.getBarcodeColumnCount(); u++) {
-          var f = t[s][u + 1].getValue(), c = s * e.getBarcodeColumnCount() + u;
-          f.length === 0 ? n.push(c) : f.length === 1 ? i[c] = f[0] : (o.push(c), a.push(f));
+        for (var f = 0; f < e.getBarcodeColumnCount(); f++) {
+          var u = t[s][f + 1].getValue(), c = s * e.getBarcodeColumnCount() + f;
+          u.length === 0 ? n.push(c) : u.length === 1 ? i[c] = u[0] : (o.push(c), a.push(u));
         }
-      for (var h = new Array(a.length), l = 0; l < h.length; l++)
-        h[l] = a[l];
-      return r.createDecoderResultFromAmbiguousValues(e.getBarcodeECLevel(), i, U.toIntArray(n), U.toIntArray(o), h);
+      for (var l = new Array(a.length), h = 0; h < l.length; h++)
+        l[h] = a[h];
+      return r.createDecoderResultFromAmbiguousValues(e.getBarcodeECLevel(), i, U.toIntArray(n), U.toIntArray(o), l);
     }, r.createDecoderResultFromAmbiguousValues = function(e, t, n, i, a) {
       for (var o = new Int32Array(i.length), s = 100; s-- > 0; ) {
-        for (var u = 0; u < o.length; u++)
-          t[i[u]] = a[u][o[u]];
+        for (var f = 0; f < o.length; f++)
+          t[i[f]] = a[f][o[f]];
         try {
           return r.decodeCodewords(t, e, n);
         } catch (c) {
-          var f = c instanceof ne;
-          if (!f)
+          var u = c instanceof ne;
+          if (!u)
             throw c;
         }
         if (o.length === 0)
           throw ne.getChecksumInstance();
-        for (var u = 0; u < o.length; u++)
-          if (o[u] < a[u].length - 1) {
-            o[u]++;
+        for (var f = 0; f < o.length; f++)
+          if (o[f] < a[f].length - 1) {
+            o[f]++;
             break;
-          } else if (o[u] = 0, u === o.length - 1)
+          } else if (o[f] = 0, f === o.length - 1)
             throw ne.getChecksumInstance();
       }
       throw ne.getChecksumInstance();
@@ -17677,22 +17723,22 @@ var ts = (
       for (var t, n, i, a, o = Array.from({ length: e.getBarcodeRowCount() }, function() {
         return new Array(e.getBarcodeColumnCount() + 2);
       }), s = 0; s < o.length; s++)
-        for (var u = 0; u < o[s].length; u++)
-          o[s][u] = new lt();
-      var f = 0;
+        for (var f = 0; f < o[s].length; f++)
+          o[s][f] = new ht();
+      var u = 0;
       try {
-        for (var c = ft(e.getDetectionResultColumns()), h = c.next(); !h.done; h = c.next()) {
-          var l = h.value;
-          if (l != null)
+        for (var c = ut(e.getDetectionResultColumns()), l = c.next(); !l.done; l = c.next()) {
+          var h = l.value;
+          if (h != null)
             try {
-              for (var d = (i = void 0, ft(l.getCodewords())), v = d.next(); !v.done; v = d.next()) {
+              for (var d = (i = void 0, ut(h.getCodewords())), v = d.next(); !v.done; v = d.next()) {
                 var g = v.value;
                 if (g != null) {
                   var x = g.getRowNumber();
                   if (x >= 0) {
                     if (x >= o.length)
                       continue;
-                    o[x][f].setValue(g.getValue());
+                    o[x][u].setValue(g.getValue());
                   }
                 }
               }
@@ -17705,13 +17751,13 @@ var ts = (
                 if (i) throw i.error;
               }
             }
-          f++;
+          u++;
         }
       } catch (_) {
         t = { error: _ };
       } finally {
         try {
-          h && !h.done && (n = c.return) && n.call(c);
+          l && !l.done && (n = c.return) && n.call(c);
         } finally {
           if (t) throw t.error;
         }
@@ -17720,66 +17766,66 @@ var ts = (
     }, r.isValidBarcodeColumn = function(e, t) {
       return t >= 0 && t <= e.getBarcodeColumnCount() + 1;
     }, r.getStartColumn = function(e, t, n, i) {
-      var a, o, s = i ? 1 : -1, u = null;
-      if (r.isValidBarcodeColumn(e, t - s) && (u = e.getDetectionResultColumn(t - s).getCodeword(n)), u != null)
-        return i ? u.getEndX() : u.getStartX();
-      if (u = e.getDetectionResultColumn(t).getCodewordNearby(n), u != null)
-        return i ? u.getStartX() : u.getEndX();
-      if (r.isValidBarcodeColumn(e, t - s) && (u = e.getDetectionResultColumn(t - s).getCodewordNearby(n)), u != null)
-        return i ? u.getEndX() : u.getStartX();
-      for (var f = 0; r.isValidBarcodeColumn(e, t - s); ) {
+      var a, o, s = i ? 1 : -1, f = null;
+      if (r.isValidBarcodeColumn(e, t - s) && (f = e.getDetectionResultColumn(t - s).getCodeword(n)), f != null)
+        return i ? f.getEndX() : f.getStartX();
+      if (f = e.getDetectionResultColumn(t).getCodewordNearby(n), f != null)
+        return i ? f.getStartX() : f.getEndX();
+      if (r.isValidBarcodeColumn(e, t - s) && (f = e.getDetectionResultColumn(t - s).getCodewordNearby(n)), f != null)
+        return i ? f.getEndX() : f.getStartX();
+      for (var u = 0; r.isValidBarcodeColumn(e, t - s); ) {
         t -= s;
         try {
-          for (var c = (a = void 0, ft(e.getDetectionResultColumn(t).getCodewords())), h = c.next(); !h.done; h = c.next()) {
-            var l = h.value;
-            if (l != null)
-              return (i ? l.getEndX() : l.getStartX()) + s * f * (l.getEndX() - l.getStartX());
+          for (var c = (a = void 0, ut(e.getDetectionResultColumn(t).getCodewords())), l = c.next(); !l.done; l = c.next()) {
+            var h = l.value;
+            if (h != null)
+              return (i ? h.getEndX() : h.getStartX()) + s * u * (h.getEndX() - h.getStartX());
           }
         } catch (d) {
           a = { error: d };
         } finally {
           try {
-            h && !h.done && (o = c.return) && o.call(c);
+            l && !l.done && (o = c.return) && o.call(c);
           } finally {
             if (a) throw a.error;
           }
         }
-        f++;
+        u++;
       }
       return i ? e.getBoundingBox().getMinX() : e.getBoundingBox().getMaxX();
-    }, r.detectCodeword = function(e, t, n, i, a, o, s, u) {
+    }, r.detectCodeword = function(e, t, n, i, a, o, s, f) {
       a = r.adjustCodewordStartColumn(e, t, n, i, a, o);
-      var f = r.getModuleBitCount(e, t, n, i, a, o);
-      if (f == null)
+      var u = r.getModuleBitCount(e, t, n, i, a, o);
+      if (u == null)
         return null;
-      var c, h = V.sum(f);
+      var c, l = V.sum(u);
       if (i)
-        c = a + h;
+        c = a + l;
       else {
-        for (var l = 0; l < f.length / 2; l++) {
-          var d = f[l];
-          f[l] = f[f.length - 1 - l], f[f.length - 1 - l] = d;
+        for (var h = 0; h < u.length / 2; h++) {
+          var d = u[h];
+          u[h] = u[u.length - 1 - h], u[u.length - 1 - h] = d;
         }
-        c = a, a = c - h;
+        c = a, a = c - l;
       }
-      if (!r.checkCodewordSkew(h, s, u))
+      if (!r.checkCodewordSkew(l, s, f))
         return null;
-      var v = Wo.getDecodedValue(f), g = U.getCodeword(v);
+      var v = Wo.getDecodedValue(u), g = U.getCodeword(v);
       return g === -1 ? null : new Xo(a, c, r.getCodewordBucketNumber(v), g);
     }, r.getModuleBitCount = function(e, t, n, i, a, o) {
-      for (var s = a, u = new Int32Array(8), f = 0, c = i ? 1 : -1, h = i; (i ? s < n : s >= t) && f < u.length; )
-        e.get(s, o) === h ? (u[f]++, s += c) : (f++, h = !h);
-      return f === u.length || s === (i ? n : t) && f === u.length - 1 ? u : null;
+      for (var s = a, f = new Int32Array(8), u = 0, c = i ? 1 : -1, l = i; (i ? s < n : s >= t) && u < f.length; )
+        e.get(s, o) === l ? (f[u]++, s += c) : (u++, l = !l);
+      return u === f.length || s === (i ? n : t) && u === f.length - 1 ? f : null;
     }, r.getNumberOfECCodeWords = function(e) {
       return 2 << e;
     }, r.adjustCodewordStartColumn = function(e, t, n, i, a, o) {
-      for (var s = a, u = i ? -1 : 1, f = 0; f < 2; f++) {
+      for (var s = a, f = i ? -1 : 1, u = 0; u < 2; u++) {
         for (; (i ? s >= t : s < n) && i === e.get(s, o); ) {
           if (Math.abs(a - s) > r.CODEWORD_SKEW_SIZE)
             return a;
-          s += u;
+          s += f;
         }
-        u = -u, i = !i;
+        f = -f, i = !i;
       }
       return s;
     }, r.checkCodewordSkew = function(e, t, n) {
@@ -17846,29 +17892,29 @@ var ts = (
       t === void 0 && (t = null);
       var n = r.decode(e, t, !1);
       if (n == null || n.length === 0 || n[0] == null)
-        throw C.getNotFoundInstance();
+        throw E.getNotFoundInstance();
       return n[0];
     }, r.prototype.decodeMultiple = function(e, t) {
       t === void 0 && (t = null);
       try {
         return r.decode(e, t, !0);
       } catch (n) {
-        throw n instanceof O || n instanceof ne ? C.getNotFoundInstance() : n;
+        throw n instanceof O || n instanceof ne ? E.getNotFoundInstance() : n;
       }
     }, r.decode = function(e, t, n) {
       var i, a, o = new Array(), s = Do.detectMultiple(e, t, n);
       try {
-        for (var u = ns(s.getPoints()), f = u.next(); !f.done; f = u.next()) {
-          var c = f.value, h = rs.decode(s.getBits(), c[4], c[5], c[6], c[7], r.getMinCodewordWidth(c), r.getMaxCodewordWidth(c)), l = new xe(h.getText(), h.getRawBytes(), void 0, c, D.PDF_417);
-          l.putMetadata(pe.ERROR_CORRECTION_LEVEL, h.getECLevel());
-          var d = h.getOther();
-          d != null && l.putMetadata(pe.PDF417_EXTRA_METADATA, d), o.push(l);
+        for (var f = ns(s.getPoints()), u = f.next(); !u.done; u = f.next()) {
+          var c = u.value, l = rs.decode(s.getBits(), c[4], c[5], c[6], c[7], r.getMinCodewordWidth(c), r.getMaxCodewordWidth(c)), h = new xe(l.getText(), l.getRawBytes(), void 0, c, D.PDF_417);
+          h.putMetadata(pe.ERROR_CORRECTION_LEVEL, l.getECLevel());
+          var d = l.getOther();
+          d != null && h.putMetadata(pe.PDF417_EXTRA_METADATA, d), o.push(h);
         }
       } catch (v) {
         i = { error: v };
       } finally {
         try {
-          f && !f.done && (a = u.return) && a.call(u);
+          u && !u.done && (a = f.return) && a.call(f);
         } finally {
           if (i) throw i.error;
         }
@@ -17910,7 +17956,7 @@ var ts = (
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "ReaderException", e;
-  })(Ce)
+  })(Ee)
 ), vn = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
@@ -17979,7 +18025,7 @@ var ts = (
           if (t) throw t.error;
         }
       }
-      throw new C("No MultiFormat Readers were able to detect the code.");
+      throw new E("No MultiFormat Readers were able to detect the code.");
     }, r;
   })()
 ), as = /* @__PURE__ */ (function() {
@@ -18084,9 +18130,9 @@ var zn = (
       Y.arraycopy(e, 0, a, 0, n);
       var o = new $e(this.field, a);
       o = o.multiplyByMonomial(t, 1);
-      for (var s = o.divide(i)[1], u = s.getCoefficients(), f = t - u.length, c = 0; c < f; c++)
+      for (var s = o.divide(i)[1], f = s.getCoefficients(), u = t - f.length, c = 0; c < u; c++)
         e[n + c] = 0;
-      Y.arraycopy(u, 0, e, n + f, u.length);
+      Y.arraycopy(f, 0, e, n + u, f.length);
     }, r;
   })()
 ), dt = (
@@ -18098,16 +18144,16 @@ var zn = (
       return r.applyMaskPenaltyRule1Internal(e, !0) + r.applyMaskPenaltyRule1Internal(e, !1);
     }, r.applyMaskPenaltyRule2 = function(e) {
       for (var t = 0, n = e.getArray(), i = e.getWidth(), a = e.getHeight(), o = 0; o < a - 1; o++)
-        for (var s = n[o], u = 0; u < i - 1; u++) {
-          var f = s[u];
-          f === s[u + 1] && f === n[o + 1][u] && f === n[o + 1][u + 1] && t++;
+        for (var s = n[o], f = 0; f < i - 1; f++) {
+          var u = s[f];
+          u === s[f + 1] && u === n[o + 1][f] && u === n[o + 1][f + 1] && t++;
         }
       return r.N2 * t;
     }, r.applyMaskPenaltyRule3 = function(e) {
       for (var t = 0, n = e.getArray(), i = e.getWidth(), a = e.getHeight(), o = 0; o < a; o++)
         for (var s = 0; s < i; s++) {
-          var u = n[o];
-          s + 6 < i && u[s] === 1 && u[s + 1] === 0 && u[s + 2] === 1 && u[s + 3] === 1 && u[s + 4] === 1 && u[s + 5] === 0 && u[s + 6] === 1 && (r.isWhiteHorizontal(u, s - 4, s) || r.isWhiteHorizontal(u, s + 7, s + 11)) && t++, o + 6 < a && n[o][s] === 1 && n[o + 1][s] === 0 && n[o + 2][s] === 1 && n[o + 3][s] === 1 && n[o + 4][s] === 1 && n[o + 5][s] === 0 && n[o + 6][s] === 1 && (r.isWhiteVertical(n, s, o - 4, o) || r.isWhiteVertical(n, s, o + 7, o + 11)) && t++;
+          var f = n[o];
+          s + 6 < i && f[s] === 1 && f[s + 1] === 0 && f[s + 2] === 1 && f[s + 3] === 1 && f[s + 4] === 1 && f[s + 5] === 0 && f[s + 6] === 1 && (r.isWhiteHorizontal(f, s - 4, s) || r.isWhiteHorizontal(f, s + 7, s + 11)) && t++, o + 6 < a && n[o][s] === 1 && n[o + 1][s] === 0 && n[o + 2][s] === 1 && n[o + 3][s] === 1 && n[o + 4][s] === 1 && n[o + 5][s] === 0 && n[o + 6][s] === 1 && (r.isWhiteVertical(n, s, o - 4, o) || r.isWhiteVertical(n, s, o + 7, o + 11)) && t++;
         }
       return t * r.N3;
     }, r.isWhiteHorizontal = function(e, t, n) {
@@ -18124,9 +18170,9 @@ var zn = (
       return !0;
     }, r.applyMaskPenaltyRule4 = function(e) {
       for (var t = 0, n = e.getArray(), i = e.getWidth(), a = e.getHeight(), o = 0; o < a; o++)
-        for (var s = n[o], u = 0; u < i; u++)
-          s[u] === 1 && t++;
-      var f = e.getHeight() * e.getWidth(), c = Math.floor(Math.abs(t * 2 - f) * 10 / f);
+        for (var s = n[o], f = 0; f < i; f++)
+          s[f] === 1 && t++;
+      var u = e.getHeight() * e.getWidth(), c = Math.floor(Math.abs(t * 2 - u) * 10 / u);
       return c * r.N4;
     }, r.getDataMaskBit = function(e, t, n) {
       var i, a;
@@ -18161,16 +18207,16 @@ var zn = (
       return i === 0;
     }, r.applyMaskPenaltyRule1Internal = function(e, t) {
       for (var n = 0, i = t ? e.getHeight() : e.getWidth(), a = t ? e.getWidth() : e.getHeight(), o = e.getArray(), s = 0; s < i; s++) {
-        for (var u = 0, f = -1, c = 0; c < a; c++) {
-          var h = t ? o[s][c] : o[c][s];
-          h === f ? u++ : (u >= 5 && (n += r.N1 + (u - 5)), u = 1, f = h);
+        for (var f = 0, u = -1, c = 0; c < a; c++) {
+          var l = t ? o[s][c] : o[c][s];
+          l === u ? f++ : (f >= 5 && (n += r.N1 + (f - 5)), f = 1, u = l);
         }
-        u >= 5 && (n += r.N1 + (u - 5));
+        f >= 5 && (n += r.N1 + (f - 5));
       }
       return n;
     }, r.N1 = 3, r.N2 = 3, r.N3 = 40, r.N4 = 10, r;
   })()
-), us = function(r) {
+), fs = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -18179,7 +18225,7 @@ var zn = (
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, fs = (
+}, us = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -18204,9 +18250,9 @@ var zn = (
     }, r.prototype.clear = function(e) {
       var t, n;
       try {
-        for (var i = us(this.bytes), a = i.next(); !a.done; a = i.next()) {
+        for (var i = fs(this.bytes), a = i.next(); !a.done; a = i.next()) {
           var o = a.value;
-          ue.fill(o, e);
+          fe.fill(o, e);
         }
       } catch (s) {
         t = { error: s };
@@ -18224,7 +18270,7 @@ var zn = (
       if (this.width !== t.width || this.height !== t.height)
         return !1;
       for (var n = 0, i = this.height; n < i; ++n)
-        for (var a = this.bytes[n], o = t.bytes[n], s = 0, u = this.width; s < u; ++s)
+        for (var a = this.bytes[n], o = t.bytes[n], s = 0, f = this.width; s < f; ++s)
           if (a[s] !== o[s])
             return !1;
       return !0;
@@ -18313,7 +18359,7 @@ var zn = (
       return r !== null && r.apply(this, arguments) || this;
     }
     return e.kind = "WriterException", e;
-  })(Ce)
+  })(Ee)
 ), pn = (
   /** @class */
   (function() {
@@ -18330,21 +18376,21 @@ var zn = (
     }, r.embedBasicPatterns = function(e, t) {
       r.embedPositionDetectionPatternsAndSeparators(t), r.embedDarkDotAtLeftBottomCorner(t), r.maybeEmbedPositionAdjustmentPatterns(e, t), r.embedTimingPatterns(t);
     }, r.embedTypeInfo = function(e, t, n) {
-      var i = new le();
+      var i = new he();
       r.makeTypeInfoBits(e, t, i);
       for (var a = 0, o = i.getSize(); a < o; ++a) {
-        var s = i.get(i.getSize() - 1 - a), u = r.TYPE_INFO_COORDINATES[a], f = u[0], c = u[1];
-        if (n.setBoolean(f, c, s), a < 8) {
-          var h = n.getWidth() - a - 1, l = 8;
-          n.setBoolean(h, l, s);
+        var s = i.get(i.getSize() - 1 - a), f = r.TYPE_INFO_COORDINATES[a], u = f[0], c = f[1];
+        if (n.setBoolean(u, c, s), a < 8) {
+          var l = n.getWidth() - a - 1, h = 8;
+          n.setBoolean(l, h, s);
         } else {
-          var h = 8, l = n.getHeight() - 7 + (a - 8);
-          n.setBoolean(h, l, s);
+          var l = 8, h = n.getHeight() - 7 + (a - 8);
+          n.setBoolean(l, h, s);
         }
       }
     }, r.maybeEmbedVersionInfo = function(e, t) {
       if (!(e.getVersionNumber() < 7)) {
-        var n = new le();
+        var n = new he();
         r.makeVersionInfoBits(e, n);
         for (var i = 17, a = 0; a < 6; ++a)
           for (var o = 0; o < 3; ++o) {
@@ -18355,11 +18401,11 @@ var zn = (
     }, r.embedDataBits = function(e, t, n) {
       for (var i = 0, a = -1, o = n.getWidth() - 1, s = n.getHeight() - 1; o > 0; ) {
         for (o === 6 && (o -= 1); s >= 0 && s < n.getHeight(); ) {
-          for (var u = 0; u < 2; ++u) {
-            var f = o - u;
-            if (r.isEmpty(n.get(f, s))) {
+          for (var f = 0; f < 2; ++f) {
+            var u = o - f;
+            if (r.isEmpty(n.get(u, s))) {
               var c = void 0;
-              i < e.getSize() ? (c = e.get(i), ++i) : c = !1, t !== 255 && dt.getDataMaskBit(t, f, s) && (c = !c), n.setBoolean(f, s, c);
+              i < e.getSize() ? (c = e.get(i), ++i) : c = !1, t !== 255 && dt.getDataMaskBit(t, u, s) && (c = !c), n.setBoolean(u, s, c);
             }
           }
           s += a;
@@ -18384,7 +18430,7 @@ var zn = (
       n.appendBits(i, 5);
       var a = r.calculateBCHCode(i, r.TYPE_INFO_POLY);
       n.appendBits(a, 10);
-      var o = new le();
+      var o = new he();
       if (o.appendBits(r.TYPE_INFO_MASK_PATTERN, 15), n.xor(o), n.getSize() !== 15)
         throw new K("should not happen but we got: " + n.getSize());
     }, r.makeVersionInfoBits = function(e, t) {
@@ -18435,9 +18481,9 @@ var zn = (
         for (var n = e.getVersionNumber() - 1, i = r.POSITION_ADJUSTMENT_PATTERN_COORDINATE_TABLE[n], a = 0, o = i.length; a !== o; a++) {
           var s = i[a];
           if (s >= 0)
-            for (var u = 0; u !== o; u++) {
-              var f = i[u];
-              f >= 0 && r.isEmpty(t.get(f, s)) && r.embedPositionAdjustmentPattern(f - 2, s - 2, t);
+            for (var f = 0; f !== o; f++) {
+              var u = i[f];
+              u >= 0 && r.isEmpty(t.get(u, s)) && r.embedPositionAdjustmentPattern(u - 2, s - 2, t);
             }
         }
     }, r.POSITION_DETECTION_PATTERN = Array.from([
@@ -18513,7 +18559,7 @@ var zn = (
       Int32Array.from([0, 8])
     ]), r.VERSION_INFO_POLY = 7973, r.TYPE_INFO_POLY = 1335, r.TYPE_INFO_MASK_PATTERN = 21522, r;
   })()
-), hs = (
+), ls = (
   /** @class */
   (function() {
     function r(e, t) {
@@ -18544,33 +18590,33 @@ var zn = (
     n === void 0 && (n = null);
     var i = r.DEFAULT_BYTE_MODE_ENCODING, a = n !== null && n.get(It.CHARACTER_SET) !== void 0;
     a && (i = n.get(It.CHARACTER_SET).toString());
-    var o = this.chooseMode(e, i), s = new le();
+    var o = this.chooseMode(e, i), s = new he();
     if (o === q.BYTE && (a || r.DEFAULT_BYTE_MODE_ENCODING !== i)) {
-      var u = se.getCharacterSetECIByName(i);
-      u !== void 0 && this.appendECI(u, s);
+      var f = se.getCharacterSetECIByName(i);
+      f !== void 0 && this.appendECI(f, s);
     }
     this.appendModeInfo(o, s);
-    var f = new le();
-    this.appendBytes(e, o, f, i);
+    var u = new he();
+    this.appendBytes(e, o, u, i);
     var c;
     if (n !== null && n.get(It.QR_VERSION) !== void 0) {
-      var h = Number.parseInt(n.get(It.QR_VERSION).toString(), 10);
-      c = Ye.getVersionForNumber(h);
-      var l = this.calculateBitsNeeded(o, s, f, c);
-      if (!this.willFit(l, c, t))
+      var l = Number.parseInt(n.get(It.QR_VERSION).toString(), 10);
+      c = Ye.getVersionForNumber(l);
+      var h = this.calculateBitsNeeded(o, s, u, c);
+      if (!this.willFit(h, c, t))
         throw new K("Data too big for requested version");
     } else
-      c = this.recommendVersion(t, o, s, f);
-    var d = new le();
+      c = this.recommendVersion(t, o, s, u);
+    var d = new he();
     d.appendBitArray(s);
-    var v = o === q.BYTE ? f.getSizeInBytes() : e.length;
-    this.appendLengthInfo(v, c, o, d), d.appendBitArray(f);
+    var v = o === q.BYTE ? u.getSizeInBytes() : e.length;
+    this.appendLengthInfo(v, c, o, d), d.appendBitArray(u);
     var g = c.getECBlocksForLevel(t), x = c.getTotalCodewords() - g.getTotalECCodewords();
     this.terminateBits(x, d);
     var _ = this.interleaveWithECBytes(d, c.getTotalCodewords(), x, g.getNumBlocks()), y = new yr();
     y.setECLevel(t), y.setMode(o), y.setVersion(c);
-    var A = c.getDimensionForVersion(), E = new fs(A, A), m = this.chooseMaskPattern(_, t, c, E);
-    return y.setMaskPattern(m), pn.buildMatrix(_, t, c, m, E), y.setMatrix(E), y;
+    var A = c.getDimensionForVersion(), m = new us(A, A), C = this.chooseMaskPattern(_, t, c, m);
+    return y.setMaskPattern(C), pn.buildMatrix(_, t, c, C, m), y.setMatrix(m), y;
   }, r.recommendVersion = function(e, t, n, i) {
     var a = this.calculateBitsNeeded(t, n, i, Ye.getVersionForNumber(1)), o = this.chooseVersion(a, e), s = this.calculateBitsNeeded(t, n, i, o);
     return this.chooseVersion(s, e);
@@ -18610,8 +18656,8 @@ var zn = (
   }, r.chooseMaskPattern = function(e, t, n, i) {
     for (var a = Number.MAX_SAFE_INTEGER, o = -1, s = 0; s < yr.NUM_MASK_PATTERNS; s++) {
       pn.buildMatrix(e, t, n, s, i);
-      var u = this.calculateMaskPenalty(i);
-      u < a && (a = u, o = s);
+      var f = this.calculateMaskPenalty(i);
+      f < a && (a = f, o = s);
     }
     return o;
   }, r.chooseVersion = function(e, t) {
@@ -18622,8 +18668,8 @@ var zn = (
     }
     throw new K("Data too big");
   }, r.willFit = function(e, t, n) {
-    var i = t.getTotalCodewords(), a = t.getECBlocksForLevel(n), o = a.getTotalECCodewords(), s = i - o, u = (e + 7) / 8;
-    return s >= u;
+    var i = t.getTotalCodewords(), a = t.getECBlocksForLevel(n), o = a.getTotalECCodewords(), s = i - o, f = (e + 7) / 8;
+    return s >= f;
   }, r.terminateBits = function(e, t) {
     var n = e * 8;
     if (t.getSize() > n)
@@ -18641,54 +18687,54 @@ var zn = (
   }, r.getNumDataBytesAndNumECBytesForBlockID = function(e, t, n, i, a, o) {
     if (i >= n)
       throw new K("Block ID too large");
-    var s = e % n, u = n - s, f = Math.floor(e / n), c = f + 1, h = Math.floor(t / n), l = h + 1, d = f - h, v = c - l;
+    var s = e % n, f = n - s, u = Math.floor(e / n), c = u + 1, l = Math.floor(t / n), h = l + 1, d = u - l, v = c - h;
     if (d !== v)
       throw new K("EC bytes mismatch");
-    if (n !== u + s)
+    if (n !== f + s)
       throw new K("RS blocks mismatch");
-    if (e !== (h + d) * u + (l + v) * s)
+    if (e !== (l + d) * f + (h + v) * s)
       throw new K("Total bytes mismatch");
-    i < u ? (a[0] = h, o[0] = d) : (a[0] = l, o[0] = v);
+    i < f ? (a[0] = l, o[0] = d) : (a[0] = h, o[0] = v);
   }, r.interleaveWithECBytes = function(e, t, n, i) {
-    var a, o, s, u;
+    var a, o, s, f;
     if (e.getSizeInBytes() !== n)
       throw new K("Number of bits and data bytes does not match");
-    for (var f = 0, c = 0, h = 0, l = new Array(), d = 0; d < i; ++d) {
+    for (var u = 0, c = 0, l = 0, h = new Array(), d = 0; d < i; ++d) {
       var v = new Int32Array(1), g = new Int32Array(1);
       r.getNumDataBytesAndNumECBytesForBlockID(t, n, i, d, v, g);
       var x = v[0], _ = new Uint8Array(x);
-      e.toBytes(8 * f, _, 0, x);
+      e.toBytes(8 * u, _, 0, x);
       var y = r.generateECBytes(_, g[0]);
-      l.push(new hs(_, y)), c = Math.max(c, x), h = Math.max(h, y.length), f += v[0];
+      h.push(new ls(_, y)), c = Math.max(c, x), l = Math.max(l, y.length), u += v[0];
     }
-    if (n !== f)
+    if (n !== u)
       throw new K("Data bytes does not match offset");
-    for (var A = new le(), d = 0; d < c; ++d)
+    for (var A = new he(), d = 0; d < c; ++d)
       try {
-        for (var E = (a = void 0, gn(l)), m = E.next(); !m.done; m = E.next()) {
-          var S = m.value, _ = S.getDataBytes();
+        for (var m = (a = void 0, gn(h)), C = m.next(); !C.done; C = m.next()) {
+          var S = C.value, _ = S.getDataBytes();
           d < _.length && A.appendBits(_[d], 8);
         }
-      } catch (R) {
-        a = { error: R };
+      } catch (P) {
+        a = { error: P };
       } finally {
         try {
-          m && !m.done && (o = E.return) && o.call(E);
+          C && !C.done && (o = m.return) && o.call(m);
         } finally {
           if (a) throw a.error;
         }
       }
-    for (var d = 0; d < h; ++d)
+    for (var d = 0; d < l; ++d)
       try {
-        for (var I = (s = void 0, gn(l)), b = I.next(); !b.done; b = I.next()) {
+        for (var I = (s = void 0, gn(h)), b = I.next(); !b.done; b = I.next()) {
           var S = b.value, y = S.getErrorCorrectionBytes();
           d < y.length && A.appendBits(y[d], 8);
         }
-      } catch (R) {
-        s = { error: R };
+      } catch (P) {
+        s = { error: P };
       } finally {
         try {
-          b && !b.done && (u = I.return) && u.call(I);
+          b && !b.done && (f = I.return) && f.call(I);
         } finally {
           if (s) throw s.error;
         }
@@ -18699,7 +18745,7 @@ var zn = (
   }, r.generateECBytes = function(e, t) {
     for (var n = e.length, i = new Int32Array(n + t), a = 0; a < n; a++)
       i[a] = e[a] & 255;
-    new zn(Ee.QR_CODE_FIELD_256).encode(i, t);
+    new zn(me.QR_CODE_FIELD_256).encode(i, t);
     for (var o = new Uint8Array(t), a = 0; a < t; a++)
       o[a] = /*(byte) */
       i[n + a];
@@ -18762,8 +18808,8 @@ var zn = (
     var i;
     try {
       i = Oe.encode(e, n);
-    } catch (u) {
-      throw new K(u);
+    } catch (f) {
+      throw new K(f);
     }
     for (var a = 0, o = i.length; a !== o; a++) {
       var s = i[a];
@@ -18773,14 +18819,14 @@ var zn = (
     var n;
     try {
       n = Oe.encode(e, se.SJIS);
-    } catch (h) {
-      throw new K(h);
+    } catch (l) {
+      throw new K(l);
     }
     for (var i = n.length, a = 0; a < i; a += 2) {
-      var o = n[a] & 255, s = n[a + 1] & 255, u = o << 8 & 4294967295 | s, f = -1;
-      if (u >= 33088 && u <= 40956 ? f = u - 33088 : u >= 57408 && u <= 60351 && (f = u - 49472), f === -1)
+      var o = n[a] & 255, s = n[a + 1] & 255, f = o << 8 & 4294967295 | s, u = -1;
+      if (f >= 33088 && f <= 40956 ? u = f - 33088 : f >= 57408 && f <= 60351 && (u = f - 49472), u === -1)
         throw new K("Invalid byte sequence");
-      var c = (f >> 8) * 192 + (f & 255);
+      var c = (u >> 8) * 192 + (u & 255);
       t.appendBits(c, 13);
     }
   }, r.appendECI = function(e, t) {
@@ -18884,7 +18930,7 @@ var zn = (
     -1
   ]), r.DEFAULT_BYTE_MODE_ENCODING = se.UTF8.getName(), r;
 })();
-var ls = /* @__PURE__ */ (function() {
+var hs = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -18901,12 +18947,12 @@ var ls = /* @__PURE__ */ (function() {
   };
 })();
 (function(r) {
-  ls(e, r);
-  function e(t, n, i, a, o, s, u, f) {
-    var c = r.call(this, s, u) || this;
-    if (c.yuvData = t, c.dataWidth = n, c.dataHeight = i, c.left = a, c.top = o, a + s > n || o + u > i)
+  hs(e, r);
+  function e(t, n, i, a, o, s, f, u) {
+    var c = r.call(this, s, f) || this;
+    if (c.yuvData = t, c.dataWidth = n, c.dataHeight = i, c.left = a, c.top = o, a + s > n || o + f > i)
       throw new N("Crop rectangle does not fit within image data.");
-    return f && c.reverseHorizontal(s, u), c;
+    return u && c.reverseHorizontal(s, f), c;
   }
   return e.prototype.getRow = function(t, n) {
     if (t < 0 || t >= this.getHeight())
@@ -18923,8 +18969,8 @@ var ls = /* @__PURE__ */ (function() {
     if (t === this.dataWidth)
       return Y.arraycopy(this.yuvData, o, a, 0, i), a;
     for (var s = 0; s < n; s++) {
-      var u = s * t;
-      Y.arraycopy(this.yuvData, o, a, u, t), o += this.dataWidth;
+      var f = s * t;
+      Y.arraycopy(this.yuvData, o, a, f, t), o += this.dataWidth;
     }
     return a;
   }, e.prototype.isCropSupported = function() {
@@ -18933,9 +18979,9 @@ var ls = /* @__PURE__ */ (function() {
     return new e(this.yuvData, this.dataWidth, this.dataHeight, this.left + t, this.top + n, i, a, !1);
   }, e.prototype.renderThumbnail = function() {
     for (var t = this.getWidth() / e.THUMBNAIL_SCALE_FACTOR, n = this.getHeight() / e.THUMBNAIL_SCALE_FACTOR, i = new Int32Array(t * n), a = this.yuvData, o = this.top * this.dataWidth + this.left, s = 0; s < n; s++) {
-      for (var u = s * t, f = 0; f < t; f++) {
-        var c = a[o + f * e.THUMBNAIL_SCALE_FACTOR] & 255;
-        i[u + f] = 4278190080 | c * 65793;
+      for (var f = s * t, u = 0; u < t; u++) {
+        var c = a[o + u * e.THUMBNAIL_SCALE_FACTOR] & 255;
+        i[f + u] = 4278190080 | c * 65793;
       }
       o += this.dataWidth * e.THUMBNAIL_SCALE_FACTOR;
     }
@@ -18946,9 +18992,9 @@ var ls = /* @__PURE__ */ (function() {
     return this.getHeight() / e.THUMBNAIL_SCALE_FACTOR;
   }, e.prototype.reverseHorizontal = function(t, n) {
     for (var i = this.yuvData, a = 0, o = this.top * this.dataWidth + this.left; a < n; a++, o += this.dataWidth)
-      for (var s = o + t / 2, u = o, f = o + t - 1; u < s; u++, f--) {
-        var c = i[u];
-        i[u] = i[f], i[f] = c;
+      for (var s = o + t / 2, f = o, u = o + t - 1; f < s; f++, u--) {
+        var c = i[f];
+        i[f] = i[u], i[u] = c;
       }
   }, e.prototype.invert = function() {
     return new Ht(this);
@@ -18972,20 +19018,20 @@ var ds = /* @__PURE__ */ (function() {
 })();
 (function(r) {
   ds(e, r);
-  function e(t, n, i, a, o, s, u) {
-    var f = r.call(this, n, i) || this;
-    if (f.dataWidth = a, f.dataHeight = o, f.left = s, f.top = u, t.BYTES_PER_ELEMENT === 4) {
-      for (var c = n * i, h = new Uint8ClampedArray(c), l = 0; l < c; l++) {
-        var d = t[l], v = d >> 16 & 255, g = d >> 7 & 510, x = d & 255;
-        h[l] = /*(byte) */
+  function e(t, n, i, a, o, s, f) {
+    var u = r.call(this, n, i) || this;
+    if (u.dataWidth = a, u.dataHeight = o, u.left = s, u.top = f, t.BYTES_PER_ELEMENT === 4) {
+      for (var c = n * i, l = new Uint8ClampedArray(c), h = 0; h < c; h++) {
+        var d = t[h], v = d >> 16 & 255, g = d >> 7 & 510, x = d & 255;
+        l[h] = /*(byte) */
         (v + g + x) / 4 & 255;
       }
-      f.luminances = h;
+      u.luminances = l;
     } else
-      f.luminances = t;
-    if (a === void 0 && (f.dataWidth = n), o === void 0 && (f.dataHeight = i), s === void 0 && (f.left = 0), u === void 0 && (f.top = 0), f.left + n > f.dataWidth || f.top + i > f.dataHeight)
+      u.luminances = t;
+    if (a === void 0 && (u.dataWidth = n), o === void 0 && (u.dataHeight = i), s === void 0 && (u.left = 0), f === void 0 && (u.top = 0), u.left + n > u.dataWidth || u.top + i > u.dataHeight)
       throw new N("Crop rectangle does not fit within image data.");
-    return f;
+    return u;
   }
   return e.prototype.getRow = function(t, n) {
     if (t < 0 || t >= this.getHeight())
@@ -19002,8 +19048,8 @@ var ds = /* @__PURE__ */ (function() {
     if (t === this.dataWidth)
       return Y.arraycopy(this.luminances, o, a, 0, i), a;
     for (var s = 0; s < n; s++) {
-      var u = s * t;
-      Y.arraycopy(this.luminances, o, a, u, t), o += this.dataWidth;
+      var f = s * t;
+      Y.arraycopy(this.luminances, o, a, f, t), o += this.dataWidth;
     }
     return a;
   }, e.prototype.isCropSupported = function() {
@@ -19061,7 +19107,7 @@ var xn;
 (function(r) {
   r[r.FORCE_NONE = 0] = "FORCE_NONE", r[r.FORCE_SQUARE = 1] = "FORCE_SQUARE", r[r.FORCE_RECTANGLE = 2] = "FORCE_RECTANGLE";
 })(xn || (xn = {}));
-var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 239, Ss = 240, nr = 254, Is = 254, _n = "[)>05", wn = "[)>06", An = "", z = 0, ve = 1, we = 2, ae = 3, he = 4, ge = 5, Os = (
+var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, ms = 237, Es = 238, Cs = 239, Ss = 240, nr = 254, Is = 254, _n = "[)>05", wn = "[)>06", An = "", z = 0, ve = 1, we = 2, ae = 3, le = 4, ge = 5, Os = (
   /** @class */
   (function() {
     function r() {
@@ -19083,13 +19129,13 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
               e.writeCodeword(jn), e.signalEncoderChange(ve);
               return;
             case ae:
-              e.writeCodeword(Cs), e.signalEncoderChange(ae);
+              e.writeCodeword(Es), e.signalEncoderChange(ae);
               break;
             case we:
-              e.writeCodeword(ms), e.signalEncoderChange(we);
+              e.writeCodeword(Cs), e.signalEncoderChange(we);
               break;
-            case he:
-              e.writeCodeword(Ss), e.signalEncoderChange(he);
+            case le:
+              e.writeCodeword(Ss), e.signalEncoderChange(le);
               break;
             default:
               throw new Error("Illegal mode: " + i);
@@ -19124,16 +19170,16 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       }
       var a = t.length() - 1, o = 1, s = e.getCodewordCount() + a + o;
       e.updateSymbolInfo(s);
-      var u = e.getSymbolInfo().getDataCapacity() - s > 0;
-      if (e.hasMoreCharacters() || u)
+      var f = e.getSymbolInfo().getDataCapacity() - s > 0;
+      if (e.hasMoreCharacters() || f)
         if (a <= 249)
           t.setCharAt(0, k.getCharAt(a));
         else if (a <= 1555)
           t.setCharAt(0, k.getCharAt(Math.floor(a / 250) + 249)), t.insert(1, k.getCharAt(a % 250));
         else
           throw new Error("Message length not in valid ranges: " + a);
-      for (var f = 0, n = t.length(); f < n; f++)
-        e.writeCodeword(this.randomize255State(t.charAt(f).charCodeAt(0), e.getCodewordCount() + 1));
+      for (var u = 0, n = t.length(); u < n; u++)
+        e.writeCodeword(this.randomize255State(t.charAt(u).charCodeAt(0), e.getCodewordCount() + 1));
     }, r.prototype.randomize255State = function(e, t) {
       var n = 149 * t % 255 + 1, i = e + n;
       return i <= 255 ? i : i - 256;
@@ -19152,10 +19198,10 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         e.pos++, n = this.encodeChar(o, t), t.length() % 3 === 0 && (i = e.pos, a = t.length());
       }
       if (a !== t.length()) {
-        var s = Math.floor(t.length() / 3 * 2), u = Math.floor(e.getCodewordCount() + s + 1);
-        e.updateSymbolInfo(u);
-        var f = e.getSymbolInfo().getDataCapacity() - u, c = Math.floor(t.length() % 3);
-        (c === 2 && f !== 2 || c === 1 && (n > 3 || f !== 1)) && (e.pos = i);
+        var s = Math.floor(t.length() / 3 * 2), f = Math.floor(e.getCodewordCount() + s + 1);
+        e.updateSymbolInfo(f);
+        var u = e.getSymbolInfo().getDataCapacity() - f, c = Math.floor(t.length() % 3);
+        (c === 2 && u !== 2 || c === 1 && (n > 3 || u !== 1)) && (e.pos = i);
       }
       t.length() > 0 && e.writeCodeword(jn), this.handleEOD(e, t);
     }, r.prototype.encode = function(e) {
@@ -19166,13 +19212,13 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         e.updateSymbolInfo(o);
         var s = e.getSymbolInfo().getDataCapacity() - o;
         if (!e.hasMoreCharacters()) {
-          var u = new F();
-          for (t.length() % 3 === 2 && s !== 2 && (i = this.backtrackOneCharacter(e, t, u, i)); t.length() % 3 === 1 && (i > 3 || s !== 1); )
-            i = this.backtrackOneCharacter(e, t, u, i);
+          var f = new F();
+          for (t.length() % 3 === 2 && s !== 2 && (i = this.backtrackOneCharacter(e, t, f, i)); t.length() % 3 === 1 && (i > 3 || s !== 1); )
+            i = this.backtrackOneCharacter(e, t, f, i);
           break;
         }
-        var f = t.length();
-        if (f % 3 === 0) {
+        var u = t.length();
+        if (u % 3 === 0) {
           var c = De.lookAheadTest(e.getMessage(), e.pos, this.getEncodingMode());
           if (c !== this.getEncodingMode()) {
             e.signalEncoderChange(z);
@@ -19240,7 +19286,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     function r() {
     }
     return r.prototype.getEncodingMode = function() {
-      return he;
+      return le;
     }, r.prototype.encode = function(e) {
       for (var t = new F(); e.hasMoreCharacters(); ) {
         var n = e.getCurrentChar();
@@ -19271,13 +19317,13 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         }
         if (n > 4)
           throw new Error("Count must not exceed 4");
-        var o = n - 1, s = this.encodeToCodewords(t.toString()), u = !e.hasMoreCharacters(), f = u && o <= 2;
+        var o = n - 1, s = this.encodeToCodewords(t.toString()), f = !e.hasMoreCharacters(), u = f && o <= 2;
         if (o <= 2) {
           e.updateSymbolInfo(e.getCodewordCount() + o);
           var i = e.getSymbolInfo().getDataCapacity() - e.getCodewordCount();
-          i >= 3 && (f = !1, e.updateSymbolInfo(e.getCodewordCount() + s.length));
+          i >= 3 && (u = !1, e.updateSymbolInfo(e.getCodewordCount() + s.length));
         }
-        f ? (e.resetSymbolInfo(), e.pos -= o) : e.writeCodewords(s);
+        u ? (e.resetSymbolInfo(), e.pos -= o) : e.writeCodewords(s);
       } finally {
         e.signalEncoderChange(z);
       }
@@ -19287,8 +19333,8 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       var t = e.length;
       if (t === 0)
         throw new Error("StringBuilder must not be empty");
-      var n = e.charAt(0).charCodeAt(0), i = t >= 2 ? e.charAt(1).charCodeAt(0) : 0, a = t >= 3 ? e.charAt(2).charCodeAt(0) : 0, o = t >= 4 ? e.charAt(3).charCodeAt(0) : 0, s = (n << 18) + (i << 12) + (a << 6) + o, u = s >> 16 & 255, f = s >> 8 & 255, c = s & 255, h = new F();
-      return h.append(u), t >= 2 && h.append(f), t >= 3 && h.append(c), h.toString();
+      var n = e.charAt(0).charCodeAt(0), i = t >= 2 ? e.charAt(1).charCodeAt(0) : 0, a = t >= 3 ? e.charAt(2).charCodeAt(0) : 0, o = t >= 4 ? e.charAt(3).charCodeAt(0) : 0, s = (n << 18) + (i << 12) + (a << 6) + o, f = s >> 16 & 255, u = s >> 8 & 255, c = s & 255, l = new F();
+      return l.append(f), t >= 2 && l.append(u), t >= 3 && l.append(c), l.toString();
     }, r;
   })()
 ), Ds = /* @__PURE__ */ (function() {
@@ -19318,23 +19364,23 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
 }, G = (
   /** @class */
   (function() {
-    function r(e, t, n, i, a, o, s, u) {
-      s === void 0 && (s = 0), u === void 0 && (u = 0), this.rectangular = e, this.dataCapacity = t, this.errorCodewords = n, this.matrixWidth = i, this.matrixHeight = a, this.dataRegions = o, this.rsBlockData = s, this.rsBlockError = u;
+    function r(e, t, n, i, a, o, s, f) {
+      s === void 0 && (s = 0), f === void 0 && (f = 0), this.rectangular = e, this.dataCapacity = t, this.errorCodewords = n, this.matrixWidth = i, this.matrixHeight = a, this.dataRegions = o, this.rsBlockData = s, this.rsBlockError = f;
     }
     return r.lookup = function(e, t, n, i, a) {
       var o, s;
       t === void 0 && (t = 0), n === void 0 && (n = null), i === void 0 && (i = null), a === void 0 && (a = !0);
       try {
-        for (var u = Ns(Ps), f = u.next(); !f.done; f = u.next()) {
-          var c = f.value;
+        for (var f = Ns(Ps), u = f.next(); !u.done; u = f.next()) {
+          var c = u.value;
           if (!(t === 1 && c.rectangular) && !(t === 2 && !c.rectangular) && !(n != null && (c.getSymbolWidth() < n.getWidth() || c.getSymbolHeight() < n.getHeight())) && !(i != null && (c.getSymbolWidth() > i.getWidth() || c.getSymbolHeight() > i.getHeight())) && e <= c.dataCapacity)
             return c;
         }
-      } catch (h) {
-        o = { error: h };
+      } catch (l) {
+        o = { error: l };
       } finally {
         try {
-          f && !f.done && (s = u.return) && s.call(u);
+          u && !u.done && (s = f.return) && s.call(f);
         } finally {
           if (o) throw o.error;
         }
@@ -19628,26 +19674,26 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         new Fs(),
         new Ts(),
         new bs()
-      ], u = new Ms(e);
-      u.setSymbolShape(t), u.setSizeConstraints(n, i), e.startsWith(_n) && e.endsWith(An) ? (u.writeCodeword(As), u.setSkipAtEnd(2), u.pos += _n.length) : e.startsWith(wn) && e.endsWith(An) && (u.writeCodeword(Es), u.setSkipAtEnd(2), u.pos += wn.length);
-      var f = z;
-      for (a && (o.encodeMaximal(u), f = u.getNewEncoding(), u.resetEncoderSignal()); u.hasMoreCharacters(); )
-        s[f].encode(u), u.getNewEncoding() >= 0 && (f = u.getNewEncoding(), u.resetEncoderSignal());
-      var c = u.getCodewordCount();
-      u.updateSymbolInfo();
-      var h = u.getSymbolInfo().getDataCapacity();
-      c < h && f !== z && f !== ge && f !== he && u.writeCodeword("þ");
-      var l = u.getCodewords();
-      for (l.length() < h && l.append(yn); l.length() < h; )
-        l.append(this.randomize253State(l.length() + 1));
-      return u.getCodewords().toString();
+      ], f = new Ms(e);
+      f.setSymbolShape(t), f.setSizeConstraints(n, i), e.startsWith(_n) && e.endsWith(An) ? (f.writeCodeword(As), f.setSkipAtEnd(2), f.pos += _n.length) : e.startsWith(wn) && e.endsWith(An) && (f.writeCodeword(ms), f.setSkipAtEnd(2), f.pos += wn.length);
+      var u = z;
+      for (a && (o.encodeMaximal(f), u = f.getNewEncoding(), f.resetEncoderSignal()); f.hasMoreCharacters(); )
+        s[u].encode(f), f.getNewEncoding() >= 0 && (u = f.getNewEncoding(), f.resetEncoderSignal());
+      var c = f.getCodewordCount();
+      f.updateSymbolInfo();
+      var l = f.getSymbolInfo().getDataCapacity();
+      c < l && u !== z && u !== ge && u !== le && f.writeCodeword("þ");
+      var h = f.getCodewords();
+      for (h.length() < l && h.append(yn); h.length() < l; )
+        h.append(this.randomize253State(h.length() + 1));
+      return f.getCodewords().toString();
     }, r.lookAheadTest = function(e, t, n) {
       var i = this.lookAheadTestIntern(e, t, n);
       if (n === ae && i === ae) {
         for (var a = Math.min(t + 3, e.length), o = t; o < a; o++)
           if (!this.isNativeX12(e.charCodeAt(o)))
             return z;
-      } else if (n === he && i === he) {
+      } else if (n === le && i === le) {
         for (var a = Math.min(t + 4, e.length), o = t; o < a; o++)
           if (!this.isNativeEDIFACT(e.charCodeAt(o)))
             return z;
@@ -19660,15 +19706,15 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
       n === z ? i = [0, 1, 1, 1, 1, 1.25] : (i = [1, 2, 2, 2, 2, 2.25], i[n] = 0);
       for (var a = 0, o = new Uint8Array(6), s = []; ; ) {
         if (t + a === e.length) {
-          ue.fill(o, 0), ue.fill(s, 0);
-          var u = this.findMinimums(i, s, L.MAX_VALUE, o), f = this.getMinimumCount(o);
-          if (s[z] === u)
+          fe.fill(o, 0), fe.fill(s, 0);
+          var f = this.findMinimums(i, s, L.MAX_VALUE, o), u = this.getMinimumCount(o);
+          if (s[z] === f)
             return z;
-          if (f === 1) {
+          if (u === 1) {
             if (o[ge] > 0)
               return ge;
-            if (o[he] > 0)
-              return he;
+            if (o[le] > 0)
+              return le;
             if (o[we] > 0)
               return we;
             if (o[ae] > 0)
@@ -19677,28 +19723,28 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
           return ve;
         }
         var c = e.charCodeAt(t + a);
-        if (a++, this.isDigit(c) ? i[z] += 0.5 : this.isExtendedASCII(c) ? (i[z] = Math.ceil(i[z]), i[z] += 2) : (i[z] = Math.ceil(i[z]), i[z]++), this.isNativeC40(c) ? i[ve] += 2 / 3 : this.isExtendedASCII(c) ? i[ve] += 8 / 3 : i[ve] += 4 / 3, this.isNativeText(c) ? i[we] += 2 / 3 : this.isExtendedASCII(c) ? i[we] += 8 / 3 : i[we] += 4 / 3, this.isNativeX12(c) ? i[ae] += 2 / 3 : this.isExtendedASCII(c) ? i[ae] += 13 / 3 : i[ae] += 10 / 3, this.isNativeEDIFACT(c) ? i[he] += 3 / 4 : this.isExtendedASCII(c) ? i[he] += 17 / 4 : i[he] += 13 / 4, this.isSpecialB256(c) ? i[ge] += 4 : i[ge]++, a >= 4) {
-          if (ue.fill(o, 0), ue.fill(s, 0), this.findMinimums(i, s, L.MAX_VALUE, o), s[z] < this.min(s[ge], s[ve], s[we], s[ae], s[he]))
+        if (a++, this.isDigit(c) ? i[z] += 0.5 : this.isExtendedASCII(c) ? (i[z] = Math.ceil(i[z]), i[z] += 2) : (i[z] = Math.ceil(i[z]), i[z]++), this.isNativeC40(c) ? i[ve] += 2 / 3 : this.isExtendedASCII(c) ? i[ve] += 8 / 3 : i[ve] += 4 / 3, this.isNativeText(c) ? i[we] += 2 / 3 : this.isExtendedASCII(c) ? i[we] += 8 / 3 : i[we] += 4 / 3, this.isNativeX12(c) ? i[ae] += 2 / 3 : this.isExtendedASCII(c) ? i[ae] += 13 / 3 : i[ae] += 10 / 3, this.isNativeEDIFACT(c) ? i[le] += 3 / 4 : this.isExtendedASCII(c) ? i[le] += 17 / 4 : i[le] += 13 / 4, this.isSpecialB256(c) ? i[ge] += 4 : i[ge]++, a >= 4) {
+          if (fe.fill(o, 0), fe.fill(s, 0), this.findMinimums(i, s, L.MAX_VALUE, o), s[z] < this.min(s[ge], s[ve], s[we], s[ae], s[le]))
             return z;
-          if (s[ge] < s[z] || s[ge] + 1 < this.min(s[ve], s[we], s[ae], s[he]))
+          if (s[ge] < s[z] || s[ge] + 1 < this.min(s[ve], s[we], s[ae], s[le]))
             return ge;
-          if (s[he] + 1 < this.min(s[ge], s[ve], s[we], s[ae], s[z]))
-            return he;
-          if (s[we] + 1 < this.min(s[ge], s[ve], s[he], s[ae], s[z]))
+          if (s[le] + 1 < this.min(s[ge], s[ve], s[we], s[ae], s[z]))
+            return le;
+          if (s[we] + 1 < this.min(s[ge], s[ve], s[le], s[ae], s[z]))
             return we;
-          if (s[ae] + 1 < this.min(s[ge], s[ve], s[he], s[we], s[z]))
+          if (s[ae] + 1 < this.min(s[ge], s[ve], s[le], s[we], s[z]))
             return ae;
-          if (s[ve] + 1 < this.min(s[z], s[ge], s[he], s[we])) {
+          if (s[ve] + 1 < this.min(s[z], s[ge], s[le], s[we])) {
             if (s[ve] < s[ae])
               return ve;
             if (s[ve] === s[ae]) {
-              for (var h = t + a + 1; h < e.length; ) {
-                var l = e.charCodeAt(h);
-                if (this.isX12TermSep(l))
+              for (var l = t + a + 1; l < e.length; ) {
+                var h = e.charCodeAt(l);
+                if (this.isX12TermSep(h))
                   return ae;
-                if (!this.isNativeX12(l))
+                if (!this.isNativeX12(h))
                   break;
-                h++;
+                l++;
               }
               return ve;
             }
@@ -19711,7 +19757,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     }, r.findMinimums = function(e, t, n, i) {
       for (var a = 0; a < 6; a++) {
         var o = t[a] = Math.ceil(e[a]);
-        n > o && (n = o, ue.fill(i, 0)), n === o && (i[a] = i[a] + 1);
+        n > o && (n = o, fe.fill(i, 0)), n === o && (i[a] = i[a] + 1);
       }
       return n;
     }, r.getMinimumCount = function(e) {
@@ -19754,7 +19800,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, En = (
+}, mn = (
   /** @class */
   (function() {
     function r(e) {
@@ -19772,7 +19818,7 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
   /** @class */
   (function() {
     function r(e, t, n) {
-      var i, a, o, s, u, f;
+      var i, a, o, s, f, u;
       this.ENCODERS = [
         "IBM437",
         "ISO-8859-2",
@@ -19794,23 +19840,23 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         "windows-1252",
         "windows-1256",
         "Shift_JIS"
-      ].map(function(P) {
-        return new En(ps.forName(P));
+      ].map(function(M) {
+        return new mn(ps.forName(M));
       }), this.encoders = [];
       var c = [];
-      c.push(new En(gs.ISO_8859_1));
-      for (var h = t != null && t.name.startsWith("UTF"), l = 0; l < e.length; l++) {
+      c.push(new mn(gs.ISO_8859_1));
+      for (var l = t != null && t.name.startsWith("UTF"), h = 0; h < e.length; h++) {
         var d = !1;
         try {
           for (var v = (i = void 0, ir(c)), g = v.next(); !g.done; g = v.next()) {
-            var x = g.value, _ = e.charAt(l), y = _.charCodeAt(0);
+            var x = g.value, _ = e.charAt(h), y = _.charCodeAt(0);
             if (y === n || x.canEncode(_)) {
               d = !0;
               break;
             }
           }
-        } catch (P) {
-          i = { error: P };
+        } catch (M) {
+          i = { error: M };
         } finally {
           try {
             g && !g.done && (a = v.return) && a.call(v);
@@ -19820,49 +19866,49 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         }
         if (!d)
           try {
-            for (var A = (o = void 0, ir(this.ENCODERS)), E = A.next(); !E.done; E = A.next()) {
-              var x = E.value;
-              if (x.canEncode(e.charAt(l))) {
+            for (var A = (o = void 0, ir(this.ENCODERS)), m = A.next(); !m.done; m = A.next()) {
+              var x = m.value;
+              if (x.canEncode(e.charAt(h))) {
                 c.push(x), d = !0;
                 break;
               }
             }
-          } catch (P) {
-            o = { error: P };
+          } catch (M) {
+            o = { error: M };
           } finally {
             try {
-              E && !E.done && (s = A.return) && s.call(A);
+              m && !m.done && (s = A.return) && s.call(A);
             } finally {
               if (o) throw o.error;
             }
           }
-        d || (h = !0);
+        d || (l = !0);
       }
-      if (c.length === 1 && !h)
+      if (c.length === 1 && !l)
         this.encoders = [c[0]];
       else {
         this.encoders = [];
-        var m = 0;
+        var C = 0;
         try {
           for (var S = ir(c), I = S.next(); !I.done; I = S.next()) {
             var x = I.value;
-            this.encoders[m++] = x;
+            this.encoders[C++] = x;
           }
-        } catch (P) {
-          u = { error: P };
+        } catch (M) {
+          f = { error: M };
         } finally {
           try {
-            I && !I.done && (f = S.return) && f.call(S);
+            I && !I.done && (u = S.return) && u.call(S);
           } finally {
-            if (u) throw u.error;
+            if (f) throw f.error;
           }
         }
       }
       var b = -1;
       if (t != null) {
-        for (var l = 0; l < this.encoders.length; l++)
-          if (this.encoders[l] != null && t.name === this.encoders[l].name) {
-            b = l;
+        for (var h = 0; h < this.encoders.length; h++)
+          if (this.encoders[h] != null && t.name === this.encoders[h].name) {
+            b = h;
             break;
           }
       }
@@ -19949,12 +19995,12 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     }, r.prototype.addEdge = function(e, t, n) {
       (e[t][n.encoderIndex] == null || e[t][n.encoderIndex].cachedTotalSize > n.cachedTotalSize) && (e[t][n.encoderIndex] = n);
     }, r.prototype.addEdges = function(e, t, n, i, a, o) {
-      var s = e.charAt(i).charCodeAt(0), u = 0, f = t.length();
-      t.getPriorityEncoderIndex() >= 0 && (s === o || t.canEncode(s, t.getPriorityEncoderIndex())) && (u = t.getPriorityEncoderIndex(), f = u + 1);
-      for (var c = u; c < f; c++)
-        (s === o || t.canEncode(s, c)) && this.addEdge(n, i + 1, new Cn(s, t, c, a, o));
+      var s = e.charAt(i).charCodeAt(0), f = 0, u = t.length();
+      t.getPriorityEncoderIndex() >= 0 && (s === o || t.canEncode(s, t.getPriorityEncoderIndex())) && (f = t.getPriorityEncoderIndex(), u = f + 1);
+      for (var c = f; c < u; c++)
+        (s === o || t.canEncode(s, c)) && this.addEdge(n, i + 1, new En(s, t, c, a, o));
     }, r.prototype.encodeMinimally = function(e, t, n) {
-      var i = e.length, a = new Cn[i + 1][t.length()]();
+      var i = e.length, a = new En[i + 1][t.length()]();
       this.addEdges(e, t, a, 0, null, n);
       for (var o = 1; o <= i; o++) {
         for (var s = 0; s < t.length(); s++)
@@ -19962,28 +20008,28 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
         for (var s = 0; s < t.length(); s++)
           a[o - 1][s] = null;
       }
-      for (var u = -1, f = L.MAX_VALUE, s = 0; s < t.length(); s++)
+      for (var f = -1, u = L.MAX_VALUE, s = 0; s < t.length(); s++)
         if (a[i][s] != null) {
           var c = a[i][s];
-          c.cachedTotalSize < f && (f = c.cachedTotalSize, u = s);
+          c.cachedTotalSize < u && (u = c.cachedTotalSize, f = s);
         }
-      if (u < 0)
+      if (f < 0)
         throw new Error('Failed to encode "' + e + '"');
-      for (var h = [], l = a[i][u]; l != null; ) {
-        if (l.isFNC1())
-          h.unshift(1e3);
+      for (var l = [], h = a[i][f]; h != null; ) {
+        if (h.isFNC1())
+          l.unshift(1e3);
         else
-          for (var d = t.encode(l.c, l.encoderIndex), o = d.length - 1; o >= 0; o--)
-            h.unshift(d[o] & 255);
-        var v = l.previous === null ? 0 : l.previous.encoderIndex;
-        v !== l.encoderIndex && h.unshift(256 + t.getECIValue(l.encoderIndex)), l = l.previous;
+          for (var d = t.encode(h.c, h.encoderIndex), o = d.length - 1; o >= 0; o--)
+            l.unshift(d[o] & 255);
+        var v = h.previous === null ? 0 : h.previous.encoderIndex;
+        v !== h.encoderIndex && l.unshift(256 + t.getECIValue(h.encoderIndex)), h = h.previous;
       }
       for (var g = [], o = 0; o < g.length; o++)
-        g[o] = h[o];
+        g[o] = l[o];
       return g;
     }, r;
   })()
-), Cn = (
+), En = (
   /** @class */
   (function() {
     function r(e, t, n, i, a) {
@@ -20011,10 +20057,10 @@ var yn = 129, jn = 230, _s = 231, ws = 235, As = 236, Es = 237, Cs = 238, ms = 2
     e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
   };
 })();
-var mn;
+var Cn;
 (function(r) {
   r[r.ASCII = 0] = "ASCII", r[r.C40 = 1] = "C40", r[r.TEXT = 2] = "TEXT", r[r.X12 = 3] = "X12", r[r.EDF = 4] = "EDF", r[r.B256 = 5] = "B256";
-})(mn || (mn = {}));
+})(Cn || (Cn = {}));
 (function(r) {
   Hs(e, r);
   function e(t, n, i, a, o) {
@@ -20209,7 +20255,7 @@ function Qs(r) {
   try {
     for (var n = qs(r), i = n.next(); !i.done; i = n.next()) {
       var a = i.value;
-      ue.fill(a, -1);
+      fe.fill(a, -1);
     }
   } catch (o) {
     e = { error: o };
@@ -20222,7 +20268,7 @@ function Qs(r) {
   }
   return r[Ue][Ne] = 0, r[$t][Ne] = 0, r[$t][Ue] = 28, r[Yn][Ne] = 0, r[Ie][Ne] = 0, r[Ie][Ue] = 15, r;
 }
-var Zn = Qs(ue.createInt32Array(6, 6)), Js = function(r) {
+var Zn = Qs(fe.createInt32Array(6, 6)), Js = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -20275,17 +20321,17 @@ var Zn = Qs(ue.createInt32Array(6, 6)), Js = function(r) {
     }, r.prototype.toBitArray = function(e) {
       for (var t, n, i = [], a = this.endBinaryShift(e.length).token; a !== null; a = a.getPrevious())
         i.unshift(a);
-      var o = new le();
+      var o = new he();
       try {
-        for (var s = Js(i), u = s.next(); !u.done; u = s.next()) {
-          var f = u.value;
-          f.appendTo(o, e);
+        for (var s = Js(i), f = s.next(); !f.done; f = s.next()) {
+          var u = f.value;
+          u.appendTo(o, e);
         }
       } catch (c) {
         t = { error: c };
       } finally {
         try {
-          u && !u.done && (n = s.return) && n.call(s);
+          f && !f.done && (n = s.return) && n.call(s);
         } finally {
           if (t) throw t.error;
         }
@@ -20304,13 +20350,13 @@ function t1(r) {
   for (var i = k.getCharCode("Z"), a = k.getCharCode("A"), o = a; o <= i; o++)
     r[Ue][o] = o - a + 2;
   r[$t][e] = 1;
-  for (var s = k.getCharCode("z"), u = k.getCharCode("a"), o = u; o <= s; o++)
-    r[$t][o] = o - u + 2;
+  for (var s = k.getCharCode("z"), f = k.getCharCode("a"), o = f; o <= s; o++)
+    r[$t][o] = o - f + 2;
   r[Ie][e] = 1;
-  for (var f = k.getCharCode("9"), c = k.getCharCode("0"), o = c; o <= f; o++)
+  for (var u = k.getCharCode("9"), c = k.getCharCode("0"), o = c; o <= u; o++)
     r[Ie][o] = o - c + 2;
   r[Ie][n] = 12, r[Ie][t] = 13;
-  for (var h = [
+  for (var l = [
     "\0",
     " ",
     "",
@@ -20340,8 +20386,8 @@ function t1(r) {
     "|",
     "~",
     ""
-  ], l = 0; l < h.length; l++)
-    r[Yn][k.getCharCode(h[l])] = l;
+  ], h = 0; h < l.length; h++)
+    r[Yn][k.getCharCode(l[h])] = h;
   for (var d = [
     "\0",
     "\r",
@@ -20374,11 +20420,11 @@ function t1(r) {
     "]",
     "{",
     "}"
-  ], l = 0; l < d.length; l++)
-    k.getCharCode(d[l]) > 0 && (r[Ne][k.getCharCode(d[l])] = l);
+  ], h = 0; h < d.length; h++)
+    k.getCharCode(d[h]) > 0 && (r[Ne][k.getCharCode(d[h])] = h);
   return r;
 }
-var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
+var or = t1(fe.createInt32Array(5, 256)), Ot = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
   if (t) return t.call(r);
   if (r && typeof r.length == "number") return {
@@ -20415,19 +20461,19 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
         }
         a > 0 ? (n = r.updateStateListForPair(n, i, a), i++) : n = this.updateStateListForChar(n, i);
       }
-      var s = Sn.min(n, function(u, f) {
-        return u.getBitCount() - f.getBitCount();
+      var s = Sn.min(n, function(f, u) {
+        return f.getBitCount() - u.getBitCount();
       });
       return s.toBitArray(this.text);
     }, r.prototype.updateStateListForChar = function(e, t) {
       var n, i, a = [];
       try {
         for (var o = Ot(e), s = o.next(); !s.done; s = o.next()) {
-          var u = s.value;
-          this.updateStateForChar(u, t, a);
+          var f = s.value;
+          this.updateStateForChar(f, t, a);
         }
-      } catch (f) {
-        n = { error: f };
+      } catch (u) {
+        n = { error: u };
       } finally {
         try {
           s && !s.done && (i = o.return) && i.call(o);
@@ -20438,34 +20484,34 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
       return r.simplifyStates(a);
     }, r.prototype.updateStateForChar = function(e, t, n) {
       for (var i = this.text[t] & 255, a = or[e.getMode()][i] > 0, o = null, s = 0; s <= Ne; s++) {
-        var u = or[s][i];
-        if (u > 0) {
+        var f = or[s][i];
+        if (f > 0) {
           if (o == null && (o = e.endBinaryShift(t)), !a || s === e.getMode() || s === Ie) {
-            var f = o.latchAndAppend(s, u);
-            n.push(f);
+            var u = o.latchAndAppend(s, f);
+            n.push(u);
           }
           if (!a && Zn[e.getMode()][s] >= 0) {
-            var c = o.shiftAndAppend(s, u);
+            var c = o.shiftAndAppend(s, f);
             n.push(c);
           }
         }
       }
       if (e.getBinaryShiftByteCount() > 0 || or[e.getMode()][i] === 0) {
-        var h = e.addBinaryShiftChar(t);
-        n.push(h);
+        var l = e.addBinaryShiftChar(t);
+        n.push(l);
       }
     }, r.updateStateListForPair = function(e, t, n) {
       var i, a, o = [];
       try {
-        for (var s = Ot(e), u = s.next(); !u.done; u = s.next()) {
-          var f = u.value;
-          this.updateStateForPair(f, t, n, o);
+        for (var s = Ot(e), f = s.next(); !f.done; f = s.next()) {
+          var u = f.value;
+          this.updateStateForPair(u, t, n, o);
         }
       } catch (c) {
         i = { error: c };
       } finally {
         try {
-          u && !u.done && (a = s.return) && a.call(s);
+          f && !f.done && (a = s.return) && a.call(s);
         } finally {
           if (i) throw i.error;
         }
@@ -20484,17 +20530,17 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
     }, r.simplifyStates = function(e) {
       var t, n, i, a, o = [];
       try {
-        for (var s = Ot(e), u = s.next(); !u.done; u = s.next()) {
-          var f = u.value, c = !0, h = function(x) {
-            if (x.isBetterThanOrEqualTo(f))
+        for (var s = Ot(e), f = s.next(); !f.done; f = s.next()) {
+          var u = f.value, c = !0, l = function(x) {
+            if (x.isBetterThanOrEqualTo(u))
               return c = !1, "break";
-            f.isBetterThanOrEqualTo(x) && (o = o.filter(function(_) {
+            u.isBetterThanOrEqualTo(x) && (o = o.filter(function(_) {
               return _ !== x;
             }));
           };
           try {
-            for (var l = (i = void 0, Ot(o)), d = l.next(); !d.done; d = l.next()) {
-              var v = d.value, g = h(v);
+            for (var h = (i = void 0, Ot(o)), d = h.next(); !d.done; d = h.next()) {
+              var v = d.value, g = l(v);
               if (g === "break")
                 break;
             }
@@ -20502,18 +20548,18 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
             i = { error: x };
           } finally {
             try {
-              d && !d.done && (a = l.return) && a.call(l);
+              d && !d.done && (a = h.return) && a.call(h);
             } finally {
               if (i) throw i.error;
             }
           }
-          c && o.push(f);
+          c && o.push(u);
         }
       } catch (x) {
         t = { error: x };
       } finally {
         try {
-          u && !u.done && (n = s.return) && n.call(s);
+          f && !f.done && (n = s.return) && n.call(s);
         } finally {
           if (t) throw t.error;
         }
@@ -20537,64 +20583,64 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
   return r.encodeBytes = function(e) {
     return r.encode(e, r.DEFAULT_EC_PERCENT, r.DEFAULT_AZTEC_LAYERS);
   }, r.encode = function(e, t, n) {
-    var i = new r1(e).encode(), a = L.truncDivision(i.getSize() * t, 100) + 11, o = i.getSize() + a, s, u, f, c, h;
+    var i = new r1(e).encode(), a = L.truncDivision(i.getSize() * t, 100) + 11, o = i.getSize() + a, s, f, u, c, l;
     if (n !== r.DEFAULT_AZTEC_LAYERS) {
-      if (s = n < 0, u = Math.abs(n), u > (s ? r.MAX_NB_BITS_COMPACT : r.MAX_NB_BITS))
+      if (s = n < 0, f = Math.abs(n), f > (s ? r.MAX_NB_BITS_COMPACT : r.MAX_NB_BITS))
         throw new N(k.format("Illegal value %s for layers", n));
-      f = r.totalBitsInLayer(u, s), c = r.WORD_SIZE[u];
-      var l = f - f % c;
-      if (h = r.stuffBits(i, c), h.getSize() + a > l)
+      u = r.totalBitsInLayer(f, s), c = r.WORD_SIZE[f];
+      var h = u - u % c;
+      if (l = r.stuffBits(i, c), l.getSize() + a > h)
         throw new N("Data to large for user specified layer");
-      if (s && h.getSize() > c * 64)
+      if (s && l.getSize() > c * 64)
         throw new N("Data to large for user specified layer");
     } else {
-      c = 0, h = null;
+      c = 0, l = null;
       for (var d = 0; ; d++) {
         if (d > r.MAX_NB_BITS)
           throw new N("Data too large for an Aztec code");
-        if (s = d <= 3, u = s ? d + 1 : d, f = r.totalBitsInLayer(u, s), !(o > f)) {
-          (h == null || c !== r.WORD_SIZE[u]) && (c = r.WORD_SIZE[u], h = r.stuffBits(i, c));
-          var l = f - f % c;
-          if (!(s && h.getSize() > c * 64) && h.getSize() + a <= l)
+        if (s = d <= 3, f = s ? d + 1 : d, u = r.totalBitsInLayer(f, s), !(o > u)) {
+          (l == null || c !== r.WORD_SIZE[f]) && (c = r.WORD_SIZE[f], l = r.stuffBits(i, c));
+          var h = u - u % c;
+          if (!(s && l.getSize() > c * 64) && l.getSize() + a <= h)
             break;
         }
       }
     }
-    var v = r.generateCheckWords(h, f, c), g = h.getSize() / c, x = r.generateModeMessage(s, u, g), _ = (s ? 11 : 14) + u * 4, y = new Int32Array(_), A;
+    var v = r.generateCheckWords(l, u, c), g = l.getSize() / c, x = r.generateModeMessage(s, f, g), _ = (s ? 11 : 14) + f * 4, y = new Int32Array(_), A;
     if (s) {
       A = _;
       for (var d = 0; d < y.length; d++)
         y[d] = d;
     } else {
       A = _ + 1 + 2 * L.truncDivision(L.truncDivision(_, 2) - 1, 15);
-      for (var E = L.truncDivision(_, 2), m = L.truncDivision(A, 2), d = 0; d < E; d++) {
+      for (var m = L.truncDivision(_, 2), C = L.truncDivision(A, 2), d = 0; d < m; d++) {
         var S = d + L.truncDivision(d, 15);
-        y[E - d - 1] = m - S - 1, y[E + d] = m + S + 1;
+        y[m - d - 1] = C - S - 1, y[m + d] = C + S + 1;
       }
     }
-    for (var I = new Re(A), d = 0, b = 0; d < u; d++) {
-      for (var P = (u - d) * 4 + (s ? 9 : 12), R = 0; R < P; R++)
-        for (var te = R * 2, $ = 0; $ < 2; $++)
-          v.get(b + te + $) && I.set(y[d * 2 + $], y[d * 2 + R]), v.get(b + P * 2 + te + $) && I.set(y[d * 2 + R], y[_ - 1 - d * 2 - $]), v.get(b + P * 4 + te + $) && I.set(y[_ - 1 - d * 2 - $], y[_ - 1 - d * 2 - R]), v.get(b + P * 6 + te + $) && I.set(y[_ - 1 - d * 2 - R], y[d * 2 + $]);
-      b += P * 8;
+    for (var I = new Re(A), d = 0, b = 0; d < f; d++) {
+      for (var M = (f - d) * 4 + (s ? 9 : 12), P = 0; P < M; P++)
+        for (var te = P * 2, $ = 0; $ < 2; $++)
+          v.get(b + te + $) && I.set(y[d * 2 + $], y[d * 2 + P]), v.get(b + M * 2 + te + $) && I.set(y[d * 2 + P], y[_ - 1 - d * 2 - $]), v.get(b + M * 4 + te + $) && I.set(y[_ - 1 - d * 2 - $], y[_ - 1 - d * 2 - P]), v.get(b + M * 6 + te + $) && I.set(y[_ - 1 - d * 2 - P], y[d * 2 + $]);
+      b += M * 8;
     }
     if (r.drawModeMessage(I, s, A, x), s)
       r.drawBullsEye(I, L.truncDivision(A, 2), 5);
     else {
       r.drawBullsEye(I, L.truncDivision(A, 2), 7);
-      for (var d = 0, R = 0; d < L.truncDivision(_, 2) - 1; d += 15, R += 16)
+      for (var d = 0, P = 0; d < L.truncDivision(_, 2) - 1; d += 15, P += 16)
         for (var $ = L.truncDivision(A, 2) & 1; $ < A; $ += 2)
-          I.set(L.truncDivision(A, 2) - R, $), I.set(L.truncDivision(A, 2) + R, $), I.set($, L.truncDivision(A, 2) - R), I.set($, L.truncDivision(A, 2) + R);
+          I.set(L.truncDivision(A, 2) - P, $), I.set(L.truncDivision(A, 2) + P, $), I.set($, L.truncDivision(A, 2) - P), I.set($, L.truncDivision(A, 2) + P);
     }
     var Q = new Gs();
-    return Q.setCompact(s), Q.setSize(A), Q.setLayers(u), Q.setCodeWords(g), Q.setMatrix(I), Q;
+    return Q.setCompact(s), Q.setSize(A), Q.setLayers(f), Q.setCodeWords(g), Q.setMatrix(I), Q;
   }, r.drawBullsEye = function(e, t, n) {
     for (var i = 0; i < n; i += 2)
       for (var a = t - i; a <= t + i; a++)
         e.set(a, t - i), e.set(a, t + i), e.set(t - i, a), e.set(t + i, a);
     e.set(t - n, t - n), e.set(t - n + 1, t - n), e.set(t - n, t - n + 1), e.set(t + n, t - n), e.set(t + n, t - n + 1), e.set(t + n, t + n - 1);
   }, r.generateModeMessage = function(e, t, n) {
-    var i = new le();
+    var i = new he();
     return e ? (i.appendBits(t - 1, 2), i.appendBits(n - 1, 6), i = r.generateCheckWords(i, 28, 4)) : (i.appendBits(t - 1, 5), i.appendBits(n - 1, 11), i = r.generateCheckWords(i, 40, 4)), i;
   }, r.drawModeMessage = function(e, t, n, i) {
     var a = L.truncDivision(n, 2);
@@ -20609,52 +20655,52 @@ var or = t1(ue.createInt32Array(5, 256)), Ot = function(r) {
         i.get(o) && e.set(s, a - 7), i.get(o + 10) && e.set(a + 7, s), i.get(29 - o) && e.set(s, a + 7), i.get(39 - o) && e.set(a - 7, s);
       }
   }, r.generateCheckWords = function(e, t, n) {
-    var i, a, o = e.getSize() / n, s = new zn(r.getGF(n)), u = L.truncDivision(t, n), f = r.bitsToWords(e, n, u);
-    s.encode(f, u - o);
-    var c = t % n, h = new le();
-    h.appendBits(0, c);
+    var i, a, o = e.getSize() / n, s = new zn(r.getGF(n)), f = L.truncDivision(t, n), u = r.bitsToWords(e, n, f);
+    s.encode(u, f - o);
+    var c = t % n, l = new he();
+    l.appendBits(0, c);
     try {
-      for (var l = n1(Array.from(f)), d = l.next(); !d.done; d = l.next()) {
+      for (var h = n1(Array.from(u)), d = h.next(); !d.done; d = h.next()) {
         var v = d.value;
-        h.appendBits(v, n);
+        l.appendBits(v, n);
       }
     } catch (g) {
       i = { error: g };
     } finally {
       try {
-        d && !d.done && (a = l.return) && a.call(l);
+        d && !d.done && (a = h.return) && a.call(h);
       } finally {
         if (i) throw i.error;
       }
     }
-    return h;
+    return l;
   }, r.bitsToWords = function(e, t, n) {
     var i = new Int32Array(n), a, o;
     for (a = 0, o = e.getSize() / t; a < o; a++) {
-      for (var s = 0, u = 0; u < t; u++)
-        s |= e.get(a * t + u) ? 1 << t - u - 1 : 0;
+      for (var s = 0, f = 0; f < t; f++)
+        s |= e.get(a * t + f) ? 1 << t - f - 1 : 0;
       i[a] = s;
     }
     return i;
   }, r.getGF = function(e) {
     switch (e) {
       case 4:
-        return Ee.AZTEC_PARAM;
+        return me.AZTEC_PARAM;
       case 6:
-        return Ee.AZTEC_DATA_6;
+        return me.AZTEC_DATA_6;
       case 8:
-        return Ee.AZTEC_DATA_8;
+        return me.AZTEC_DATA_8;
       case 10:
-        return Ee.AZTEC_DATA_10;
+        return me.AZTEC_DATA_10;
       case 12:
-        return Ee.AZTEC_DATA_12;
+        return me.AZTEC_DATA_12;
       default:
         throw new N("Unsupported word size " + e);
     }
   }, r.stuffBits = function(e, t) {
-    for (var n = new le(), i = e.getSize(), a = (1 << t) - 2, o = 0; o < i; o += t) {
-      for (var s = 0, u = 0; u < t; u++)
-        (o + u >= i || e.get(o + u)) && (s |= 1 << t - 1 - u);
+    for (var n = new he(), i = e.getSize(), a = (1 << t) - 2, o = 0; o < i; o += t) {
+      for (var s = 0, f = 0; f < t; f++)
+        (o + f >= i || e.get(o + f)) && (s |= 1 << t - 1 - f);
       (s & a) === a ? (n.appendBits(s & a, t), o--) : (s & a) === 0 ? (n.appendBits(s | 1, t), o--) : n.appendBits(s, t);
     }
     return n;
@@ -20733,15 +20779,15 @@ var i1 = /* @__PURE__ */ (function() {
       var i = n.getImageData(0, 0, t.width, t.height);
       return e.toGrayscaleBuffer(i.data, t.width, t.height);
     }, e.toGrayscaleBuffer = function(t, n, i) {
-      for (var a = new Uint8ClampedArray(n * i), o = 0, s = 0, u = t.length; o < u; o += 4, s++) {
-        var f = void 0, c = t[o + 3];
+      for (var a = new Uint8ClampedArray(n * i), o = 0, s = 0, f = t.length; o < f; o += 4, s++) {
+        var u = void 0, c = t[o + 3];
         if (c === 0)
-          f = 255;
+          u = 255;
         else {
-          var h = t[o], l = t[o + 1], d = t[o + 2];
-          f = 306 * h + 601 * l + 117 * d + 512 >> 10;
+          var l = t[o], h = t[o + 1], d = t[o + 2];
+          u = 306 * l + 601 * h + 117 * d + 512 >> 10;
         }
-        a[s] = f;
+        a[s] = u;
       }
       return a;
     }, e.prototype.getRow = function(t, n) {
@@ -20773,12 +20819,12 @@ var i1 = /* @__PURE__ */ (function() {
       var n = this.getTempCanvasElement();
       if (!n)
         throw new Error("Could not create a Canvas element.");
-      var i = t * e.DEGREE_TO_RADIANS, a = this.canvas.width, o = this.canvas.height, s = Math.ceil(Math.abs(Math.cos(i)) * a + Math.abs(Math.sin(i)) * o), u = Math.ceil(Math.abs(Math.sin(i)) * a + Math.abs(Math.cos(i)) * o);
-      n.width = s, n.height = u;
-      var f = n.getContext("2d");
-      if (!f)
+      var i = t * e.DEGREE_TO_RADIANS, a = this.canvas.width, o = this.canvas.height, s = Math.ceil(Math.abs(Math.cos(i)) * a + Math.abs(Math.sin(i)) * o), f = Math.ceil(Math.abs(Math.sin(i)) * a + Math.abs(Math.cos(i)) * o);
+      n.width = s, n.height = f;
+      var u = n.getContext("2d");
+      if (!u)
         throw new Error("Could not create a Canvas Context element.");
-      return f.translate(s / 2, u / 2), f.rotate(i), f.drawImage(this.canvas, a / -2, o / -2), this.buffer = e.makeBufferFromCanvasImageData(n), this;
+      return u.translate(s / 2, f / 2), u.rotate(i), u.drawImage(this.canvas, a / -2, o / -2), this.buffer = e.makeBufferFromCanvasImageData(n), this;
     }, e.DEGREE_TO_RADIANS = Math.PI / 180, e;
   })(At)
 );
@@ -20808,22 +20854,22 @@ var tt = function() {
   return new (t || (t = Promise))(function(a, o) {
     function s(c) {
       try {
-        f(n.next(c));
-      } catch (h) {
-        o(h);
-      }
-    }
-    function u(c) {
-      try {
-        f(n.throw(c));
-      } catch (h) {
-        o(h);
+        u(n.next(c));
+      } catch (l) {
+        o(l);
       }
     }
     function f(c) {
-      c.done ? a(c.value) : i(c.value).then(s, u);
+      try {
+        u(n.throw(c));
+      } catch (l) {
+        o(l);
+      }
     }
-    f((n = n.apply(r, e || [])).next());
+    function u(c) {
+      c.done ? a(c.value) : i(c.value).then(s, f);
+    }
+    u((n = n.apply(r, e || [])).next());
   });
 }, ee = function(r, e) {
   var t = { label: 0, sent: function() {
@@ -20833,56 +20879,56 @@ var tt = function() {
   return o = { next: s(0), throw: s(1), return: s(2) }, typeof Symbol == "function" && (o[Symbol.iterator] = function() {
     return this;
   }), o;
-  function s(f) {
+  function s(u) {
     return function(c) {
-      return u([f, c]);
+      return f([u, c]);
     };
   }
-  function u(f) {
+  function f(u) {
     if (n) throw new TypeError("Generator is already executing.");
     for (; t; ) try {
-      if (n = 1, i && (a = f[0] & 2 ? i.return : f[0] ? i.throw || ((a = i.return) && a.call(i), 0) : i.next) && !(a = a.call(i, f[1])).done) return a;
-      switch (i = 0, a && (f = [f[0] & 2, a.value]), f[0]) {
+      if (n = 1, i && (a = u[0] & 2 ? i.return : u[0] ? i.throw || ((a = i.return) && a.call(i), 0) : i.next) && !(a = a.call(i, u[1])).done) return a;
+      switch (i = 0, a && (u = [u[0] & 2, a.value]), u[0]) {
         case 0:
         case 1:
-          a = f;
+          a = u;
           break;
         case 4:
-          return t.label++, { value: f[1], done: !1 };
+          return t.label++, { value: u[1], done: !1 };
         case 5:
-          t.label++, i = f[1], f = [0];
+          t.label++, i = u[1], u = [0];
           continue;
         case 7:
-          f = t.ops.pop(), t.trys.pop();
+          u = t.ops.pop(), t.trys.pop();
           continue;
         default:
-          if (a = t.trys, !(a = a.length > 0 && a[a.length - 1]) && (f[0] === 6 || f[0] === 2)) {
+          if (a = t.trys, !(a = a.length > 0 && a[a.length - 1]) && (u[0] === 6 || u[0] === 2)) {
             t = 0;
             continue;
           }
-          if (f[0] === 3 && (!a || f[1] > a[0] && f[1] < a[3])) {
-            t.label = f[1];
+          if (u[0] === 3 && (!a || u[1] > a[0] && u[1] < a[3])) {
+            t.label = u[1];
             break;
           }
-          if (f[0] === 6 && t.label < a[1]) {
-            t.label = a[1], a = f;
+          if (u[0] === 6 && t.label < a[1]) {
+            t.label = a[1], a = u;
             break;
           }
           if (a && t.label < a[2]) {
-            t.label = a[2], t.ops.push(f);
+            t.label = a[2], t.ops.push(u);
             break;
           }
           a[2] && t.ops.pop(), t.trys.pop();
           continue;
       }
-      f = e.call(r, t);
+      u = e.call(r, t);
     } catch (c) {
-      f = [6, c], i = 0;
+      u = [6, c], i = 0;
     } finally {
       n = a = 0;
     }
-    if (f[0] & 5) throw f[1];
-    return { value: f[0] ? f[1] : void 0, done: !0 };
+    if (u[0] & 5) throw u[1];
+    return { value: u[0] ? u[1] : void 0, done: !0 };
   }
 }, sr = function(r) {
   var e = typeof Symbol == "function" && Symbol.iterator, t = e && r[e], n = 0;
@@ -20893,7 +20939,7 @@ var tt = function() {
     }
   };
   throw new TypeError(e ? "Object is not iterable." : "Symbol.iterator is not defined.");
-}, u1 = {
+}, f1 = {
   delayBetweenScanAttempts: 500,
   delayBetweenScanSuccess: 500,
   tryPlayVideoTimeout: 5e3
@@ -20901,7 +20947,7 @@ var tt = function() {
   /** @class */
   (function() {
     function r(e, t, n) {
-      t === void 0 && (t = /* @__PURE__ */ new Map()), n === void 0 && (n = {}), this.reader = e, this.hints = t, this.options = tt(tt({}, u1), n);
+      t === void 0 && (t = /* @__PURE__ */ new Map()), n === void 0 && (n = {}), this.reader = e, this.hints = t, this.options = tt(tt({}, f1), n);
     }
     return Object.defineProperty(r.prototype, "possibleFormats", {
       /**
@@ -20947,8 +20993,8 @@ var tt = function() {
           if (r.mediaStreamIsTorchCompatibleTrack(s))
             return !0;
         }
-      } catch (u) {
-        t = { error: u };
+      } catch (f) {
+        t = { error: f };
       } finally {
         try {
           o && !o.done && (n = a.return) && n.call(a);
@@ -21059,7 +21105,7 @@ var tt = function() {
       e.src = "", e.removeAttribute("src"), e = void 0;
     }, r.listVideoInputDevices = function() {
       return J(this, void 0, void 0, function() {
-        var e, t, n, i, a, o, s, u, f, c, h, l;
+        var e, t, n, i, a, o, s, f, u, c, l, h;
         return ee(this, function(d) {
           switch (d.label) {
             case 0:
@@ -21072,14 +21118,14 @@ var tt = function() {
               e = d.sent(), t = [];
               try {
                 for (n = sr(e), i = n.next(); !i.done; i = n.next())
-                  a = i.value, o = a.kind === "video" ? "videoinput" : a.kind, o === "videoinput" && (s = a.deviceId || a.id, u = a.label || "Video device ".concat(t.length + 1), f = a.groupId, c = { deviceId: s, label: u, kind: o, groupId: f }, t.push(c));
+                  a = i.value, o = a.kind === "video" ? "videoinput" : a.kind, o === "videoinput" && (s = a.deviceId || a.id, f = a.label || "Video device ".concat(t.length + 1), u = a.groupId, c = { deviceId: s, label: f, kind: o, groupId: u }, t.push(c));
               } catch (v) {
-                h = { error: v };
+                l = { error: v };
               } finally {
                 try {
-                  i && !i.done && (l = n.return) && l.call(n);
+                  i && !i.done && (h = n.return) && h.call(n);
                 } finally {
-                  if (h) throw h.error;
+                  if (l) throw l.error;
                 }
               }
               return [2, t];
@@ -21128,13 +21174,13 @@ var tt = function() {
             case 1:
               return n = i.sent(), n ? [2, !0] : [2, new Promise(function(a, o) {
                 var s = setTimeout(function() {
-                  r.isVideoPlaying(e) || (o(!1), e.removeEventListener("canplay", u));
-                }, t), u = function() {
-                  r.tryPlayVideo(e).then(function(f) {
-                    clearTimeout(s), e.removeEventListener("canplay", u), a(f);
+                  r.isVideoPlaying(e) || (o(!1), e.removeEventListener("canplay", f));
+                }, t), f = function() {
+                  r.tryPlayVideo(e).then(function(u) {
+                    clearTimeout(s), e.removeEventListener("canplay", f), a(u);
                   });
                 };
-                e.addEventListener("canplay", u);
+                e.addEventListener("canplay", f);
               })];
           }
         });
@@ -21240,7 +21286,7 @@ var tt = function() {
       });
     }, r.prototype.decodeFromStream = function(e, t, n) {
       return J(this, void 0, void 0, function() {
-        var i, a, o, s, u, f, c, h, l, d = this;
+        var i, a, o, s, f, u, c, l, h, d = this;
         return ee(this, function(v) {
           switch (v.label) {
             case 0:
@@ -21248,19 +21294,19 @@ var tt = function() {
             case 1:
               return a = v.sent(), o = function() {
                 r.disposeMediaStream(e), r.cleanVideoSource(a);
-              }, s = this.scan(a, n, o), u = e.getVideoTracks(), f = tt(tt({}, s), { stop: function() {
+              }, s = this.scan(a, n, o), f = e.getVideoTracks(), u = tt(tt({}, s), { stop: function() {
                 s.stop();
               }, streamVideoConstraintsApply: function(g, x) {
                 return J(this, void 0, void 0, function() {
-                  var _, y, A, E, m, S, I;
+                  var _, y, A, m, C, S, I;
                   return ee(this, function(b) {
                     switch (b.label) {
                       case 0:
-                        _ = x ? u.filter(x) : u, b.label = 1;
+                        _ = x ? f.filter(x) : f, b.label = 1;
                       case 1:
                         b.trys.push([1, 6, 7, 8]), y = sr(_), A = y.next(), b.label = 2;
                       case 2:
-                        return A.done ? [3, 5] : (E = A.value, [4, E.applyConstraints(g)]);
+                        return A.done ? [3, 5] : (m = A.value, [4, m.applyConstraints(g)]);
                       case 3:
                         b.sent(), b.label = 4;
                       case 4:
@@ -21268,7 +21314,7 @@ var tt = function() {
                       case 5:
                         return [3, 8];
                       case 6:
-                        return m = b.sent(), S = { error: m }, [3, 8];
+                        return C = b.sent(), S = { error: C }, [3, 8];
                       case 7:
                         try {
                           A && !A.done && (I = y.return) && I.call(y);
@@ -21288,19 +21334,19 @@ var tt = function() {
                   });
                 });
               }, streamVideoConstraintsGet: function(g) {
-                return u.find(g).getConstraints();
+                return f.find(g).getConstraints();
               }, streamVideoSettingsGet: function(g) {
-                return u.find(g).getSettings();
+                return f.find(g).getSettings();
               }, streamVideoCapabilitiesGet: function(g) {
-                return u.find(g).getCapabilities();
-              } }), c = r.mediaStreamIsTorchCompatible(e), c && (h = u == null ? void 0 : u.find(function(g) {
+                return f.find(g).getCapabilities();
+              } }), c = r.mediaStreamIsTorchCompatible(e), c && (l = f == null ? void 0 : f.find(function(g) {
                 return r.mediaStreamIsTorchCompatibleTrack(g);
-              }), l = function(g) {
+              }), h = function(g) {
                 return J(d, void 0, void 0, function() {
                   return ee(this, function(x) {
                     switch (x.label) {
                       case 0:
-                        return [4, r.mediaStreamSetTorch(h, g)];
+                        return [4, r.mediaStreamSetTorch(l, g)];
                       case 1:
                         return x.sent(), [
                           2
@@ -21309,12 +21355,12 @@ var tt = function() {
                     }
                   });
                 });
-              }, f.switchTorch = l, f.stop = function() {
+              }, u.switchTorch = h, u.stop = function() {
                 return J(d, void 0, void 0, function() {
                   return ee(this, function(g) {
                     switch (g.label) {
                       case 0:
-                        return s.stop(), [4, l(!1)];
+                        return s.stop(), [4, h(!1)];
                       case 1:
                         return g.sent(), [
                           2
@@ -21323,7 +21369,7 @@ var tt = function() {
                     }
                   });
                 });
-              }), [2, f];
+              }), [2, u];
           }
         });
       });
@@ -21466,15 +21512,15 @@ var tt = function() {
     }, r.prototype.scanOneResult = function(e, t, n, i) {
       var a = this;
       return t === void 0 && (t = !0), n === void 0 && (n = !0), i === void 0 && (i = !0), new Promise(function(o, s) {
-        a.scan(e, function(u, f, c) {
-          if (u) {
-            o(u), c.stop();
+        a.scan(e, function(f, u, c) {
+          if (f) {
+            o(f), c.stop();
             return;
           }
-          if (f) {
-            if (f instanceof C && t || f instanceof ne && n || f instanceof O && i)
+          if (u) {
+            if (u instanceof E && t || u instanceof ne && n || u instanceof O && i)
               return;
-            c.stop(), s(f);
+            c.stop(), s(u);
           }
         });
       });
@@ -21491,25 +21537,25 @@ var tt = function() {
         throw new Error("Couldn't create canvas for visual element scan.");
       var s = function() {
         o = void 0, a = void 0;
-      }, u = !1, f, c = function() {
-        u = !0, clearTimeout(f), s(), n && n();
-      }, h = { stop: c }, l = function() {
-        if (!u)
+      }, f = !1, u, c = function() {
+        f = !0, clearTimeout(u), s(), n && n();
+      }, l = { stop: c }, h = function() {
+        if (!f)
           try {
             r.drawImageOnCanvas(o, e);
             var d = i.decodeFromCanvas(a);
-            t(d, void 0, h), f = setTimeout(l, i.options.delayBetweenScanSuccess);
+            t(d, void 0, l), u = setTimeout(h, i.options.delayBetweenScanSuccess);
           } catch (_) {
-            t(void 0, _, h);
-            var v = _ instanceof ne, g = _ instanceof O, x = _ instanceof C;
+            t(void 0, _, l);
+            var v = _ instanceof ne, g = _ instanceof O, x = _ instanceof E;
             if (v || g || x) {
-              f = setTimeout(l, i.options.delayBetweenScanAttempts);
+              u = setTimeout(h, i.options.delayBetweenScanAttempts);
               return;
             }
             s(), n && n(_);
           }
       };
-      return l(), h;
+      return h(), l;
     }, r.prototype._decodeOnLoadImage = function(e) {
       return J(this, void 0, void 0, function() {
         var t;
@@ -21538,7 +21584,7 @@ var tt = function() {
       });
     }, r.streamTracker = [], r;
   })()
-), f1 = /* @__PURE__ */ (function() {
+), u1 = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -21557,7 +21603,7 @@ var tt = function() {
   };
 })();
 (function(r) {
-  f1(e, r);
+  u1(e, r);
   function e(t, n) {
     return r.call(this, new Mt(), t, n) || this;
   }
@@ -21588,7 +21634,7 @@ var c1 = /* @__PURE__ */ (function() {
   }
   return e;
 })(ot);
-var h1 = /* @__PURE__ */ (function() {
+var l1 = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -21607,13 +21653,13 @@ var h1 = /* @__PURE__ */ (function() {
   };
 })();
 (function(r) {
-  h1(e, r);
+  l1(e, r);
   function e(t, n) {
     return r.call(this, new Ft(), t, n) || this;
   }
   return e;
 })(ot);
-var l1 = /* @__PURE__ */ (function() {
+var h1 = /* @__PURE__ */ (function() {
   var r = function(e, t) {
     return r = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
       n.__proto__ = i;
@@ -21633,7 +21679,7 @@ var l1 = /* @__PURE__ */ (function() {
 })(), qn = (
   /** @class */
   (function(r) {
-    l1(e, r);
+    h1(e, r);
     function e(t, n) {
       var i = this, a = new Wn();
       return a.setHints(t), i = r.call(this, a, t, n) || this, i.reader = a, i;
@@ -21724,7 +21770,7 @@ const bt = 50, Ut = class Ut extends gt {
   constructor() {
     super(), this._booted = !1, this._setScope = async (e) => {
       this._scope = e.target.value, this._offset = 0, this._picked = null, this._selected = null, await this._run(() => this._refreshCurrentTab());
-    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
+    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._genre = "", this._style = "", this._year = "", this._selected = null, this._plays = [], this._picked = null, this._pickFilters = {}, this._lastRediscovery = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._draft = [], this._heavyOnly = !1, this._stats = null, this._results = [], this._chosen = null, this._search = { query: "", barcode: "", catno: "" }, this._scanning = !1, this._message = "", this._error = "";
   }
   get api() {
     return this._api ?? (this._api = new Gr(this.hass)), this._api;
@@ -21789,12 +21835,91 @@ const bt = 50, Ut = class Ut extends gt {
       return this._loadShelving((t = this._shelving) == null ? void 0 : t.mode);
     });
   }
+  // ---------- families
+  _adopt(e) {
+    this._families = e, this._draft = e.families.map((t) => ({ ...t, styles: [...t.styles] })), this._heavyOnly = e.heavy_only;
+  }
+  async _toggleFamilies() {
+    if (this._families) {
+      this._families = null;
+      return;
+    }
+    await this._run(async () => this._adopt(await this.api.families()));
+  }
+  _patchFamily(e, t) {
+    this._draft = this._draft.map((n) => n.id === e ? { ...n, ...t } : n);
+  }
+  _familyLabel(e) {
+    var t;
+    return ((t = e.names) == null ? void 0 : t[this.hass.language.split("-")[0]]) ?? e.name;
+  }
+  _renameFamily(e, t) {
+    t !== this._familyLabel(e) && this._patchFamily(e.id, { name: t, names: {} });
+  }
+  _moveFamily(e, t) {
+    const n = this._draft.findIndex((o) => o.id === e), i = n + t;
+    if (n < 0 || i < 0 || i >= this._draft.length) return;
+    const a = [...this._draft];
+    [a[n], a[i]] = [a[i], a[n]], this._draft = a;
+  }
+  _addFamily() {
+    let e = this._draft.length + 1;
+    for (; this._draft.some((t) => t.id === `family_${e}`); ) e++;
+    this._draft = [
+      ...this._draft,
+      {
+        id: `family_${e}`,
+        name: this.t("familyNew"),
+        names: {},
+        styles: [],
+        genres: [],
+        enabled: !0,
+        priority: Math.max(0, ...this._draft.map((t) => t.priority)) + 1,
+        count: 0
+      }
+    ];
+  }
+  _fileStyle(e, t) {
+    if (!t) return;
+    const n = this._draft.find((i) => i.id === t);
+    n && this._patchFamily(t, { styles: [...n.styles, e] });
+  }
+  _unclassified() {
+    var t;
+    const e = new Set(this._draft.flatMap((n) => n.styles));
+    return (((t = this._families) == null ? void 0 : t.unclassified) ?? []).filter((n) => !e.has(n.style));
+  }
+  async _saveFamilies() {
+    await this._run(async () => {
+      const e = this._draft.map(({ count: t, ...n }) => n);
+      this._adopt(await this.api.setFamilies(e, this._heavyOnly)), await this._loadShelving(), this._message = this.t("familiesSaved");
+    });
+  }
+  async _applyPreset(e) {
+    var n;
+    const t = e.target.value;
+    if (t) {
+      if (((n = this._families) == null ? void 0 : n.preset) === "custom" && !window.confirm(this.t("confirmPreset"))) {
+        e.target.value = this._families.preset;
+        return;
+      }
+      await this._run(async () => {
+        this._adopt(await this.api.applyPreset(t)), await this._loadShelving();
+      });
+    }
+  }
+  async _setOverride(e) {
+    const t = e.target.value || null;
+    await this._run(async () => {
+      await this.api.setFamilyOverride(this._selected.key, t), await this._openRecord(this._selected.key);
+    });
+  }
   _goTab(e) {
     this._tab = e, this._message = "", this._run(() => this._refreshCurrentTab());
   }
   async _openRecord(e) {
     await this._run(async () => {
-      this._selected = await this.api.record(e), this._plays = await this.api.plays(e);
+      this._selected = await this.api.record(e), this._plays = await this.api.plays(e), this.admin && (this._choices = (await this.api.families()).families);
     });
   }
   async _wasPlayed(e, t) {
@@ -21892,13 +22017,13 @@ const bt = 50, Ut = class Ut extends gt {
   // ---------- rendering
   render() {
     const e = this.t;
-    return M`
+    return R`
       <div class="page">
         <header>
           <h1>${e("title")}</h1>
-          ${this._scopes.length > 1 ? M`<select id="scope" @change=${this._setScope}>
+          ${this._scopes.length > 1 ? R`<select id="scope" @change=${this._setScope}>
                 ${this._scopes.map(
-      (t) => M`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
+      (t) => R`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
     )}
               </select>` : B}
         </header>
@@ -21908,8 +22033,8 @@ const bt = 50, Ut = class Ut extends gt {
           ${this._tabButton("stats", "tabStats")}
           ${this.admin ? this._tabButton("add", "tabAdd") : B}
         </nav>
-        ${this._error ? M`<p class="error">${this._error}</p>` : B}
-        ${this._message ? M`<p class="message">${this._message}</p>` : B}
+        ${this._error ? R`<p class="error">${this._error}</p>` : B}
+        ${this._message ? R`<p class="message">${this._message}</p>` : B}
         ${this._tab === "collection" ? this._renderCollection() : B}
         ${this._tab === "pick" ? this._renderPick() : B}
         ${this._tab === "shelving" ? this._renderShelving() : B}
@@ -21919,7 +22044,7 @@ const bt = 50, Ut = class Ut extends gt {
     `;
   }
   _tabButton(e, t) {
-    return M`<button
+    return R`<button
       class="tab ${this._tab === e ? "active" : ""}"
       data-tab=${e}
       @click=${() => this._goTab(e)}
@@ -21929,7 +22054,7 @@ const bt = 50, Ut = class Ut extends gt {
   }
   _renderCollection() {
     const e = this.t;
-    return this._selected ? this._renderDetail(this._selected) : M`
+    return this._selected ? this._renderDetail(this._selected) : R`
       <div class="filters">
         <input
           id="search"
@@ -21966,10 +22091,10 @@ const bt = 50, Ut = class Ut extends gt {
         />
       </div>
       <p class="count">${this._total} ${e("records")}</p>
-      ${this._records.length === 0 ? M`<p>${e("noRecords")}</p>` : M`<ul class="records">
+      ${this._records.length === 0 ? R`<p>${e("noRecords")}</p>` : R`<ul class="records">
             ${this._records.map(
-      (t) => M`<li class="record-row" data-key=${t.key} @click=${() => this._openRecord(t.key)}>
-                ${t.thumb_url ? M`<img src=${t.thumb_url} alt="" />` : M`<div class="thumb"></div>`}
+      (t) => R`<li class="record-row" data-key=${t.key} @click=${() => this._openRecord(t.key)}>
+                ${t.thumb_url ? R`<img src=${t.thumb_url} alt="" />` : R`<div class="thumb"></div>`}
                 <div class="meta">
                   <strong>${t.title}</strong>
                   <span>${t.artist} · ${t.year || e("none")}</span>
@@ -21990,23 +22115,23 @@ const bt = 50, Ut = class Ut extends gt {
     this._offset = Math.max(0, this._offset + e), this._run(() => this._loadRecords());
   }
   _gradeOptions(e, t) {
-    return M`<option value=""></option>${e.map(
-      (n) => M`<option value=${n} ?selected=${n === t}>${n}</option>`
+    return R`<option value=""></option>${e.map(
+      (n) => R`<option value=${n} ?selected=${n === t}>${n}</option>`
     )}`;
   }
   _renderDetail(e) {
     const t = this.t;
-    return M`
+    return R`
       <button class="back" @click=${() => this._selected = null}>← ${t("close")}</button>
       <section class="detail">
-        ${e.cover_url ? M`<img class="cover" src=${e.cover_url} alt="" />` : B}
+        ${e.cover_url ? R`<img class="cover" src=${e.cover_url} alt="" />` : B}
         <div>
           <h2>${e.title}</h2>
           <p>${e.artist} · ${e.year || t("none")}</p>
           <p>${[...e.genres.map((n) => this._genreName(n)), ...e.styles].join(" · ")}</p>
           <p>${e.labels.join(", ")}</p>
           <p>${t("owner")}: ${e.owner}</p>
-          ${e.shelf ? M`<p>${t("shelfPosition")}: ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : B}
+          ${e.shelf ? R`<p>${t("shelfPosition")}: ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : B}
           <p>
             ${t("plays")}: ${e.play_count} · ${t("lastPlayed")}:
             ${e.last_played ? new Date(e.last_played).toLocaleDateString(this.hass.language) : t("never")}
@@ -22024,9 +22149,9 @@ const bt = 50, Ut = class Ut extends gt {
           </button>
         </div>
       </section>
-      ${this.admin ? M`<form id="edit" @submit=${this._saveRecord}>
+      ${this.admin ? R`<form id="edit" @submit=${this._saveRecord}>
             <label>${t("mediaCondition")}
-              <select name="media_condition">${this._gradeOptions(fr, e.media_condition)}</select>
+              <select name="media_condition">${this._gradeOptions(ur, e.media_condition)}</select>
             </label>
             <label>${t("sleeveCondition")}
               <select name="sleeve_condition">${this._gradeOptions(Hr, e.sleeve_condition)}</select>
@@ -22036,21 +22161,32 @@ const bt = 50, Ut = class Ut extends gt {
             <button type="button" class="danger" id="remove" @click=${() => this._removeRecord(e.key)}>
               ${t("remove")}
             </button>
-          </form>` : M`<dl>
+          </form>` : R`<dl>
             <dt>${t("mediaCondition")}</dt><dd>${e.media_condition ?? t("none")}</dd>
             <dt>${t("sleeveCondition")}</dt><dd>${e.sleeve_condition ?? t("none")}</dd>
             <dt>${t("notes")}</dt><dd>${e.notes || t("none")}</dd>
           </dl>`}
+      ${this.admin ? this._renderOverride(e) : B}
       <h3>${t("plays")}</h3>
       <ul class="plays">
         ${this._plays.map(
-      (n) => M`<li>
+      (n) => R`<li>
             ${new Date(n.played_at).toLocaleString(this.hass.language)}
             <button class="delete-play" @click=${() => this._deletePlay(n.id, e.key)}>${t("deletePlay")}</button>
           </li>`
     )}
       </ul>
     `;
+  }
+  _renderOverride(e) {
+    return R`<label class="override">${this.t("familyOverride")}
+      <select id="family-override" @change=${this._setOverride}>
+        <option value="" ?selected=${!e.family_override}>${this.t("familyAuto")}</option>
+        ${this._choices.map(
+      (t) => R`<option value=${t.id} ?selected=${t.id === e.family_override}>${this._familyLabel(t)}</option>`
+    )}
+      </select>
+    </label>`;
   }
   async _deletePlay(e, t) {
     await this._run(async () => {
@@ -22059,10 +22195,10 @@ const bt = 50, Ut = class Ut extends gt {
   }
   _renderPick() {
     const e = this.t, t = (i, a = !1) => (o) => {
-      const s = o.target.value, u = { ...this._pickFilters };
-      s === "" ? delete u[i] : u[i] = a ? Number(s) : s, this._pickFilters = u;
+      const s = o.target.value, f = { ...this._pickFilters };
+      s === "" ? delete f[i] : f[i] = a ? Number(s) : s, this._pickFilters = f;
     }, n = this._picked;
-    return M`
+    return R`
       <div class="filters">
         <input id="pick-genre" placeholder=${e("genre")} @change=${t("genre")} />
         <input id="pick-style" placeholder=${e("style")} @change=${t("style")} />
@@ -22075,13 +22211,13 @@ const bt = 50, Ut = class Ut extends gt {
         </button>
         <button id="rediscover" @click=${() => this._pick(!0)}>${e("rediscover")}</button>
       </div>
-      ${n ? M`<section class="detail picked">
-            ${n.cover_url ? M`<img class="cover" src=${n.cover_url} alt="" />` : B}
+      ${n ? R`<section class="detail picked">
+            ${n.cover_url ? R`<img class="cover" src=${n.cover_url} alt="" />` : B}
             <div>
               <h2>${n.title}</h2>
               <p>${n.artist} · ${n.year || e("none")}</p>
               <p>${e("owner")}: ${n.owner}</p>
-              ${n.shelf ? M`<p>${e("shelfPosition")}: ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : B}
+              ${n.shelf ? R`<p>${e("shelfPosition")}: ${n.shelf.section} (${n.shelf.rank}/${n.shelf.of})</p>` : B}
               <button id="picked-was-played" @click=${() => this._wasPlayed(n.key)}>${e("wasPlayed")}</button>
             </div>
           </section>` : B}
@@ -22090,24 +22226,25 @@ const bt = 50, Ut = class Ut extends gt {
   _renderShelving() {
     var a, o;
     const e = this.t, t = this._scopes.find((s) => s.key === this._scope), n = ((a = this._shelving) == null ? void 0 : a.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", i = (s) => e(`mode${s[0].toUpperCase()}${s.slice(1)}`);
-    return M`
-      ${this._scopes.length > 1 ? M`<label class="all">
+    return R`
+      ${this._scopes.length > 1 ? R`<label class="all">
             <input id="all-accounts" type="checkbox" .checked=${this._allTogether} @change=${this._toggleAll} />
             ${e("allAccounts")}
           </label>` : B}
       <label class="mode">${e("shelvingMode")}
         <select id="mode" ?disabled=${!this.admin && !this._allTogether} @change=${this._setMode}>
-          ${yi.map((s) => M`<option value=${s} ?selected=${s === n}>${i(s)}</option>`)}
+          ${yi.map((s) => R`<option value=${s} ?selected=${s === n}>${i(s)}</option>`)}
         </select>
       </label>
+      ${this.admin ? this._renderFamilies() : B}
       ${(((o = this._shelving) == null ? void 0 : o.sections) ?? []).map(
-      (s) => M`<section class="shelf">
+      (s) => R`<section class="shelf">
           <h3>${s.label} <small>(${s.count} · ${s.first_rank}–${s.last_rank})</small></h3>
           <ol start=${s.first_rank}>
             ${s.records.map(
-        (u) => M`<li>
-                ${u.title} — ${u.artist}
-                ${this._allTogether ? M`<small>(${this._accountName(u.account_id)})</small>` : B}
+        (f) => R`<li>
+                ${f.title} — ${f.artist}
+                ${this._allTogether ? R`<small>(${this._accountName(f.account_id)})</small>` : B}
               </li>`
       )}
           </ol>
@@ -22115,14 +22252,104 @@ const bt = 50, Ut = class Ut extends gt {
     )}
     `;
   }
+  _renderFamilies() {
+    const e = this.t, t = this._families, n = R`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
+      ${e("familiesToggle")}
+    </button>`;
+    if (!t) return R`<div class="actions">${n}</div>`;
+    const i = (a) => a.names[this.hass.language.split("-")[0]] ?? a.names.en;
+    return R`
+      <div class="actions">${n}</div>
+      <section id="families" class="families">
+        <h3>${e("familiesTitle")}</h3>
+        <p><small>${e("familiesHelp")}</small></p>
+        <label>${e("familiesPreset")}
+          <select id="preset" @change=${this._applyPreset}>
+            <option value="custom" ?selected=${t.preset === "custom"} disabled>${e("presetCustom")}</option>
+            ${t.presets.map(
+      (a) => R`<option value=${a.id} ?selected=${a.id === t.preset}>${i(a)}</option>`
+    )}
+          </select>
+        </label>
+        <label class="inline">
+          <input
+            id="heavy-only"
+            type="checkbox"
+            .checked=${this._heavyOnly}
+            @change=${(a) => this._heavyOnly = a.target.checked}
+          />
+          ${e("familiesHeavyOnly")}
+        </label>
+        ${this._draft.map(
+      (a, o) => R`<div class="family" data-family=${a.id}>
+            <label class="inline">
+              <input
+                class="f-enabled"
+                type="checkbox"
+                .checked=${a.enabled}
+                @change=${(s) => this._patchFamily(a.id, { enabled: s.target.checked })}
+              />
+              ${e("familyEnabled")}
+            </label>
+            <label>${e("familyName")}
+              <input
+                class="f-name"
+                .value=${this._familyLabel(a)}
+                @change=${(s) => this._renameFamily(a, s.target.value)}
+              />
+            </label>
+            <label>${e("familyPriority")}
+              <input
+                class="f-priority"
+                type="number"
+                .value=${String(a.priority)}
+                @change=${(s) => this._patchFamily(a.id, { priority: Number(s.target.value) })}
+              />
+            </label>
+            <label>${e("familyStyles")}
+              <textarea
+                class="f-styles"
+                .value=${a.styles.join(", ")}
+                @change=${(s) => this._patchFamily(a.id, {
+        styles: s.target.value.split(",").map((f) => f.trim()).filter(Boolean)
+      })}
+              ></textarea>
+            </label>
+            <small>${a.count ?? 0} ${e("familyRecords")}</small>
+            <div class="actions">
+              <button class="f-up" ?disabled=${o === 0} @click=${() => this._moveFamily(a.id, -1)}>${e("familyUp")}</button>
+              <button class="f-down" ?disabled=${o === this._draft.length - 1} @click=${() => this._moveFamily(a.id, 1)}>${e("familyDown")}</button>
+              <button class="f-delete danger" @click=${() => this._draft = this._draft.filter((s) => s.id !== a.id)}>${e("familyDelete")}</button>
+            </div>
+          </div>`
+    )}
+        <div class="actions">
+          <button id="family-add" @click=${() => this._addFamily()}>${e("familyAdd")}</button>
+          <button id="families-save" @click=${() => this._saveFamilies()}>${e("familiesSave")}</button>
+        </div>
+        ${this._unclassified().length ? R`<h4>${e("familiesUnclassified")}</h4>
+              <ul class="unclassified">
+                ${this._unclassified().map(
+      (a) => R`<li data-style=${a.style}>
+                    ${a.style} <small>(${a.count})</small>
+                    <select @change=${(o) => this._fileStyle(a.style, o.target.value)}>
+                      <option value="">${e("familiesAddTo")}</option>
+                      ${this._draft.map((o) => R`<option value=${o.id}>${this._familyLabel(o)}</option>`)}
+                    </select>
+                  </li>`
+    )}
+              </ul>` : B}
+      </section>
+    `;
+  }
   _renderStats() {
     const e = this.t, t = this._stats;
     if (!t) return B;
-    const n = (i, a) => M`
+    const n = (i, a) => R`
       <h3>${e(i)}</h3>
-      <ol>${a.map((o) => M`<li>${o.name} <small>(${o.plays})</small></li>`)}</ol>
+      <ol>${a.map((o) => R`<li>${o.name} <small>(${o.plays})</small></li>`)}</ol>
     `;
-    return M`
+    return R`
       <dl class="figures">
         <dt>${e("statsRecords")}</dt><dd id="stat-records">${t.records}</dd>
         <dt>${e("statsNever")}</dt><dd>${t.never_played_share} %</dd>
@@ -22139,7 +22366,7 @@ const bt = 50, Ut = class Ut extends gt {
     const e = this.t, t = this._scopes.find((i) => i.key === this._scope), n = (i) => (a) => {
       this._search = { ...this._search, [i]: a.target.value };
     };
-    return M`
+    return R`
       <div class="filters">
         <input id="add-query" placeholder=${e("titleQuery")} .value=${this._search.query} @input=${n("query")} />
         <input id="add-barcode" placeholder=${e("barcode")} .value=${this._search.barcode} @input=${n("barcode")} />
@@ -22147,16 +22374,16 @@ const bt = 50, Ut = class Ut extends gt {
         <button id="add-search" @click=${() => this._runSearch()}>${e("searchBtn")}</button>
       </div>
       <div class="actions">
-        ${p1() ? M`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : B}
+        ${p1() ? R`<button id="scan" @click=${() => this._scanLive()}>${e("scan")}</button>` : B}
         <label class="photo">${e("takePhoto")}
           <input id="photo" type="file" accept="image/*" capture="environment" @change=${this._photo} />
         </label>
       </div>
-      ${this._scanning ? M`<p>${e("scanning")}</p><video playsinline muted></video>` : B}
+      ${this._scanning ? R`<p>${e("scanning")}</p><video playsinline muted></video>` : B}
       <ul class="records">
         ${this._results.map(
-      (i) => M`<li class="result-row" @click=${() => this._chosen = i}>
-            ${i.thumb_url ? M`<img src=${i.thumb_url} alt="" />` : M`<div class="thumb"></div>`}
+      (i) => R`<li class="result-row" @click=${() => this._chosen = i}>
+            ${i.thumb_url ? R`<img src=${i.thumb_url} alt="" />` : R`<div class="thumb"></div>`}
             <div class="meta">
               <strong>${i.title}</strong>
               <span>${i.artist} · ${i.year ?? e("none")} · ${i.labels.join(", ")} ${i.catno}</span>
@@ -22164,14 +22391,14 @@ const bt = 50, Ut = class Ut extends gt {
           </li>`
     )}
       </ul>
-      ${this._chosen ? M`<form id="add-form" @submit=${this._addChosen}>
+      ${this._chosen ? R`<form id="add-form" @submit=${this._addChosen}>
             <h3>${this._chosen.title} — ${this._chosen.artist}</h3>
-            ${t && t.accounts.length > 1 ? M`<label>${e("account")}
+            ${t && t.accounts.length > 1 ? R`<label>${e("account")}
                   <select name="config_entry_id">
-                    ${t.accounts.map((i) => M`<option value=${i.entry_id}>${i.username}</option>`)}
+                    ${t.accounts.map((i) => R`<option value=${i.entry_id}>${i.username}</option>`)}
                   </select>
                 </label>` : B}
-            <label>${e("mediaCondition")}<select name="media_condition">${this._gradeOptions(fr, null)}</select></label>
+            <label>${e("mediaCondition")}<select name="media_condition">${this._gradeOptions(ur, null)}</select></label>
             <label>${e("sleeveCondition")}<select name="sleeve_condition">${this._gradeOptions(Hr, null)}</select></label>
             <label>${e("notes")}<textarea name="notes"></textarea></label>
             <button type="submit">${e("addBtn")}</button>
@@ -22200,6 +22427,10 @@ Ut.properties = {
   _lastRediscovery: { state: !0 },
   _shelving: { state: !0 },
   _allTogether: { state: !0 },
+  _families: { state: !0 },
+  _choices: { state: !0 },
+  _draft: { state: !0 },
+  _heavyOnly: { state: !0 },
   _stats: { state: !0 },
   _results: { state: !0 },
   _chosen: { state: !0 },
@@ -22228,6 +22459,8 @@ Ut.properties = {
     img.cover { width: 240px; max-width: 100%; border-radius: 8px; }
     form { display: grid; gap: 8px; max-width: 480px; }
     label { display: grid; gap: 4px; }
+    .family { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; gap: 6px; }
+    label.inline { display: flex; align-items: center; gap: 6px; }
     .error { color: var(--error-color, #b00020); }
     .message { color: var(--success-color, #2e7d32); }
     .pager { display: flex; gap: 8px; margin-top: 12px; }

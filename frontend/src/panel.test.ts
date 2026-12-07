@@ -44,6 +44,14 @@ function makeHass(options: { admin?: boolean; language?: string; handlers?: Reco
     "vinyl_library/record": () => record(),
     "vinyl_library/plays": () => [{ id: "p1", record_key: "1:1", played_at: "2026-12-01T10:00:00+00:00" }],
     "vinyl_library/log_play": () => ({}),
+    "vinyl_library/families": () => ({
+      preset: "cross_genre",
+      heavy_only: false,
+      families: [],
+      unclassified: [],
+      presets: [],
+      records: 0,
+    }),
     ...options.handlers,
   };
   const hass: Hass = {
@@ -465,5 +473,188 @@ describe("shelving all accounts together", () => {
 
     expect(calls.some((c) => c.type === "vinyl_library/set_setting")).toBe(false);
     expect(calls.filter((c) => c.type === "vinyl_library/shelving").at(-1)).toMatchObject({ scope: "all", mode: "year" });
+  });
+});
+
+describe("shelving families", () => {
+  const family = (id: string, name: string, styles: string[], count: number, enabled = true, priority = 1) => ({
+    id, name, names: {}, styles, genres: [], enabled, priority, count,
+  });
+  const overview = (over: Record<string, unknown> = {}) => ({
+    preset: "cross_genre",
+    heavy_only: false,
+    families: [
+      family("chanson", "French chanson", ["Chanson"], 16),
+      family("classic", "Classic rock", ["Blues Rock"], 27, true, 3),
+    ],
+    unclassified: [{ style: "Modal", count: 24 }],
+    presets: [
+      { id: "cross_genre", names: { en: "Across genres", fr: "Transversales" } },
+      { id: "rock_only", names: { en: "Rock only", fr: "Rock seulement" } },
+    ],
+    records: 105,
+    ...over,
+  });
+  const base = (extra: Record<string, Handler> = {}) => ({
+    "vinyl_library/shelving": () => ({ mode: "genre", total: 0, sections: [] }),
+    "vinyl_library/families": () => overview(),
+    "vinyl_library/set_families": () => overview(),
+    "vinyl_library/apply_preset": () => overview({ preset: "rock_only" }),
+    ...extra,
+  });
+  async function openEditor(hass: Hass) {
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#families-toggle")?.click();
+    await settle(panel);
+    return panel;
+  }
+  const lastSaved = (calls: Record<string, unknown>[]) =>
+    calls.filter((c) => c.type === "vinyl_library/set_families").at(-1) as
+      | { families: { id: string; enabled: boolean; styles: string[]; name: string; priority: number }[]; heavy_only: boolean }
+      | undefined;
+
+  it("is for administrators only", async () => {
+    const { hass, calls } = makeHass({ admin: false, handlers: base() });
+    const panel = await openEditor(hass);
+
+    expect($(panel, "#families-toggle")).toBeNull();
+    expect(calls.some((c) => c.type === "vinyl_library/families")).toBe(false);
+  });
+
+  it("lists each family with how many records it holds and the styles nobody claims", async () => {
+    const { hass } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    expect($$(panel, ".family")).toHaveLength(2);
+    const text = panel.shadowRoot!.textContent!;
+    expect(text).toContain("16");
+    expect(text).toContain("Modal");
+  });
+
+  it("switches a family off and saves the whole list", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    const box = $<HTMLInputElement>(panel, '[data-family="chanson"] .f-enabled')!;
+    box.checked = false;
+    box.dispatchEvent(new Event("change"));
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#families-save")!.click();
+    await settle(panel);
+
+    const saved = lastSaved(calls)!;
+    expect(saved.families.find((f) => f.id === "chanson")!.enabled).toBe(false);
+    expect(saved.families.find((f) => f.id === "classic")!.enabled).toBe(true);
+    expect(calls.filter((c) => c.type === "vinyl_library/shelving").length).toBeGreaterThan(1);
+  });
+
+  it("edits the styles of a family as a comma-separated list", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    const area = $<HTMLTextAreaElement>(panel, '[data-family="chanson"] .f-styles')!;
+    area.value = "Chanson, Chanson Réaliste ,";
+    area.dispatchEvent(new Event("change"));
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#families-save")!.click();
+    await settle(panel);
+
+    expect(lastSaved(calls)!.families.find((f) => f.id === "chanson")!.styles).toEqual([
+      "Chanson",
+      "Chanson Réaliste",
+    ]);
+  });
+
+  it("files an unclassified style into a family with one choice", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    const pick = $<HTMLSelectElement>(panel, '[data-style="Modal"] select')!;
+    pick.value = "classic";
+    pick.dispatchEvent(new Event("change"));
+    await settle(panel);
+    expect($(panel, '[data-style="Modal"]')).toBeNull(); // no longer unclassified
+    $<HTMLButtonElement>(panel, "#families-save")!.click();
+    await settle(panel);
+
+    expect(lastSaved(calls)!.families.find((f) => f.id === "classic")!.styles).toContain("Modal");
+  });
+
+  it("adds, renames, reorders and deletes families", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    $<HTMLButtonElement>(panel, "#family-add")!.click();
+    await settle(panel);
+    expect($$(panel, ".family")).toHaveLength(3);
+    const added = $$(panel, ".family")[2] as HTMLElement;
+    const name = added.querySelector<HTMLInputElement>(".f-name")!;
+    name.value = "Dub";
+    name.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    $<HTMLButtonElement>(panel, '[data-family="classic"] .f-delete')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#families-save")!.click();
+    await settle(panel);
+
+    const names = lastSaved(calls)!.families.map((f) => f.name);
+    expect(names).toEqual(["French chanson", "Dub"]);
+  });
+
+  it("moves a family up the shelf", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    $<HTMLButtonElement>(panel, '[data-family="classic"] .f-up')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#families-save")!.click();
+    await settle(panel);
+
+    expect(lastSaved(calls)!.families.map((f) => f.id)).toEqual(["classic", "chanson"]);
+  });
+
+  it("applies a preset after confirmation and shows the one that is active", async () => {
+    vi.stubGlobal("confirm", () => true);
+    const { hass, calls } = makeHass({ admin: true, handlers: base() });
+    const panel = await openEditor(hass);
+
+    const select = $<HTMLSelectElement>(panel, "#preset")!;
+    expect(select.value).toBe("cross_genre");
+    select.value = "rock_only";
+    select.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    expect(calls.filter((c) => c.type === "vinyl_library/apply_preset").at(-1)).toMatchObject({
+      preset: "rock_only",
+    });
+    vi.unstubAllGlobals();
+  });
+
+  it("forces a record into a family, or back to automatic, from its sheet", async () => {
+    const { hass, calls } = makeHass({
+      admin: true,
+      handlers: {
+        ...base(),
+        "vinyl_library/set_family_override": () => ({}),
+        "vinyl_library/record": () => record({ family_override: "classic" }),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    const select = $<HTMLSelectElement>(panel, "#family-override")!;
+    expect(select.value).toBe("classic");
+    select.value = "";
+    select.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    expect(calls.filter((c) => c.type === "vinyl_library/set_family_override").at(-1)).toMatchObject({
+      record: "1:1",
+      family: null,
+    });
   });
 });

@@ -294,6 +294,9 @@
     },
     "invalid_timestamp": {
       "message": "This is not a valid date and time."
+    },
+    "invalid_families": {
+      "message": "The families are not valid: {reason}"
     }
   }
 }
