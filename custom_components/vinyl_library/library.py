@@ -317,7 +317,9 @@ class Library:
 
     @callback
     def shelving(self, scope_key: str) -> dict[str, Any]:
-        return shelve(self.records(scope_key), self.shelving_mode(scope_key))
+        return shelve(
+            self.records(scope_key), self.shelving_mode(scope_key), self.hass.config.language
+        )
 
     @callback
     def record_details(

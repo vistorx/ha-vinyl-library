@@ -5,18 +5,21 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
+from .families import FAMILIES, family_of, label_of, shelf_order
 from .models import Record
 
 MODES = ("artist", "genre", "style", "year")
 UNKNOWN = "Unknown"
-OTHER = "Other"
+OTHER_NAMES = {"en": "Other", "fr": "Autres"}
 SEPARATOR = " › "
 
-# A genre holding more than this share of the library is split into its styles,
-# so that a huge shelf still gets sections to sample from.
+# A genre holding more than this share of the library is split, so that a huge shelf still gets
+# sections to sample from.
 SPLIT_SHARE = 0.30
-# Below this many Records a genre is not worth splitting.
-MIN_SPLIT_SIZE = 5
+# Below this many Records a genre is not worth splitting, and a section smaller than this is merged.
+MIN_SECTION_SIZE = 5
+# A genre is never cut into more sections than this, the "other" section included.
+MAX_SECTIONS_PER_GENRE = 6
 
 
 def _sort_name(name: str) -> str:
@@ -34,59 +37,102 @@ def heavy_genres(records: list[Record]) -> frozenset[str]:
     return frozenset(
         genre
         for genre, count in counts.items()
-        if genre != UNKNOWN and count >= MIN_SPLIT_SIZE and count > SPLIT_SHARE * len(records)
+        if genre != UNKNOWN and count >= MIN_SECTION_SIZE and count > SPLIT_SHARE * len(records)
     )
 
 
-def _group(record: Record, mode: str) -> str:
-    """The top-level label, which sub-sections of a split genre share."""
-    return _genre_of(record) if mode == "genre" else _label(record, mode, frozenset())
+def _other(language: str) -> str:
+    return OTHER_NAMES.get(language.split("-")[0], OTHER_NAMES["en"])
 
 
-def _label(record: Record, mode: str, heavy: frozenset[str]) -> str:
+def _split_by_families(genre: str, records: list[Record], language: str) -> dict[str, tuple]:
+    """record key -> (position, label) when the genre has families that actually separate it."""
+    chosen = {r.key: family_of(genre, r.styles) for r in records}
+    sizes = Counter(f.key for f in chosen.values() if f is not None)
+    big = {key for key, size in sizes.items() if size >= MIN_SECTION_SIZE}
+    if len(big) < 2:
+        return {}
+    other = f"{genre}{SEPARATOR}{_other(language)}"
+    plan: dict[str, tuple] = {}
+    for record in records:
+        family = chosen[record.key]
+        if family is not None and family.key in big:
+            plan[record.key] = (shelf_order(genre, family), label_of(family, language))
+        else:
+            plan[record.key] = (len(FAMILIES[genre][1]), other)
+    return plan
+
+
+def _split_by_styles(genre: str, records: list[Record], language: str) -> dict[str, tuple]:
+    """Main styles become sections; small ones are merged, and the section count is capped."""
+    sizes = Counter(r.styles[0] for r in records if r.styles)
+    ranked = [s for s, n in sizes.most_common() if n >= MIN_SECTION_SIZE]
+    kept = sorted(ranked[: MAX_SECTIONS_PER_GENRE - 1], key=str.casefold)
+    # A style that is not an own section, and a Record with no style, go to "other".
+    # An untouched "other" (no leftover) simply does not appear.
+    leftover = [r for r in records if not r.styles or r.styles[0] not in kept]
+    if len(kept) + (1 if leftover else 0) < 2:
+        return {}
+    other = f"{genre}{SEPARATOR}{_other(language)}"
+    plan: dict[str, tuple] = {}
+    for record in records:
+        style = record.styles[0] if record.styles else None
+        if style in kept:
+            plan[record.key] = (kept.index(style), f"{genre}{SEPARATOR}{style}")
+        else:
+            plan[record.key] = (len(kept), other)
+    return plan
+
+
+def _genre_plan(records: list[Record], language: str) -> dict[str, tuple]:
+    """For every Record of a heavy genre that is cut: its position and section label."""
+    plan: dict[str, tuple] = {}
+    for genre in heavy_genres(records):
+        members = [r for r in records if _genre_of(r) == genre]
+        cut = (
+            _split_by_families(genre, members, language)
+            if genre in FAMILIES
+            else _split_by_styles(genre, members, language)
+        )
+        plan.update(cut)
+    return plan
+
+
+def _label(record: Record, mode: str, plan: dict[str, tuple]) -> str:
     if mode == "artist":
         letter = _sort_name(record.artist)[:1].upper()
         return letter if letter.isalpha() else "#"
     if mode == "genre":
-        genre = _genre_of(record)
-        if genre in heavy:
-            return f"{genre}{SEPARATOR}{record.styles[0] if record.styles else OTHER}"
-        return genre
+        return plan[record.key][1] if record.key in plan else _genre_of(record)
     if mode == "style":
         return (record.styles or record.genres or (UNKNOWN,))[0]
     return f"{record.year // 10 * 10}s" if record.year else UNKNOWN
 
 
-def _order(record: Record, mode: str, heavy: frozenset[str]) -> tuple:
+def _order(record: Record, mode: str, plan: dict[str, tuple]) -> tuple:
     if mode == "year":
         return (record.year or 9999, _sort_name(record.artist), record.title.casefold())
-    label = _label(record, mode, heavy)
     within = (_sort_name(record.artist), record.year, record.title.casefold())
     if mode == "genre":
-        group = _genre_of(record)
-        sub = label.removeprefix(f"{group}{SEPARATOR}") if label != group else ""
-        # Unknown last, then genre; inside a split genre the styles, "Other" last.
-        return (group == UNKNOWN, group.casefold(), sub == OTHER, sub.casefold(), *within)
+        genre = _genre_of(record)
+        position = plan[record.key][0] if record.key in plan else -1
+        return (genre == UNKNOWN, genre.casefold(), position, *within)
+    label = _label(record, mode, plan)
     return (label == UNKNOWN, label.casefold(), *within)
 
 
-def shelve(records: list[Record], mode: str) -> dict[str, Any]:
+def shelve(records: list[Record], mode: str, language: str = "en") -> dict[str, Any]:
     """Sections in storage order, each Record carrying its rank (N of M)."""
-    heavy = heavy_genres(records) if mode == "genre" else frozenset()
-    ordered = sorted(records, key=lambda record: _order(record, mode, heavy))
+    plan = _genre_plan(records, language) if mode == "genre" else {}
+    ordered = sorted(records, key=lambda record: _order(record, mode, plan))
     total = len(ordered)
     sections: list[dict[str, Any]] = []
     for rank, record in enumerate(ordered, start=1):
-        label = _label(record, mode, heavy)
+        label = _label(record, mode, plan)
         if not sections or sections[-1]["label"] != label:
+            group = _genre_of(record) if mode == "genre" else label
             sections.append(
-                {
-                    "label": label,
-                    "group": _group(record, mode),
-                    "count": 0,
-                    "first_rank": rank,
-                    "records": [],
-                }
+                {"label": label, "group": group, "count": 0, "first_rank": rank, "records": []}
             )
         section = sections[-1]
         section["count"] += 1
