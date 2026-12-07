@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un compte Discogs",
+        "description": "Saisissez un jeton d'accès personnel Discogs (Discogs > Paramètres > Développeurs).",
+        "data": {
+          "api_token": "Jeton d'accès personnel"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs a refusé ce jeton.",
+      "cannot_connect": "Impossible de joindre Discogs."
+    },
+    "abort": {
+      "already_configured": "Ce compte Discogs est déjà ajouté."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Disques"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Discogs account",
+        "description": "Enter a Discogs personal access token (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Personal access token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs rejected this token.",
+      "cannot_connect": "Could not reach Discogs."
+    },
+    "abort": {
+      "already_configured": "This Discogs account is already added."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Records"
+      }
+    }
+  }
+}

@@ -1,0 +1,129 @@
+"""Discogs API client: the only code that sends requests to Discogs."""
+
+from __future__ import annotations
+
+from asyncio import Lock
+from asyncio import sleep as _sleep
+from collections import deque
+from time import monotonic as _monotonic
+from typing import Any
+
+import aiohttp
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .const import DOMAIN
+from .models import DiscogsIdentity, Record
+
+API_URL = "https://api.discogs.com"
+USER_AGENT = "ha-vinyl-library/0.1 +https://github.com/vistorx/ha-vinyl-library"
+PAGE_SIZE = 100
+MAX_REQUESTS_PER_MINUTE = 60
+RATE_LIMIT_PERIOD = 60.0
+REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
+
+
+class DiscogsError(Exception):
+    """Any failure talking to Discogs."""
+
+
+class DiscogsAuthError(DiscogsError):
+    """The token was rejected."""
+
+
+class DiscogsUnavailableError(DiscogsError):
+    """Discogs could not be reached, or gave an error or an unusable answer."""
+
+
+class RateLimiter:
+    """Sliding window shared by every Account: Discogs throttles by source address."""
+
+    def __init__(self) -> None:
+        self._sent: deque[float] = deque()
+        self._lock = Lock()
+
+    async def acquire(self) -> None:
+        """Return once one more request may be sent without exceeding the limit."""
+        async with self._lock:
+            while True:
+                now = _monotonic()
+                while self._sent and self._sent[0] <= now - RATE_LIMIT_PERIOD:
+                    self._sent.popleft()
+                if len(self._sent) < MAX_REQUESTS_PER_MINUTE:
+                    self._sent.append(now)
+                    return
+                await _sleep(self._sent[0] + RATE_LIMIT_PERIOD - now)
+
+
+_RATE_LIMITER_KEY = f"{DOMAIN}_rate_limiter"
+
+
+@callback
+def async_create_client(hass: HomeAssistant, token: str) -> DiscogsClient:
+    """A client for one token, sharing the single rate limiter of all Accounts."""
+    limiter = hass.data.setdefault(_RATE_LIMITER_KEY, RateLimiter())
+    return DiscogsClient(async_get_clientsession(hass), token, limiter)
+
+
+class DiscogsClient:
+    """Read access to one Account."""
+
+    def __init__(
+        self, session: aiohttp.ClientSession, token: str, rate_limiter: RateLimiter
+    ) -> None:
+        self._session = session
+        self._rate_limiter = rate_limiter
+        self._headers = {
+            "Authorization": f"Discogs token={token}",
+            "User-Agent": USER_AGENT,
+        }
+
+    async def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        await self._rate_limiter.acquire()
+        try:
+            async with self._session.get(
+                f"{API_URL}{path}",
+                params=params,
+                headers=self._headers,
+                timeout=REQUEST_TIMEOUT,
+            ) as response:
+                if response.status == 401:
+                    raise DiscogsAuthError("Discogs rejected the token")
+                if response.status >= 400:
+                    raise DiscogsUnavailableError(f"Discogs answered HTTP {response.status}")
+                return await response.json()
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise DiscogsUnavailableError(str(err)) from err
+
+    async def async_get_identity(self) -> DiscogsIdentity:
+        data = await self._get("/oauth/identity")
+        try:
+            return DiscogsIdentity(user_id=data["id"], username=data["username"])
+        except (KeyError, TypeError) as err:
+            raise DiscogsUnavailableError("Unusable identity answer") from err
+
+    async def async_get_collection(self, username: str) -> list[Record]:
+        records: list[Record] = []
+        page, pages = 1, 1
+        while page <= pages:
+            data = await self._get(
+                f"/users/{username}/collection/folders/0/releases",
+                {"per_page": PAGE_SIZE, "page": page},
+            )
+            try:
+                pages = data["pagination"]["pages"]
+                records.extend(_record_from_item(item) for item in data["releases"])
+            except (KeyError, TypeError) as err:
+                raise DiscogsUnavailableError("Unusable collection answer") from err
+            page += 1
+        return records
+
+
+def _record_from_item(item: dict[str, Any]) -> Record:
+    info = item["basic_information"]
+    return Record(
+        instance_id=item["instance_id"],
+        release_id=item["id"],
+        title=info["title"],
+        artists=tuple(artist["name"] for artist in info.get("artists", [])),
+    )
