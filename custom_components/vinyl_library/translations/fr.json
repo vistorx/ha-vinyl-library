@@ -111,6 +111,10 @@
           "name": "Style",
           "description": "Seulement ce style."
         },
+        "owner": {
+          "name": "Propriétaire",
+          "description": "Seulement les disques de ce compte Discogs (nom ou identifiant)."
+        },
         "decade": {
           "name": "Décennie",
           "description": "Seulement cette décennie, par exemple 1970."
@@ -181,54 +185,6 @@
         }
       }
     },
-    "search_releases": {
-      "name": "Chercher des éditions",
-      "description": "Chercher dans le catalogue Discogs par code-barres, numéro de catalogue ou titre. Réservé aux administrateurs.",
-      "fields": {
-        "config_entry_id": {
-          "name": "Compte",
-          "description": "Le compte ou le groupe."
-        },
-        "query": {
-          "name": "Titre ou artiste",
-          "description": "Texte libre."
-        },
-        "barcode": {
-          "name": "Code-barres",
-          "description": "Le code-barres."
-        },
-        "catno": {
-          "name": "Numéro de catalogue",
-          "description": "Le numéro de catalogue."
-        }
-      }
-    },
-    "add_record": {
-      "name": "Ajouter un disque",
-      "description": "Ajouter une édition à une collection (dossier Uncategorized). Réservé aux administrateurs.",
-      "fields": {
-        "config_entry_id": {
-          "name": "Compte",
-          "description": "Le compte où ajouter. Par défaut : le premier du groupe."
-        },
-        "release_id": {
-          "name": "Édition",
-          "description": "L'identifiant de l'édition Discogs."
-        },
-        "media_condition": {
-          "name": "État du disque",
-          "description": "L'état Discogs du vinyle."
-        },
-        "sleeve_condition": {
-          "name": "État de la pochette",
-          "description": "L'état Discogs de la pochette."
-        },
-        "notes": {
-          "name": "Notes",
-          "description": "Notes libres."
-        }
-      }
-    },
     "remove_record": {
       "name": "Retirer un disque",
       "description": "Supprimer un disque de Discogs. Ses écoutes sont conservées. Réservé aux administrateurs.",
@@ -283,9 +239,6 @@
     "confirm_required": {
       "message": "Mettez confirm à vrai pour retirer un disque de Discogs."
     },
-    "search_needs_input": {
-      "message": "Indiquez un code-barres, un numéro de catalogue ou un titre."
-    },
     "account_unavailable": {
       "message": "Le compte concerné n'est pas disponible pour le moment."
     },
@@ -297,6 +250,9 @@
     },
     "invalid_families": {
       "message": "Les étagères ne sont pas valides : {reason}"
+    },
+    "unknown_owner": {
+      "message": "Ce propriétaire ne fait pas partie de cette collection."
     }
   }
 }

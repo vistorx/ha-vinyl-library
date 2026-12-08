@@ -6,7 +6,7 @@ import math
 import random
 from datetime import datetime, timedelta
 
-from .genres import genre_matches
+from .filters import Filters
 from .models import Record
 
 
@@ -28,9 +28,7 @@ def pick_record(
     last_played: dict[str, datetime],
     now: datetime,
     *,
-    genre: str | None = None,
-    style: str | None = None,
-    decade: int | None = None,
+    filters: Filters | None = None,
     not_played_days: int | None = None,
     rediscovery_share: int | None = None,
 ) -> Record | None:
@@ -40,12 +38,8 @@ def pick_record(
         if rediscovery_share is not None
         else list(records)
     )
-    if genre:
-        candidates = [r for r in candidates if genre_matches(r.genres, genre)]
-    if style:
-        candidates = [r for r in candidates if style.casefold() in {s.casefold() for s in r.styles}]
-    if decade is not None:
-        candidates = [r for r in candidates if r.year and r.year // 10 * 10 == decade]
+    if filters is not None:
+        candidates = [r for r in candidates if filters.matches(r)]
     if not_played_days is not None:
         limit = now - timedelta(days=not_played_days)
         candidates = [

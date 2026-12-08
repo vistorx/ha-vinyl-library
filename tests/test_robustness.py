@@ -86,52 +86,6 @@ async def test_disabling_the_account_that_hosts_the_group_keeps_the_group_alive(
     assert hass.states.get("sensor.family_records").state != "unavailable"
 
 
-async def test_searching_works_when_the_first_account_of_the_group_is_down(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    aioclient_mock.get(
-        f"{API}/users/anna/collection/folders/0/releases", exc=aiohttp.ClientConnectionError()
-    )
-    mock_collection(aioclient_mock, [], username="ben")
-    await add_account(hass, "anna", 1, "t1", group="Family")
-    ben = await add_account(hass, "ben", 2, "t2", group="Family")
-    aioclient_mock.get(f"{API}/database/search", json={"results": []})
-
-    answer = await hass.services.async_call(
-        DOMAIN,
-        "search_releases",
-        {"config_entry_id": ben.entry_id, "query": "x"},
-        blocking=True,
-        return_response=True,
-    )
-
-    assert answer == {"results": []}
-
-
-async def test_a_failed_field_write_after_adding_still_shows_the_new_record(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    mock_collection(aioclient_mock, [])
-    await add_account(hass)
-    aioclient_mock.clear_requests()
-    aioclient_mock.post(
-        f"{API}/users/testuser/collection/folders/1/releases/777",
-        status=201,
-        json={"instance_id": 9},
-    )
-    aioclient_mock.post(
-        f"{API}/users/testuser/collection/folders/1/releases/777/instances/9/fields/1", status=500
-    )
-    mock_collection(aioclient_mock, [release_item(9, 777, "Added", "Artist")])
-
-    with pytest.raises(HomeAssistantError):
-        await hass.services.async_call(
-            DOMAIN, "add_record", {"release_id": 777, "media_condition": "Mint (M)"}, blocking=True
-        )
-
-    assert hass.states.get("sensor.testuser_records").state == "1"
-
-
 async def test_a_rejected_token_on_a_write_starts_reauthentication(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
@@ -253,24 +207,3 @@ async def test_moving_an_account_into_a_group_leaves_no_orphan_entities(
     assert alone
     assert not (alone & now)
     assert all(uid.startswith("group:family_") for uid in now)
-
-
-async def test_websocket_add_with_only_an_account_picks_that_accounts_scope(
-    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
-) -> None:
-    mock_collection(aioclient_mock, [], username="anna")
-    mock_collection(aioclient_mock, [], username="ben")
-    await add_account(hass, "anna", 1, "t1")
-    ben = await add_account(hass, "ben", 2, "t2")
-    aioclient_mock.post(
-        f"{API}/users/ben/collection/folders/1/releases/777", status=201, json={"instance_id": 3}
-    )
-    mock_collection(aioclient_mock, [release_item(3, 777, "New", "Z")], username="ben")
-
-    answer = await call_ws(
-        hass_ws_client,
-        hass,
-        {"type": "vinyl_library/add_record", "config_entry_id": ben.entry_id, "release_id": 777},
-    )
-
-    assert answer["success"] is True

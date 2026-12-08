@@ -111,6 +111,10 @@
           "name": "Style",
           "description": "Only this style."
         },
+        "owner": {
+          "name": "Owner",
+          "description": "Only records owned by this Discogs account (name or id)."
+        },
         "decade": {
           "name": "Decade",
           "description": "Only this decade, for example 1970."
@@ -181,54 +185,6 @@
         }
       }
     },
-    "search_releases": {
-      "name": "Search releases",
-      "description": "Search the Discogs catalogue by barcode, catalogue number or title. Administrators only.",
-      "fields": {
-        "config_entry_id": {
-          "name": "Account",
-          "description": "The account or group."
-        },
-        "query": {
-          "name": "Title or artist",
-          "description": "Free text."
-        },
-        "barcode": {
-          "name": "Barcode",
-          "description": "The barcode."
-        },
-        "catno": {
-          "name": "Catalogue number",
-          "description": "The catalogue number."
-        }
-      }
-    },
-    "add_record": {
-      "name": "Add a record",
-      "description": "Add a release to a collection (Uncategorized folder). Administrators only.",
-      "fields": {
-        "config_entry_id": {
-          "name": "Account",
-          "description": "The account to add to. Default: the first of the group."
-        },
-        "release_id": {
-          "name": "Release",
-          "description": "The Discogs release id."
-        },
-        "media_condition": {
-          "name": "Media condition",
-          "description": "The Discogs grade of the vinyl."
-        },
-        "sleeve_condition": {
-          "name": "Sleeve condition",
-          "description": "The Discogs grade of the sleeve."
-        },
-        "notes": {
-          "name": "Notes",
-          "description": "Free notes."
-        }
-      }
-    },
     "remove_record": {
       "name": "Remove a record",
       "description": "Delete a record from Discogs. Its plays are kept. Administrators only.",
@@ -283,9 +239,6 @@
     "confirm_required": {
       "message": "Set confirm to true to remove a record from Discogs."
     },
-    "search_needs_input": {
-      "message": "Give a barcode, a catalogue number or a title."
-    },
     "account_unavailable": {
       "message": "The account that owns this is not available right now."
     },
@@ -297,6 +250,9 @@
     },
     "invalid_families": {
       "message": "The shelves are not valid: {reason}"
+    },
+    "unknown_owner": {
+      "message": "This owner is not part of this collection."
     }
   }
 }

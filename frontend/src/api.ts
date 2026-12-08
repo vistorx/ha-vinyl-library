@@ -94,22 +94,29 @@ export interface Stats {
   top_genres: { name: string; plays: number }[];
 }
 
-export interface SearchResult {
-  release_id: number;
-  artist: string;
-  title: string;
-  year: number | null;
-  formats: string[];
-  labels: string[];
-  catno: string;
-  thumb_url: string | null;
+/** What the collection and the pick are narrowed by; any ticked value of one filter matches. */
+export interface Filters {
+  genres?: string[];
+  styles?: string[];
+  owners?: string[]; // Discogs account ids
+  decades?: number[]; // 1970 for the 1970s, 0 for no year
 }
 
-export interface PickFilters {
-  genre?: string;
-  style?: string;
-  decade?: number;
+export interface PickFilters extends Filters {
   not_played_days?: number;
+}
+
+export interface Facet {
+  value: string;
+  count: number;
+}
+
+/** The choices that exist in a collection, with how many records each holds. */
+export interface Facets {
+  genres: Facet[];
+  styles: Facet[];
+  owners: (Facet & { label: string })[];
+  decades: { value: number; count: number }[];
 }
 
 export const MEDIA_GRADES = [
@@ -136,6 +143,7 @@ export class Api {
   scopes = () => this.call<Scope[]>("scopes");
   records = (data: Record<string, unknown>) =>
     this.call<{ total: number; records: VRecord[] }>("records", data);
+  facets = (scope: string) => this.call<Facets>("facets", { scope });
   record = (key: string) => this.call<VRecord>("record", { key });
   plays = (record: string) => this.call<Play[]>("plays", { record });
   pick = (scope: string, filters: PickFilters, rediscovery: boolean) =>
@@ -157,8 +165,5 @@ export class Api {
     this.call("set_setting", { scope, name, value });
   updateRecord = (record: string, fields: Record<string, string>) =>
     this.call("update_record", { record, ...fields });
-  search = (scope: string, fields: Record<string, string>) =>
-    this.call<SearchResult[]>("search_releases", { scope, ...fields });
-  add = (data: Record<string, unknown>) => this.call("add_record", data);
   remove = (record: string) => this.call("remove_record", { record, confirm: true });
 }

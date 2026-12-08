@@ -20,6 +20,10 @@ pick:
       required: false
       selector:
         text:
+    owner:
+      required: false
+      selector:
+        text:
     decade:
       required: false
       selector:
@@ -97,52 +101,6 @@ update_record:
             - Good (G)
             - Fair (F)
             - Poor (P)
-    notes:
-      required: false
-      selector:
-        text:
-          multiline: true
-search_releases:
-  fields:
-    config_entry_id:
-      required: false
-      selector:
-        config_entry:
-          integration: vinyl_library
-    query:
-      required: false
-      selector:
-        text:
-    barcode:
-      required: false
-      selector:
-        text:
-    catno:
-      required: false
-      selector:
-        text:
-add_record:
-  fields:
-    config_entry_id:
-      required: false
-      selector:
-        config_entry:
-          integration: vinyl_library
-    release_id:
-      required: true
-      selector:
-        number:
-          min: 1
-          max: 999999999
-          mode: box
-    media_condition:
-      required: false
-      selector:
-        text:
-    sleeve_condition:
-      required: false
-      selector:
-        text:
     notes:
       required: false
       selector:

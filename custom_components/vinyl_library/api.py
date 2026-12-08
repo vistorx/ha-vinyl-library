@@ -11,8 +11,8 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
-from .genres import genre_matches
-from .library import ALL_ACCOUNTS, LIBRARY_KEY, Library, scope_key_of
+from .filters import MAX_VALUES, Filters
+from .library import ALL_ACCOUNTS, LIBRARY_KEY, Library
 from .models import Record
 from .shelving import MODES
 
@@ -22,6 +22,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_scopes)
     websocket_api.async_register_command(hass, ws_records)
     websocket_api.async_register_command(hass, ws_record)
+    websocket_api.async_register_command(hass, ws_facets)
     websocket_api.async_register_command(hass, ws_pick)
     websocket_api.async_register_command(hass, ws_log_play)
     websocket_api.async_register_command(hass, ws_delete_play)
@@ -35,8 +36,6 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_set_families)
     websocket_api.async_register_command(hass, ws_set_family_override)
     websocket_api.async_register_command(hass, ws_update_record)
-    websocket_api.async_register_command(hass, ws_search_releases)
-    websocket_api.async_register_command(hass, ws_add_record)
     websocket_api.async_register_command(hass, ws_remove_record)
 
 
@@ -89,14 +88,29 @@ def ws_scopes(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
     )
 
 
+def _values(kind):
+    return vol.All([kind], vol.Length(max=MAX_VALUES))
+
+
+FILTER_FIELDS = {
+    vol.Optional("genres"): _values(str),
+    vol.Optional("styles"): _values(str),
+    vol.Optional("owners"): _values(str),
+    vol.Optional("decades"): _values(int),
+    # The single-value forms of panels older than 0.5 still work.
+    vol.Optional("genre"): str,
+    vol.Optional("style"): str,
+    vol.Optional("decade"): int,
+}
+
+
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/records",
         vol.Optional("scope"): str,
         vol.Optional("query"): str,
-        vol.Optional("genre"): str,
-        vol.Optional("style"): str,
         vol.Optional("year"): int,
+        **FILTER_FIELDS,
         vol.Optional("offset", default=0): vol.All(int, vol.Range(min=0)),
         vol.Optional("limit", default=50): vol.All(int, vol.Range(min=1, max=500)),
     }
@@ -108,18 +122,8 @@ def ws_records(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     if scope_key is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
         return
-    query = msg.get("query", "").casefold()
-    genre = msg.get("genre", "").casefold()
-    style = msg.get("style", "").casefold()
-    year = msg.get("year")
-    matching = [
-        record
-        for record in library.records(scope_key)
-        if (not query or query in record.title.casefold() or query in record.artist.casefold())
-        and (not genre or genre_matches(record.genres, genre))
-        and (not style or style in {s.casefold() for s in record.styles})
-        and (year is None or record.year == year)
-    ]
+    filters = Filters.from_message(msg)
+    matching = [record for record in library.records(scope_key) if filters.matches(record)]
     matching.sort(key=lambda r: (r.artist.casefold(), r.year, r.title.casefold()))
     page = matching[msg["offset"] : msg["offset"] + msg["limit"]]
     ranks = library.shelf_ranks(scope_key)
@@ -130,6 +134,19 @@ def ws_records(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
             "records": [_record_payload(library, scope_key, r, ranks) for r in page],
         },
     )
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/facets", vol.Optional("scope"): str}
+)
+@callback
+def ws_facets(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    library = _library(hass)
+    scope_key = _scope_key(library, msg)
+    if scope_key is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
+        return
+    connection.send_result(msg["id"], library.facets(scope_key))
 
 
 @websocket_api.websocket_command(
@@ -165,9 +182,7 @@ def _guarded(func):
     {
         vol.Required("type"): f"{DOMAIN}/pick",
         vol.Optional("scope"): str,
-        vol.Optional("genre"): str,
-        vol.Optional("style"): str,
-        vol.Optional("decade"): int,
+        **FILTER_FIELDS,
         vol.Optional("not_played_days"): vol.All(int, vol.Range(min=0)),
         vol.Optional("rediscovery", default=False): bool,
     }
@@ -180,9 +195,7 @@ def ws_pick(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
     record = library.pick(
         scope_key,
-        genre=msg.get("genre"),
-        style=msg.get("style"),
-        decade=msg.get("decade"),
+        filters=Filters.from_message(msg),
         not_played_days=msg.get("not_played_days"),
         rediscovery=msg["rediscovery"],
     )
@@ -319,64 +332,6 @@ async def ws_update_record(
         msg["record"], msg.get("media_condition"), msg.get("sleeve_condition"), msg.get("notes")
     )
     connection.send_result(msg["id"], record.as_dict())
-
-
-@websocket_api.websocket_command(
-    {
-        vol.Required("type"): f"{DOMAIN}/search_releases",
-        vol.Optional("scope"): str,
-        vol.Optional("query"): str,
-        vol.Optional("barcode"): str,
-        vol.Optional("catno"): str,
-    }
-)
-@websocket_api.require_admin
-@_failing
-async def ws_search_releases(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
-) -> None:
-    library = _library(hass)
-    scope_key = _scope_key(library, msg)
-    if scope_key is None:
-        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
-    results = await library.search_releases(
-        scope_key, query=msg.get("query"), barcode=msg.get("barcode"), catno=msg.get("catno")
-    )
-    connection.send_result(msg["id"], results)
-
-
-@websocket_api.websocket_command(
-    {
-        vol.Required("type"): f"{DOMAIN}/add_record",
-        vol.Optional("scope"): str,
-        vol.Optional("config_entry_id"): str,
-        vol.Required("release_id"): vol.All(int, vol.Range(min=1)),
-        vol.Optional("media_condition"): str,
-        vol.Optional("sleeve_condition"): str,
-        vol.Optional("notes"): str,
-    }
-)
-@websocket_api.require_admin
-@_failing
-async def ws_add_record(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
-) -> None:
-    library = _library(hass)
-    if msg.get("config_entry_id") and not msg.get("scope"):
-        entry = hass.config_entries.async_get_entry(msg["config_entry_id"])
-        msg = {**msg, "scope": scope_key_of(entry)} if entry and entry.domain == DOMAIN else msg
-    scope_key = _scope_key(library, msg)
-    if scope_key is None:
-        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
-    record = await library.add_record(
-        msg["release_id"],
-        scope_key,
-        msg.get("config_entry_id"),
-        msg.get("media_condition"),
-        msg.get("sleeve_condition"),
-        msg.get("notes"),
-    )
-    connection.send_result(msg["id"], record.as_dict() if record else None)
 
 
 @websocket_api.websocket_command(

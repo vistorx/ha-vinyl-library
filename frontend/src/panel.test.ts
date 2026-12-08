@@ -14,6 +14,26 @@ const SCOPE = {
   rediscovery_share: 10,
 };
 
+const FACETS = {
+  genres: [
+    { value: "Jazz", count: 25 },
+    { value: "Rock", count: 64 },
+    { value: "Non-Music", count: 2 },
+  ],
+  styles: [
+    { value: "Grunge", count: 9 },
+    { value: "Modal", count: 6 },
+  ],
+  owners: [{ value: "1", label: "anna", count: 91 }],
+  decades: [
+    { value: 1950, count: 8 },
+    { value: 1970, count: 30 },
+    { value: 1990, count: 12 },
+    { value: 0, count: 3 },
+  ],
+};
+const TWO_OWNERS = { ...FACETS, owners: [{ value: "1", label: "anna", count: 60 }, { value: "2", label: "ben", count: 31 }] };
+
 function record(overrides: Partial<VRecord> = {}): VRecord {
   return {
     key: "1:1",
@@ -44,6 +64,7 @@ function makeHass(options: { admin?: boolean; language?: string; handlers?: Reco
     "vinyl_library/record": () => record(),
     "vinyl_library/plays": () => [{ id: "p1", record_key: "1:1", played_at: "2026-12-01T10:00:00+00:00" }],
     "vinyl_library/log_play": () => ({}),
+    "vinyl_library/facets": () => FACETS,
     "vinyl_library/families": () => ({
       preset: "cross_genre",
       discogs_genres: [],
@@ -89,6 +110,30 @@ const $$ = (el: VinylLibraryPanel, selector: string) => [...el.shadowRoot!.query
 beforeEach(() => {
   document.body.innerHTML = "";
 });
+
+import type { VlMultiselect } from "./multiselect";
+
+const ms = (panel: VinylLibraryPanel, name: string) =>
+  panel.shadowRoot!.querySelector(`vl-multiselect[data-filter="${name}"]`) as VlMultiselect | null;
+
+/** Tick (or untick) one value of a multi-select, the way a user does. */
+async function tick(panel: VinylLibraryPanel, name: string, value: string) {
+  const el = ms(panel, name)!;
+  if (!el.shadowRoot!.querySelector(".ms-panel")) {
+    el.shadowRoot!.querySelector<HTMLButtonElement>(".ms-toggle")!.click();
+    await el.updateComplete;
+  }
+  const box = el.shadowRoot!.querySelector<HTMLInputElement>(`input[data-value="${value}"]`)!;
+  box.checked = !box.checked;
+  box.dispatchEvent(new Event("change"));
+  await settle(panel);
+}
+
+/** Press (or release) the chip of one decade. */
+async function chip(panel: VinylLibraryPanel, decade: number) {
+  panel.shadowRoot!.querySelector<HTMLButtonElement>(`.decade-chip[data-decade="${decade}"]`)!.click();
+  await settle(panel);
+}
 
 describe("browsing", () => {
   it("lists the records of the first scope", async () => {
@@ -196,19 +241,19 @@ describe("picking", () => {
     $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
     await settle(panel);
 
-    const genre = $<HTMLInputElement>(panel, "#pick-genre")!;
-    genre.value = "Rock";
-    genre.dispatchEvent(new Event("change"));
-    const decade = $<HTMLInputElement>(panel, "#pick-decade")!;
-    decade.value = "1990";
-    decade.dispatchEvent(new Event("change"));
+    await tick(panel, "genres", "Rock");
+    await chip(panel, 1990);
+    const days = $<HTMLInputElement>(panel, "#pick-days")!;
+    days.value = "30";
+    days.dispatchEvent(new Event("change"));
     $<HTMLButtonElement>(panel, "#pick")!.click();
     await settle(panel);
 
     expect(calls.find((c) => c.type === "vinyl_library/pick")).toMatchObject({
       scope: "account:1",
-      genre: "Rock",
-      decade: 1990,
+      genres: ["Rock"],
+      decades: [1990],
+      not_played_days: 30,
       rediscovery: false,
     });
     expect(panel.shadowRoot!.textContent).toContain("Nevermind");
@@ -248,7 +293,7 @@ describe("picking", () => {
   });
 });
 
-describe("shelving, stats and adding", () => {
+describe("shelving and stats", () => {
   it("shows the shelving sections and lets an administrator change the mode", async () => {
     const { hass, calls } = makeHass({
       admin: true,
@@ -295,41 +340,6 @@ describe("shelving, stats and adding", () => {
     expect(panel.shadowRoot!.textContent).toContain("42.5 %");
     expect(panel.shadowRoot!.textContent).toContain("Miles Davis - Kind of Blue");
   });
-
-  it("searches Discogs by barcode and adds the chosen release with its grades", async () => {
-    const { hass, calls } = makeHass({
-      admin: true,
-      handlers: {
-        "vinyl_library/search_releases": () => [
-          { release_id: 777, artist: "Prince", title: "Black Album", year: 1994, formats: [], labels: ["Warner"], catno: "9 45793-1", thumb_url: null },
-        ],
-        "vinyl_library/add_record": () => ({}),
-      },
-    });
-    const panel = await mount(hass);
-    $<HTMLButtonElement>(panel, '[data-tab="add"]')!.click();
-    await settle(panel);
-
-    const barcode = $<HTMLInputElement>(panel, "#add-barcode")!;
-    barcode.value = "075992579311";
-    barcode.dispatchEvent(new Event("input"));
-    $<HTMLButtonElement>(panel, "#add-search")!.click();
-    await settle(panel);
-    expect(calls.find((c) => c.type === "vinyl_library/search_releases")).toMatchObject({ barcode: "075992579311" });
-
-    $<HTMLElement>(panel, ".result-row")!.click();
-    await settle(panel);
-    const form = $<HTMLFormElement>(panel, "#add-form")!;
-    (form.querySelector('[name="media_condition"]') as HTMLSelectElement).value = "Mint (M)";
-    form.dispatchEvent(new Event("submit", { cancelable: true }));
-    await settle(panel);
-
-    expect(calls.find((c) => c.type === "vinyl_library/add_record")).toMatchObject({
-      release_id: 777,
-      media_condition: "Mint (M)",
-    });
-    expect(panel.shadowRoot!.textContent).toContain("Record added.");
-  });
 });
 
 describe("language", () => {
@@ -342,19 +352,7 @@ describe("language", () => {
   });
 });
 
-describe("year filter and past plays", () => {
-  it("filters by year", async () => {
-    const { hass, calls } = makeHass();
-    const panel = await mount(hass);
-
-    const year = $<HTMLInputElement>(panel, "#year")!;
-    year.value = "1959";
-    year.dispatchEvent(new Event("change"));
-    await settle(panel);
-
-    expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)?.year).toBe(1959);
-  });
-
+describe("past plays", () => {
   it("logs a play on a chosen past date", async () => {
     const { hass, calls } = makeHass();
     const panel = await mount(hass);
@@ -1290,5 +1288,226 @@ describe("wording: labels followed by a colon", () => {
     ($(en, ".record-row") as HTMLElement).click();
     await settle(en);
     expect(en.shadowRoot!.textContent).toContain("Owner:");
+  });
+});
+
+
+describe("filters: the same everywhere, filled with what the collection really holds", () => {
+  const lastRecords = (calls: Record<string, unknown>[]) =>
+    calls.filter((c) => c.type === "vinyl_library/records").at(-1) as Record<string, unknown>;
+  const goTab = async (panel: VinylLibraryPanel, tab: string) => {
+    $<HTMLButtonElement>(panel, `[data-tab="${tab}"]`)!.click();
+    await settle(panel);
+  };
+
+  it("asks which choices exist for the account and offers exactly those", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    expect(calls.find((c) => c.type === "vinyl_library/facets")).toMatchObject({ scope: "account:1" });
+    const genres = ms(panel, "genres")!;
+    genres.shadowRoot!.querySelector<HTMLButtonElement>(".ms-toggle")!.click();
+    await genres.updateComplete;
+    const offered = [...genres.shadowRoot!.querySelectorAll(".ms-option input")].map((i) => i.getAttribute("data-value"));
+    expect(offered).toEqual(["Jazz", "Rock", "Non-Music"]);
+    expect(genres.shadowRoot!.textContent).toContain("64");
+    expect(genres.shadowRoot!.textContent).toContain("Other"); // never "Non-Music"
+    expect(genres.shadowRoot!.textContent).not.toContain("Non-Music");
+  });
+
+  it("ticks several genres and several styles, and asks for exactly those", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    await tick(panel, "genres", "Rock");
+    await tick(panel, "genres", "Jazz");
+    await tick(panel, "styles", "Grunge");
+
+    expect(lastRecords(calls)).toMatchObject({ genres: ["Rock", "Jazz"], styles: ["Grunge"], offset: 0 });
+  });
+
+  it("shows the number ticked on each filter and a button to clear them all", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    expect($(panel, "#clear-filters")).toBeNull();
+
+    await tick(panel, "genres", "Rock");
+    await chip(panel, 1970);
+    expect(ms(panel, "genres")!.shadowRoot!.textContent).toContain("(1)");
+    $<HTMLButtonElement>(panel, "#clear-filters")!.click();
+    await settle(panel);
+
+    expect($(panel, "#clear-filters")).toBeNull();
+    expect(lastRecords(calls)).toMatchObject({ offset: 0 });
+    expect(lastRecords(calls).genres).toBeUndefined();
+    expect(lastRecords(calls).decades).toBeUndefined();
+  });
+
+  it("proposes the decades that exist, as chips, instead of an empty year box", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    const labels = $$(panel, ".decade-chip").map((c) => c.textContent!.replace(/\s+/g, " ").trim());
+    expect(labels).toEqual(["1950s 8", "1970s 30", "1990s 12", "No year 3"]);
+    expect($(panel, "#year")).toBeNull();
+
+    await chip(panel, 1970);
+    await chip(panel, 1990);
+    expect(lastRecords(calls)).toMatchObject({ decades: [1970, 1990] });
+    expect($(panel, '.decade-chip[data-decade="1970"]')!.getAttribute("aria-pressed")).toBe("true");
+    expect($(panel, '.decade-chip[data-decade="1950"]')!.getAttribute("aria-pressed")).toBe("false");
+
+    await chip(panel, 1970);
+    expect(lastRecords(calls)).toMatchObject({ decades: [1990] });
+  });
+
+  it("keeps every decade pressed in quick succession, before the screen has redrawn", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+
+    for (const d of [1970, 1990, 1950]) $<HTMLButtonElement>(panel, `.decade-chip[data-decade="${d}"]`)!.click();
+    await settle(panel);
+
+    expect(lastRecords(calls)).toMatchObject({ decades: [1970, 1990, 1950] });
+  });
+
+  it("filters by owner only when there are several owners, with the Discogs account id", async () => {
+    const one = await mount(makeHass().hass);
+    expect(ms(one, "owners")).toBeNull();
+
+    document.body.innerHTML = "";
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/facets": () => TWO_OWNERS } });
+    const panel = await mount(hass);
+    expect(ms(panel, "owners")).not.toBeNull();
+    const owners = ms(panel, "owners")!;
+    owners.shadowRoot!.querySelector<HTMLButtonElement>(".ms-toggle")!.click();
+    await owners.updateComplete;
+    expect(owners.shadowRoot!.textContent).toContain("ben");
+
+    await tick(panel, "owners", "2");
+
+    expect(lastRecords(calls)).toMatchObject({ owners: ["2"] });
+  });
+
+  it("goes back to the first page whenever a filter changes", async () => {
+    const all = Array.from({ length: 120 }, (_, i) => record({ key: `1:${i}`, title: `T${i}` }));
+    const { hass, calls } = makeHass({
+      handlers: { "vinyl_library/records": (m) => ({ total: all.length, records: all.slice(m.offset as number, (m.offset as number) + 50) }) },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, ".pager button:last-child")!.click();
+    await settle(panel);
+    expect(lastRecords(calls)).toMatchObject({ offset: 50 });
+
+    await tick(panel, "styles", "Modal");
+
+    expect(lastRecords(calls)).toMatchObject({ offset: 0, styles: ["Modal"] });
+  });
+
+  it("shows the same filters in the pick tab and keeps what was ticked in the collection", async () => {
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/pick": () => record() } });
+    const panel = await mount(hass);
+    await tick(panel, "genres", "Jazz");
+    await chip(panel, 1950);
+
+    await goTab(panel, "pick");
+
+    for (const name of ["genres", "styles"]) expect(ms(panel, name), name).not.toBeNull();
+    expect($$(panel, ".decade-chip")).toHaveLength(4);
+    expect(ms(panel, "genres")!.shadowRoot!.textContent).toContain("(1)");
+    $<HTMLButtonElement>(panel, "#pick")!.click();
+    await settle(panel);
+    expect(calls.find((c) => c.type === "vinyl_library/pick")).toMatchObject({ genres: ["Jazz"], decades: [1950] });
+  });
+
+  it("applies to the collection what was ticked in the pick tab", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    await goTab(panel, "pick");
+    await tick(panel, "styles", "Grunge");
+
+    await goTab(panel, "collection");
+
+    expect(lastRecords(calls)).toMatchObject({ styles: ["Grunge"] });
+    expect(ms(panel, "styles")!.shadowRoot!.textContent).toContain("(1)");
+  });
+
+  it("offers the owner filter in the pick tab too, and asks for the rediscovery with the filters", async () => {
+    const { hass, calls } = makeHass({
+      handlers: { "vinyl_library/facets": () => TWO_OWNERS, "vinyl_library/pick": () => record() },
+    });
+    const panel = await mount(hass);
+    await goTab(panel, "pick");
+    await tick(panel, "owners", "1");
+
+    $<HTMLButtonElement>(panel, "#rediscover")!.click();
+    await settle(panel);
+
+    expect(calls.find((c) => c.type === "vinyl_library/pick")).toMatchObject({ owners: ["1"], rediscovery: true });
+  });
+
+  it("starts from nothing again, with the new choices, when the account changes", async () => {
+    const other = { ...FACETS, genres: [{ value: "Reggae", count: 4 }] };
+    const scopes = [
+      SCOPE,
+      { ...SCOPE, key: "account:2", name: "ben", accounts: [{ entry_id: "e2", account_id: "2", username: "ben" }] },
+    ];
+    const { hass, calls } = makeHass({
+      handlers: {
+        "vinyl_library/scopes": () => scopes,
+        "vinyl_library/facets": (m) => (m.scope === "account:2" ? other : FACETS),
+      },
+    });
+    const panel = await mount(hass);
+    await tick(panel, "genres", "Rock");
+
+    const pick = $<HTMLSelectElement>(panel, "#scope")!;
+    pick.value = "account:2";
+    pick.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    expect(calls.filter((c) => c.type === "vinyl_library/facets").at(-1)).toMatchObject({ scope: "account:2" });
+    expect(lastRecords(calls)).toMatchObject({ scope: "account:2" });
+    expect(lastRecords(calls).genres).toBeUndefined();
+    const genres = ms(panel, "genres")!;
+    if (!genres.shadowRoot!.querySelector(".ms-panel")) {
+      genres.shadowRoot!.querySelector<HTMLButtonElement>(".ms-toggle")!.click();
+      await genres.updateComplete;
+    }
+    expect([...genres.shadowRoot!.querySelectorAll(".ms-option input")].map((i) => i.getAttribute("data-value"))).toEqual(["Reggae"]);
+  });
+
+  it("keeps the search words with the filters", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    const search = $<HTMLInputElement>(panel, "#search")!;
+    search.value = "miles";
+    search.dispatchEvent(new Event("input"));
+    await settle(panel);
+    await tick(panel, "genres", "Jazz");
+
+    expect(lastRecords(calls)).toMatchObject({ query: "miles", genres: ["Jazz"] });
+  });
+
+  it("speaks French when the user does", async () => {
+    const { hass } = makeHass({ language: "fr" });
+    const panel = await mount(hass);
+
+    expect(ms(panel, "genres")!.shadowRoot!.textContent).toContain("Genres");
+    expect($$(panel, ".decade-chip").map((c) => c.textContent!.replace(/\s+/g, " ").trim())).toContain("Sans année 3");
+    const genres = ms(panel, "genres")!;
+    genres.shadowRoot!.querySelector<HTMLButtonElement>(".ms-toggle")!.click();
+    await genres.updateComplete;
+    expect(genres.shadowRoot!.textContent).toContain("Autre");
+  });
+});
+
+describe("adding records is no longer done here", () => {
+  it("has no add tab, not even for an administrator", async () => {
+    const { hass } = makeHass({ admin: true });
+    const panel = await mount(hass);
+
+    expect($(panel, '[data-tab="add"]')).toBeNull();
+    expect($$(panel, "nav button")).toHaveLength(4);
   });
 });

@@ -5,7 +5,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.vinyl_library.const import DOMAIN
 
-from .discogs_fixtures import API, USER_ID, USERNAME, collection_page, release_item
+from .discogs_fixtures import API, USER_ID, USERNAME, release_item
 from .helpers import add_account, call_ws, mock_collection
 
 KEY = f"{USER_ID}:5"
@@ -123,86 +123,6 @@ async def test_a_change_is_written_to_the_account_that_owns_the_record(
     post = next(c for c in aioclient_mock.mock_calls if c[0] == "POST")
     assert "/users/ben/" in str(post[1])
     assert post[3]["Authorization"] == "Discogs token=token-ben"
-
-
-async def test_search_finds_releases_by_barcode_catalogue_number_or_title(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    await _setup(hass, aioclient_mock)
-    aioclient_mock.get(
-        f"{API}/database/search",
-        json={
-            "pagination": {"page": 1, "pages": 1, "items": 1},
-            "results": [
-                {
-                    "id": 777,
-                    "title": "Prince (2) - Black Album",
-                    "year": "1994",
-                    "format": ["Vinyl", "LP"],
-                    "label": ["Warner", "Warner"],
-                    "catno": "9 45793-1",
-                    "country": "US",
-                    "thumb": "https://i.discogs.com/t.jpeg",
-                }
-            ],
-        },
-    )
-
-    found = await hass.services.async_call(
-        DOMAIN, "search_releases", {"barcode": "075992579311"}, blocking=True, return_response=True
-    )
-
-    [result] = found["results"]
-    assert result["release_id"] == 777
-    assert result["artist"] == "Prince"
-    assert result["title"] == "Black Album"
-    assert result["labels"] == ["Warner"]
-    query = next(c[1].query for c in aioclient_mock.mock_calls if "search" in str(c[1]))
-    assert query["barcode"] == "075992579311"
-    assert query["type"] == "release"
-    with pytest.raises(ServiceValidationError):
-        await hass.services.async_call(
-            DOMAIN, "search_releases", {}, blocking=True, return_response=True
-        )
-
-
-async def test_adding_puts_the_release_in_uncategorized_with_its_grades_and_refreshes(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    await _setup(hass, aioclient_mock)
-    aioclient_mock.clear_requests()
-    aioclient_mock.post(
-        f"{API}/users/{USERNAME}/collection/folders/1/releases/777",
-        status=201,
-        json={"instance_id": 99, "resource_url": "x"},
-    )
-    new_fields = f"{API}/users/{USERNAME}/collection/folders/1/releases/777/instances/99/fields"
-    aioclient_mock.post(f"{new_fields}/1", status=204)
-    aioclient_mock.post(f"{new_fields}/2", status=204)
-    aioclient_mock.get(
-        f"{API}/users/{USERNAME}/collection/folders/0/releases",
-        json=collection_page(
-            [
-                release_item(5, 50, "Title", "Artist"),
-                release_item(99, 777, "Black Album", "Prince"),
-            ],
-            page=1,
-            pages=1,
-            total=2,
-        ),
-    )
-
-    answer = await hass.services.async_call(
-        DOMAIN,
-        "add_record",
-        {"release_id": 777, "media_condition": "Mint (M)", "sleeve_condition": "Mint (M)"},
-        blocking=True,
-        return_response=True,
-    )
-
-    assert answer["record"]["title"] == "Black Album"
-    assert hass.states.get("sensor.testuser_records").state == "2"
-    assert (f"{new_fields}/1", {"value": "Mint (M)"}) in _posts(aioclient_mock)
 
 
 async def test_removal_needs_confirmation_deletes_on_discogs_and_keeps_the_plays(

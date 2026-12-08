@@ -25,8 +25,6 @@ from .models import (
 API_URL = "https://api.discogs.com"
 USER_AGENT = "ha-vinyl-library/0.1 +https://github.com/vistorx/ha-vinyl-library"
 PAGE_SIZE = 100
-SEARCH_SIZE = 20
-UNCATEGORIZED_FOLDER = 1
 MAX_REQUESTS_PER_MINUTE = 60
 RATE_LIMIT_PERIOD = 60.0
 MAX_RATE_LIMIT_RETRIES = 3
@@ -159,51 +157,12 @@ class DiscogsClient:
             body={"value": value},
         )
 
-    async def async_add_release(self, username: str, release_id: int) -> int:
-        """Add a Release to the "Uncategorized" folder; returns the new instance id."""
-        data = await self._request(
-            "POST",
-            f"/users/{username}/collection/folders/{UNCATEGORIZED_FOLDER}/releases/{release_id}",
-        )
-        try:
-            return int(data["instance_id"])
-        except (KeyError, TypeError, ValueError) as err:
-            raise DiscogsUnavailableError("Unusable answer when adding a release") from err
-
     async def async_remove_record(self, username: str, record: Record) -> None:
         await self._request(
             "DELETE",
             f"/users/{username}/collection/folders/{record.folder_id}/releases/"
             f"{record.release_id}/instances/{record.instance_id}",
         )
-
-    async def async_search_releases(
-        self, *, query: str | None = None, barcode: str | None = None, catno: str | None = None
-    ) -> list[dict[str, Any]]:
-        params: dict[str, Any] = {"type": "release", "per_page": SEARCH_SIZE}
-        for name, value in (("q", query), ("barcode", barcode), ("catno", catno)):
-            if value:
-                params[name] = value
-        data = await self._get("/database/search", params)
-        try:
-            return [_search_result(item) for item in data["results"]]
-        except (KeyError, TypeError) as err:
-            raise DiscogsUnavailableError("Unusable search answer") from err
-
-
-def _search_result(item: dict[str, Any]) -> dict[str, Any]:
-    artist, _, title = str(item["title"]).partition(" - ")
-    return {
-        "release_id": item["id"],
-        "artist": _clean_name(artist) if title else "",
-        "title": title or artist,
-        "year": item.get("year"),
-        "formats": [fmt for fmt in item.get("format", [])],
-        "labels": list(dict.fromkeys(item.get("label", []))),
-        "catno": item.get("catno", ""),
-        "country": item.get("country", ""),
-        "thumb_url": item.get("thumb") or None,
-    }
 
 
 def _retry_after(response: aiohttp.ClientResponse) -> float:

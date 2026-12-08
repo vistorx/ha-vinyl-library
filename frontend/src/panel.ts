@@ -8,17 +8,17 @@ import {
   SLEEVE_GRADES,
   type Hass,
   type Play,
-  type PickFilters,
+  type Facets,
+  type Filters,
   type Scope,
-  type SearchResult,
   type ShelvingResult,
   type Stats,
   type VRecord,
 } from "./api";
 import { translator, type Key } from "./i18n";
-import { canScanLive, decodePhoto, startLiveScan } from "./scanner";
+import "./multiselect";
 
-type Tab = "collection" | "pick" | "shelving" | "stats" | "add";
+type Tab = "collection" | "pick" | "shelving" | "stats";
 const PAGE = 50;
 const SHEET_MARK = "vinylSheet";
 
@@ -34,13 +34,12 @@ export class VinylLibraryPanel extends LitElement {
     _total: { state: true },
     _offset: { state: true },
     _query: { state: true },
-    _genre: { state: true },
-    _style: { state: true },
-    _year: { state: true },
     _selected: { state: true },
     _plays: { state: true },
     _picked: { state: true },
-    _pickFilters: { state: true },
+    _filters: { state: true },
+    _facets: { state: true },
+    _notPlayedDays: { state: true },
     _lastRediscovery: { state: true },
     _shelving: { state: true },
     _allTogether: { state: true },
@@ -50,10 +49,6 @@ export class VinylLibraryPanel extends LitElement {
     _showRayons: { state: true },
     _draft: { state: true },
     _stats: { state: true },
-    _results: { state: true },
-    _chosen: { state: true },
-    _search: { state: true },
-    _scanning: { state: true },
     _message: { state: true },
     _error: { state: true },
   };
@@ -68,13 +63,12 @@ export class VinylLibraryPanel extends LitElement {
   declare _total: number;
   declare _offset: number;
   declare _query: string;
-  declare _genre: string;
-  declare _style: string;
-  declare _year: string;
   declare _selected: VRecord | null;
   declare _plays: Play[];
   declare _picked: VRecord | null;
-  declare _pickFilters: PickFilters;
+  declare _filters: Filters;
+  declare _facets: Facets;
+  declare _notPlayedDays: string;
   declare _lastRediscovery: boolean;
   declare _shelving: ShelvingResult | null;
   declare _allTogether: boolean;
@@ -84,15 +78,10 @@ export class VinylLibraryPanel extends LitElement {
   declare _showRayons: boolean;
   declare _draft: Family[];
   declare _stats: Stats | null;
-  declare _results: SearchResult[];
-  declare _chosen: SearchResult | null;
-  declare _search: { query: string; barcode: string; catno: string };
-  declare _scanning: boolean;
   declare _message: string;
   declare _error: string;
 
   private _api?: Api;
-  private _stopScan?: () => void;
   private _booted = false;
 
   constructor() {
@@ -104,13 +93,12 @@ export class VinylLibraryPanel extends LitElement {
     this._total = 0;
     this._offset = 0;
     this._query = "";
-    this._genre = "";
-    this._style = "";
-    this._year = "";
     this._selected = null;
     this._plays = [];
     this._picked = null;
-    this._pickFilters = {};
+    this._filters = {};
+    this._facets = { genres: [], styles: [], owners: [], decades: [] };
+    this._notPlayedDays = "";
     this._lastRediscovery = false;
     this._shelving = null;
     this._allTogether = false;
@@ -120,10 +108,6 @@ export class VinylLibraryPanel extends LitElement {
     this._showRayons = false;
     this._draft = [];
     this._stats = null;
-    this._results = [];
-    this._chosen = null;
-    this._search = { query: "", barcode: "", catno: "" };
-    this._scanning = false;
     this._message = "";
     this._error = "";
   }
@@ -156,7 +140,6 @@ export class VinylLibraryPanel extends LitElement {
   }
 
   disconnectedCallback() {
-    this._stopScan?.();
     window.removeEventListener("popstate", this._onPopState);
     window.removeEventListener("keydown", this._onKey);
     super.disconnectedCallback();
@@ -247,18 +230,40 @@ export class VinylLibraryPanel extends LitElement {
     await this._run(async () => {
       this._scopes = await this.api.scopes();
       this._scope = this._scopes[0]?.key ?? "";
+      await this._loadFacets();
       await this._loadRecords();
     });
   }
+
+  /** What can be ticked: only what the account(s) really hold. */
+  private async _loadFacets() {
+    if (!this._scope) return;
+    this._facets = await this.api.facets(this._scope);
+  }
+
+  /** A change of filter: back to the first page, then reload what is showing. */
+  private _setFilters(change: Partial<Record<keyof Filters, unknown[]>>) {
+    const next: Record<string, unknown> = { ...this._filters, ...change };
+    for (const key of Object.keys(next)) if ((next[key] as unknown[]).length === 0) delete next[key];
+    this._filters = next as Filters;
+    this._offset = 0;
+    if (this._tab === "collection") void this._run(() => this._loadRecords());
+  }
+
+  /** Read the filters as they are now, not as they were at the last redraw. */
+  private _toggleDecade(decade: number) {
+    const now = this._filters.decades ?? [];
+    this._setFilters({ decades: now.includes(decade) ? now.filter((d) => d !== decade) : [...now, decade] });
+  }
+
+  private _clearFilters = () => this._setFilters({ genres: [], styles: [], owners: [], decades: [] });
 
   private async _loadRecords() {
     if (!this._scope) return;
     const result = await this.api.records({
       scope: this._scope,
       query: this._query || undefined,
-      genre: this._genre || undefined,
-      style: this._style || undefined,
-      year: this._year ? Number(this._year) : undefined,
+      ...this._filters,
       offset: this._offset,
       limit: PAGE,
     });
@@ -270,8 +275,12 @@ export class VinylLibraryPanel extends LitElement {
     this._scope = (event.target as HTMLSelectElement).value;
     this._offset = 0;
     this._picked = null;
+    this._filters = {}; // another account has other genres, styles and decades
     this._dropSheet();
-    await this._run(() => this._refreshCurrentTab());
+    await this._run(async () => {
+      await this._loadFacets();
+      await this._refreshCurrentTab();
+    });
   };
 
   private async _refreshCurrentTab() {
@@ -444,7 +453,11 @@ export class VinylLibraryPanel extends LitElement {
   private async _pick(rediscovery: boolean) {
     this._lastRediscovery = rediscovery;
     await this._run(async () => {
-      this._picked = await this.api.pick(this._scope, this._pickFilters, rediscovery);
+      this._picked = await this.api.pick(
+        this._scope,
+        { ...this._filters, ...(this._notPlayedDays ? { not_played_days: Number(this._notPlayedDays) } : {}) },
+        rediscovery,
+      );
     });
   }
 
@@ -503,63 +516,6 @@ export class VinylLibraryPanel extends LitElement {
     });
   }
 
-  private async _runSearch() {
-    await this._run(async () => {
-      this._results = await this.api.search(this._scope, {
-        ...(this._search.query && { query: this._search.query }),
-        ...(this._search.barcode && { barcode: this._search.barcode }),
-        ...(this._search.catno && { catno: this._search.catno }),
-      });
-      this._chosen = null;
-      this._message = this._results.length ? "" : this.t("noResults");
-    });
-  }
-
-  private async _addChosen(event: Event) {
-    event.preventDefault();
-    const form = new FormData(event.target as HTMLFormElement);
-    const data: Record<string, unknown> = {
-      scope: this._scope,
-      release_id: this._chosen!.release_id,
-    };
-    for (const name of ["media_condition", "sleeve_condition", "notes", "config_entry_id"]) {
-      const value = form.get(name);
-      if (typeof value === "string" && value !== "") data[name] = value;
-    }
-    await this._run(async () => {
-      await this.api.add(data);
-      this._message = this.t("added");
-      this._chosen = null;
-      this._results = [];
-    });
-  }
-
-  private async _scanLive() {
-    this._scanning = true;
-    await this.updateComplete;
-    const video = this.renderRoot.querySelector("video") as HTMLVideoElement | null;
-    if (!video) return;
-    await this._run(async () => {
-      this._stopScan = await startLiveScan(video, (code) => void this._scanned(code));
-    });
-  }
-
-  private async _scanned(code: string) {
-    this._stopScan?.();
-    this._stopScan = undefined;
-    this._scanning = false;
-    this._search = { ...this._search, barcode: code };
-    await this._runSearch();
-  }
-
-  private async _photo(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    const code = await decodePhoto(file);
-    if (code) await this._scanned(code);
-    else this._message = this.t("scanFailed");
-  }
-
   // ---------- rendering
   render() {
     const t = this.t;
@@ -579,7 +535,6 @@ export class VinylLibraryPanel extends LitElement {
           ${this._tabButton("collection", "tabCollection")}
           ${this._tabButton("pick", "tabPick")} ${this._tabButton("shelving", "tabShelving")}
           ${this._tabButton("stats", "tabStats")}
-          ${this.admin ? this._tabButton("add", "tabAdd") : nothing}
         </nav>
         ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
         ${this._message ? html`<p class="message">${this._message}</p>` : nothing}
@@ -587,7 +542,6 @@ export class VinylLibraryPanel extends LitElement {
         ${this._tab === "pick" ? this._renderPick() : nothing}
         ${this._tab === "shelving" ? this._renderShelving() : nothing}
         ${this._tab === "stats" ? this._renderStats() : nothing}
-        ${this._tab === "add" && this.admin ? this._renderAdd() : nothing}
       </div>
     `;
   }
@@ -617,38 +571,8 @@ export class VinylLibraryPanel extends LitElement {
             void this._run(() => this._loadRecords());
           }}
         />
-        <input
-          id="genre"
-          placeholder=${t("genre")}
-          .value=${this._genre}
-          @change=${(e: Event) => {
-            this._genre = (e.target as HTMLInputElement).value;
-            this._offset = 0;
-            void this._run(() => this._loadRecords());
-          }}
-        />
-        <input
-          id="style"
-          placeholder=${t("style")}
-          .value=${this._style}
-          @change=${(e: Event) => {
-            this._style = (e.target as HTMLInputElement).value;
-            this._offset = 0;
-            void this._run(() => this._loadRecords());
-          }}
-        />
-        <input
-          id="year"
-          type="number"
-          placeholder=${t("year")}
-          .value=${this._year}
-          @change=${(e: Event) => {
-            this._year = (e.target as HTMLInputElement).value;
-            this._offset = 0;
-            void this._run(() => this._loadRecords());
-          }}
-        />
       </div>
+      ${this._renderFilters()}
       <p class="count">${this._total} ${t("records")}</p>
       ${this._records.length === 0
         ? html`<p>${t("noRecords")}</p>`
@@ -670,6 +594,50 @@ export class VinylLibraryPanel extends LitElement {
           ${t("next")}
         </button>
       </div>
+    `;
+  }
+
+  /** The same filters on every tab: genres, styles, owners (when there are several), decades. */
+  private _renderFilters() {
+    const t = this.t;
+    const f = this._filters;
+    const fx = this._facets;
+    const common = { searchLabel: t("filterSearch"), clearLabel: t("clearSelection"), emptyLabel: t("noChoice") };
+    const picker = (name: "genres" | "styles" | "owners", label: Key, options: { value: string; label: string; count: number }[]) => html`
+      <vl-multiselect
+        data-filter=${name}
+        .label=${t(label)}
+        .options=${options}
+        .selected=${f[name] ?? []}
+        .searchLabel=${common.searchLabel}
+        .clearLabel=${common.clearLabel}
+        .emptyLabel=${common.emptyLabel}
+        @change=${(e: CustomEvent<string[]>) => this._setFilters({ [name]: e.detail })}
+      ></vl-multiselect>`;
+    const active = Object.values(f).some((v) => v && v.length > 0);
+    return html`
+      <div class="filters">
+        ${picker("genres", "genres", fx.genres.map((g) => ({ value: g.value, label: this._genreName(g.value), count: g.count })))}
+        ${picker("styles", "styles", fx.styles.map((s) => ({ value: s.value, label: s.value, count: s.count })))}
+        ${fx.owners.length > 1 ? picker("owners", "owners", fx.owners) : nothing}
+        ${active ? html`<button type="button" id="clear-filters" @click=${this._clearFilters}>${t("clearFilters")}</button>` : nothing}
+      </div>
+      ${fx.decades.length > 1
+        ? html`<div class="decades" role="group" aria-label=${t("decades")}>
+            ${fx.decades.map((d) => {
+              const on = (f.decades ?? []).includes(d.value);
+              return html`<button
+                type="button"
+                class="decade-chip ${on ? "on" : ""}"
+                data-decade=${d.value}
+                aria-pressed=${on ? "true" : "false"}
+                @click=${() => this._toggleDecade(d.value)}
+              >
+                ${d.value === 0 ? t("noYear") : `${d.value}s`} <small>${d.count}</small>
+              </button>`;
+            })}
+          </div>`
+        : nothing}
     `;
   }
 
@@ -769,20 +737,18 @@ export class VinylLibraryPanel extends LitElement {
 
   private _renderPick() {
     const t = this.t;
-    const set = (name: keyof PickFilters, numeric = false) => (e: Event) => {
-      const value = (e.target as HTMLInputElement).value;
-      const next = { ...this._pickFilters } as Record<string, unknown>;
-      if (value === "") delete next[name];
-      else next[name] = numeric ? Number(value) : value;
-      this._pickFilters = next as PickFilters;
-    };
     const picked = this._picked;
     return html`
+      ${this._renderFilters()}
       <div class="filters">
-        <input id="pick-genre" placeholder=${t("genre")} @change=${set("genre")} />
-        <input id="pick-style" placeholder=${t("style")} @change=${set("style")} />
-        <input id="pick-decade" placeholder=${t("decade")} @change=${set("decade", true)} />
-        <input id="pick-days" placeholder=${t("notPlayedDays")} @change=${set("not_played_days", true)} />
+        <input
+          id="pick-days"
+          type="number"
+          min="0"
+          placeholder=${t("notPlayedDays")}
+          .value=${this._notPlayedDays}
+          @change=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
+        />
       </div>
       <div class="actions">
         <button id="pick" @click=${() => this._pick(false)}>
@@ -1005,58 +971,6 @@ export class VinylLibraryPanel extends LitElement {
     `;
   }
 
-  private _renderAdd() {
-    const t = this.t;
-    const scope = this._scopes.find((s) => s.key === this._scope);
-    const bind = (name: "query" | "barcode" | "catno") => (e: Event) => {
-      this._search = { ...this._search, [name]: (e.target as HTMLInputElement).value };
-    };
-    return html`
-      <div class="filters">
-        <input id="add-query" placeholder=${t("titleQuery")} .value=${this._search.query} @input=${bind("query")} />
-        <input id="add-barcode" placeholder=${t("barcode")} .value=${this._search.barcode} @input=${bind("barcode")} />
-        <input id="add-catno" placeholder=${t("catno")} .value=${this._search.catno} @input=${bind("catno")} />
-        <button id="add-search" @click=${() => this._runSearch()}>${t("searchBtn")}</button>
-      </div>
-      <div class="actions">
-        ${canScanLive()
-          ? html`<button id="scan" @click=${() => this._scanLive()}>${t("scan")}</button>`
-          : nothing}
-        <label class="photo">${t("takePhoto")}
-          <input id="photo" type="file" accept="image/*" capture="environment" @change=${this._photo} />
-        </label>
-      </div>
-      ${this._scanning ? html`<p>${t("scanning")}</p><video playsinline muted></video>` : nothing}
-      <ul class="records">
-        ${this._results.map(
-          (r) => html`<li class="result-row" @click=${() => (this._chosen = r)}>
-            ${r.thumb_url ? html`<img src=${r.thumb_url} alt="" />` : html`<div class="thumb"></div>`}
-            <div class="meta">
-              <strong>${r.title}</strong>
-              <span>${r.artist} · ${r.year ?? t("none")} · ${r.labels.join(", ")} ${r.catno}</span>
-            </div>
-          </li>`,
-        )}
-      </ul>
-      ${this._chosen
-        ? html`<form id="add-form" @submit=${this._addChosen}>
-            <h3>${this._chosen.title} — ${this._chosen.artist}</h3>
-            ${scope && scope.accounts.length > 1
-              ? html`<label>${t("account")}
-                  <select name="config_entry_id">
-                    ${scope.accounts.map((a) => html`<option value=${a.entry_id}>${a.username}</option>`)}
-                  </select>
-                </label>`
-              : nothing}
-            <label>${t("mediaCondition")}<select name="media_condition">${this._gradeOptions(MEDIA_GRADES, null)}</select></label>
-            <label>${t("sleeveCondition")}<select name="sleeve_condition">${this._gradeOptions(SLEEVE_GRADES, null)}</select></label>
-            <label>${t("notes")}<textarea name="notes"></textarea></label>
-            <button type="submit">${t("addBtn")}</button>
-          </form>`
-        : nothing}
-    `;
-  }
-
   static styles = css`
     :host { display: block; padding: 16px; color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
     .page { max-width: 960px; margin: 0 auto; }
@@ -1068,6 +982,10 @@ export class VinylLibraryPanel extends LitElement {
     button.danger { color: var(--error-color, #b00020); }
     .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .filters input { flex: 1 1 160px; }
+    .decades { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    button.decade-chip { border-radius: 999px; padding: 4px 12px; }
+    button.decade-chip.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+    button.decade-chip small { opacity: 0.7; }
     ul.records { list-style: none; padding: 0; margin: 0; }
     li.shelf-record { cursor: pointer; }
     li.shelf-record:hover, li.shelf-record:focus { background: var(--secondary-background-color, #eee); }

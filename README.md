@@ -7,9 +7,9 @@ Discogs stays the source of truth: your collection, grades and notes are read fr
 ## Features
 
 - **Discogs sync**: your collection is imported when you add an account and refreshed every 6 hours, or on demand.
-- **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, filters, covers and details.
-- **Collection management** (administrators): change the media and sleeve condition and the notes, add a record by searching Discogs (barcode, catalogue number or title, with camera scan), remove a record.
-- **Random pick**: pick a record, optionally by genre, style, decade or "not played for N days". A pick never logs a listening.
+- **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, covers and details. The same filters are on the Collection and Pick tabs, filled with what your collection really holds: genres and styles (tick as many as you like), owner (the Discogs account, when you have several) and decades (one tap each, with the number of records).
+- **Collection management** (administrators): change the media and sleeve condition and the notes, remove a record. Adding records is done on Discogs; they appear here at the next refresh.
+- **Random pick**: pick a record, optionally with the same filters as the collection, or "not played for N days". A pick never logs a listening.
 - **Listening log**: one tap on "Was played", or log a play yourself with a date; delete a mistake.
 - **Stats**: totals, share of records never played, plays per week, month and year, top records, artists and genres.
 - **Rediscovery**: a pick drawn among records never played and the ones played longest ago.
@@ -34,7 +34,7 @@ Create a **personal access token** on Discogs: *Settings > Developers > Generate
 
 Each Discogs account is its own entry. To combine collections, open an account's **Configure** and give the same **group name** to several accounts. Picks, stats, rediscovery and shelving then work on the combined collection, and each record shows who owns it. Accounts without a group stay on their own. The same release owned in two accounts counts as two records.
 
-Edits are written to the account that owns the record; when adding a record to a group, choose the account (default: the first of the group).
+Edits are written to the account that owns the record.
 
 ## Entities
 
@@ -58,12 +58,10 @@ Individual records are **not** entities: the panel and the services read them di
 | Service | Purpose |
 |---|---|
 | `vinyl_library.sync_now` | Refresh from Discogs now |
-| `vinyl_library.pick` | Pick a record (`genre`, `style`, `decade`, `not_played_days`, `rediscovery`); returns the record |
+| `vinyl_library.pick` | Pick a record (`genre`, `style`, `owner`, `decade`, each a value or a list; `not_played_days`; `rediscovery`). `owner` is an account name or Discogs id; returns the record |
 | `vinyl_library.log_play` | Log a play for a `record` key, with an optional past `timestamp` |
 | `vinyl_library.delete_play` | Delete a play by `play_id` |
 | `vinyl_library.get_shelving` | The ordered sections of the active shelving mode |
-| `vinyl_library.search_releases` | Search Discogs by `barcode`, `catno` or `query` |
-| `vinyl_library.add_record` | Add a release to a collection |
 | `vinyl_library.update_record` | Change grades and notes |
 | `vinyl_library.remove_record` | Remove a record from Discogs; needs `confirm: true`; its plays are kept |
 
@@ -93,10 +91,6 @@ actions:
       title: "Tonight's rediscovery"
       message: "{{ picked.record.title }} - {{ picked.record.artist }} ({{ picked.record.year }})"
 ```
-
-## Scanning a barcode
-
-When adding a record, the panel tries, in this order: live camera scan (needs HTTPS and the camera permission), taking a photo of the barcode, and typing it. Plain HTTP access disables the live scan only.
 
 ## Development
 

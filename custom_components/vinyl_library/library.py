@@ -27,6 +27,7 @@ from .families import (
     preset_config,
     presets,
 )
+from .filters import Filters, facets
 from .models import (
     FIELD_MEDIA_CONDITION,
     FIELD_NOTES,
@@ -217,6 +218,25 @@ class Library:
         return None
 
     @callback
+    def facets(self, scope_key: str) -> dict[str, list[dict]]:
+        return facets(self.records(scope_key), self.owner_name)
+
+    @callback
+    def owner_ids(self, scope_key: str, names_or_ids: list[str]) -> tuple[str, ...]:
+        """Discogs account ids from account names or ids, for the accounts of a scope."""
+        scope = self.scopes().get(scope_key)
+        known = {}
+        for entry in scope.entries if scope else ():
+            known[str(entry.unique_id)] = str(entry.unique_id)
+            known[str(entry.title).casefold()] = str(entry.unique_id)
+        try:
+            return tuple(known[str(wanted).casefold()] for wanted in names_or_ids)
+        except KeyError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unknown_owner"
+            ) from err
+
+    @callback
     def owner_name(self, record: Record) -> str:
         for entry in self.hass.config_entries.async_entries(DOMAIN):
             if entry.unique_id == record.account_id:
@@ -267,9 +287,7 @@ class Library:
         self,
         scope_key: str,
         *,
-        genre: str | None = None,
-        style: str | None = None,
-        decade: int | None = None,
+        filters: Filters | None = None,
         not_played_days: int | None = None,
         rediscovery: bool = False,
     ) -> Record:
@@ -278,9 +296,7 @@ class Library:
             self.records(scope_key),
             self.plays.last_played(),
             dt_util.utcnow(),
-            genre=genre,
-            style=style,
-            decade=decade,
+            filters=filters,
             not_played_days=not_played_days,
             rediscovery_share=self.rediscovery_share(scope_key) if rediscovery else None,
         )
@@ -467,63 +483,6 @@ class Library:
         )
         return updated
 
-    async def add_record(
-        self,
-        release_id: int,
-        scope_key: str,
-        config_entry_id: str | None = None,
-        media_condition: str | None = None,
-        sleeve_condition: str | None = None,
-        notes: str | None = None,
-    ) -> Record | None:
-        """Add a Release to a Collection; the Account defaults to the Group's first."""
-        self._check_grade(media_condition, MEDIA_GRADES)
-        self._check_grade(sleeve_condition, SLEEVE_GRADES)
-        scope = self.scopes()[scope_key]
-        if config_entry_id:
-            entry = self.hass.config_entries.async_get_entry(config_entry_id)
-            if entry is None or entry not in scope.entries:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN, translation_key="unknown_scope"
-                )
-            if self._coordinator(entry) is None:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN, translation_key="account_unavailable"
-                )
-        else:
-            entry = self.first_loaded_entry(scope_key)
-        coordinator = entry.runtime_data
-        username = entry.data[CONF_USERNAME]
-        instance_id = None
-        try:
-            instance_id = await coordinator.client.async_add_release(username, release_id)
-            stub = Record(
-                account_id=str(entry.unique_id),
-                instance_id=instance_id,
-                release_id=release_id,
-                folder_id=1,
-                title="",
-                artists=(),
-                year=0,
-                labels=(),
-                genres=(),
-                styles=(),
-                media_condition=None,
-                sleeve_condition=None,
-                notes="",
-                date_added="",
-                cover_url=None,
-                thumb_url=None,
-            )
-            await self._write_fields(entry, stub, media_condition, sleeve_condition, notes)
-        except DiscogsError as err:
-            if instance_id is not None:
-                # The release is on Discogs already: show it, so a retry does not duplicate it.
-                await coordinator.async_refresh()
-            raise self._failed(entry, err) from err
-        await coordinator.async_refresh()
-        return next((r for r in coordinator.data if r.instance_id == instance_id), None)
-
     async def remove_record(self, record_key: str, confirm: bool) -> None:
         """Delete a Record on Discogs. Its Plays are kept."""
         if confirm is not True:
@@ -536,26 +495,6 @@ class Library:
         except DiscogsError as err:
             raise self._failed(entry, err) from err
         await entry.runtime_data.async_refresh()
-
-    async def search_releases(
-        self,
-        scope_key: str,
-        *,
-        query: str | None = None,
-        barcode: str | None = None,
-        catno: str | None = None,
-    ) -> list[dict]:
-        if not (query or barcode or catno):
-            raise ServiceValidationError(
-                translation_domain=DOMAIN, translation_key="search_needs_input"
-            )
-        entry = self.first_loaded_entry(scope_key)
-        try:
-            return await entry.runtime_data.client.async_search_releases(
-                query=query, barcode=barcode, catno=catno
-            )
-        except DiscogsError as err:
-            raise self._failed(entry, err) from err
 
     # ----- families (one list for the whole installation)
     @callback
