@@ -86,3 +86,17 @@ def test_the_sponsor_button_is_the_same_image_as_on_the_other_project() -> None:
     )  # at the top and in the Support section
     assert "for-the-badge" not in readme
     assert "badge/Sponsor" not in readme
+
+
+def test_what_hacs_and_the_marketplace_read_is_complete_and_consistent() -> None:
+    import json
+
+    hacs = json.loads((ROOT / "hacs.json").read_text())
+    manifest = json.loads((BRAND.parent / "manifest.json").read_text())
+
+    assert hacs["name"] == manifest["name"]
+    assert hacs["render_readme"] is True
+    assert hacs["hide_default_branch"] is True  # people install releases, not the tip of main
+    assert manifest["documentation"].startswith("https://github.com/vistorx/ha-vinyl-library")
+    assert manifest["issue_tracker"].endswith("/issues")
+    assert manifest["codeowners"] == ["@vistorx"]
