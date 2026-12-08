@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sponsors/vistorx"><img alt="Support the project on GitHub Sponsors" src="https://img.shields.io/badge/%E2%9D%A4%20Support%20this%20project-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+  <a href="https://github.com/sponsors/vistorx"><img alt="Support the project on GitHub Sponsors" src="https://img.shields.io/badge/Support%20this%20project-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
 </p>
 
 # Vinyl Library
@@ -144,7 +144,7 @@ actions:
 Vinyl Library is free and made on my own time. If it earns a spot in your evenings, you can help keep it going:
 
 <p align="center">
-  <a href="https://github.com/sponsors/vistorx"><img alt="Support the project on GitHub Sponsors" src="https://img.shields.io/badge/%E2%9D%A4%20Support%20this%20project-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+  <a href="https://github.com/sponsors/vistorx"><img alt="Support the project on GitHub Sponsors" src="https://img.shields.io/badge/Support%20this%20project-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
 </p>
 
 A star on the repository, a bug report or a word to a friend with a turntable helps just as much.
