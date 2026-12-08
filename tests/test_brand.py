@@ -100,3 +100,13 @@ def test_what_hacs_and_the_marketplace_read_is_complete_and_consistent() -> None
     assert manifest["documentation"].startswith("https://github.com/vistorx/ha-vinyl-library")
     assert manifest["issue_tracker"].endswith("/issues")
     assert manifest["codeowners"] == ["@vistorx"]
+
+
+def test_every_screenshot_is_shown_in_the_readme_and_says_it_is_example_data() -> None:
+    readme = (ROOT / "README.md").read_text()
+    shots = sorted((ROOT / "docs" / "screenshots").glob("*.png"))
+
+    assert len(shots) >= 5
+    for shot in shots:
+        assert f"docs/screenshots/{shot.name}" in readme, shot.name
+    assert "example data" in readme.lower()
