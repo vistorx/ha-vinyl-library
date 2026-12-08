@@ -11,6 +11,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .daily import KINDS
 from .filters import MAX_VALUES, Filters
 from .library import ALL_ACCOUNTS, LIBRARY_KEY, Library
 from .models import Record
@@ -23,6 +24,10 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_records)
     websocket_api.async_register_command(hass, ws_record)
     websocket_api.async_register_command(hass, ws_facets)
+    websocket_api.async_register_command(hass, ws_daily)
+    websocket_api.async_register_command(hass, ws_daily_pick)
+    websocket_api.async_register_command(hass, ws_daily_played)
+    websocket_api.async_register_command(hass, ws_subscribe_daily)
     websocket_api.async_register_command(hass, ws_pick)
     websocket_api.async_register_command(hass, ws_log_play)
     websocket_api.async_register_command(hass, ws_delete_play)
@@ -134,6 +139,72 @@ def ws_records(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
             "records": [_record_payload(library, scope_key, r, ranks) for r in page],
         },
     )
+
+
+DAILY_FIELDS = {vol.Required("kind"): vol.In(KINDS), vol.Optional("scope"): str}
+
+
+def _daily_scope(hass: HomeAssistant, connection, msg: dict) -> tuple[Library, str] | None:
+    library = _library(hass)
+    scope_key = _scope_key(library, msg)
+    if scope_key is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown scope")
+        return None
+    return library, scope_key
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/daily", **DAILY_FIELDS})
+@callback
+def ws_daily(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    if (found := _daily_scope(hass, connection, msg)) is not None:
+        library, scope_key = found
+        connection.send_result(msg["id"], library.daily_state(scope_key, msg["kind"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/daily_pick", **DAILY_FIELDS})
+@callback
+def ws_daily_pick(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    if (found := _daily_scope(hass, connection, msg)) is not None:
+        library, scope_key = found
+        try:
+            connection.send_result(msg["id"], library.daily_pick(scope_key, msg["kind"]))
+        except ServiceValidationError as err:
+            connection.send_error(msg["id"], err.translation_key or "invalid", str(err))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/daily_played", **DAILY_FIELDS})
+@callback
+def ws_daily_played(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    if (found := _daily_scope(hass, connection, msg)) is not None:
+        library, scope_key = found
+        try:
+            connection.send_result(msg["id"], library.daily_played(scope_key, msg["kind"]))
+        except ServiceValidationError as err:
+            connection.send_error(msg["id"], err.translation_key or "invalid", str(err))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/subscribe_daily", **DAILY_FIELDS}
+)
+@callback
+def ws_subscribe_daily(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """A card follows its record: the current state first, then every change."""
+    if (found := _daily_scope(hass, connection, msg)) is None:
+        return
+    library, scope_key = found
+
+    @callback
+    def send(state: dict) -> None:
+        connection.send_message(websocket_api.event_message(msg["id"], state))
+
+    connection.send_result(msg["id"])
+    connection.subscriptions[msg["id"]] = library.subscribe_daily(scope_key, msg["kind"], send)
 
 
 @websocket_api.websocket_command(

@@ -82,6 +82,11 @@
       "rediscovery_share": {
         "name": "Rediscovery share"
       }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Daily pick time"
+      }
     }
   },
   "services": {

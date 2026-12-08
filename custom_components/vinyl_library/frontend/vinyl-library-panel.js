@@ -1084,6 +1084,12 @@ const D = 50, z = "vinylSheet", H = class H extends S {
     }
     return e;
   }
+  /** Where a record is kept, or where to put it back: its category and its place in it. */
+  _place(e) {
+    return e ? n`<span class="place" title=${this.t("shelfPosition")}
+      ><strong>${this._genreName(e.section)}</strong> · ${e.rank} / ${e.of}</span
+    >` : h;
+  }
   _genreName(e) {
     return e === "Non-Music" ? this.t("genreNonMusic") : e;
   }
@@ -1175,6 +1181,7 @@ const D = 50, z = "vinylSheet", H = class H extends S {
                 <div class="meta">
                   <strong>${t.title}</strong>
                   <span>${t.artist} · ${t.year || e("none")}</span>
+                  ${this._place(t.shelf)}
                 </div>
                 <span class="chip">${t.play_count}</span>
               </li>`
@@ -1244,7 +1251,7 @@ const D = 50, z = "vinylSheet", H = class H extends S {
           <p>${[...e.genres.map((s) => this._genreName(s)), ...e.styles].join(" · ")}</p>
           <p>${e.labels.join(", ")}</p>
           <p>${this._field("owner")} ${e.owner}</p>
-          ${e.shelf ? n`<p>${this._field("shelfPosition")} ${e.shelf.section} (${e.shelf.rank}/${e.shelf.of})</p>` : h}
+          ${this._place(e.shelf)}
           <p>
             ${this._field("plays")} ${e.play_count} · ${this._field("lastPlayed")}
             ${e.last_played ? new Date(e.last_played).toLocaleDateString(this.hass.language) : t("never")}
@@ -1332,7 +1339,7 @@ const D = 50, z = "vinylSheet", H = class H extends S {
               <h2>${t.title}</h2>
               <p>${t.artist} · ${t.year || e("none")}</p>
               <p>${this._field("owner")} ${t.owner}</p>
-              ${t.shelf ? n`<p>${this._field("shelfPosition")} ${t.shelf.section} (${t.shelf.rank}/${t.shelf.of})</p>` : h}
+              ${this._place(t.shelf)}
               <button id="picked-was-played" @click=${() => this._wasPlayed(t.key)}>${e("wasPlayed")}</button>
             </div>
           </section>` : h}
@@ -1554,6 +1561,8 @@ H.properties = {
     button.danger { color: var(--error-color, #b00020); }
     .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .filters input { flex: 1 1 160px; }
+    .place { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--secondary-background-color, #eee); font-size: 0.9em; }
+    li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
     .decades { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     button.decade-chip { border-radius: 999px; padding: 4px 12px; }
     button.decade-chip.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }

@@ -31,6 +31,7 @@ def pick_record(
     filters: Filters | None = None,
     not_played_days: int | None = None,
     rediscovery_share: int | None = None,
+    exclude: str | None = None,
 ) -> Record | None:
     """One random Record among those matching, or None."""
     candidates = (
@@ -47,4 +48,6 @@ def pick_record(
             for r in candidates
             if last_played.get(r.key, datetime.min.replace(tzinfo=limit.tzinfo)) <= limit
         ]
+    if exclude is not None and len(candidates) > 1:
+        candidates = [r for r in candidates if r.key != exclude]
     return random.choice(candidates) if candidates else None

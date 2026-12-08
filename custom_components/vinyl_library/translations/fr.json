@@ -82,6 +82,11 @@
       "rediscovery_share": {
         "name": "Part de redécouverte"
       }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Heure du tirage de la nuit"
+      }
     }
   },
   "services": {

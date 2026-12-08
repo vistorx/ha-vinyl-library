@@ -51,3 +51,7 @@ _Avoid_: Draw, suggestion, random
 **Rediscovery pool**:
 The **Records** eligible for a rediscovery **Pick**: those with no **Play**, plus those whose last **Play** is among the oldest (a configurable share of the library size).
 _Avoid_: Forgotten records, backlog
+
+**Daily pick**:
+The **Record** a card shows for one kind (random or rediscovery) in one scope. It stays until another is asked for and is replaced every night. Marking it as played creates one **Play** and puts a green border on the card.
+_Avoid_: Suggestion, record of the day

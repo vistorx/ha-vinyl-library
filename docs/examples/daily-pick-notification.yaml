@@ -1,0 +1,21 @@
+# Every night the integration picks a new record for each card. This tells your phone about it,
+# with a button to say you played it (see daily-pick-played-action.yaml for what the button does).
+# Replace notify.notify with notify.mobile_app_<your_phone> to reach one phone only.
+alias: Vinyl of the day
+description: Notify the record picked during the night, with an "I played it" button.
+triggers:
+  - trigger: event
+    event_type: vinyl_library_pick
+    event_data:
+      automatic: true
+      kind: random # use "rediscovery" for the record to rediscover
+actions:
+  - action: notify.notify
+    data:
+      title: "Vinyl of the day"
+      message: "{{ trigger.event.data.title }} - {{ trigger.event.data.artist }}"
+      data:
+        tag: vinyl-of-the-day
+        actions:
+          - action: "vinyl_played:{{ trigger.event.data.record }}"
+            title: "I played it"

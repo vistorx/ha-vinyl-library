@@ -469,6 +469,14 @@ export class VinylLibraryPanel extends LitElement {
     return accountId;
   }
 
+  /** Where a record is kept, or where to put it back: its category and its place in it. */
+  private _place(shelf: VRecord["shelf"]) {
+    if (!shelf) return nothing;
+    return html`<span class="place" title=${this.t("shelfPosition")}
+      ><strong>${this._genreName(shelf.section)}</strong> · ${shelf.rank} / ${shelf.of}</span
+    >`;
+  }
+
   private _genreName(genre: string): string {
     return genre === "Non-Music" ? this.t("genreNonMusic") : genre;
   }
@@ -583,6 +591,7 @@ export class VinylLibraryPanel extends LitElement {
                 <div class="meta">
                   <strong>${r.title}</strong>
                   <span>${r.artist} · ${r.year || t("none")}</span>
+                  ${this._place(r.shelf)}
                 </div>
                 <span class="chip">${r.play_count}</span>
               </li>`,
@@ -664,9 +673,7 @@ export class VinylLibraryPanel extends LitElement {
           <p>${[...r.genres.map((g) => this._genreName(g)), ...r.styles].join(" · ")}</p>
           <p>${r.labels.join(", ")}</p>
           <p>${this._field("owner")} ${r.owner}</p>
-          ${r.shelf
-            ? html`<p>${this._field("shelfPosition")} ${r.shelf.section} (${r.shelf.rank}/${r.shelf.of})</p>`
-            : nothing}
+          ${this._place(r.shelf)}
           <p>
             ${this._field("plays")} ${r.play_count} · ${this._field("lastPlayed")}
             ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
@@ -763,9 +770,7 @@ export class VinylLibraryPanel extends LitElement {
               <h2>${picked.title}</h2>
               <p>${picked.artist} · ${picked.year || t("none")}</p>
               <p>${this._field("owner")} ${picked.owner}</p>
-              ${picked.shelf
-                ? html`<p>${this._field("shelfPosition")} ${picked.shelf.section} (${picked.shelf.rank}/${picked.shelf.of})</p>`
-                : nothing}
+              ${this._place(picked.shelf)}
               <button id="picked-was-played" @click=${() => this._wasPlayed(picked.key)}>${t("wasPlayed")}</button>
             </div>
           </section>`
@@ -982,6 +987,8 @@ export class VinylLibraryPanel extends LitElement {
     button.danger { color: var(--error-color, #b00020); }
     .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .filters input { flex: 1 1 160px; }
+    .place { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--secondary-background-color, #eee); font-size: 0.9em; }
+    li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
     .decades { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     button.decade-chip { border-radius: 999px; padding: 4px 12px; }
     button.decade-chip.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }

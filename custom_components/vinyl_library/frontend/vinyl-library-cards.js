@@ -1,0 +1,820 @@
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const H = globalThis, Z = H.ShadowRoot && (H.ShadyCSS === void 0 || H.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, K = Symbol(), X = /* @__PURE__ */ new WeakMap();
+let de = class {
+  constructor(e, t, s) {
+    if (this._$cssResult$ = !0, s !== K) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    this.cssText = e, this.t = t;
+  }
+  get styleSheet() {
+    let e = this.o;
+    const t = this.t;
+    if (Z && e === void 0) {
+      const s = t !== void 0 && t.length === 1;
+      s && (e = X.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), s && X.set(t, e));
+    }
+    return e;
+  }
+  toString() {
+    return this.cssText;
+  }
+};
+const $e = (o) => new de(typeof o == "string" ? o : o + "", void 0, K), ge = (o, ...e) => {
+  const t = o.length === 1 ? o[0] : e.reduce((s, i, r) => s + ((n) => {
+    if (n._$cssResult$ === !0) return n.cssText;
+    if (typeof n == "number") return n;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+  })(i) + o[r + 1], o[0]);
+  return new de(t, o, K);
+}, me = (o, e) => {
+  if (Z) o.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
+  else for (const t of e) {
+    const s = document.createElement("style"), i = H.litNonce;
+    i !== void 0 && s.setAttribute("nonce", i), s.textContent = t.cssText, o.appendChild(s);
+  }
+}, ee = Z ? (o) => o : (o) => o instanceof CSSStyleSheet ? ((e) => {
+  let t = "";
+  for (const s of e.cssRules) t += s.cssText;
+  return $e(t);
+})(o) : o;
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const { is: ve, defineProperty: be, getOwnPropertyDescriptor: Ae, getOwnPropertyNames: we, getOwnPropertySymbols: Se, getPrototypeOf: Ee } = Object, $ = globalThis, te = $.trustedTypes, xe = te ? te.emptyScript : "", I = $.reactiveElementPolyfillSupport, C = (o, e) => o, F = { toAttribute(o, e) {
+  switch (e) {
+    case Boolean:
+      o = o ? xe : null;
+      break;
+    case Object:
+    case Array:
+      o = o == null ? o : JSON.stringify(o);
+  }
+  return o;
+}, fromAttribute(o, e) {
+  let t = o;
+  switch (e) {
+    case Boolean:
+      t = o !== null;
+      break;
+    case Number:
+      t = o === null ? null : Number(o);
+      break;
+    case Object:
+    case Array:
+      try {
+        t = JSON.parse(o);
+      } catch {
+        t = null;
+      }
+  }
+  return t;
+} }, ue = (o, e) => !ve(o, e), se = { attribute: !0, type: String, converter: F, reflect: !1, useDefault: !1, hasChanged: ue };
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), $.litPropertyMetadata ?? ($.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+let A = class extends HTMLElement {
+  static addInitializer(e) {
+    this._$Ei(), (this.l ?? (this.l = [])).push(e);
+  }
+  static get observedAttributes() {
+    return this.finalize(), this._$Eh && [...this._$Eh.keys()];
+  }
+  static createProperty(e, t = se) {
+    if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
+      const s = Symbol(), i = this.getPropertyDescriptor(e, s, t);
+      i !== void 0 && be(this.prototype, e, i);
+    }
+  }
+  static getPropertyDescriptor(e, t, s) {
+    const { get: i, set: r } = Ae(this.prototype, e) ?? { get() {
+      return this[t];
+    }, set(n) {
+      this[t] = n;
+    } };
+    return { get: i, set(n) {
+      const l = i == null ? void 0 : i.call(this);
+      r == null || r.call(this, n), this.requestUpdate(e, l, s);
+    }, configurable: !0, enumerable: !0 };
+  }
+  static getPropertyOptions(e) {
+    return this.elementProperties.get(e) ?? se;
+  }
+  static _$Ei() {
+    if (this.hasOwnProperty(C("elementProperties"))) return;
+    const e = Ee(this);
+    e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
+  }
+  static finalize() {
+    if (this.hasOwnProperty(C("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(C("properties"))) {
+      const t = this.properties, s = [...we(t), ...Se(t)];
+      for (const i of s) this.createProperty(i, t[i]);
+    }
+    const e = this[Symbol.metadata];
+    if (e !== null) {
+      const t = litPropertyMetadata.get(e);
+      if (t !== void 0) for (const [s, i] of t) this.elementProperties.set(s, i);
+    }
+    this._$Eh = /* @__PURE__ */ new Map();
+    for (const [t, s] of this.elementProperties) {
+      const i = this._$Eu(t, s);
+      i !== void 0 && this._$Eh.set(i, t);
+    }
+    this.elementStyles = this.finalizeStyles(this.styles);
+  }
+  static finalizeStyles(e) {
+    const t = [];
+    if (Array.isArray(e)) {
+      const s = new Set(e.flat(1 / 0).reverse());
+      for (const i of s) t.unshift(ee(i));
+    } else e !== void 0 && t.push(ee(e));
+    return t;
+  }
+  static _$Eu(e, t) {
+    const s = t.attribute;
+    return s === !1 ? void 0 : typeof s == "string" ? s : typeof e == "string" ? e.toLowerCase() : void 0;
+  }
+  constructor() {
+    super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
+  }
+  _$Ev() {
+    var e;
+    this._$ES = new Promise((t) => this.enableUpdating = t), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), (e = this.constructor.l) == null || e.forEach((t) => t(this));
+  }
+  addController(e) {
+    var t;
+    (this._$EO ?? (this._$EO = /* @__PURE__ */ new Set())).add(e), this.renderRoot !== void 0 && this.isConnected && ((t = e.hostConnected) == null || t.call(e));
+  }
+  removeController(e) {
+    var t;
+    (t = this._$EO) == null || t.delete(e);
+  }
+  _$E_() {
+    const e = /* @__PURE__ */ new Map(), t = this.constructor.elementProperties;
+    for (const s of t.keys()) this.hasOwnProperty(s) && (e.set(s, this[s]), delete this[s]);
+    e.size > 0 && (this._$Ep = e);
+  }
+  createRenderRoot() {
+    const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
+    return me(e, this.constructor.elementStyles), e;
+  }
+  connectedCallback() {
+    var e;
+    this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this.enableUpdating(!0), (e = this._$EO) == null || e.forEach((t) => {
+      var s;
+      return (s = t.hostConnected) == null ? void 0 : s.call(t);
+    });
+  }
+  enableUpdating(e) {
+  }
+  disconnectedCallback() {
+    var e;
+    (e = this._$EO) == null || e.forEach((t) => {
+      var s;
+      return (s = t.hostDisconnected) == null ? void 0 : s.call(t);
+    });
+  }
+  attributeChangedCallback(e, t, s) {
+    this._$AK(e, s);
+  }
+  _$ET(e, t) {
+    var r;
+    const s = this.constructor.elementProperties.get(e), i = this.constructor._$Eu(e, s);
+    if (i !== void 0 && s.reflect === !0) {
+      const n = (((r = s.converter) == null ? void 0 : r.toAttribute) !== void 0 ? s.converter : F).toAttribute(t, s.type);
+      this._$Em = e, n == null ? this.removeAttribute(i) : this.setAttribute(i, n), this._$Em = null;
+    }
+  }
+  _$AK(e, t) {
+    var r, n;
+    const s = this.constructor, i = s._$Eh.get(e);
+    if (i !== void 0 && this._$Em !== i) {
+      const l = s.getPropertyOptions(i), a = typeof l.converter == "function" ? { fromAttribute: l.converter } : ((r = l.converter) == null ? void 0 : r.fromAttribute) !== void 0 ? l.converter : F;
+      this._$Em = i;
+      const d = a.fromAttribute(t, l.type);
+      this[i] = d ?? ((n = this._$Ej) == null ? void 0 : n.get(i)) ?? d, this._$Em = null;
+    }
+  }
+  requestUpdate(e, t, s, i = !1, r) {
+    var n;
+    if (e !== void 0) {
+      const l = this.constructor;
+      if (i === !1 && (r = this[e]), s ?? (s = l.getPropertyOptions(e)), !((s.hasChanged ?? ue)(r, t) || s.useDefault && s.reflect && r === ((n = this._$Ej) == null ? void 0 : n.get(e)) && !this.hasAttribute(l._$Eu(e, s)))) return;
+      this.C(e, t, s);
+    }
+    this.isUpdatePending === !1 && (this._$ES = this._$EP());
+  }
+  C(e, t, { useDefault: s, reflect: i, wrapped: r }, n) {
+    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(e) && (this._$Ej.set(e, n ?? t ?? this[e]), r !== !0 || n !== void 0) || (this._$AL.has(e) || (this.hasUpdated || s || (t = void 0), this._$AL.set(e, t)), i === !0 && this._$Em !== e && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(e));
+  }
+  async _$EP() {
+    this.isUpdatePending = !0;
+    try {
+      await this._$ES;
+    } catch (t) {
+      Promise.reject(t);
+    }
+    const e = this.scheduleUpdate();
+    return e != null && await e, !this.isUpdatePending;
+  }
+  scheduleUpdate() {
+    return this.performUpdate();
+  }
+  performUpdate() {
+    var s;
+    if (!this.isUpdatePending) return;
+    if (!this.hasUpdated) {
+      if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
+        for (const [r, n] of this._$Ep) this[r] = n;
+        this._$Ep = void 0;
+      }
+      const i = this.constructor.elementProperties;
+      if (i.size > 0) for (const [r, n] of i) {
+        const { wrapped: l } = n, a = this[r];
+        l !== !0 || this._$AL.has(r) || a === void 0 || this.C(r, void 0, n, a);
+      }
+    }
+    let e = !1;
+    const t = this._$AL;
+    try {
+      e = this.shouldUpdate(t), e ? (this.willUpdate(t), (s = this._$EO) == null || s.forEach((i) => {
+        var r;
+        return (r = i.hostUpdate) == null ? void 0 : r.call(i);
+      }), this.update(t)) : this._$EM();
+    } catch (i) {
+      throw e = !1, this._$EM(), i;
+    }
+    e && this._$AE(t);
+  }
+  willUpdate(e) {
+  }
+  _$AE(e) {
+    var t;
+    (t = this._$EO) == null || t.forEach((s) => {
+      var i;
+      return (i = s.hostUpdated) == null ? void 0 : i.call(s);
+    }), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
+  }
+  _$EM() {
+    this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
+  }
+  get updateComplete() {
+    return this.getUpdateComplete();
+  }
+  getUpdateComplete() {
+    return this._$ES;
+  }
+  shouldUpdate(e) {
+    return !0;
+  }
+  update(e) {
+    this._$Eq && (this._$Eq = this._$Eq.forEach((t) => this._$ET(t, this[t]))), this._$EM();
+  }
+  updated(e) {
+  }
+  firstUpdated(e) {
+  }
+};
+A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[C("elementProperties")] = /* @__PURE__ */ new Map(), A[C("finalized")] = /* @__PURE__ */ new Map(), I == null || I({ ReactiveElement: A }), ($.reactiveElementVersions ?? ($.reactiveElementVersions = [])).push("2.1.2");
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const k = globalThis, ie = (o) => o, L = k.trustedTypes, re = L ? L.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, pe = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, _e = "?" + y, Ce = `<${_e}>`, b = document, R = () => b.createComment(""), U = (o) => o === null || typeof o != "object" && typeof o != "function", G = Array.isArray, ke = (o) => G(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", W = `[ 	
+\f\r]`, x = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, oe = /-->/g, ne = />/g, g = RegExp(`>|${W}(?:([^\\s"'>=/]+)(${W}*=${W}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ae = /'/g, le = /"/g, fe = /^(?:script|style|textarea|title)$/i, Pe = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), p = Pe(1), S = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), ce = /* @__PURE__ */ new WeakMap(), m = b.createTreeWalker(b, 129);
+function ye(o, e) {
+  if (!G(o) || !o.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return re !== void 0 ? re.createHTML(e) : e;
+}
+const Re = (o, e) => {
+  const t = o.length - 1, s = [];
+  let i, r = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", n = x;
+  for (let l = 0; l < t; l++) {
+    const a = o[l];
+    let d, u, c = -1, _ = 0;
+    for (; _ < a.length && (n.lastIndex = _, u = n.exec(a), u !== null); ) _ = n.lastIndex, n === x ? u[1] === "!--" ? n = oe : u[1] !== void 0 ? n = ne : u[2] !== void 0 ? (fe.test(u[2]) && (i = RegExp("</" + u[2], "g")), n = g) : u[3] !== void 0 && (n = g) : n === g ? u[0] === ">" ? (n = i ?? x, c = -1) : u[1] === void 0 ? c = -2 : (c = n.lastIndex - u[2].length, d = u[1], n = u[3] === void 0 ? g : u[3] === '"' ? le : ae) : n === le || n === ae ? n = g : n === oe || n === ne ? n = x : (n = g, i = void 0);
+    const f = n === g && o[l + 1].startsWith("/>") ? " " : "";
+    r += n === x ? a + Ce : c >= 0 ? (s.push(d), a.slice(0, c) + pe + a.slice(c) + y + f) : a + y + (c === -2 ? l : f);
+  }
+  return [ye(o, r + (o[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
+};
+class M {
+  constructor({ strings: e, _$litType$: t }, s) {
+    let i;
+    this.parts = [];
+    let r = 0, n = 0;
+    const l = e.length - 1, a = this.parts, [d, u] = Re(e, t);
+    if (this.el = M.createElement(d, s), m.currentNode = this.el.content, t === 2 || t === 3) {
+      const c = this.el.content.firstChild;
+      c.replaceWith(...c.childNodes);
+    }
+    for (; (i = m.nextNode()) !== null && a.length < l; ) {
+      if (i.nodeType === 1) {
+        if (i.hasAttributes()) for (const c of i.getAttributeNames()) if (c.endsWith(pe)) {
+          const _ = u[n++], f = i.getAttribute(c).split(y), N = /([.?@])?(.*)/.exec(_);
+          a.push({ type: 1, index: r, name: N[2], strings: f, ctor: N[1] === "." ? Me : N[1] === "?" ? Oe : N[1] === "@" ? Ne : j }), i.removeAttribute(c);
+        } else c.startsWith(y) && (a.push({ type: 6, index: r }), i.removeAttribute(c));
+        if (fe.test(i.tagName)) {
+          const c = i.textContent.split(y), _ = c.length - 1;
+          if (_ > 0) {
+            i.textContent = L ? L.emptyScript : "";
+            for (let f = 0; f < _; f++) i.append(c[f], R()), m.nextNode(), a.push({ type: 2, index: ++r });
+            i.append(c[_], R());
+          }
+        }
+      } else if (i.nodeType === 8) if (i.data === _e) a.push({ type: 2, index: r });
+      else {
+        let c = -1;
+        for (; (c = i.data.indexOf(y, c + 1)) !== -1; ) a.push({ type: 7, index: r }), c += y.length - 1;
+      }
+      r++;
+    }
+  }
+  static createElement(e, t) {
+    const s = b.createElement("template");
+    return s.innerHTML = e, s;
+  }
+}
+function E(o, e, t = o, s) {
+  var n, l;
+  if (e === S) return e;
+  let i = s !== void 0 ? (n = t._$Co) == null ? void 0 : n[s] : t._$Cl;
+  const r = U(e) ? void 0 : e._$litDirective$;
+  return (i == null ? void 0 : i.constructor) !== r && ((l = i == null ? void 0 : i._$AO) == null || l.call(i, !1), r === void 0 ? i = void 0 : (i = new r(o), i._$AT(o, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = i : t._$Cl = i), i !== void 0 && (e = E(o, i._$AS(o, e.values), i, s)), e;
+}
+class Ue {
+  constructor(e, t) {
+    this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
+  }
+  get parentNode() {
+    return this._$AM.parentNode;
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  u(e) {
+    const { el: { content: t }, parts: s } = this._$AD, i = ((e == null ? void 0 : e.creationScope) ?? b).importNode(t, !0);
+    m.currentNode = i;
+    let r = m.nextNode(), n = 0, l = 0, a = s[0];
+    for (; a !== void 0; ) {
+      if (n === a.index) {
+        let d;
+        a.type === 2 ? d = new O(r, r.nextSibling, this, e) : a.type === 1 ? d = new a.ctor(r, a.name, a.strings, this, e) : a.type === 6 && (d = new Te(r, this, e)), this._$AV.push(d), a = s[++l];
+      }
+      n !== (a == null ? void 0 : a.index) && (r = m.nextNode(), n++);
+    }
+    return m.currentNode = b, i;
+  }
+  p(e) {
+    let t = 0;
+    for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(e, s, t), t += s.strings.length - 2) : s._$AI(e[t])), t++;
+  }
+}
+class O {
+  get _$AU() {
+    var e;
+    return ((e = this._$AM) == null ? void 0 : e._$AU) ?? this._$Cv;
+  }
+  constructor(e, t, s, i) {
+    this.type = 2, this._$AH = h, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = s, this.options = i, this._$Cv = (i == null ? void 0 : i.isConnected) ?? !0;
+  }
+  get parentNode() {
+    let e = this._$AA.parentNode;
+    const t = this._$AM;
+    return t !== void 0 && (e == null ? void 0 : e.nodeType) === 11 && (e = t.parentNode), e;
+  }
+  get startNode() {
+    return this._$AA;
+  }
+  get endNode() {
+    return this._$AB;
+  }
+  _$AI(e, t = this) {
+    e = E(this, e, t), U(e) ? e === h || e == null || e === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : e !== this._$AH && e !== S && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : ke(e) ? this.k(e) : this._(e);
+  }
+  O(e) {
+    return this._$AA.parentNode.insertBefore(e, this._$AB);
+  }
+  T(e) {
+    this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
+  }
+  _(e) {
+    this._$AH !== h && U(this._$AH) ? this._$AA.nextSibling.data = e : this.T(b.createTextNode(e)), this._$AH = e;
+  }
+  $(e) {
+    var r;
+    const { values: t, _$litType$: s } = e, i = typeof s == "number" ? this._$AC(e) : (s.el === void 0 && (s.el = M.createElement(ye(s.h, s.h[0]), this.options)), s);
+    if (((r = this._$AH) == null ? void 0 : r._$AD) === i) this._$AH.p(t);
+    else {
+      const n = new Ue(i, this), l = n.u(this.options);
+      n.p(t), this.T(l), this._$AH = n;
+    }
+  }
+  _$AC(e) {
+    let t = ce.get(e.strings);
+    return t === void 0 && ce.set(e.strings, t = new M(e)), t;
+  }
+  k(e) {
+    G(this._$AH) || (this._$AH = [], this._$AR());
+    const t = this._$AH;
+    let s, i = 0;
+    for (const r of e) i === t.length ? t.push(s = new O(this.O(R()), this.O(R()), this, this.options)) : s = t[i], s._$AI(r), i++;
+    i < t.length && (this._$AR(s && s._$AB.nextSibling, i), t.length = i);
+  }
+  _$AR(e = this._$AA.nextSibling, t) {
+    var s;
+    for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, t); e !== this._$AB; ) {
+      const i = ie(e).nextSibling;
+      ie(e).remove(), e = i;
+    }
+  }
+  setConnected(e) {
+    var t;
+    this._$AM === void 0 && (this._$Cv = e, (t = this._$AP) == null || t.call(this, e));
+  }
+}
+class j {
+  get tagName() {
+    return this.element.tagName;
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  constructor(e, t, s, i, r) {
+    this.type = 1, this._$AH = h, this._$AN = void 0, this.element = e, this.name = t, this._$AM = i, this.options = r, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = h;
+  }
+  _$AI(e, t = this, s, i) {
+    const r = this.strings;
+    let n = !1;
+    if (r === void 0) e = E(this, e, t, 0), n = !U(e) || e !== this._$AH && e !== S, n && (this._$AH = e);
+    else {
+      const l = e;
+      let a, d;
+      for (e = r[0], a = 0; a < r.length - 1; a++) d = E(this, l[s + a], t, a), d === S && (d = this._$AH[a]), n || (n = !U(d) || d !== this._$AH[a]), d === h ? e = h : e !== h && (e += (d ?? "") + r[a + 1]), this._$AH[a] = d;
+    }
+    n && !i && this.j(e);
+  }
+  j(e) {
+    e === h ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+  }
+}
+class Me extends j {
+  constructor() {
+    super(...arguments), this.type = 3;
+  }
+  j(e) {
+    this.element[this.name] = e === h ? void 0 : e;
+  }
+}
+class Oe extends j {
+  constructor() {
+    super(...arguments), this.type = 4;
+  }
+  j(e) {
+    this.element.toggleAttribute(this.name, !!e && e !== h);
+  }
+}
+class Ne extends j {
+  constructor(e, t, s, i, r) {
+    super(e, t, s, i, r), this.type = 5;
+  }
+  _$AI(e, t = this) {
+    if ((e = E(this, e, t, 0) ?? h) === S) return;
+    const s = this._$AH, i = e === h && s !== h || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, r = e !== h && (s === h || i);
+    i && this.element.removeEventListener(this.name, this, s), r && this.element.addEventListener(this.name, this, e), this._$AH = e;
+  }
+  handleEvent(e) {
+    var t;
+    typeof this._$AH == "function" ? this._$AH.call(((t = this.options) == null ? void 0 : t.host) ?? this.element, e) : this._$AH.handleEvent(e);
+  }
+}
+class Te {
+  constructor(e, t, s) {
+    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = s;
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  _$AI(e) {
+    E(this, e);
+  }
+}
+const V = k.litHtmlPolyfillSupport;
+V == null || V(M, O), (k.litHtmlVersions ?? (k.litHtmlVersions = [])).push("3.3.3");
+const He = (o, e, t) => {
+  const s = (t == null ? void 0 : t.renderBefore) ?? e;
+  let i = s._$litPart$;
+  if (i === void 0) {
+    const r = (t == null ? void 0 : t.renderBefore) ?? null;
+    s._$litPart$ = i = new O(e.insertBefore(R(), r), r, void 0, t ?? {});
+  }
+  return i._$AI(o), i;
+};
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const v = globalThis;
+class w extends A {
+  constructor() {
+    super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
+  }
+  createRenderRoot() {
+    var t;
+    const e = super.createRenderRoot();
+    return (t = this.renderOptions).renderBefore ?? (t.renderBefore = e.firstChild), e;
+  }
+  update(e) {
+    const t = this.render();
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = He(t, this.renderRoot, this.renderOptions);
+  }
+  connectedCallback() {
+    var e;
+    super.connectedCallback(), (e = this._$Do) == null || e.setConnected(!0);
+  }
+  disconnectedCallback() {
+    var e;
+    super.disconnectedCallback(), (e = this._$Do) == null || e.setConnected(!1);
+  }
+  render() {
+    return S;
+  }
+}
+var he;
+w._$litElement$ = !0, w.finalized = !0, (he = v.litElementHydrateSupport) == null || he.call(v, { LitElement: w });
+const B = v.litElementPolyfillSupport;
+B == null || B({ LitElement: w });
+(v.litElementVersions ?? (v.litElementVersions = [])).push("4.2.2");
+const Le = {
+  playSomething: "Play something",
+  playSomethingElse: "Play something else",
+  rediscoverSomething: "Rediscover something",
+  rediscoverSomethingElse: "Rediscover something else",
+  markPlayed: "Mark as played",
+  played: "Played ✓",
+  neverPlayed: "Never played",
+  lastPlayed: "Last played",
+  genreNonMusic: "Other",
+  error: "Something went wrong.",
+  collection: "Collection",
+  titleOptional: "Title (optional)",
+  nameRandom: "Vinyl Library: Play something",
+  nameRediscovery: "Vinyl Library: Rediscover something",
+  descRandom: "A record picked at random, to play now. Mark it as played, or ask for another one.",
+  descRediscovery: "A record you never or rarely play, to rediscover. Shows when you last played it."
+}, ze = {
+  playSomething: "Écouter quelque chose",
+  playSomethingElse: "Écouter autre chose",
+  rediscoverSomething: "Redécouvrir quelque chose",
+  rediscoverSomethingElse: "Redécouvrir autre chose",
+  markPlayed: "Indiquer comme écouté",
+  played: "Écouté ✓",
+  neverPlayed: "Jamais écouté",
+  lastPlayed: "Dernière écoute :",
+  genreNonMusic: "Autre",
+  error: "Une erreur est survenue.",
+  collection: "Collection",
+  titleOptional: "Titre (facultatif)",
+  nameRandom: "Vinyl Library : Écouter quelque chose",
+  nameRediscovery: "Vinyl Library : Redécouvrir quelque chose",
+  descRandom: "Un disque tiré au hasard, à écouter maintenant. Indiquez-le comme écouté, ou demandez-en un autre.",
+  descRediscovery: "Un disque que vous n'écoutez jamais ou rarement, à redécouvrir. Montre sa dernière écoute."
+};
+function P(o) {
+  const e = (o ?? "en").toLowerCase().startsWith("fr") ? ze : Le;
+  return (t) => e[t];
+}
+const qe = (o) => o === "random" ? { first: "playSomething", again: "playSomethingElse" } : { first: "rediscoverSomething", again: "rediscoverSomethingElse" };
+function De(o, e, t = /* @__PURE__ */ new Date()) {
+  const s = (l) => new Date(l.getFullYear(), l.getMonth(), l.getDate()).getTime(), i = Math.round((s(t) - s(new Date(o))) / 864e5), r = new Intl.RelativeTimeFormat(e, { numeric: "auto" });
+  if (i < 45) return r.format(-i, "day");
+  const n = Math.round(i / 30.44);
+  return n < 24 ? r.format(-n, "month") : r.format(-Math.round(i / 365.25), "year");
+}
+const Q = class Q extends w {
+  constructor() {
+    super(), this._asked = !1, this._label = (e) => {
+      var s;
+      const t = P((s = this._hass) == null ? void 0 : s.language);
+      return e.name === "collection" ? t("collection") : t("titleOptional");
+    }, this._changed = (e) => {
+      const t = { ...this._config, ...e.detail.value };
+      for (const s of ["collection", "title"]) t[s] || delete t[s];
+      this._config = t, this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: t }, bubbles: !0, composed: !0 }));
+    }, this._config = { type: "" }, this._scopes = [];
+  }
+  set hass(e) {
+    this._hass = e, this.requestUpdate(), this._asked || (this._asked = !0, e.callWS({ type: "vinyl_library/scopes" }).then((t) => this._scopes = t).catch(() => this._asked = !1));
+  }
+  setConfig(e) {
+    this._config = { ...e };
+  }
+  render() {
+    const e = [
+      {
+        name: "collection",
+        selector: {
+          select: { mode: "dropdown", options: this._scopes.map((t) => ({ value: t.key, label: t.name })) }
+        }
+      },
+      { name: "title", selector: { text: {} } }
+    ];
+    return p`<ha-form
+      .hass=${this._hass}
+      .data=${this._config}
+      .schema=${e}
+      .computeLabel=${this._label}
+      @value-changed=${this._changed}
+    ></ha-form>`;
+  }
+};
+Q.properties = {
+  _config: { state: !0 },
+  _scopes: { state: !0 }
+};
+let J = Q;
+const D = class D extends w {
+  constructor() {
+    super(), this._following = "", this._generation = 0, this._again = () => this._run(async () => {
+      this._state = await this._hass.callWS({
+        type: "vinyl_library/daily_pick",
+        kind: this.kind,
+        ...this._scope
+      });
+    }), this._markPlayed = () => this._run(async () => {
+      this._state = await this._hass.callWS({
+        type: "vinyl_library/daily_played",
+        kind: this.kind,
+        ...this._scope
+      });
+    }), this._config = { type: "" }, this._state = null, this._busy = !1, this._error = "";
+  }
+  set hass(e) {
+    var s;
+    const t = (s = this._hass) == null ? void 0 : s.language;
+    this._hass = e, this._follow(), t !== e.language && this.requestUpdate();
+  }
+  get hass() {
+    return this._hass;
+  }
+  setConfig(e) {
+    this._config = { ...e }, this._follow();
+  }
+  getCardSize() {
+    return 6;
+  }
+  getGridOptions() {
+    return { columns: 6, rows: "auto", min_columns: 3 };
+  }
+  static getStubConfig() {
+    return {};
+  }
+  static getConfigElement() {
+    return document.createElement("vinyl-library-card-editor");
+  }
+  connectedCallback() {
+    super.connectedCallback(), this._follow();
+  }
+  disconnectedCallback() {
+    this._stop(), super.disconnectedCallback();
+  }
+  get _scope() {
+    return this._config.collection ? { scope: this._config.collection } : {};
+  }
+  _stop() {
+    var e;
+    this._generation++, (e = this._unsubscribe) == null || e.call(this), this._unsubscribe = void 0, this._following = "";
+  }
+  /** Follow the record of this kind and collection; once, whatever the number of hass updates. */
+  _follow() {
+    const e = this._hass;
+    if (!e || !this.isConnected) return;
+    const t = `${this.kind}|${this._config.collection ?? ""}`;
+    if (t === this._following) return;
+    this._stop(), this._following = t;
+    const s = this._generation, i = { type: "vinyl_library/subscribe_daily", kind: this.kind, ...this._scope };
+    if (!e.connection) {
+      this._run(async () => {
+        const r = await e.callWS({ type: "vinyl_library/daily", kind: this.kind, ...this._scope });
+        s === this._generation && (this._state = r);
+      });
+      return;
+    }
+    e.connection.subscribeMessage((r) => {
+      s === this._generation && (this._state = r);
+    }, i).then(
+      (r) => {
+        s === this._generation ? this._unsubscribe = r : r();
+      },
+      (r) => {
+        s === this._generation && (this._error = (r == null ? void 0 : r.message) ?? P(e.language)("error"));
+      }
+    );
+  }
+  async _run(e) {
+    var t;
+    if (!this._busy) {
+      this._busy = !0, this._error = "";
+      try {
+        await e();
+      } catch (s) {
+        this._error = (s == null ? void 0 : s.message) ?? P((t = this._hass) == null ? void 0 : t.language)("error");
+      } finally {
+        this._busy = !1;
+      }
+    }
+  }
+  render() {
+    var l;
+    const e = ((l = this._hass) == null ? void 0 : l.language) ?? "en", t = P(e), s = qe(this.kind), i = this._state, r = (i == null ? void 0 : i.record) ?? null, n = (a) => a === "Non-Music" ? t("genreNonMusic") : a;
+    return p`
+      <ha-card>
+        ${this._config.title ? p`<h1 class="card-title">${this._config.title}</h1>` : h}
+        ${r ? p`<div class="body">
+              <div class="cover-frame ${i.played ? "played" : ""}">
+                ${r.cover_url ? p`<img class="cover" src=${r.cover_url} alt="" />` : p`<div class="cover-empty"></div>`}
+              </div>
+              <div class="info">
+                <h2>${r.title}</h2>
+                <p>${r.artist} · ${r.year || "—"}</p>
+                <p class="muted">${[...r.genres.map(n), ...r.styles].join(" · ")}</p>
+                ${r.shelf ? p`<p class="place" title=${r.shelf.section}>
+                      <strong>${r.shelf.section}</strong> · ${r.shelf.rank} / ${r.shelf.of}
+                    </p>` : h}
+                ${this.kind === "rediscovery" ? p`<p
+                      class="last-played muted"
+                      title=${r.last_played ? new Date(r.last_played).toLocaleDateString(e, { dateStyle: "long" }) : ""}
+                    >
+                      ${r.last_played ? p`${t("lastPlayed")} ${De(r.last_played, e)}` : t("neverPlayed")}
+                    </p>` : h}
+                <p class="muted owner">${r.owner}</p>
+              </div>
+            </div>` : h}
+        ${this._error ? p`<p class="error">${this._error}</p>` : h}
+        <div class="actions">
+          ${r ? p`<button id="played" class=${i.played ? "done" : "primary"} ?disabled=${this._busy || i.played} @click=${this._markPlayed}>
+                ${i.played ? t("played") : t("markPlayed")}
+              </button>` : h}
+          <button id="again" class=${r ? "" : "primary"} ?disabled=${this._busy} @click=${this._again}>
+            ${t(r ? s.again : s.first)}
+          </button>
+        </div>
+      </ha-card>
+    `;
+  }
+};
+D.properties = {
+  _config: { state: !0 },
+  _state: { state: !0 },
+  _busy: { state: !0 },
+  _error: { state: !0 }
+}, D.styles = ge`
+    ha-card { display: block; padding: 16px; }
+    .card-title { margin: 0 0 12px; font-size: 1.2em; font-weight: 500; }
+    .body { display: flex; gap: 16px; align-items: flex-start; }
+    .cover-frame { flex: 0 0 38%; max-width: 220px; aspect-ratio: 1; border-radius: 10px; border: 4px solid transparent; box-sizing: border-box; overflow: hidden; background: var(--secondary-background-color, #eee); transition: border-color 0.3s; }
+    .cover-frame.played { border-color: var(--success-color, #43a047); }
+    img.cover, .cover-empty { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .info { min-width: 0; flex: 1; }
+    .info h2 { margin: 0 0 4px; font-size: 1.25em; font-weight: 500; overflow-wrap: anywhere; }
+    .info p { margin: 2px 0; overflow-wrap: anywhere; }
+    .muted { color: var(--secondary-text-color); font-size: 0.9em; }
+    .place { margin-top: 8px; padding: 4px 10px; display: inline-block; border-radius: 999px; background: var(--secondary-background-color, #eee); }
+    .error { color: var(--error-color, #b00020); margin: 8px 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    button { flex: 1 1 140px; font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: inherit; cursor: pointer; }
+    button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+    button:disabled { opacity: 0.6; cursor: default; }
+    button.done { background: var(--success-color, #43a047); border-color: var(--success-color, #43a047); color: #fff; opacity: 1; }
+    @media (max-width: 420px) { .body { flex-direction: column; } .cover-frame { flex-basis: auto; width: 70%; max-width: none; align-self: center; } }
+  `;
+let z = D;
+class je extends z {
+  get kind() {
+    return "random";
+  }
+}
+class Ie extends z {
+  get kind() {
+    return "rediscovery";
+  }
+}
+function Y(o, e) {
+  customElements.get(o) || customElements.define(o, e);
+}
+Y("vinyl-library-random-card", je);
+Y("vinyl-library-rediscovery-card", Ie);
+Y("vinyl-library-card-editor", J);
+const T = P(typeof navigator > "u" ? "en" : navigator.language), q = window;
+q.customCards = q.customCards ?? [];
+for (const [o, e, t] of [
+  ["vinyl-library-random-card", T("nameRandom"), T("descRandom")],
+  ["vinyl-library-rediscovery-card", T("nameRediscovery"), T("descRediscovery")]
+])
+  q.customCards.some((s) => s.type === o) || q.customCards.push({ type: o, name: e, description: t, preview: !1 });

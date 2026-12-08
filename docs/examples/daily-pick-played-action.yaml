@@ -1,0 +1,14 @@
+# The "I played it" button of the notification: log the play of the record it was about.
+# The card shows the record as played (green border) by itself.
+alias: Vinyl of the day, played
+description: Log a play when the notification button is tapped.
+triggers:
+  - trigger: event
+    event_type: mobile_app_notification_action
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.action.startswith('vinyl_played:') }}"
+actions:
+  - action: vinyl_library.log_play
+    data:
+      record: "{{ trigger.event.data.action.split(':', 1)[1] }}"

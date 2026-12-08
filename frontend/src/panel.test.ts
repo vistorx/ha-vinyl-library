@@ -165,7 +165,7 @@ describe("browsing", () => {
     $<HTMLElement>(panel, ".record-row")!.click();
     await settle(panel);
     expect(panel.shadowRoot!.textContent).toContain("Near Mint (NM or M-)");
-    expect(panel.shadowRoot!.textContent).toContain("Shelf: M (1/1)");
+    expect($(panel, ".detail .place")!.textContent!.replace(/\s+/g, " ").trim()).toBe("M · 1 / 1");
     expect($$(panel, ".plays li")).toHaveLength(1);
 
     $<HTMLButtonElement>(panel, "#was-played")!.click();
@@ -1509,5 +1509,63 @@ describe("adding records is no longer done here", () => {
 
     expect($(panel, '[data-tab="add"]')).toBeNull();
     expect($$(panel, "nav button")).toHaveLength(4);
+  });
+});
+
+describe("where to find it, where to put it back: the category and the place", () => {
+  const SHELVED = { section: "Jazz", rank: 12, of: 25 };
+  const place = (el: Element | null) => el?.textContent?.replace(/\s+/g, " ").trim();
+
+  it("shows the category and the place in it on every row of the list", async () => {
+    const rows = [
+      record({ key: "1:1", title: "Kind of Blue", shelf: SHELVED }),
+      record({ key: "1:2", title: "Nevermind", shelf: { section: "Rock", rank: 3, of: 64 } }),
+      record({ key: "1:3", title: "No shelf yet", shelf: undefined }),
+    ];
+    const { hass } = makeHass({ handlers: { "vinyl_library/records": () => ({ total: 3, records: rows }) } });
+    const panel = await mount(hass);
+
+    const places = $$(panel, ".record-row").map((row) => place(row.querySelector(".place")));
+    expect(places).toEqual(["Jazz · 12 / 25", "Rock · 3 / 64", undefined]);
+  });
+
+  it("shows them on the sheet of a record, and on the picked record", async () => {
+    const { hass } = makeHass({
+      handlers: {
+        "vinyl_library/record": () => record({ shelf: SHELVED }),
+        "vinyl_library/pick": () => record({ title: "Nevermind", shelf: { section: "Rock", rank: 3, of: 64 } }),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+    expect(place($(panel, ".detail .place"))).toBe("Jazz · 12 / 25");
+
+    $<HTMLButtonElement>(panel, ".back")!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#pick")!.click();
+    await settle(panel);
+    expect(place($(panel, ".picked .place"))).toBe("Rock · 3 / 64");
+  });
+
+  it("says nothing about a place when there is none", async () => {
+    const { hass } = makeHass({ handlers: { "vinyl_library/record": () => record({ shelf: undefined }) } });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    expect($(panel, ".detail .place")).toBeNull();
+  });
+
+  it("never shows the Discogs 'Non-Music' as a category", async () => {
+    const { hass } = makeHass({
+      language: "fr",
+      handlers: { "vinyl_library/records": () => ({ total: 1, records: [record({ shelf: { section: "Non-Music", rank: 1, of: 2 } })] }) },
+    });
+    const panel = await mount(hass);
+
+    expect(place($(panel, ".record-row .place"))).toBe("Autre · 1 / 2");
   });
 });

@@ -60,12 +60,13 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 ## Features
 
 - **Discogs sync**: your collection is imported when you add an account and refreshed every 6 hours, or on demand.
-- **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, covers and details.
+- **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, covers and details. Every record shows its **category and its place in it** (for example *Jazz · 12 / 25*): where to find it, or where to put it back.
 - **Filters that fit your collection**: the same on the Collection and Pick tabs, filled with what you really own. Tick as many **genres** and **styles** as you like, filter by **owner** (the Discogs account, when you have several) and by **decade** (one tap each, with the number of records).
 - **Collection management** (administrators): change the media and sleeve condition and the notes, remove a record.
 - **Random pick**: with the same filters, or "not played for N days". A pick never logs a listening.
 - **Listening log**: one tap on "Was played", or log a play yourself with a date; delete a mistake.
 - **Rediscovery**: a pick drawn among records never played and the ones played longest ago.
+- **Dashboard cards**: a record to play tonight, picked at random, and one to rediscover. Put them wherever you like. See *Dashboard cards*.
 - **Several accounts**: keep them separate, or combine them into a group.
 - **English and French**, following your Home Assistant language.
 
@@ -79,6 +80,32 @@ Pick a mode in the Shelving tab: artist, genre, style or year. You get ordered s
 - **All accounts together**: with several accounts, shelve them on one set of shelves with the owner shown, without creating a group and without saving anything.
 - Click a record to open its sheet; the back button of the browser, the phone or the Home Assistant app closes it and returns you to the list exactly where you were.
 - Section names follow your Home Assistant language.
+
+## Dashboard cards
+
+Two cards show what the Pick tab shows, wherever you want them on a dashboard:
+
+- **Play something**: a record picked at random.
+- **Rediscover something**: a record you never or rarely play, with when you last played it.
+
+<p align="center"><img src="docs/screenshots/daily-cards.png" alt="The two cards: a record played (green border) and a record to rediscover with when it was last played" width="100%"></p>
+
+Each card shows the cover, the title, the artist, the year, the styles, and the **category and place** of the record. Two buttons:
+
+- **Mark as played** logs a play and puts a **green border** on the cover. The border stays until you ask for another record.
+- **Play something else** (or **Rediscover something else**) picks another record. With nothing shown yet, the button reads *Play something* or *Rediscover something*.
+
+A **new record is picked every night** (04:00 by default; change it with the *Daily pick time* entity). The card shows the same record all day, even after a restart, and follows changes made elsewhere right away.
+
+To add one: *Edit dashboard > Add card*, then search for **Vinyl Library**. The cards are loaded by the integration itself, so there is no resource to add. The visual editor lets you choose the collection (a group or an account) and an optional title. In YAML:
+
+```yaml
+type: custom:vinyl-library-random-card        # or custom:vinyl-library-rediscovery-card
+collection: group:home                        # optional: defaults to the first collection
+title: Tonight                                # optional
+```
+
+**A notification with the record of the night**: [`daily-pick-notification.yaml`](docs/examples/daily-pick-notification.yaml) tells your phone about the new record, with an *I played it* button, and [`daily-pick-played-action.yaml`](docs/examples/daily-pick-played-action.yaml) logs the play when you tap it.
 
 ## Installation
 
@@ -114,6 +141,7 @@ One device per group, or per account when it has no group.
 | `image` Pick cover | Cover of the latest pick |
 | `button` Pick a record, Pick a record to rediscover, Was played | "Was played" logs a play for the latest pick |
 | `select` Shelving mode | artist, genre, style, year |
+| `time` Daily pick time | When the cards change their record every night (default 04:00) |
 | `number` Rediscovery share | Size of the "oldest played" slice of the rediscovery pool, in % of the library (default 10) |
 
 Individual records are **not** entities: the panel and the services read them directly.
@@ -134,7 +162,7 @@ When several collections exist, give `config_entry_id` of any account of the one
 
 ## Events
 
-- `vinyl_library_pick`: fired on each pick (`scope`, `record`, `title`, `artist`, `rediscovery`).
+- `vinyl_library_pick`: fired on each pick (`scope`, `record`, `title`, `artist`, `rediscovery`). The cards add `kind` (`random` or `rediscovery`) and `automatic` (`true` for the night pick).
 - `vinyl_library_play_logged`: fired when a play is logged.
 
 ## Example: an evening nudge

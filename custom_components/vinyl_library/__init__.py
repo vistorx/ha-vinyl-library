@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
+from datetime import datetime, timedelta
+
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
 from .api import async_register_commands
@@ -17,7 +20,14 @@ from .library import LIBRARY_KEY, Library, scope_key_of
 from .panel import async_register_panel
 from .services import async_register_services
 
-PLATFORMS = [Platform.SENSOR, Platform.IMAGE, Platform.BUTTON, Platform.SELECT, Platform.NUMBER]
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.IMAGE,
+    Platform.BUTTON,
+    Platform.SELECT,
+    Platform.NUMBER,
+    Platform.TIME,
+]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -26,11 +36,28 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     library = Library(hass)
     await library.async_load()
     hass.data[LIBRARY_KEY] = library
+    _schedule_night_picks(hass, library)
     async_register_commands(hass)
 
     async_register_services(hass)
     await async_register_panel(hass)
     return True
+
+
+def _schedule_night_picks(hass: HomeAssistant, library: Library) -> None:
+    """Look every minute whether a night pick is due (this also catches up after a restart)."""
+
+    @callback
+    def tick(now: datetime) -> None:
+        library.daily_tick(now)
+
+    cancel = async_track_time_interval(hass, tick, timedelta(minutes=1))
+
+    @callback
+    def stop(_event: Event) -> None:
+        cancel()
+
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stop)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: VinylLibraryConfigEntry) -> bool:

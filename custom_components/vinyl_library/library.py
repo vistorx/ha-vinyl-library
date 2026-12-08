@@ -15,6 +15,15 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_GROUP, CONF_USERNAME, DOMAIN
 from .coordinator import VinylLibraryConfigEntry, scope_key_of_entry
+from .daily import (
+    DEFAULT_TIME,
+    KIND_REDISCOVERY,
+    KINDS,
+    DailySlots,
+    Slot,
+    last_due,
+    valid_time,
+)
 from .discogs import DiscogsAuthError, DiscogsError
 from .families import (
     CUSTOM,
@@ -81,6 +90,7 @@ class Library:
         )
         self._settings: dict[str, dict] = {}
         self.latest_picks: dict[str, Record] = {}
+        self.daily = DailySlots(hass)
         self.plays = PlayLog(hass)
         self._families_store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.families"
@@ -91,6 +101,7 @@ class Library:
     async def async_load(self) -> None:
         self._settings = await self._settings_store.async_load() or {}
         await self.plays.async_load()
+        await self.daily.async_load()
         stored = await self._families_store.async_load()
         if stored:
             self.families = config_from_data(stored)
@@ -253,6 +264,10 @@ class Library:
         return self._settings.get(scope_key, {}).get("rediscovery_share", DEFAULT_REDISCOVERY_SHARE)
 
     @callback
+    def daily_pick_time(self, scope_key: str) -> str:
+        return self._settings.get(scope_key, {}).get("daily_pick_time", DEFAULT_TIME)
+
+    @callback
     def set_setting(self, scope_key: str, name: str, value: str | int) -> None:
         if name == "shelving_mode":
             if value not in MODES:
@@ -261,6 +276,11 @@ class Library:
                 )
         elif name == "rediscovery_share":
             if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 100:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="invalid_setting"
+                )
+        elif name == "daily_pick_time":
+            if not valid_time(value):
                 raise ServiceValidationError(
                     translation_domain=DOMAIN, translation_key="invalid_setting"
                 )
@@ -328,9 +348,130 @@ class Library:
         if when > now:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="future_play")
         play = self.plays.add(record, when)
+        self._daily_played_elsewhere(record.key, when)
         self.hass.bus.async_fire(EVENT_PLAY_LOGGED, {"play_id": play.id, **play.as_dict()})
         self.notify()
         return play
+
+    # ----- the daily picks a card shows
+    @callback
+    def _check_kind(self, scope_key: str, kind: str) -> None:
+        if scope_key not in self.scopes() or kind not in KINDS:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_scope")
+
+    @callback
+    def _daily_record(self, scope_key: str, slot: Slot | None) -> Record | None:
+        if slot is None:
+            return None
+        return next((r for r in self.records(scope_key) if r.key == slot.record), None)
+
+    @callback
+    def daily_state(self, scope_key: str, kind: str) -> dict[str, Any]:
+        """What a card shows. A Record is picked on the spot when there is none yet."""
+        self._check_kind(scope_key, kind)
+        slot = self.daily.get(scope_key, kind)
+        record = self._daily_record(scope_key, slot)
+        if record is None and self.records(scope_key):
+            self._daily_pick(scope_key, kind, automatic=True, announce=False)
+            slot = self.daily.get(scope_key, kind)
+            record = self._daily_record(scope_key, slot)
+        if record is None or slot is None:
+            return {
+                "kind": kind,
+                "scope": scope_key,
+                "record": None,
+                "played": False,
+                "picked_at": None,
+            }
+        return {
+            "kind": kind,
+            "scope": scope_key,
+            "record": self.record_details(scope_key, record, self.shelf_ranks(scope_key)),
+            "played": slot.played,
+            "picked_at": slot.picked_at.isoformat(),
+        }
+
+    @callback
+    def daily_pick(self, scope_key: str, kind: str) -> dict[str, Any]:
+        """Another Record, asked for by someone."""
+        self._check_kind(scope_key, kind)
+        self._daily_pick(scope_key, kind, automatic=False, announce=True)
+        return self.daily_state(scope_key, kind)
+
+    @callback
+    def _daily_pick(self, scope_key: str, kind: str, *, automatic: bool, announce: bool) -> None:
+        current = self.daily.get(scope_key, kind)
+        rediscovery = kind == KIND_REDISCOVERY
+        record = pick_record(
+            self.records(scope_key),
+            self.plays.last_played(),
+            dt_util.utcnow(),
+            rediscovery_share=self.rediscovery_share(scope_key) if rediscovery else None,
+            exclude=current.record if current else None,
+        )
+        if record is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_match")
+        self.daily.put(scope_key, kind, Slot(record.key, False, dt_util.utcnow()))
+        if announce:
+            self.hass.bus.async_fire(
+                EVENT_PICK,
+                {
+                    "scope": scope_key,
+                    "record": record.key,
+                    "title": record.title,
+                    "artist": record.artist,
+                    "rediscovery": rediscovery,
+                    "kind": kind,
+                    "automatic": automatic,
+                },
+            )
+        self.notify()
+
+    @callback
+    def daily_played(self, scope_key: str, kind: str) -> dict[str, Any]:
+        """Log a Play of the Record shown, once, and remember that it was heard."""
+        state = self.daily_state(scope_key, kind)
+        slot = self.daily.get(scope_key, kind)
+        if state["record"] is None or slot is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_pick_yet")
+        if not slot.played:
+            self.log_play(slot.record)  # marks the slot too, see _daily_played_elsewhere
+            if not slot.played:
+                slot.played = True
+                self.daily.changed(scope_key, kind)
+        return self.daily_state(scope_key, kind)
+
+    @callback
+    def _daily_played_elsewhere(self, record_key: str, when: datetime) -> None:
+        for scope_key, kind, slot in self.daily.scopes_showing(record_key):
+            if not slot.played and when >= slot.picked_at:
+                slot.played = True
+                self.daily.changed(scope_key, kind)
+
+    @callback
+    def daily_tick(self, now: datetime | None = None) -> None:
+        """Every minute: pick again where the night pick is due and has not happened yet."""
+        now = now or dt_util.utcnow()
+        for scope_key in list(self.scopes()):
+            if not self.has_data(scope_key) or not self.records(scope_key):
+                continue
+            due = last_due(now, self.daily_pick_time(scope_key))
+            for kind in KINDS:
+                slot = self.daily.get(scope_key, kind)
+                if slot is None or self._daily_record(scope_key, slot) is None:
+                    self.daily_state(scope_key, kind)  # first time: nothing to announce
+                elif slot.picked_at < due:
+                    self._daily_pick(scope_key, kind, automatic=True, announce=True)
+
+    @callback
+    def subscribe_daily(self, scope_key: str, kind: str, send) -> Any:
+        self._check_kind(scope_key, kind)
+        first = self.daily_state(scope_key, kind)  # may pick one: before listening
+        unsubscribe = self.daily.listen(
+            scope_key, kind, lambda: send(self.daily_state(scope_key, kind))
+        )
+        send(first)
+        return unsubscribe
 
     @callback
     def log_latest_pick(self, scope_key: str) -> Play:

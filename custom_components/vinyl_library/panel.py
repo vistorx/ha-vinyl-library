@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from homeassistant.components import panel_custom
+from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
@@ -30,3 +31,5 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         module_url=f"{STATIC_URL}/vinyl-library-panel.js?v={version}",
         require_admin=False,
     )
+    # The dashboard cards: loaded on every page by Home Assistant, so no resource to add by hand.
+    add_extra_js_url(hass, f"{STATIC_URL}/vinyl-library-cards.js?v={version}")
