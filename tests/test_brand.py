@@ -1,0 +1,76 @@
+"""The repository's face: icons Home Assistant and the Marketplace pick up, README banner, sponsor link."""
+
+import struct
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parent.parent
+BRAND = ROOT / "custom_components" / "vinyl_library" / "brand"
+SPONSOR = "https://github.com/sponsors/vistorx"
+
+
+def _png_size_and_alpha(path: Path) -> tuple[int, int, bool]:
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", f"{path.name} is not a PNG"
+    width, height, _depth, colour_type = struct.unpack(">IIBB", data[16:26])
+    return width, height, colour_type in (4, 6)  # grey+alpha or RGBA
+
+
+@pytest.mark.parametrize(
+    ("name", "size"),
+    [("icon.png", (256, 256)), ("icon@2x.png", (512, 512))],
+)
+def test_the_integration_icon_is_a_transparent_square_in_both_densities(name, size) -> None:
+    width, height, has_alpha = _png_size_and_alpha(BRAND / name)
+
+    assert (width, height) == size
+    assert has_alpha
+
+
+@pytest.mark.parametrize("name", ["logo.png", "logo@2x.png"])
+def test_the_logo_is_wide_and_transparent(name) -> None:
+    width, height, has_alpha = _png_size_and_alpha(BRAND / name)
+
+    assert width > 3 * height
+    assert has_alpha
+
+
+def test_the_2x_images_are_twice_the_size_of_the_1x() -> None:
+    for stem in ("icon", "logo"):
+        one = _png_size_and_alpha(BRAND / f"{stem}.png")
+        two = _png_size_and_alpha(BRAND / f"{stem}@2x.png")
+        assert two[:2] == (one[0] * 2, one[1] * 2)
+
+
+def test_the_sources_of_the_images_are_kept() -> None:
+    for name in ("logo.svg", "logo-wide.svg", "banner.svg"):
+        text = (ROOT / "docs" / "brand" / name).read_text()
+        assert text.lstrip().startswith("<svg")
+
+
+def test_the_readme_opens_with_the_banner_and_offers_the_sponsor_button() -> None:
+    readme = (ROOT / "README.md").read_text()
+    banner = ROOT / "docs" / "brand" / "banner.png"
+
+    assert banner.exists()
+    head = readme[: readme.index("## ")]
+    assert "docs/brand/banner.png" in head
+    assert SPONSOR in head
+    assert readme.count(SPONSOR) >= 2  # at the top, and again where people finish reading
+
+
+def test_every_image_and_link_to_a_file_in_the_readme_exists() -> None:
+    import re
+
+    readme = (ROOT / "README.md").read_text()
+    for target in re.findall(r"\]\((?!https?:|#|mailto:)([^)\s]+)\)", readme) + re.findall(
+        r'src="(?!https?:)([^"]+)"', readme
+    ):
+        assert (ROOT / target.split("#")[0]).exists(), target
+
+
+def test_github_shows_its_sponsor_button() -> None:
+    funding = (ROOT / ".github" / "FUNDING.yml").read_text()
+
+    assert "github: vistorx" in funding

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Vinyl Library">
+<defs>
+<linearGradient id="abg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa41b"/><stop offset=".5" stop-color="#ef476f"/><stop offset="1" stop-color="#4a2290"/></linearGradient>
+<radialGradient id="alab" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff7a00"/></radialGradient>
+<linearGradient id="aarm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d9e3"/></linearGradient>
+</defs>
+<clipPath id="aclip"><rect width="512" height="512" rx="112"/></clipPath><rect width="512" height="512" rx="112" fill="url(#abg)"/><ellipse cx="150" cy="40" rx="300" ry="150" fill="#fff" opacity=".10" clip-path="url(#aclip)"/>
+<circle cx="242" cy="302" r="168" fill="#000" opacity=".28"/>
+<circle cx="236" cy="290" r="168" fill="#131316"/>
+<circle cx="236" cy="290" r="166" fill="none" stroke="#34343a" stroke-width="3"/>
+<circle cx="236" cy="290" r="152" fill="none" stroke="#2a2a2e" stroke-width="2"/><circle cx="236" cy="290" r="138" fill="none" stroke="#2a2a2e" stroke-width="2"/><circle cx="236" cy="290" r="124" fill="none" stroke="#2a2a2e" stroke-width="2"/><circle cx="236" cy="290" r="110" fill="none" stroke="#2a2a2e" stroke-width="2"/><circle cx="236" cy="290" r="96" fill="none" stroke="#2a2a2e" stroke-width="2"/>
+<path d="M236 290 L279.5 127.7 A168 168 0 0 1 368.4 186.6 Z" fill="#fff" opacity=".08"/><path d="M236 290 L192.5 452.3 A168 168 0 0 1 103.6 393.4 Z" fill="#fff" opacity=".08"/>
+<circle cx="236" cy="290" r="74" fill="url(#alab)"/>
+<circle cx="236" cy="290" r="62" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
+<path d="M236 250 L276 285 L263 285 L263 322 L209 322 L209 285 L196 285 Z" fill="#1a1a1f"/>
+<circle cx="236" cy="290" r="8" fill="#ffd36e"/>
+<path d="M420 96 V176 L350 228" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" transform="translate(5 9)"/>
+<path d="M420 96 V176 L350 228" fill="none" stroke="url(#aarm)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M338 216 L368 238 L350 262 L322 240 Z" fill="url(#aarm)" stroke="#9a9aa8" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="335" cy="254" r="5" fill="#ff7a00"/>
+<circle cx="420" cy="96" r="30" fill="url(#aarm)" stroke="#9a9aa8" stroke-width="2"/>
+<circle cx="420" cy="96" r="12" fill="#55556a"/><circle cx="420" cy="96" r="4" fill="#ffd36e"/>
+</svg>

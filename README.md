@@ -1,20 +1,56 @@
+<p align="center">
+  <img src="docs/brand/banner.png" alt="Vinyl Library: your Discogs collection, at home in Home Assistant" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/vistorx/ha-vinyl-library/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/vistorx/ha-vinyl-library?color=ff7a00"></a>
+  <img alt="Home Assistant 2026.10 or later" src="https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41bdf5?logo=homeassistant&logoColor=white">
+  <img alt="Installs through HACS as a custom repository" src="https://img.shields.io/badge/HACS-custom%20repository-41bdf5">
+</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/vistorx"><img alt="Support the project on GitHub Sponsors" src="https://img.shields.io/badge/%E2%9D%A4%20Support%20this%20project-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+</p>
+
 # Vinyl Library
 
 A Home Assistant integration that turns your **Discogs** vinyl collection into something you use every day: browse it, pick what to play, log what you listened to, get stats, rediscover the records you rarely or never play and see how to put them away.
 
-Discogs stays the source of truth: your collection, grades and notes are read from and written to Discogs. Home Assistant only keeps a cache, plus the listening log, which Discogs cannot hold.
+Discogs stays the source of truth: your collection, grades and notes are read from and written to Discogs. Home Assistant only keeps a cache, plus the listening log, which Discogs cannot hold. Adding records is done on Discogs, which does it very well: they show up here at the next refresh.
+
+Made for a private collector, not a library: nothing to describe, nothing to configure. Add your Discogs token and the sidebar panel is ready.
+
+## What you get
+
+| Tab | What it does |
+|---|---|
+| **Collection** | Search and filter your records, open a sheet with the cover, details, grades, notes and plays. |
+| **Pick** | Can't decide? Pick a record with the same filters, or ask for a **rediscovery**: something never played, or played longest ago. |
+| **Shelving** | Shows how to put your records away, shelf by shelf, with where each shelf starts and stops. |
+| **Stats** | Totals, share of records never played, plays per week, month and year, top records, artists and genres. |
 
 ## Features
 
 - **Discogs sync**: your collection is imported when you add an account and refreshed every 6 hours, or on demand.
-- **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, covers and details. The same filters are on the Collection and Pick tabs, filled with what your collection really holds: genres and styles (tick as many as you like), owner (the Discogs account, when you have several) and decades (one tap each, with the number of records).
-- **Collection management** (administrators): change the media and sleeve condition and the notes, remove a record. Adding records is done on Discogs; they appear here at the next refresh.
-- **Random pick**: pick a record, optionally with the same filters as the collection, or "not played for N days". A pick never logs a listening.
+- **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, covers and details.
+- **Filters that fit your collection**: the same on the Collection and Pick tabs, filled with what you really own. Tick as many **genres** and **styles** as you like, filter by **owner** (the Discogs account, when you have several) and by **decade** (one tap each, with the number of records).
+- **Collection management** (administrators): change the media and sleeve condition and the notes, remove a record.
+- **Random pick**: with the same filters, or "not played for N days". A pick never logs a listening.
 - **Listening log**: one tap on "Was played", or log a play yourself with a date; delete a mistake.
-- **Stats**: totals, share of records never played, plays per week, month and year, top records, artists and genres.
 - **Rediscovery**: a pick drawn among records never played and the ones played longest ago.
-- **Shelving modes**: artist, genre, style or year. You get ordered sections with the rank of each record; no need to describe your furniture. In genre mode, a genre holding more than 30 % of the library (and at least 5 records) is cut into a few coherent sections, never more than 6 and none smaller than 5 records. Out of the box, **genre mode** is the Discogs genres, one shelf each (artists A–Z inside, with where a long shelf starts and stops). Nothing to set. Discogs lists several genres on a record in no meaningful order, so the extension uses the record's *styles* to pick the right one (Chanson is Pop, Soul is Funk / Soul, New Wave is Rock, ...). On top of that, about 20 **optional shelves** switch on one by one in the Shelving tab: French chanson, metal, alternative/indie/punk, blues-folk-hard-prog rock, pop rock, reggae/ska/dub, soul & smooth jazz, funk & disco, five jazz periods, house & techno, ambient, soundtracks & video games, comedy & spoken word, traditional blues, Africa & world. Each shows how many of your records it would take. Click a record in the shelving (or the collection) to open its sheet: the back button of the browser, the phone or the Home Assistant app closes it and returns to the list exactly where you were. The optional shelves stay folded behind a button (administrators). Administrators can also put a single record on any shelf from its sheet, and, under *Advanced*, replace everything by their own list. Section names follow your Home Assistant language (English or French). With several accounts, the panel's Shelving tab has an **All accounts together** option: it shelves every account on one set of shelves, with the owner shown, without creating a group and without saving anything.
 - **Several accounts**: keep them separate, or combine them into a group.
+- **English and French**, following your Home Assistant language.
+
+## Shelving
+
+Pick a mode in the Shelving tab: artist, genre, style or year. You get ordered sections with the rank of each record; no need to describe your furniture.
+
+- **Out of the box, genre mode** gives one shelf per Discogs genre, artists A to Z inside, with where a long shelf starts and stops. Nothing to set. Discogs lists several genres on a record in no meaningful order, so the extension uses the record's *styles* to pick the right one (Chanson is Pop, Soul is Funk / Soul, New Wave is Rock, ...).
+- **Optional shelves** (administrators): switch on, one by one, shelves that fit better than a big genre: French chanson, metal, alternative/indie/punk, blues-folk-hard-prog rock, pop rock, reggae/ska/dub, soul and smooth jazz, funk and disco, jazz periods, house and techno, ambient, soundtracks and video games, comedy and spoken word, traditional blues, Africa and world. Each shows how many of your records it would take. They stay folded behind a button until you ask for them.
+- **One record on a given shelf**: an administrator can put a single record on any shelf from its sheet. Under *Advanced*, you can replace everything by your own list.
+- **All accounts together**: with several accounts, shelve them on one set of shelves with the owner shown, without creating a group and without saving anything.
+- Click a record to open its sheet; the back button of the browser, the phone or the Home Assistant app closes it and returns you to the list exactly where you were.
+- Section names follow your Home Assistant language.
 
 ## Installation
 
@@ -29,6 +65,7 @@ The compiled panel is part of the repository, so nothing needs to be built.
 ### Discogs token
 
 Create a **personal access token** on Discogs: *Settings > Developers > Generate new token*. Paste it when adding the integration. If Discogs later rejects it, Home Assistant asks you for a new one (the token must belong to the same account).
+
 
 ## Accounts and groups
 
@@ -92,6 +129,26 @@ actions:
       message: "{{ picked.record.title }} - {{ picked.record.artist }} ({{ picked.record.year }})"
 ```
 
+## Questions
+
+**Does it change my Discogs collection?** Only when an administrator edits the grades or notes of a record, or removes it. Nothing is ever added, and a pick never changes anything.
+
+**Where are my plays kept?** In Home Assistant only: Discogs has no place for them.
+
+**I added a record on Discogs and it is not here.** It appears at the next refresh (every 6 hours). To see it now, run `vinyl_library.sync_now`.
+
+**Can two people share one library?** Yes: give the same group name to their accounts (see *Accounts and groups*). Each record keeps its owner, and you can filter by owner.
+
+## Support the project
+
+Vinyl Library is free and made on my own time. If it earns a spot in your evenings, you can help keep it going:
+
+<p align="center">
+  <a href="https://github.com/sponsors/vistorx"><img alt="Support the project on GitHub Sponsors" src="https://img.shields.io/badge/%E2%9D%A4%20Support%20this%20project-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+</p>
+
+A star on the repository, a bug report or a word to a friend with a turntable helps just as much.
+
 ## Development
 
 ```bash
@@ -103,3 +160,7 @@ npm run build                         # rebuilds custom_components/vinyl_library
 ```
 
 The compiled panel is committed: rebuild and commit it whenever `frontend/src` changes. The vocabulary is in [`GLOSSARY.md`](GLOSSARY.md) and the decisions in [`docs/adr`](docs/adr).
+
+---
+
+Vinyl Library is an independent project, not affiliated with or endorsed by Discogs.
