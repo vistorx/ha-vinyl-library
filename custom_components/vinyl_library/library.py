@@ -534,14 +534,12 @@ class Library:
 
     @callback
     def shelf_ranks(self, scope_key: str) -> dict[str, dict]:
+        """Where each Record is kept: its category and its place inside it (7 of 38)."""
         ranks: dict[str, dict] = {}
         for section in self.shelving(scope_key)["sections"]:
-            for item in section["records"]:
-                ranks[item["key"]] = {
-                    "section": section["label"],
-                    "rank": item["rank"],
-                    "of": item["of"],
-                }
+            size = len(section["records"])
+            for place, item in enumerate(section["records"], start=1):
+                ranks[item["key"]] = {"section": section["label"], "rank": place, "of": size}
         return ranks
 
     # ----- writes to Discogs (administrators only, enforced by the callers)

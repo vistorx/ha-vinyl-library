@@ -126,7 +126,7 @@ async def test_every_record_knows_its_section_and_rank(
     )
     shelf = records["result"]["records"][0]["shelf"]
 
-    assert shelf == {"section": "N", "rank": 3, "of": 5}
+    assert shelf == {"section": "N", "rank": 1, "of": 1}  # its place on its own shelf
 
 
 async def test_the_chosen_mode_follows_the_scope_and_can_be_set_over_websocket(
@@ -297,3 +297,25 @@ async def test_the_non_music_genre_is_shown_as_other_and_shelved_last(
     assert _labels(fr) == ["Jazz", "Pop", "Autre"]
     assert _labels(en) == ["Jazz", "Pop", "Other"]
     assert all("Non-Music" != label for label in _labels(fr) + _labels(en))
+
+
+@pytest.mark.parametrize("mode", ["artist", "genre", "style", "year"])
+async def test_the_place_of_a_record_is_counted_inside_its_own_category(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker, mode
+) -> None:
+    """Jazz, 7 of 38: not 25 of the whole library, which says nothing about the shelf."""
+    mock_collection(aioclient_mock, _items())
+    await add_account(hass)
+    await _select(hass, mode)
+    shelving = await _shelving(hass)
+    answer = await call_ws(hass_ws_client, hass, {"type": "vinyl_library/records", "limit": 100})
+    shelf_of = {r["key"]: r["shelf"] for r in answer["result"]["records"]}
+
+    assert shelf_of
+    for section in shelving["sections"]:
+        for position, item in enumerate(section["records"], start=1):
+            assert shelf_of[item["key"]] == {
+                "section": section["label"],
+                "rank": position,
+                "of": len(section["records"]),
+            }
