@@ -1569,3 +1569,126 @@ describe("where to find it, where to put it back: the category and the place", (
     expect(place($(panel, ".record-row .place"))).toBe("Autre · 1 / 2");
   });
 });
+
+describe("clearing a field in one tap", () => {
+  const lastRecords = (calls: Record<string, unknown>[]) =>
+    calls.filter((c) => c.type === "vinyl_library/records").at(-1) as Record<string, unknown>;
+
+  async function type(panel: VinylLibraryPanel, selector: string, value: string, event = "input") {
+    const field = $<HTMLInputElement>(panel, selector)!;
+    field.value = value;
+    field.dispatchEvent(new Event(event));
+    await settle(panel);
+  }
+
+  it("shows a clear button in the search field only when something is typed", async () => {
+    const { hass } = makeHass();
+    const panel = await mount(hass);
+    expect($(panel, "#clear-search")).toBeNull();
+
+    await type(panel, "#search", "miles");
+
+    expect($(panel, "#clear-search")).not.toBeNull();
+  });
+
+  it("empties the search, shows the whole list again and puts the cursor back in the field", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    await type(panel, "#search", "miles");
+    expect(lastRecords(calls)).toMatchObject({ query: "miles" });
+
+    $<HTMLButtonElement>(panel, "#clear-search")!.click();
+    await settle(panel);
+
+    expect($<HTMLInputElement>(panel, "#search")!.value).toBe("");
+    expect(lastRecords(calls).query).toBeUndefined();
+    expect($(panel, "#clear-search")).toBeNull();
+    expect(panel.shadowRoot!.activeElement?.id).toBe("search");
+  });
+
+  it("goes back to the first page when the search is cleared", async () => {
+    const all = Array.from({ length: 120 }, (_, i) => record({ key: `1:${i}`, title: `T${i}` }));
+    const { hass, calls } = makeHass({
+      handlers: { "vinyl_library/records": (m) => ({ total: all.length, records: all.slice(m.offset as number, (m.offset as number) + 50) }) },
+    });
+    const panel = await mount(hass);
+    await type(panel, "#search", "T");
+    $<HTMLButtonElement>(panel, ".pager button:last-child")!.click();
+    await settle(panel);
+    expect(lastRecords(calls)).toMatchObject({ offset: 50 });
+
+    $<HTMLButtonElement>(panel, "#clear-search")!.click();
+    await settle(panel);
+
+    expect(lastRecords(calls)).toMatchObject({ offset: 0 });
+  });
+
+  it("Escape empties the search field too", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    await type(panel, "#search", "miles");
+
+    $<HTMLInputElement>(panel, "#search")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await settle(panel);
+
+    expect($<HTMLInputElement>(panel, "#search")!.value).toBe("");
+    expect(lastRecords(calls).query).toBeUndefined();
+  });
+
+  it("Escape in an empty search field does nothing", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    const before = calls.length;
+
+    $<HTMLInputElement>(panel, "#search")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await settle(panel);
+
+    expect(calls.length).toBe(before);
+  });
+
+  it("clears the 'not played for' field of the pick, so the pick has no such limit", async () => {
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/pick": () => record() } });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
+    await settle(panel);
+    expect($(panel, "#clear-days")).toBeNull();
+    await type(panel, "#pick-days", "30", "change");
+    expect($(panel, "#clear-days")).not.toBeNull();
+
+    $<HTMLButtonElement>(panel, "#clear-days")!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#pick")!.click();
+    await settle(panel);
+
+    expect($<HTMLInputElement>(panel, "#pick-days")!.value).toBe("");
+    expect(calls.find((c) => c.type === "vinyl_library/pick")?.not_played_days).toBeUndefined();
+  });
+
+  it("names the buttons in the language of the user", async () => {
+    const fr = await mount(makeHass({ language: "fr" }).hass);
+    await type(fr, "#search", "miles");
+    expect($(fr, "#clear-search")!.getAttribute("aria-label")).toBe("Vider le champ");
+    document.body.innerHTML = "";
+    const en = await mount(makeHass().hass);
+    await type(en, "#search", "miles");
+    expect($(en, "#clear-search")!.getAttribute("aria-label")).toBe("Clear the field");
+  });
+
+  it("keeps the search words when the filters are cleared, as before", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    await type(panel, "#search", "miles");
+    const genres = $<HTMLElement & { shadowRoot: ShadowRoot }>(panel, 'vl-multiselect[data-filter="genres"]')!;
+    genres.shadowRoot.querySelector<HTMLButtonElement>(".ms-toggle")!.click();
+    await settle(panel);
+    const box = genres.shadowRoot.querySelector<HTMLInputElement>('input[data-value="Jazz"]')!;
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    await settle(panel);
+
+    $<HTMLButtonElement>(panel, "#clear-filters")!.click();
+    await settle(panel);
+
+    expect(lastRecords(calls)).toMatchObject({ query: "miles" });
+  });
+});

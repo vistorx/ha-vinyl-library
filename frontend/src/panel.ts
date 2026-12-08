@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, type TemplateResult, css, html, nothing } from "lit";
 import {
   Api,
   type FamiliesOverview,
@@ -569,16 +569,21 @@ export class VinylLibraryPanel extends LitElement {
     if (this._selected) return this._renderDetail(this._selected);
     return html`
       <div class="filters">
-        <input
-          id="search"
-          placeholder=${t("search")}
-          .value=${this._query}
-          @input=${(e: Event) => {
-            this._query = (e.target as HTMLInputElement).value;
-            this._offset = 0;
-            void this._run(() => this._loadRecords());
-          }}
-        />
+        ${this._clearable(
+          "clear-search",
+          this._query,
+          () => this._setQuery(""),
+          html`<input
+            id="search"
+            placeholder=${t("search")}
+            .value=${this._query}
+            @input=${(e: Event) => this._setQuery((e.target as HTMLInputElement).value)}
+            @keydown=${(e: KeyboardEvent) => {
+              if (e.key === "Escape" && this._query) this._setQuery("");
+            }}
+          />`,
+          "search",
+        )}
       </div>
       ${this._renderFilters()}
       <p class="count">${this._total} ${t("records")}</p>
@@ -606,6 +611,41 @@ export class VinylLibraryPanel extends LitElement {
     `;
   }
 
+  private _setQuery(value: string) {
+    this._query = value;
+    this._offset = 0;
+    void this._run(() => this._loadRecords());
+  }
+
+  /** A field with a button that empties it in one tap, shown only when there is something to empty. */
+  private _clearable(
+    id: string,
+    value: string,
+    clear: () => void,
+    field: TemplateResult,
+    fieldId: string,
+  ) {
+    const focusField = () => this.renderRoot.querySelector<HTMLInputElement>(`#${fieldId}`)?.focus();
+    return html`<span class="clearable">
+      ${field}
+      ${value
+        ? html`<button
+            type="button"
+            id=${id}
+            class="clear-input"
+            aria-label=${this.t("erase")}
+            title=${this.t("erase")}
+            @click=${() => {
+              clear();
+              void this.updateComplete.then(focusField);
+            }}
+          >
+            ×
+          </button>`
+        : nothing}
+    </span>`;
+  }
+
   /** The same filters on every tab: genres, styles, owners (when there are several), decades. */
   private _renderFilters() {
     const t = this.t;
@@ -619,6 +659,7 @@ export class VinylLibraryPanel extends LitElement {
         .options=${options}
         .selected=${f[name] ?? []}
         .searchLabel=${common.searchLabel}
+        .eraseLabel=${t("erase")}
         .clearLabel=${common.clearLabel}
         .emptyLabel=${common.emptyLabel}
         @change=${(e: CustomEvent<string[]>) => this._setFilters({ [name]: e.detail })}
@@ -748,14 +789,21 @@ export class VinylLibraryPanel extends LitElement {
     return html`
       ${this._renderFilters()}
       <div class="filters">
-        <input
-          id="pick-days"
-          type="number"
-          min="0"
-          placeholder=${t("notPlayedDays")}
-          .value=${this._notPlayedDays}
-          @change=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
-        />
+        ${this._clearable(
+          "clear-days",
+          this._notPlayedDays,
+          () => (this._notPlayedDays = ""),
+          html`<input
+            id="pick-days"
+            type="number"
+            min="0"
+            placeholder=${t("notPlayedDays")}
+            .value=${this._notPlayedDays}
+            @input=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
+            @change=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
+          />`,
+          "pick-days",
+        )}
       </div>
       <div class="actions">
         <button id="pick" @click=${() => this._pick(false)}>
@@ -987,6 +1035,9 @@ export class VinylLibraryPanel extends LitElement {
     button.danger { color: var(--error-color, #b00020); }
     .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .filters input { flex: 1 1 160px; }
+    .clearable { position: relative; flex: 1 1 160px; display: flex; }
+    .clearable input { flex: 1; min-width: 0; padding-right: 34px; }
+    button.clear-input { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 0 8px; border: none; background: none; font-size: 1.3em; line-height: 1.6; color: var(--secondary-text-color); }
     .place { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--secondary-background-color, #eee); font-size: 0.9em; }
     li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
     .decades { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }

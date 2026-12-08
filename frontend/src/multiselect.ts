@@ -18,6 +18,7 @@ export class VlMultiselect extends LitElement {
     searchLabel: { type: String },
     clearLabel: { type: String },
     emptyLabel: { type: String },
+    eraseLabel: { type: String },
     _open: { state: true },
     _query: { state: true },
   };
@@ -27,6 +28,7 @@ export class VlMultiselect extends LitElement {
   declare searchLabel: string;
   declare clearLabel: string;
   declare emptyLabel: string;
+  declare eraseLabel: string;
   declare _open: boolean;
   declare _query: string;
 
@@ -38,6 +40,7 @@ export class VlMultiselect extends LitElement {
     this.searchLabel = "";
     this.clearLabel = "";
     this.emptyLabel = "";
+    this.eraseLabel = "";
     this._open = false;
     this._query = "";
   }
@@ -60,6 +63,11 @@ export class VlMultiselect extends LitElement {
     this._open = false;
     this._query = "";
   }
+
+  private _erase = () => {
+    this._query = "";
+    void this.updateComplete.then(() => this.shadowRoot?.querySelector<HTMLInputElement>(".ms-search")?.focus());
+  };
 
   private _emit(selected: string[]) {
     this.dispatchEvent(new CustomEvent("change", { detail: selected, bubbles: true, composed: true }));
@@ -106,13 +114,18 @@ export class VlMultiselect extends LitElement {
       ${this._open
         ? html`<div class="ms-panel" @keydown=${(e: KeyboardEvent) => e.key === "Escape" && this._close()}>
             ${all.length >= SEARCH_FROM
-              ? html`<input
-                  class="ms-search"
-                  type="search"
-                  placeholder=${this.searchLabel}
-                  .value=${this._query}
-                  @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)}
-                />`
+              ? html`<span class="ms-searchbox">
+                  <input
+                    class="ms-search"
+                    type="search"
+                    placeholder=${this.searchLabel}
+                    .value=${this._query}
+                    @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)}
+                  />
+                  ${this._query
+                    ? html`<button type="button" class="ms-erase" aria-label=${this.eraseLabel} title=${this.eraseLabel} @click=${this._erase}>×</button>`
+                    : nothing}
+                </span>`
               : nothing}
             <div class="ms-list">
               ${shown.map(
@@ -143,7 +156,9 @@ export class VlMultiselect extends LitElement {
     button { cursor: pointer; }
     button.active { border-color: var(--primary-color); color: var(--primary-color); }
     .ms-panel { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; min-width: 240px; max-width: min(92vw, 360px); padding: 8px; display: grid; gap: 8px; border-radius: 10px; border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
-    .ms-search { width: 100%; box-sizing: border-box; }
+    .ms-searchbox { position: relative; display: block; }
+    .ms-search { width: 100%; box-sizing: border-box; padding-right: 34px; }
+    .ms-erase { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 0 8px; border: none; background: none; font-size: 1.3em; line-height: 1.6; color: var(--secondary-text-color); }
     .ms-list { max-height: 260px; overflow: auto; display: grid; gap: 2px; }
     .ms-option { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; border-radius: 6px; }
     .ms-option:hover { background: var(--secondary-background-color, #eee); }

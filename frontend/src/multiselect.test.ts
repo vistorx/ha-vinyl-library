@@ -169,4 +169,42 @@ describe("vl-multiselect", () => {
       HTMLElement.prototype.getBoundingClientRect = original;
     }
   });
+
+  it("has a button to empty the search box, only when something is typed", async () => {
+    const el = await make({ options: MANY, eraseLabel: "Clear the field" });
+    await open(el);
+    expect($(el, ".ms-erase")).toBeNull();
+
+    const box = $<HTMLInputElement>(el, ".ms-search")!;
+    box.value = "elegie";
+    box.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect($$(el, ".ms-option")).toHaveLength(1);
+    const erase = $<HTMLButtonElement>(el, ".ms-erase")!;
+    expect(erase.getAttribute("aria-label")).toBe("Clear the field");
+
+    erase.click();
+    await el.updateComplete;
+
+    expect($<HTMLInputElement>(el, ".ms-search")!.value).toBe("");
+    expect($$(el, ".ms-option")).toHaveLength(MANY.length);
+    expect($(el, ".ms-erase")).toBeNull();
+    expect(el.shadowRoot!.activeElement?.className).toContain("ms-search");
+  });
+
+  it("emptying the search box leaves the ticked values alone", async () => {
+    const el = await make({ options: MANY, selected: ["S2"], eraseLabel: "Clear the field" });
+    const seen = changes(el);
+    await open(el);
+    const box = $<HTMLInputElement>(el, ".ms-search")!;
+    box.value = "style";
+    box.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+
+    $<HTMLButtonElement>(el, ".ms-erase")!.click();
+    await el.updateComplete;
+
+    expect(seen).toEqual([]);
+    expect($<HTMLInputElement>(el, 'input[data-value="S2"]')!.checked).toBe(true);
+  });
 });
