@@ -74,3 +74,15 @@ def test_github_shows_its_sponsor_button() -> None:
     funding = (ROOT / ".github" / "FUNDING.yml").read_text()
 
     assert "github: vistorx" in funding
+
+
+def test_the_sponsor_button_is_the_same_image_as_on_the_other_project() -> None:
+    readme = (ROOT / "README.md").read_text()
+    button = (ROOT / "docs" / "brand" / "sponsor.svg").read_text()
+
+    assert "Support the project" in button
+    assert (
+        readme.count('src="docs/brand/sponsor.svg"') == 2
+    )  # at the top and in the Support section
+    assert "for-the-badge" not in readme
+    assert "badge/Sponsor" not in readme
