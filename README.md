@@ -33,20 +33,29 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 
 *Screenshots use example data: a small made-up collection of well-known albums, with generic covers.*
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/collection-filters.png" alt="Collection tab: genres ticked in a drop-down with the number of records of each, decade chips, filtered list"><br><em>Collection: filters filled with what you really own</em></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/pick.png" alt="Pick tab: the same filters, and a picked record with its cover, owner and shelf"><br><em>Pick: same filters, and where the record goes back</em></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/shelving.png" alt="Shelving tab: one shelf per genre, records in order"><br><em>Shelving: ordered shelves, nothing to set up</em></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/sheet.png" alt="Record sheet: cover, plays, shelf, grades and notes"><br><em>Record sheet: plays, shelf, grades and notes</em></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/stats.png" alt="Stats tab: totals, plays per period, top records, artists and genres"><br><em>Stats: what you play, what you never do</em></td>
-    <td width="50%" valign="top" align="center"><img src="docs/screenshots/collection-phone.png" alt="The collection on a phone" width="260"><br><em>On a phone</em></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/screenshots/collection-filters.png" alt="Collection tab: genres ticked in a drop-down with the number of records of each, decade chips, filtered list" width="100%"></p>
+
+**Collection**: the filters are filled with what you really own, with the number of records for each.
+
+<p align="center"><img src="docs/screenshots/pick.png" alt="Pick tab: the same filters, and a picked record with its cover, owner and shelf" width="100%"></p>
+
+**Pick**: the same filters, then one tap. You see where the record goes back.
+
+<p align="center"><img src="docs/screenshots/shelving.png" alt="Shelving tab: one shelf per genre, records in order" width="100%"></p>
+
+**Shelving**: ordered shelves, nothing to set up.
+
+<p align="center"><img src="docs/screenshots/sheet.png" alt="Record sheet: cover, plays, shelf, grades and notes" width="100%"></p>
+
+**Record sheet**: plays, shelf, grades and notes.
+
+<p align="center"><img src="docs/screenshots/stats.png" alt="Stats tab: totals, plays per period, top records, artists and genres" width="100%"></p>
+
+**Stats**: what you play, and what you never do.
+
+<p align="center"><img src="docs/screenshots/collection-phone.png" alt="The collection on a phone" width="300"></p>
+
+**On a phone**, the same panel fits the screen.
 
 ## Features
 
