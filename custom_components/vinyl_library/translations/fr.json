@@ -258,6 +258,12 @@
     },
     "unknown_owner": {
       "message": "Ce propriétaire ne fait pas partie de cette collection."
+    },
+    "not_found": {
+      "message": "Cet artiste n'est pas dans la collection."
+    },
+    "invalid_format": {
+      "message": "Un trigramme fait une à trois lettres ou chiffres."
     }
   }
 }

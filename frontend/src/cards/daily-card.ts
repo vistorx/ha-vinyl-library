@@ -168,7 +168,9 @@ export abstract class DailyCard extends LitElement {
                 <p class="muted">${[...record.genres.map(genreName), ...record.styles].join(" · ")}</p>
                 ${record.shelf
                   ? html`<p class="place" title=${record.shelf.section}>
-                      <strong>${record.shelf.section}</strong> · ${record.shelf.rank} / ${record.shelf.of}
+                      <strong>${record.shelf.section}</strong> · ${record.shelf.rank} / ${record.shelf.of}${record.trigram
+                        ? html` · <span class="trigram">${record.trigram}</span>`
+                        : nothing}
                     </p>`
                   : nothing}
                 ${this.kind === "rediscovery"
@@ -214,6 +216,7 @@ export abstract class DailyCard extends LitElement {
     .info p { margin: 2px 0; overflow-wrap: anywhere; }
     .muted { color: var(--secondary-text-color); font-size: 0.9em; }
     .place { margin-top: 8px; padding: 4px 10px; display: inline-block; border-radius: 999px; background: var(--secondary-background-color, #eee); }
+    .trigram { font-family: monospace; font-weight: 600; letter-spacing: 0.05em; }
     .error { color: var(--error-color, #b00020); margin: 8px 0 0; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     button { flex: 1 1 140px; font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: inherit; cursor: pointer; }

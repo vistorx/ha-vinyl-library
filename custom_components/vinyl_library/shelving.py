@@ -8,6 +8,7 @@ from typing import Any
 from .families import FamilyConfig, classify, default_config
 from .genres import display_genre, is_shown_last
 from .models import Record
+from .sortinfo import Sorter, SortInfo
 
 MODES = ("artist", "genre", "style", "year")
 UNKNOWN = "Unknown"
@@ -26,10 +27,8 @@ MAX_SECTIONS_PER_GENRE = 6
 # Tier 0 sections (families that cross genres) come first; tier 1 follow the genres.
 Plan = dict[str, tuple[int, int, str, str]]
 
-
-def _sort_name(name: str) -> str:
-    folded = name.casefold()
-    return folded[4:] if folded.startswith("the ") else folded
+# Used when a caller brings no Sorter: nobody is known to be a person, no corrections.
+_NO_KNOWLEDGE = SortInfo(None)  # type: ignore[arg-type]
 
 
 def _genre_of(record: Record) -> str:
@@ -87,10 +86,9 @@ def _genre_plan(records: list[Record], language: str, config: FamilyConfig) -> P
     return plan
 
 
-def _label(record: Record, mode: str, plan: Plan, language: str = "en") -> str:
+def _label(record: Record, mode: str, plan: Plan, language: str, sorter: Sorter) -> str:
     if mode == "artist":
-        letter = _sort_name(record.artist)[:1].upper()
-        return letter if letter.isalpha() else "#"
+        return sorter.label(record)
     if mode == "genre":
         if record.key in plan:
             return plan[record.key][2]
@@ -100,10 +98,13 @@ def _label(record: Record, mode: str, plan: Plan, language: str = "en") -> str:
     return f"{record.year // 10 * 10}s" if record.year else UNKNOWN
 
 
-def _order(record: Record, mode: str, plan: Plan, language: str) -> tuple:
+def _order(record: Record, mode: str, plan: Plan, language: str, sorter: Sorter) -> tuple:
+    # Inside a shelf: compilations and soundtracks last, then by trigram, name, year and title.
+    within = sorter.order(record)
+    if mode == "artist":
+        return within
     if mode == "year":
-        return (record.year or 9999, _sort_name(record.artist), record.title.casefold())
-    within = (_sort_name(record.artist), record.year, record.title.casefold())
+        return (record.year or 9999, *within)
     if mode == "genre":
         genre = _genre_of(record)
         tier, position = (
@@ -113,7 +114,7 @@ def _order(record: Record, mode: str, plan: Plan, language: str) -> tuple:
             return (0, False, False, "", position, *within)
         last = genre == UNKNOWN or is_shown_last(genre)
         return (1, last, genre == UNKNOWN, genre.casefold(), position, *within)
-    label = _label(record, mode, plan, language)
+    label = _label(record, mode, plan, language, sorter)
     return (label == UNKNOWN, label.casefold(), *within)
 
 
@@ -122,14 +123,16 @@ def shelve(
     mode: str,
     language: str = "en",
     config: FamilyConfig | None = None,
+    sorter: Sorter | None = None,
 ) -> dict[str, Any]:
     """Sections in storage order, each Record carrying its rank (N of M)."""
     plan = _genre_plan(records, language, config or default_config()) if mode == "genre" else {}
-    ordered = sorted(records, key=lambda record: _order(record, mode, plan, language))
+    sorter = sorter or Sorter(_NO_KNOWLEDGE, language)
+    ordered = sorted(records, key=lambda record: _order(record, mode, plan, language, sorter))
     total = len(ordered)
     sections: list[dict[str, Any]] = []
     for rank, record in enumerate(ordered, start=1):
-        label = _label(record, mode, plan, language)
+        label = _label(record, mode, plan, language, sorter)
         if not sections or sections[-1]["label"] != label:
             if mode == "genre":
                 group = (
@@ -145,36 +148,33 @@ def shelve(
                     "group": group,
                     "count": 0,
                     "first_rank": rank,
-                    "first_artist": record.artist,
+                    "first_trigram": sorter.place(record).trigram,
                     "records": [],
                 }
             )
         section = sections[-1]
         section["count"] += 1
         section["last_rank"] = rank
-        section["last_artist"] = record.artist
+        section["last_trigram"] = sorter.place(record).trigram
         section["records"].append(
             {
                 "key": record.key,
                 "account_id": record.account_id,
                 "title": record.title,
                 "artist": record.artist,
+                "trigram": sorter.place(record).trigram,
                 "rank": rank,
                 "of": total,
             }
         )
     for section in sections:
-        first, last = section.pop("first_artist"), section.pop("last_artist")
+        first, last = section.pop("first_trigram"), section.pop("last_trigram")
         # Where a long shelf starts and stops, to find an artist without reading it all.
         section["span"] = _span(first, last) if mode in ("genre", "style") else None
     return {"mode": mode, "total": total, "sections": sections}
 
 
-def _initial(name: str) -> str:
-    letter = _sort_name(name)[:1].upper()
-    return letter if letter.isalpha() else "#"
-
-
-def _span(first: str, last: str) -> str:
-    a, b = _initial(first), _initial(last)
-    return a if a == b else f"{a}–{b}"
+def _span(first: str, last: str) -> str | None:
+    if not first or not last:
+        return None
+    return first if first == last else f"{first} – {last}"

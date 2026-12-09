@@ -258,6 +258,12 @@
     },
     "unknown_owner": {
       "message": "This owner is not part of this collection."
+    },
+    "not_found": {
+      "message": "This artist is not in the collection."
+    },
+    "invalid_format": {
+      "message": "A trigram is one to three letters or digits."
     }
   }
 }

@@ -45,6 +45,10 @@ class DiscogsUnavailableError(DiscogsError):
     """Discogs could not be reached, or gave an error or an unusable answer."""
 
 
+class DiscogsNotFoundError(DiscogsUnavailableError):
+    """Discogs knows nothing under this id."""
+
+
 class RateLimiter:
     """Sliding window shared by every Account: Discogs throttles by source address."""
 
@@ -111,6 +115,8 @@ class DiscogsClient:
                         continue
                     if response.status == 401:
                         raise DiscogsAuthError("Discogs rejected the token")
+                    if response.status == 404:
+                        raise DiscogsNotFoundError("Discogs does not know this")
                     if response.status >= 400:
                         raise DiscogsUnavailableError(f"Discogs answered HTTP {response.status}")
                     if response.status == 204:
@@ -129,6 +135,12 @@ class DiscogsClient:
             return DiscogsIdentity(user_id=data["id"], username=data["username"])
         except (KeyError, TypeError) as err:
             raise DiscogsUnavailableError("Unusable identity answer") from err
+
+    async def async_get_artist(self, artist_id: int) -> dict[str, Any]:
+        return await self._get(f"/artists/{artist_id}")
+
+    async def async_get_release(self, release_id: int) -> dict[str, Any]:
+        return await self._get(f"/releases/{release_id}")
 
     async def async_get_collection(self, username: str, account_id: str) -> list[Record]:
         records: list[Record] = []
@@ -176,7 +188,7 @@ def _retry_after(response: aiohttp.ClientResponse) -> float:
 _DISAMBIGUATION = re.compile(r"\s\(\d+\)$")
 
 
-def _clean_name(name: str) -> str:
+def clean_name(name: str) -> str:
     """Drop Discogs' numeric disambiguation suffix, as in "Prince (2)"."""
     return _DISAMBIGUATION.sub("", name)
 
@@ -190,7 +202,7 @@ def _record_from_item(item: dict[str, Any], account_id: str) -> Record:
         release_id=item["id"],
         folder_id=item.get("folder_id", 1),
         title=info["title"],
-        artists=tuple(_clean_name(artist["name"]) for artist in info.get("artists", [])),
+        artists=tuple(clean_name(artist["name"]) for artist in info.get("artists", [])),
         year=info.get("year") or 0,
         labels=tuple(dict.fromkeys(label["name"] for label in info.get("labels", []))),
         genres=tuple(info.get("genres", [])),
@@ -201,4 +213,13 @@ def _record_from_item(item: dict[str, Any], account_id: str) -> Record:
         date_added=item.get("date_added", ""),
         cover_url=info.get("cover_image") or None,
         thumb_url=info.get("thumb") or None,
+        artist_ids=tuple(a["id"] for a in info.get("artists", []) if isinstance(a.get("id"), int)),
+        formats=tuple(
+            dict.fromkeys(
+                text
+                for fmt in info.get("formats", [])
+                for text in (fmt.get("name", ""), *fmt.get("descriptions", []))
+                if text
+            )
+        ),
     )

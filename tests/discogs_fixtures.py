@@ -24,6 +24,8 @@ def release_item(
     year: int = 1974,
     genres: list[str] | None = None,
     styles: list[str] | None = None,
+    artist_id: int | None = None,
+    formats: list[str] | None = None,
 ) -> dict:
     item = {
         "id": release_id,
@@ -38,9 +40,23 @@ def release_item(
             "year": year,
             "thumb": f"https://i.discogs.com/thumb-{release_id}.jpeg",
             "cover_image": f"https://i.discogs.com/cover-{release_id}.jpeg",
-            "formats": [{"name": "Vinyl", "qty": "1", "descriptions": ["LP", "Album"]}],
+            "formats": [
+                {
+                    "name": "Vinyl",
+                    "qty": "1",
+                    "descriptions": formats if formats is not None else ["LP", "Album"],
+                }
+            ],
             "labels": [{"name": "Some Label", "catno": "SL 1"}],
-            "artists": [{"name": artist, "id": 1, "anv": "", "join": "", "role": ""}],
+            "artists": [
+                {
+                    "name": artist,
+                    "id": artist_id if artist_id is not None else sum(map(ord, artist)) or 1,
+                    "anv": "",
+                    "join": "",
+                    "role": "",
+                }
+            ],
             "genres": genres if genres is not None else ["Jazz"],
             "styles": styles if styles is not None else ["Free Jazz"],
         },

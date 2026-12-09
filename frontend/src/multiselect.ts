@@ -168,4 +168,5 @@ export class VlMultiselect extends LitElement {
   `;
 }
 
-customElements.define("vl-multiselect", VlMultiselect);
+// An open tab loads this module again when Home Assistant reconnects after an update.
+if (!customElements.get("vl-multiselect")) customElements.define("vl-multiselect", VlMultiselect);

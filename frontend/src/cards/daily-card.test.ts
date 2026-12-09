@@ -116,6 +116,14 @@ describe("what the card shows", () => {
     expect($(card, ".place")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Jazz · 12 / 25");
   });
 
+  it("adds the trigram the record is filed under, to find it on the shelf", async () => {
+    const { hass } = makeHass({ initial: state({}, { trigram: "DAV" }) });
+    const card = await mount("random", hass);
+
+    expect($(card, ".place")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Jazz · 12 / 25 · DAV");
+    expect($(card, ".place .trigram")!.textContent).toBe("DAV");
+  });
+
   it("never shows the Discogs 'Non-Music' genre", async () => {
     const { hass } = makeHass({ initial: state({}, { genres: ["Non-Music"], styles: ["Audiobook"] }), language: "fr" });
     const card = await mount("random", hass);

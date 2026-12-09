@@ -40,6 +40,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_set_rayon)
     websocket_api.async_register_command(hass, ws_set_families)
     websocket_api.async_register_command(hass, ws_set_family_override)
+    websocket_api.async_register_command(hass, ws_sort_artists)
+    websocket_api.async_register_command(hass, ws_set_sort_override)
     websocket_api.async_register_command(hass, ws_update_record)
     websocket_api.async_register_command(hass, ws_remove_record)
 
@@ -129,7 +131,7 @@ def ws_records(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         return
     filters = Filters.from_message(msg)
     matching = [record for record in library.records(scope_key) if filters.matches(record)]
-    matching.sort(key=lambda r: (r.artist.casefold(), r.year, r.title.casefold()))
+    matching.sort(key=library.sorter().order)
     page = matching[msg["offset"] : msg["offset"] + msg["limit"]]
     ranks = library.shelf_ranks(scope_key)
     connection.send_result(
@@ -471,6 +473,31 @@ def ws_set_family_override(
 ) -> None:
     library = _library(hass)
     library.set_family_override(msg["record"], msg["family"])
+    connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/sort_artists"})
+@callback
+def ws_sort_artists(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    connection.send_result(msg["id"], {"artists": _library(hass).sort_artists()})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_sort_override",
+        vol.Required("key"): str,
+        vol.Optional("name"): vol.Any(str, None),
+        vol.Optional("trigram"): vol.Any(str, None),
+    }
+)
+@websocket_api.require_admin
+@_guarded
+def ws_set_sort_override(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    _library(hass).set_sort_override(msg["key"], msg.get("name"), msg.get("trigram"))
     connection.send_result(msg["id"], {})
 
 

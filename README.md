@@ -74,6 +74,17 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 
 Pick a mode in the Shelving tab: artist, genre, style or year. You get ordered sections with the rank of each record; no need to describe your furniture.
 
+**Records are filed like in a record shop**, the same way everywhere:
+
+- a leading article is ignored (*The Beatles* under B, *Les Rita Mitsouko* under R);
+- a person goes under the **family name**, the last word (*Miles Davis* under D, *Ludwig van Beethoven* under B), a group under its name as written (*Daft Punk* under D);
+- names that start with a digit come first, on a "0–9" shelf;
+- **compilations** and **soundtracks** have their own two shelves at the end;
+- **classical** records go under the composer, as credited on Discogs;
+- albums of one artist go from the oldest to the newest.
+
+Each record carries its **trigram**, the first three letters of the name it is filed under (*DAV*, *BEA*, *100*), written next to its place: *Jazz · 12 / 25 · DAV*. Whether an artist is a person or a group is asked of Discogs in the background and kept; until it is known, the artist is filed as written. An administrator can correct where an artist goes, from a record's sheet (*Filed under*) or from the **Artists** view of the Shelving tab, which lists every artist in shelf order. The correction applies to all his albums, is kept in Home Assistant and can be undone with one button.
+
 - **Out of the box, genre mode** gives one shelf per Discogs genre, artists A to Z inside, with where a long shelf starts and stops. Nothing to set. Discogs lists several genres on a record in no meaningful order, so the extension uses the record's *styles* to pick the right one (Chanson is Pop, Soul is Funk / Soul, New Wave is Rock, ...).
 - **Optional shelves** (administrators): switch on, one by one, shelves that fit better than a big genre: French chanson, metal, alternative/indie/punk, blues-folk-hard-prog rock, pop rock, reggae/ska/dub, soul and smooth jazz, funk and disco, jazz periods, house and techno, ambient, soundtracks and video games, comedy and spoken word, traditional blues, Africa and world. Each shows how many of your records it would take. They stay folded behind a button until you ask for them.
 - **One record on a given shelf**: an administrator can put a single record on any shelf from its sheet. Under *Advanced*, you can replace everything by your own list.

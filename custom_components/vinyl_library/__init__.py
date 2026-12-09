@@ -54,8 +54,18 @@ def _schedule_night_picks(hass: HomeAssistant, library: Library) -> None:
     cancel = async_track_time_interval(hass, tick, timedelta(minutes=1))
 
     @callback
+    def learn(_now: datetime) -> None:
+        """A few artists at a time, in the background: the screens never wait for Discogs."""
+        hass.async_create_background_task(
+            library.async_resolve_sort_info(), "vinyl_library_sort_info"
+        )
+
+    cancel_learning = async_track_time_interval(hass, learn, timedelta(minutes=2))
+
+    @callback
     def stop(_event: Event) -> None:
         cancel()
+        cancel_learning()
 
     hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stop)
 

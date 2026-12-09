@@ -12,6 +12,7 @@ import {
   type Filters,
   type Scope,
   type ShelvingResult,
+  type SortArtist,
   type Stats,
   type VRecord,
 } from "./api";
@@ -47,6 +48,8 @@ export class VinylLibraryPanel extends LitElement {
     _choices: { state: true },
     _editing: { state: true },
     _showRayons: { state: true },
+    _showArtists: { state: true },
+    _sortArtists: { state: true },
     _draft: { state: true },
     _stats: { state: true },
     _message: { state: true },
@@ -76,6 +79,8 @@ export class VinylLibraryPanel extends LitElement {
   declare _choices: Family[];
   declare _editing: boolean;
   declare _showRayons: boolean;
+  declare _showArtists: boolean;
+  declare _sortArtists: SortArtist[];
   declare _draft: Family[];
   declare _stats: Stats | null;
   declare _message: string;
@@ -106,6 +111,8 @@ export class VinylLibraryPanel extends LitElement {
     this._choices = [];
     this._editing = false;
     this._showRayons = false;
+    this._showArtists = false;
+    this._sortArtists = [];
     this._draft = [];
     this._stats = null;
     this._message = "";
@@ -470,10 +477,12 @@ export class VinylLibraryPanel extends LitElement {
   }
 
   /** Where a record is kept, or where to put it back: its category and its place in it. */
-  private _place(shelf: VRecord["shelf"]) {
+  private _place(shelf: VRecord["shelf"], trigram?: string) {
     if (!shelf) return nothing;
     return html`<span class="place" title=${this.t("shelfPosition")}
-      ><strong>${this._genreName(shelf.section)}</strong> · ${shelf.rank} / ${shelf.of}</span
+      ><strong>${this._genreName(shelf.section)}</strong> · ${shelf.rank} / ${shelf.of}${trigram
+        ? html` · <span class="trigram">${trigram}</span>`
+        : nothing}</span
     >`;
   }
 
@@ -596,7 +605,7 @@ export class VinylLibraryPanel extends LitElement {
                 <div class="meta">
                   <strong>${r.title}</strong>
                   <span>${r.artist} · ${r.year || t("none")}</span>
-                  ${this._place(r.shelf)}
+                  ${this._place(r.shelf, r.trigram)}
                 </div>
                 <span class="chip">${r.play_count}</span>
               </li>`,
@@ -714,7 +723,7 @@ export class VinylLibraryPanel extends LitElement {
           <p>${[...r.genres.map((g) => this._genreName(g)), ...r.styles].join(" · ")}</p>
           <p>${r.labels.join(", ")}</p>
           <p>${this._field("owner")} ${r.owner}</p>
-          ${this._place(r.shelf)}
+          ${this._place(r.shelf, r.trigram)}
           <p>
             ${this._field("plays")} ${r.play_count} · ${this._field("lastPlayed")}
             ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
@@ -751,6 +760,7 @@ export class VinylLibraryPanel extends LitElement {
             <dt>${t("notes")}</dt><dd>${r.notes || t("none")}</dd>
           </dl>`}
       ${this.admin ? this._renderOverride(r) : nothing}
+      ${this.admin && r.sort_key ? this._renderSortEditor(r) : nothing}
       <h3>${t("plays")}</h3>
       <ul class="plays">
         ${this._plays.map(
@@ -774,6 +784,87 @@ export class VinylLibraryPanel extends LitElement {
           )}
       </select>
     </label>`;
+  }
+
+  private _renderSortEditor(r: VRecord) {
+    const t = this.t;
+    return html`<form class="sort-editor" @submit=${(e: Event) => this._saveSort(e, r)}>
+      <h3>${t("sortedUnder")}</h3>
+      <p><small>${t("sortHelp")}</small></p>
+      <label>${t("sortName")}
+        <input id="sort-name" name="name" .value=${r.sort_name ?? ""} />
+      </label>
+      <label>${t("sortTrigram")}
+        <input id="sort-trigram" name="trigram" maxlength="3" size="4" .value=${r.trigram ?? ""} />
+      </label>
+      <button type="submit" id="sort-save">${t("sortSave")}</button>
+      ${r.sort_overridden
+        ? html`<button type="button" id="sort-reset" @click=${() => this._correctSort(r, r.sort_key!, null, null)}>
+            ${t("sortReset")}
+          </button>`
+        : nothing}
+    </form>`;
+  }
+
+  private async _saveSort(event: Event, r: VRecord) {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    const name = (form.querySelector("#sort-name") as HTMLInputElement).value.trim();
+    const trigram = (form.querySelector("#sort-trigram") as HTMLInputElement).value.trim();
+    // Only what the user changed is sent: a new name lets the trigram follow, a new trigram is forced.
+    const nameChanged = name !== (r.sort_name ?? "");
+    const trigramChanged = trigram.toUpperCase() !== (r.trigram ?? "");
+    await this._correctSort(
+      r,
+      r.sort_key!,
+      nameChanged ? name : null,
+      trigramChanged ? trigram.toUpperCase() : null,
+    );
+  }
+
+  private async _correctSort(r: VRecord | null, key: string, name: string | null, trigram: string | null) {
+    await this._run(async () => {
+      await this.api.setSortOverride(key, name, trigram);
+      if (r) await this._openRecord(r.key);
+      if (this._showArtists) this._sortArtists = (await this.api.sortArtists()).artists;
+      if (this._tab === "shelving") await this._loadShelving();
+    });
+  }
+
+  private async _toggleArtists() {
+    this._showArtists = !this._showArtists;
+    if (!this._showArtists) return;
+    await this._run(async () => {
+      this._sortArtists = (await this.api.sortArtists()).artists;
+    });
+  }
+
+  private _renderArtists() {
+    const t = this.t;
+    return html`<section id="artists" class="artists">
+      <p><small>${t("artistsHelp")}</small></p>
+      ${this._sortArtists.map(
+        (a) => html`<div class="artist-row ${a.overridden ? "corrected" : ""}" data-key=${a.key}>
+          <input
+            class="artist-trigram"
+            maxlength="3"
+            size="4"
+            aria-label=${t("sortTrigram")}
+            .value=${a.trigram}
+            ?disabled=${!this.admin}
+            @change=${(e: Event) =>
+              this._correctSort(null, a.key, null, (e.target as HTMLInputElement).value.trim().toUpperCase() || null)}
+          />
+          <span class="artist-name">${a.artist}</span>
+          <small>${a.name !== a.artist ? `→ ${a.name} · ` : ""}${a.records} ${t("artistRecords")}</small>
+          ${this.admin && a.overridden
+            ? html`<button class="artist-reset" @click=${() => this._correctSort(null, a.key, null, null)}>
+                ${t("sortReset")}
+              </button>`
+            : nothing}
+        </div>`,
+      )}
+    </section>`;
   }
 
   private async _deletePlay(id: string, key: string) {
@@ -818,7 +909,7 @@ export class VinylLibraryPanel extends LitElement {
               <h2>${picked.title}</h2>
               <p>${picked.artist} · ${picked.year || t("none")}</p>
               <p>${this._field("owner")} ${picked.owner}</p>
-              ${this._place(picked.shelf)}
+              ${this._place(picked.shelf, picked.trigram)}
               <button id="picked-was-played" @click=${() => this._wasPlayed(picked.key)}>${t("wasPlayed")}</button>
             </div>
           </section>`
@@ -846,7 +937,13 @@ export class VinylLibraryPanel extends LitElement {
       </label>
       ${this._renderRayons(mode)}
       ${this.admin ? this._renderFamilies() : nothing}
-      ${(this._shelving?.sections ?? []).map(
+      <div class="actions">
+        <button id="artists-toggle" aria-pressed=${this._showArtists} @click=${this._toggleArtists}>
+          ${t("artistsTitle")}
+        </button>
+      </div>
+      ${this._showArtists ? this._renderArtists() : nothing}
+      ${this._showArtists ? nothing : (this._shelving?.sections ?? []).map(
         (s) => html`<section class="shelf">
           <h3>
             ${s.label}
@@ -862,7 +959,7 @@ export class VinylLibraryPanel extends LitElement {
                 @click=${() => this._openRecord(r.key)}
                 @keydown=${(e: KeyboardEvent) => e.key === "Enter" && this._openRecord(r.key)}
               >
-                ${r.title} — ${r.artist}
+                <span class="trigram">${r.trigram ?? ""}</span> ${r.title} — ${r.artist}
                 ${this._allTogether ? html`<small>(${this._accountName(r.account_id)})</small>` : nothing}
               </li>`,
             )}
@@ -1046,6 +1143,12 @@ export class VinylLibraryPanel extends LitElement {
     button.decade-chip small { opacity: 0.7; }
     ul.records { list-style: none; padding: 0; margin: 0; }
     li.shelf-record { cursor: pointer; }
+    .trigram { font-family: monospace; font-weight: 600; letter-spacing: 0.05em; }
+    .sort-editor { margin: 12px 0; }
+    .sort-editor label { display: block; margin: 8px 0; }
+    .artist-row { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; }
+    .artist-row.corrected .artist-trigram { border-color: var(--primary-color, #03a9f4); }
+    .artist-trigram { font-family: monospace; font-weight: 600; text-transform: uppercase; width: 4em; }
     li.shelf-record:hover, li.shelf-record:focus { background: var(--secondary-background-color, #eee); }
     li.record-row, li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
     li img, .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }

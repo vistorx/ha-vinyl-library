@@ -55,3 +55,11 @@ _Avoid_: Forgotten records, backlog
 **Daily pick**:
 The **Record** a card shows for one kind (random or rediscovery) in one scope. It stays until another is asked for and is replaced every night. Marking it as played creates one **Play** and puts a green border on the card.
 _Avoid_: Suggestion, record of the day
+
+**Sort name**:
+The name a **Record** is filed under: the artist without a leading article (The, A, An, Les, Le, La, L', Los, Las, El, Die, Der, Das); for a person, the family name first ("Davis, Miles"), where the family name is the last word; for a group, the name as written. For a classical **Record**, the composer when Discogs credits one. Compilations and soundtracks have none and form two shelves of their own, at the end.
+_Avoid_: Sort key, artist sort
+
+**Trigram**:
+The first three letters or digits of the **Sort name**, upper case, without accents ("DAV", "BEA", "100"). It is written wherever a **Record** is placed, ranks the **Records** inside a shelf, and an administrator can correct it for an artist; the correction applies to all the artist's **Records** and is kept in Home Assistant, not in Discogs.
+_Avoid_: Code, abbreviation, key

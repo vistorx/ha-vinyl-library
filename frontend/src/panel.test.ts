@@ -1692,3 +1692,218 @@ describe("clearing a field in one tap", () => {
     expect(lastRecords(calls)).toMatchObject({ query: "miles" });
   });
 });
+
+
+describe("the trigram: shown wherever a record is placed, and corrected where it is read", () => {
+  const sorted = (extra: Partial<VRecord> = {}) =>
+    record({ trigram: "DAV", sort_name: "Davis, Miles", sort_key: "artist:12", sort_overridden: false, ...extra });
+  const handlers = (extra: Record<string, Handler> = {}) => ({
+    "vinyl_library/records": () => ({ total: 1, records: [sorted()] }),
+    "vinyl_library/record": () => sorted(),
+    "vinyl_library/shelving": () => ({
+      mode: "artist",
+      total: 1,
+      sections: [
+        {
+          label: "D", group: "D", count: 1, first_rank: 1, last_rank: 1, span: null,
+          records: [{ key: "1:1", account_id: "1", title: "Kind of Blue", artist: "Miles Davis", trigram: "DAV", rank: 1, of: 1 }],
+        },
+      ],
+    }),
+    "vinyl_library/set_sort_override": () => ({}),
+    "vinyl_library/sort_artists": () => ({
+      artists: [
+        { key: "artist:11", artist: "The Beatles", name: "Beatles", trigram: "BEA", overridden: false, records: 12 },
+        { key: "artist:12", artist: "Miles Davis", name: "Davis, Miles", trigram: "GBG", overridden: true, records: 3 },
+      ],
+    }),
+    ...extra,
+  });
+  const type = async (panel: VinylLibraryPanel, selector: string, value: string) => {
+    const field = $<HTMLInputElement>(panel, selector)!;
+    field.value = value;
+    field.dispatchEvent(new Event("input"));
+    await settle(panel);
+  };
+  const openRecord = async (panel: VinylLibraryPanel) => {
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+  };
+  const lastCorrection = (calls: Record<string, unknown>[]) =>
+    calls.filter((c) => c.type === "vinyl_library/set_sort_override").at(-1);
+
+  it("writes the trigram after the place, in the list and on the sheet", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+
+    expect($(panel, ".record-row .place")!.textContent).toContain("M · 1 / 1");
+    expect($(panel, ".record-row .place .trigram")!.textContent).toBe("DAV");
+    await openRecord(panel);
+    expect($(panel, ".detail .place .trigram")!.textContent).toBe("DAV");
+  });
+
+  it("writes it on each line of a shelf", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+
+    expect($(panel, ".shelf-record .trigram")!.textContent).toBe("DAV");
+  });
+
+  it("lets an administrator file an artist under another name, which recomputes the trigram", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await mount(hass);
+    await openRecord(panel);
+
+    expect($<HTMLInputElement>(panel, "#sort-name")!.value).toBe("Davis, Miles");
+    await type(panel, "#sort-name", "Davis");
+    $<HTMLButtonElement>(panel, "#sort-save")!.click();
+    await settle(panel);
+
+    expect(lastCorrection(calls)).toMatchObject({ key: "artist:12", name: "Davis" });
+    expect(lastCorrection(calls)).not.toHaveProperty("trigram", "DAV");
+  });
+
+  it("lets an administrator force the trigram itself", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await mount(hass);
+    await openRecord(panel);
+
+    const field = $<HTMLInputElement>(panel, "#sort-trigram")!;
+    expect(field.value).toBe("DAV");
+    expect(field.maxLength).toBe(3);
+    await type(panel, "#sort-trigram", "gbg");
+    $<HTMLButtonElement>(panel, "#sort-save")!.click();
+    await settle(panel);
+
+    expect(lastCorrection(calls)).toMatchObject({ key: "artist:12", trigram: "GBG" });
+  });
+
+  it("goes back to the automatic value with one button, only shown when something was corrected", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await mount(hass);
+    await openRecord(panel);
+    expect($(panel, "#sort-reset")).toBeNull();
+
+    document.body.innerHTML = "";
+    const corrected = makeHass({
+      admin: true,
+      handlers: handlers({ "vinyl_library/record": () => sorted({ sort_overridden: true, trigram: "GBG" }) }),
+    });
+    const again = await mount(corrected.hass);
+    await openRecord(again);
+    $<HTMLButtonElement>(again, "#sort-reset")!.click();
+    await settle(again);
+
+    expect(lastCorrection(corrected.calls)).toMatchObject({ key: "artist:12", name: null, trigram: null });
+    expect(calls.filter((c) => c.type === "vinyl_library/set_sort_override")).toHaveLength(0);
+  });
+
+  it("only shows the editor to administrators, and not for compilations that have no artist to correct", async () => {
+    const reader = await mount(makeHass({ handlers: handlers() }).hass);
+    await openRecord(reader);
+    expect($(reader, "#sort-trigram")).toBeNull();
+
+    document.body.innerHTML = "";
+    const admin = await mount(
+      makeHass({
+        admin: true,
+        handlers: handlers({ "vinyl_library/record": () => sorted({ sort_key: null, trigram: "DIV" }) }),
+      }).hass,
+    );
+    await openRecord(admin);
+    expect($(admin, "#sort-trigram")).toBeNull();
+  });
+
+  it("shows the reason when a correction is refused", async () => {
+    const { hass } = makeHass({
+      admin: true,
+      handlers: handlers({
+        "vinyl_library/set_sort_override": () => {
+          throw new Error("A trigram is one to three letters or digits.");
+        },
+      }),
+    });
+    const panel = await mount(hass);
+    await openRecord(panel);
+    await type(panel, "#sort-trigram", "ab");
+    $<HTMLButtonElement>(panel, "#sort-save")!.click();
+    await settle(panel);
+
+    expect($(panel, ".error")!.textContent).toContain("one to three letters");
+  });
+
+  it("lists every artist in shelf order in an Artists view of the shelving tab", async () => {
+    const { hass } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#artists-toggle")!.click();
+    await settle(panel);
+
+    const rows = $$(panel, ".artist-row");
+    expect(rows.map((r) => r.querySelector(".artist-name")!.textContent)).toEqual(["The Beatles", "Miles Davis"]);
+    expect(rows.map((r) => r.querySelector<HTMLInputElement>(".artist-trigram")!.value)).toEqual(["BEA", "GBG"]);
+    expect(rows[0].textContent).toContain("12");
+    expect(rows[1].classList.contains("corrected")).toBe(true);
+  });
+
+  it("replaces the shelves while it is open, and brings them back when closed", async () => {
+    const { hass } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    expect($$(panel, ".shelf")).toHaveLength(1);
+
+    $<HTMLButtonElement>(panel, "#artists-toggle")!.click();
+    await settle(panel);
+    expect($$(panel, ".shelf")).toHaveLength(0);
+    expect($(panel, "#artists-toggle")!.getAttribute("aria-pressed")).toBe("true");
+
+    $<HTMLButtonElement>(panel, "#artists-toggle")!.click();
+    await settle(panel);
+    expect($$(panel, ".shelf")).toHaveLength(1);
+    expect($(panel, "#artists")).toBeNull();
+  });
+
+  it("corrects a trigram from the Artists view, and resets it", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#artists-toggle")!.click();
+    await settle(panel);
+
+    const field = $$(panel, ".artist-trigram")[0] as HTMLInputElement;
+    field.value = "bti";
+    field.dispatchEvent(new Event("change"));
+    await settle(panel);
+    expect(lastCorrection(calls)).toMatchObject({ key: "artist:11", trigram: "BTI" });
+
+    $<HTMLButtonElement>(panel, '.artist-row[data-key="artist:12"] .artist-reset')!.click();
+    await settle(panel);
+    expect(lastCorrection(calls)).toMatchObject({ key: "artist:12", name: null, trigram: null });
+  });
+
+  it("lets readers read the Artists view but not change it", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    $<HTMLButtonElement>(panel, "#artists-toggle")!.click();
+    await settle(panel);
+
+    expect($$(panel, ".artist-row")).toHaveLength(2);
+    expect(($$(panel, ".artist-trigram")[0] as HTMLInputElement).disabled).toBe(true);
+    expect($(panel, ".artist-reset")).toBeNull();
+  });
+
+  it("speaks French", async () => {
+    const { hass } = makeHass({ admin: true, language: "fr", handlers: handlers() });
+    const panel = await mount(hass);
+    await openRecord(panel);
+
+    expect($(panel, ".sort-editor")!.textContent).toContain("Rangé sous");
+  });
+});

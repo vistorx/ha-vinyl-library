@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import re
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
@@ -24,7 +26,7 @@ from .daily import (
     last_due,
     valid_time,
 )
-from .discogs import DiscogsAuthError, DiscogsError
+from .discogs import DiscogsAuthError, DiscogsError, DiscogsNotFoundError, clean_name
 from .families import (
     CUSTOM,
     DISCOGS_GENRES,
@@ -48,8 +50,17 @@ from .models import (
 from .picking import pick_record
 from .plays import Play, PlayLog
 from .shelving import MODES, shelve
+from .sortinfo import (
+    KIND_GROUP,
+    KIND_PERSON,
+    KIND_UNKNOWN,
+    VARIOUS_ID,
+    Sorter,
+    SortInfo,
+)
 from .stats import compute_stats
 
+_LOGGER = logging.getLogger(__name__)
 SIGNAL_CHANGED = f"{DOMAIN}_changed"
 LIBRARY_KEY = f"{DOMAIN}_library"
 STORAGE_VERSION = 1
@@ -91,6 +102,8 @@ class Library:
         self._settings: dict[str, dict] = {}
         self.latest_picks: dict[str, Record] = {}
         self.daily = DailySlots(hass)
+        self.sort_info = SortInfo(hass)
+        self._resolving = False
         self.plays = PlayLog(hass)
         self._families_store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.families"
@@ -102,6 +115,7 @@ class Library:
         self._settings = await self._settings_store.async_load() or {}
         await self.plays.async_load()
         await self.daily.async_load()
+        await self.sort_info.async_load()
         stored = await self._families_store.async_load()
         if stored:
             self.families = config_from_data(stored)
@@ -504,13 +518,99 @@ class Library:
             mode or self.shelving_mode(scope_key),
             self.hass.config.language,
             self.families,
+            self.sorter(),
         )
 
     @callback
     def shelving_everything(self, mode: str) -> dict[str, Any]:
         """Every Account's Records on one set of shelves, whatever the Groups."""
         records = [r for scope in self.scopes() for r in self.records(scope)]
-        return shelve(records, mode, self.hass.config.language, self.families)
+        return shelve(records, mode, self.hass.config.language, self.families, self.sorter())
+
+    @callback
+    def _any_client(self):
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if (coordinator := self._coordinator(entry)) is not None:
+                return coordinator.client
+        return None
+
+    async def async_resolve_sort_info(self, limit: int = 25) -> int:
+        """Ask Discogs, a few at a time, who is a person and who composed a classical record.
+
+        Each answer is kept for good. Returns how many were learned. A Discogs that is down
+        stops the run quietly: it is tried again later.
+        """
+        if self._resolving:
+            return 0
+        client = self._any_client()
+        if client is None:
+            return 0
+        self._resolving = True
+        learned = 0
+        try:
+            records = [r for scope in self.scopes() for r in self.records(scope)]
+            artists = dict.fromkeys(
+                r.artist_ids[0]
+                for r in records
+                if r.artist_ids
+                and r.artist_ids[0] != VARIOUS_ID
+                and str(r.artist_ids[0]) not in self.sort_info.kinds
+            )
+            releases = dict.fromkeys(
+                r.release_id
+                for r in records
+                if any(g.casefold() == "classical" for g in r.genres)
+                and str(r.release_id) not in self.sort_info.composers
+            )
+            try:
+                for artist_id in list(artists)[:limit]:
+                    self.sort_info.set_kind(artist_id, await self._artist_kind(client, artist_id))
+                    learned += 1
+                for release_id in list(releases)[: max(0, limit - learned)]:
+                    self.sort_info.set_composer(
+                        release_id, await self._composer(client, release_id)
+                    )
+                    learned += 1
+            except DiscogsError as err:
+                _LOGGER.debug("Discogs could not answer, will try again later: %s", err)
+            except Exception:  # noqa: BLE001 - a background lookup must never take anything down
+                _LOGGER.debug("Looking up sorting data failed", exc_info=True)
+        finally:
+            self._resolving = False
+        if learned:
+            self.notify()
+        return learned
+
+    @staticmethod
+    async def _artist_kind(client, artist_id: int) -> str:
+        try:
+            data = await client.async_get_artist(artist_id)
+        except DiscogsNotFoundError:
+            return KIND_UNKNOWN
+        if data.get("members"):
+            return KIND_GROUP
+        if data.get("realname") or data.get("groups"):
+            return KIND_PERSON
+        return KIND_UNKNOWN
+
+    @staticmethod
+    async def _composer(client, release_id: int) -> str:
+        try:
+            data = await client.async_get_release(release_id)
+        except DiscogsNotFoundError:
+            return ""
+        for credit in data.get("extraartists", []):
+            if "composed by" in str(credit.get("role", "")).casefold() and credit.get("name"):
+                return clean_name(credit["name"])
+        return ""
+
+    @callback
+    def sorter(self) -> Sorter:
+        return Sorter(self.sort_info, self.hass.config.language)
+
+    @callback
+    def trigram_of(self, record: Record) -> str:
+        return self.sorter().place(record).trigram
 
     @callback
     def all_accounts_key(self) -> str:
@@ -527,10 +627,21 @@ class Library:
             "play_count": len(plays),
             "last_played": plays[0].played_at.isoformat() if plays else None,
             "family_override": self.families.overrides.get(record.key),
+            **self._sort_details(record),
         }
         if shelf_ranks and record.key in shelf_ranks:
             details["shelf"] = shelf_ranks[record.key]
         return details
+
+    @callback
+    def _sort_details(self, record: Record) -> dict[str, Any]:
+        place = self.sorter().place(record)
+        return {
+            "trigram": place.trigram,
+            "sort_name": place.name,
+            "sort_key": place.key or None,
+            "sort_overridden": place.overridden,
+        }
 
     @callback
     def shelf_ranks(self, scope_key: str) -> dict[str, dict]:
@@ -677,6 +788,53 @@ class Library:
         self._save_families()
 
     @callback
+    def set_sort_override(self, key: str, name: str | None, letters: str | None) -> None:
+        """Correct where an artist (or composer) is filed: the name, the trigram, or both."""
+        letters = (letters or "").strip().upper()
+        if letters and not re.fullmatch(r"[A-Z0-9]{1,3}", letters):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="invalid_format"
+            )
+        name = (name or "").strip()
+        if (name or letters) and key not in self.sort_keys():
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_found")
+        self.sort_info.set_override(key, name=name or None, letters=letters or None)
+        self.sorter().forget()
+        self.notify()
+
+    @callback
+    def sort_keys(self) -> dict[str, list[Record]]:
+        """Every artist (or composer) a correction can target, with its records."""
+        sorter = self.sorter()
+        found: dict[str, list[Record]] = {}
+        for scope in self.scopes():
+            for record in self.records(scope):
+                if key := sorter.place(record).key:
+                    found.setdefault(key, []).append(record)
+        return found
+
+    @callback
+    def sort_artists(self) -> list[dict[str, Any]]:
+        """All artists in the order of the shelves, ready to be read and corrected."""
+        sorter = self.sorter()
+        rows = []
+        for key, records in self.sort_keys().items():
+            place = sorter.place(records[0])
+            rows.append(
+                (
+                    sorter.order(records[0]),
+                    {
+                        "key": key,
+                        "artist": place.subject,
+                        "name": place.name,
+                        "trigram": place.trigram,
+                        "overridden": place.overridden,
+                        "records": len(records),
+                    },
+                )
+            )
+        return [row for _order, row in sorted(rows, key=lambda r: r[0])]
+
     def set_family_override(self, record_key: str, family_id: str | None) -> None:
         if self.find_record(record_key) is None:
             raise ServiceValidationError(

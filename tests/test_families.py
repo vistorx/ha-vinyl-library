@@ -156,7 +156,7 @@ async def test_a_long_shelf_says_which_artists_it_runs_from_and_to(
 
     shelf = (await _shelving(hass, hass_ws_client))["sections"][0]
 
-    assert shelf["span"] == "A–J"
+    assert shelf["span"] == "ABB – JOE"  # where the shelf starts and stops, in trigrams
 
 
 # ------------------------------------------------ the optional shelves, one switch each

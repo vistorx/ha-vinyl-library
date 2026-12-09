@@ -31,6 +31,19 @@ export interface VRecord {
   last_played: string | null;
   shelf?: { section: string; rank: number; of: number };
   family_override?: string | null;
+  trigram?: string;
+  sort_name?: string;
+  sort_key?: string | null;
+  sort_overridden?: boolean;
+}
+
+export interface SortArtist {
+  key: string;
+  artist: string;
+  name: string;
+  trigram: string;
+  overridden: boolean;
+  records: number;
 }
 
 export interface Family {
@@ -76,6 +89,7 @@ export interface ShelvingResult {
       account_id: string;
       title: string;
       artist: string;
+      trigram?: string;
       rank: number;
       of: number;
     }[];
@@ -161,6 +175,9 @@ export class Api {
   setFamilies = (families: Family[]) => this.call<FamiliesOverview>("set_families", { families });
   setFamilyOverride = (record: string, family: string | null) =>
     this.call("set_family_override", { record, family });
+  sortArtists = () => this.call<{ artists: SortArtist[] }>("sort_artists");
+  setSortOverride = (key: string, name: string | null, trigram: string | null) =>
+    this.call("set_sort_override", { key, name, trigram });
   setSetting = (scope: string, name: string, value: string | number) =>
     this.call("set_setting", { scope, name, value });
   updateRecord = (record: string, fields: Record<string, string>) =>

@@ -500,7 +500,15 @@ async def test_a_card_is_not_told_about_the_other_kind(
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "vinyl_library/subscribe_daily", "kind": "random"})
     await client.receive_json()
-    await client.receive_json()
+    first = await client.receive_json()
+
+    # Marking a record as played marks every pick of it: make sure the other kind shows another one.
+    scope = hass.data[LIBRARY_KEY].default_scope_key()
+    while (
+        hass.data[LIBRARY_KEY].daily_state(scope, "rediscovery")["record"]["key"]
+        == (first["event"]["record"]["key"])
+    ):
+        hass.data[LIBRARY_KEY].daily_pick(scope, "rediscovery")
 
     other = await hass_ws_client(hass)
     await other.send_json_auto_id({"type": "vinyl_library/daily_played", "kind": "rediscovery"})
