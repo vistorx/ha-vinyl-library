@@ -5,7 +5,7 @@ Artist mode follows the rules a record shop uses, applied the same way everywher
 - A leading article is ignored: *The Beatles* under B, *Les Rita Mitsouko* under R. A word that only starts like an article (*Lemon Jelly*, *A-ha*) is left alone.
 - A **person** goes under the **last word** of the name, particles included in the given names: *Antoine de Saint-Exupéry* under S, *Ludwig van Beethoven* under B. A **group** goes under its name as written.
 - Names that start with a digit form a shelf "0–9" before A.
-- **Compilations** (artist "Various" or format "Compilation") and **soundtracks** (style "Soundtrack") are two shelves at the end, so they do not break the order by artist. In the other modes they stay in their own shelf, last.
+- **Compilations** (artist "Various") and **soundtracks** (style "Soundtrack") are two shelves at the end, so they do not break the order by artist. In the other modes they stay in their own shelf, last. The Discogs format "Compilation" is *not* used: Discogs puts it on the anthologies and posthumous albums of a single artist (20 of 138 records in the first collection checked: Miles Davis, Hendrix, Gainsbourg...), who stay under his name.
 - **Classical** records go under the **composer** (the Discogs credit "Composed By"); without one, under the artist shown.
 - Inside an artist, albums go from the oldest to the newest.
 

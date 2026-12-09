@@ -1156,7 +1156,8 @@ export class VinylLibraryPanel extends LitElement {
     .meta span { color: var(--secondary-text-color); font-size: 0.9em; }
     .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }
     .detail { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
-    img.cover { width: 240px; max-width: 100%; border-radius: 8px; }
+    /* In a flex row an image stretches to the height of its neighbour: keep the cover's own proportions. */
+    img.cover { width: 240px; max-width: 100%; height: auto; align-self: flex-start; border-radius: 8px; }
     form { display: grid; gap: 8px; max-width: 480px; }
     label { display: grid; gap: 4px; }
     .family { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; gap: 6px; }

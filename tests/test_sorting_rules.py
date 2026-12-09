@@ -189,11 +189,11 @@ async def test_compilations_and_soundtracks_are_kept_apart_at_the_end(
 
     result = await shelving(hass)
 
-    assert labels(result) == ["B", "Z", "Compilations / Various artists", "Soundtracks"]
+    assert labels(result) == ["B", "Q", "Z", "Compilations / Various artists", "Soundtracks"]
     assert titles(result) == [
         "Abbey Road",
-        "Zeit",
         "Greatest Hits",
+        "Zeit",
         "Now 40",
         "Blade Runner",
         "Pulp Fiction",
@@ -223,7 +223,7 @@ async def test_in_the_other_modes_they_stay_in_their_shelf_but_come_last(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     items = [
-        item(1, "Best of ABBA", "ABBA", formats=["Compilation"]),
+        item(1, "Now 40", "Various", artist_id=VARIOUS, formats=["Compilation"]),
         item(2, "Waterloo", "ABBA", year=1974),
         item(3, "Abbey Road", "The Beatles"),
         item(4, "Zeit", "Zeit"),
@@ -232,7 +232,31 @@ async def test_in_the_other_modes_they_stay_in_their_shelf_but_come_last(
 
     result = await shelving(hass, "style")
 
-    assert titles(result) == ["Waterloo", "Abbey Road", "Zeit", "Best of ABBA"]
+    assert titles(result) == ["Waterloo", "Abbey Road", "Zeit", "Now 40"]
+
+
+async def test_an_album_by_one_artist_that_discogs_calls_a_compilation_stays_under_him(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Discogs tags anthologies and posthumous albums "Compilation": only "Various" is a compilation."""
+    items = [
+        item(1, "Status", "Eric Dolphy", year=1960, formats=["LP", "Compilation", "Reissue"]),
+        item(2, "Copenhagen Concert", "Eric Dolphy", year=1964, formats=["LP", "Compilation"]),
+        item(3, "Abbey Road", "The Beatles"),
+    ]
+    library = await setup(hass, aioclient_mock, items)
+
+    result = await shelving(hass)
+
+    # Not asked of Discogs yet, so he is filed as written: what matters is that he is not in DIV.
+    assert labels(result) == ["B", "E"]
+    assert {
+        r.title: library.trigram_of(r) for r in library.records(library.default_scope_key())
+    } == {
+        "Status": "ERI",
+        "Copenhagen Concert": "ERI",
+        "Abbey Road": "BEA",
+    }
 
 
 # ------------------------------------------------------------------ classical music

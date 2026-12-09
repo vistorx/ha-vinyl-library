@@ -45,7 +45,7 @@ const ge = (o) => new de(typeof o == "string" ? o : o + "", void 0, K), pe = (o,
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: be, defineProperty: we, getOwnPropertyDescriptor: Se, getOwnPropertyNames: Ae, getOwnPropertySymbols: xe, getPrototypeOf: ke } = Object, y = globalThis, X = y.trustedTypes, Ee = X ? X.emptyScript : "", F = y.reactiveElementPolyfillSupport, E = (o, e) => o, I = { toAttribute(o, e) {
+const { is: be, defineProperty: we, getOwnPropertyDescriptor: Se, getOwnPropertyNames: xe, getOwnPropertySymbols: Ae, getPrototypeOf: ke } = Object, y = globalThis, X = y.trustedTypes, Ee = X ? X.emptyScript : "", F = y.reactiveElementPolyfillSupport, E = (o, e) => o, I = { toAttribute(o, e) {
   switch (e) {
     case Boolean:
       o = o ? Ee : null;
@@ -110,7 +110,7 @@ let w = class extends HTMLElement {
   static finalize() {
     if (this.hasOwnProperty(E("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(E("properties"))) {
-      const t = this.properties, s = [...Ae(t), ...xe(t)];
+      const t = this.properties, s = [...xe(t), ...Ae(t)];
       for (const i of s) this.createProperty(i, t[i]);
     }
     const e = this[Symbol.metadata];
@@ -286,7 +286,7 @@ w.elementStyles = [], w.shadowRootOptions = { mode: "open" }, w[E("elementProper
  */
 const R = globalThis, te = (o) => o, U = R.trustedTypes, se = U ? U.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, _e = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, me = "?" + f, Re = `<${me}>`, b = document, P = () => b.createComment(""), C = (o) => o === null || typeof o != "object" && typeof o != "function", J = Array.isArray, Pe = (o) => J(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", G = `[ 	
 \f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ie = /-->/g, ae = />/g, $ = RegExp(`>|${G}(?:([^\\s"'>=/]+)(${G}*=${G}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), re = /'/g, oe = /"/g, fe = /^(?:script|style|textarea|title)$/i, Ce = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), n = Ce(1), A = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), le = /* @__PURE__ */ new WeakMap(), g = b.createTreeWalker(b, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), re = /'/g, oe = /"/g, fe = /^(?:script|style|textarea|title)$/i, Ce = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), n = Ce(1), x = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), le = /* @__PURE__ */ new WeakMap(), g = b.createTreeWalker(b, 129);
 function ye(o, e) {
   if (!J(o) || !o.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return se !== void 0 ? se.createHTML(e) : e;
@@ -340,12 +340,12 @@ class T {
     return s.innerHTML = e, s;
   }
 }
-function x(o, e, t = o, s) {
+function A(o, e, t = o, s) {
   var a, l;
-  if (e === A) return e;
+  if (e === x) return e;
   let i = s !== void 0 ? (a = t._$Co) == null ? void 0 : a[s] : t._$Cl;
   const r = C(e) ? void 0 : e._$litDirective$;
-  return (i == null ? void 0 : i.constructor) !== r && ((l = i == null ? void 0 : i._$AO) == null || l.call(i, !1), r === void 0 ? i = void 0 : (i = new r(o), i._$AT(o, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = i : t._$Cl = i), i !== void 0 && (e = x(o, i._$AS(o, e.values), i, s)), e;
+  return (i == null ? void 0 : i.constructor) !== r && ((l = i == null ? void 0 : i._$AO) == null || l.call(i, !1), r === void 0 ? i = void 0 : (i = new r(o), i._$AT(o, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = i : t._$Cl = i), i !== void 0 && (e = A(o, i._$AS(o, e.values), i, s)), e;
 }
 class Ne {
   constructor(e, t) {
@@ -395,7 +395,7 @@ class N {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = x(this, e, t), C(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== A && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Pe(e) ? this.k(e) : this._(e);
+    e = A(this, e, t), C(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== x && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Pe(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -451,11 +451,11 @@ class q {
   _$AI(e, t = this, s, i) {
     const r = this.strings;
     let a = !1;
-    if (r === void 0) e = x(this, e, t, 0), a = !C(e) || e !== this._$AH && e !== A, a && (this._$AH = e);
+    if (r === void 0) e = A(this, e, t, 0), a = !C(e) || e !== this._$AH && e !== x, a && (this._$AH = e);
     else {
       const l = e;
       let h, d;
-      for (e = r[0], h = 0; h < r.length - 1; h++) d = x(this, l[s + h], t, h), d === A && (d = this._$AH[h]), a || (a = !C(d) || d !== this._$AH[h]), d === c ? e = c : e !== c && (e += (d ?? "") + r[h + 1]), this._$AH[h] = d;
+      for (e = r[0], h = 0; h < r.length - 1; h++) d = A(this, l[s + h], t, h), d === x && (d = this._$AH[h]), a || (a = !C(d) || d !== this._$AH[h]), d === c ? e = c : e !== c && (e += (d ?? "") + r[h + 1]), this._$AH[h] = d;
     }
     a && !i && this.j(e);
   }
@@ -484,7 +484,7 @@ class Oe extends q {
     super(e, t, s, i, r), this.type = 5;
   }
   _$AI(e, t = this) {
-    if ((e = x(this, e, t, 0) ?? c) === A) return;
+    if ((e = A(this, e, t, 0) ?? c) === x) return;
     const s = this._$AH, i = e === c && s !== c || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, r = e !== c && (s === c || i);
     i && this.element.removeEventListener(this.name, this, s), r && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
@@ -501,7 +501,7 @@ class Ue {
     return this._$AM._$AU;
   }
   _$AI(e) {
-    x(this, e);
+    A(this, e);
   }
 }
 const z = R.litHtmlPolyfillSupport;
@@ -543,7 +543,7 @@ class S extends w {
     super.disconnectedCallback(), (e = this._$Do) == null || e.setConnected(!1);
   }
   render() {
-    return A;
+    return x;
   }
 }
 var he;
@@ -1728,7 +1728,8 @@ H.properties = {
     .meta span { color: var(--secondary-text-color); font-size: 0.9em; }
     .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }
     .detail { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
-    img.cover { width: 240px; max-width: 100%; border-radius: 8px; }
+    /* In a flex row an image stretches to the height of its neighbour: keep the cover's own proportions. */
+    img.cover { width: 240px; max-width: 100%; height: auto; align-self: flex-start; border-radius: 8px; }
     form { display: grid; gap: 8px; max-width: 480px; }
     label { display: grid; gap: 4px; }
     .family { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; gap: 6px; }

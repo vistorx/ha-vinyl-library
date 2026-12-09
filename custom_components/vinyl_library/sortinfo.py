@@ -123,8 +123,9 @@ class Sorter:
     def _tier(record: Record) -> int:
         if any(style.casefold() == "soundtrack" for style in record.styles):
             return TIER_SOUNDTRACK
-        various = record.artist_ids[:1] == (VARIOUS_ID,)
-        if various or any(f.casefold() == "compilation" for f in record.formats):
+        # Discogs also tags "Compilation" the anthologies and posthumous albums of one artist,
+        # who stay under his name: only the records by "Various" are compilations.
+        if record.artist_ids[:1] == (VARIOUS_ID,):
             return TIER_COMPILATION
         return TIER_ARTIST
 
