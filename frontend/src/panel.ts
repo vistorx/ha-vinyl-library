@@ -22,6 +22,16 @@ import "./multiselect";
 type Tab = "collection" | "pick" | "shelving" | "stats";
 const PAGE = 50;
 const SHEET_MARK = "vinylSheet";
+const VIEW_KEY = "vinyl_library.view";
+
+/** Covers or list: kept on this device, and never a reason to fail when the browser refuses storage. */
+function readView(): "grid" | "list" {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid";
+  } catch {
+    return "grid";
+  }
+}
 
 export class VinylLibraryPanel extends LitElement {
   static properties = {
@@ -47,6 +57,8 @@ export class VinylLibraryPanel extends LitElement {
     _families: { state: true },
     _choices: { state: true },
     _editing: { state: true },
+    _view: { state: true },
+    _filtersOpen: { state: true },
     _showRayons: { state: true },
     _showArtists: { state: true },
     _sortArtists: { state: true },
@@ -78,6 +90,8 @@ export class VinylLibraryPanel extends LitElement {
   declare _families: FamiliesOverview | null;
   declare _choices: Family[];
   declare _editing: boolean;
+  declare _view: "grid" | "list";
+  declare _filtersOpen: boolean;
   declare _showRayons: boolean;
   declare _showArtists: boolean;
   declare _sortArtists: SortArtist[];
@@ -110,6 +124,8 @@ export class VinylLibraryPanel extends LitElement {
     this._families = null;
     this._choices = [];
     this._editing = false;
+    this._view = readView();
+    this._filtersOpen = false;
     this._showRayons = false;
     this._showArtists = false;
     this._sortArtists = [];
@@ -435,10 +451,6 @@ export class VinylLibraryPanel extends LitElement {
       history.pushState({ [SHEET_MARK]: key }, "");
       this._sheetPushed = true;
     }
-    if (opening && this._selected) {
-      await this.updateComplete;
-      for (const [el] of this._savedScroll) el.scrollTop = 0; // the sheet starts at its top
-    }
   }
 
   private async _showRecord(key: string) {
@@ -520,8 +532,7 @@ export class VinylLibraryPanel extends LitElement {
     });
   }
 
-  private async _setMode(event: Event) {
-    const mode = (event.target as HTMLSelectElement).value;
+  private async _setMode(mode: string) {
     await this._run(async () => {
       if (this._allTogether) {
         await this._loadShelving(mode);
@@ -559,6 +570,7 @@ export class VinylLibraryPanel extends LitElement {
         ${this._tab === "pick" ? this._renderPick() : nothing}
         ${this._tab === "shelving" ? this._renderShelving() : nothing}
         ${this._tab === "stats" ? this._renderStats() : nothing}
+        ${this._selected ? this._renderDetail(this._selected) : nothing}
       </div>
     `;
   }
@@ -573,11 +585,28 @@ export class VinylLibraryPanel extends LitElement {
     </button>`;
   }
 
+  private _setView(view: "grid" | "list") {
+    this._view = view;
+    try {
+      localStorage.setItem(VIEW_KEY, view);
+    } catch {
+      /* the choice just is not kept */
+    }
+  }
+
+  private _openOnKey = (key: string) => (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      void this._openRecord(key);
+    }
+  };
+
   private _renderCollection() {
     const t = this.t;
-    if (this._selected) return this._renderDetail(this._selected);
+    const chosen = this._chosenFilters();
+    const grid = this._view === "grid";
     return html`
-      <div class="filters">
+      <div class="tools">
         ${this._clearable(
           "clear-search",
           this._query,
@@ -593,23 +622,61 @@ export class VinylLibraryPanel extends LitElement {
           />`,
           "search",
         )}
+        <button
+          type="button"
+          id="filters-toggle"
+          class="pill"
+          aria-expanded=${this._filtersOpen ? "true" : "false"}
+          aria-controls="filters-panel"
+          @click=${() => (this._filtersOpen = !this._filtersOpen)}
+        >
+          ${t("filtersButton")}${chosen.length ? html` <span class="filters-count">${chosen.length}</span>` : nothing}
+        </button>
+        <span class="seg" role="group">
+          <button
+            type="button"
+            id="view-grid"
+            aria-pressed=${grid ? "true" : "false"}
+            title=${t("viewCovers")}
+            aria-label=${t("viewCovers")}
+            @click=${() => this._setView("grid")}
+          >
+            ▦
+          </button>
+          <button
+            type="button"
+            id="view-list"
+            aria-pressed=${grid ? "false" : "true"}
+            title=${t("viewList")}
+            aria-label=${t("viewList")}
+            @click=${() => this._setView("list")}
+          >
+            ☰
+          </button>
+        </span>
       </div>
-      ${this._renderFilters()}
+      <div id="filters-panel" class="filters-panel" ?hidden=${!this._filtersOpen}>${this._renderFilters()}</div>
+      ${chosen.length
+        ? html`<div class="chosen">
+            ${chosen.map(
+              (c) => html`<button
+                type="button"
+                class="active-chip"
+                data-filter=${c.name}
+                data-value=${String(c.value)}
+                title=${t("removeFilter")}
+                @click=${() => this._removeFilter(c.name, c.value)}
+              >
+                ${c.label} ×
+              </button>`,
+            )}
+          </div>`
+        : nothing}
       <p class="count">${this._total} ${t("records")}</p>
       ${this._records.length === 0
         ? html`<p>${t("noRecords")}</p>`
-        : html`<ul class="records">
-            ${this._records.map(
-              (r) => html`<li class="record-row" data-key=${r.key} @click=${() => this._openRecord(r.key)}>
-                ${r.thumb_url ? html`<img src=${r.thumb_url} alt="" />` : html`<div class="thumb"></div>`}
-                <div class="meta">
-                  <strong>${r.title}</strong>
-                  <span>${r.artist} · ${r.year || t("none")}</span>
-                  ${this._place(r.shelf, r.trigram)}
-                </div>
-                <span class="chip">${r.play_count}</span>
-              </li>`,
-            )}
+        : html`<ul class="records ${grid ? "grid" : "list"}">
+            ${this._records.map((r) => (grid ? this._renderCell(r) : this._renderRow(r)))}
           </ul>`}
       <div class="pager">
         <button ?disabled=${this._offset === 0} @click=${() => this._page(-PAGE)}>${t("previous")}</button>
@@ -618,6 +685,61 @@ export class VinylLibraryPanel extends LitElement {
         </button>
       </div>
     `;
+  }
+
+  private _renderCell(r: VRecord) {
+    const src = r.cover_url ?? r.thumb_url;
+    return html`<li
+      class="record-row cell"
+      data-key=${r.key}
+      role="button"
+      tabindex="0"
+      @click=${() => this._openRecord(r.key)}
+      @keydown=${this._openOnKey(r.key)}
+    >
+      <div class="cover">
+        ${src ? html`<img src=${src} loading="lazy" alt="" />` : nothing}
+        ${r.trigram ? html`<span class="tri">${r.trigram}</span>` : nothing}
+      </div>
+      <strong class="t" title=${r.title}>${r.title}</strong>
+      <span class="a">${r.artist} · ${r.year || this.t("none")}</span>
+    </li>`;
+  }
+
+  private _renderRow(r: VRecord) {
+    return html`<li
+      class="record-row"
+      data-key=${r.key}
+      role="button"
+      tabindex="0"
+      @click=${() => this._openRecord(r.key)}
+      @keydown=${this._openOnKey(r.key)}
+    >
+      ${r.thumb_url ? html`<img class="thumb" src=${r.thumb_url} loading="lazy" alt="" />` : html`<div class="thumb"></div>`}
+      <div class="meta">
+        <strong>${r.title}</strong>
+        <span>${r.artist} · ${r.year || this.t("none")}</span>
+        ${this._place(r.shelf, r.trigram)}
+      </div>
+      <span class="chip">${r.play_count}</span>
+    </li>`;
+  }
+
+  /** What is ticked, value by value, to show it as chips that can be removed one at a time. */
+  private _chosenFilters(): { name: keyof Filters; value: string | number; label: string }[] {
+    const f = this._filters;
+    const owners = new Map(this._facets.owners.map((o) => [o.value, o.label]));
+    const out: { name: keyof Filters; value: string | number; label: string }[] = [];
+    for (const g of f.genres ?? []) out.push({ name: "genres", value: g, label: this._genreName(g) });
+    for (const st of f.styles ?? []) out.push({ name: "styles", value: st, label: st });
+    for (const o of f.owners ?? []) out.push({ name: "owners", value: o, label: owners.get(o) ?? o });
+    for (const d of f.decades ?? []) out.push({ name: "decades", value: d, label: d === 0 ? this.t("noYear") : `${d}s` });
+    return out;
+  }
+
+  private _removeFilter(name: keyof Filters, value: string | number) {
+    const current = (this._filters[name] ?? []) as (string | number)[];
+    this._setFilters({ [name]: current.filter((v) => v !== value) });
   }
 
   private _setQuery(value: string) {
@@ -713,64 +835,87 @@ export class VinylLibraryPanel extends LitElement {
 
   private _renderDetail(r: VRecord) {
     const t = this.t;
-    return html`
-      <button class="back" @click=${() => this._closeRecord()}>← ${t("back")}</button>
-      <section class="detail">
+    return html`<dialog
+      class="sheet-dialog"
+      aria-label=${r.title}
+      @cancel=${(e: Event) => e.preventDefault()}
+      @click=${(e: Event) => {
+        if (e.target === e.currentTarget) void this._closeRecord();
+      }}
+    >
+      <div class="sheet">
+        <button id="close-sheet" class="close" aria-label=${t("close")} title=${t("close")} @click=${() => this._closeRecord()}>
+          ×
+        </button>
         ${r.cover_url ? html`<img class="cover" src=${r.cover_url} alt="" />` : nothing}
-        <div>
-          <h2>${r.title}</h2>
-          <p>${r.artist} · ${r.year || t("none")}</p>
-          <p>${[...r.genres.map((g) => this._genreName(g)), ...r.styles].join(" · ")}</p>
-          <p>${r.labels.join(", ")}</p>
-          <p>${this._field("owner")} ${r.owner}</p>
-          ${this._place(r.shelf, r.trigram)}
-          <p>
-            ${this._field("plays")} ${r.play_count} · ${this._field("lastPlayed")}
-            ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
-          </p>
-          <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
-          <button
-            id="was-played"
-            @click=${() => {
-              const value = (this._q("#played-at") as HTMLInputElement | null)?.value;
-              void this._wasPlayed(r.key, value ? new Date(value).toISOString() : undefined);
-            }}
-          >
-            ${t("wasPlayed")}
-          </button>
-        </div>
-      </section>
-      ${this.admin
-        ? html`<form id="edit" @submit=${this._saveRecord}>
-            <label>${t("mediaCondition")}
-              <select name="media_condition">${this._gradeOptions(MEDIA_GRADES, r.media_condition)}</select>
-            </label>
-            <label>${t("sleeveCondition")}
-              <select name="sleeve_condition">${this._gradeOptions(SLEEVE_GRADES, r.sleeve_condition)}</select>
-            </label>
-            <label>${t("notes")}<textarea name="notes" .value=${r.notes}></textarea></label>
-            <button type="submit">${t("save")}</button>
-            <button type="button" class="danger" id="remove-record" @click=${() => this._removeRecord(r.key)}>
-              ${t("remove")}
+        <section class="detail">
+          <div>
+            <h2>${r.title}</h2>
+            <p>${r.artist} · ${r.year || t("none")}</p>
+            <p class="muted">${[...r.genres.map((g) => this._genreName(g)), ...r.styles].join(" · ")}</p>
+            <p class="muted">${r.labels.join(", ")}</p>
+            ${this._place(r.shelf, r.trigram)}
+            <p>${this._field("owner")} ${r.owner}</p>
+            <p>
+              ${this._field("plays")} ${r.play_count} · ${this._field("lastPlayed")}
+              ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
+            </p>
+            <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
+            <button
+              id="was-played"
+              class="primary"
+              @click=${() => {
+                const value = (this._q("#played-at") as HTMLInputElement | null)?.value;
+                void this._wasPlayed(r.key, value ? new Date(value).toISOString() : undefined);
+              }}
+            >
+              ${t("wasPlayed")}
             </button>
-          </form>`
-        : html`<dl>
-            <dt>${t("mediaCondition")}</dt><dd>${r.media_condition ?? t("none")}</dd>
-            <dt>${t("sleeveCondition")}</dt><dd>${r.sleeve_condition ?? t("none")}</dd>
-            <dt>${t("notes")}</dt><dd>${r.notes || t("none")}</dd>
-          </dl>`}
-      ${this.admin ? this._renderOverride(r) : nothing}
-      ${this.admin && r.sort_key ? this._renderSortEditor(r) : nothing}
-      <h3>${t("plays")}</h3>
-      <ul class="plays">
-        ${this._plays.map(
-          (p) => html`<li>
-            ${new Date(p.played_at).toLocaleString(this.hass.language)}
-            <button class="delete-play" @click=${() => this._deletePlay(p.id, r.key)}>${t("deletePlay")}</button>
-          </li>`,
-        )}
-      </ul>
-    `;
+          </div>
+        </section>
+        <dl>
+          <dt>${t("mediaCondition")}</dt><dd>${r.media_condition ?? t("none")}</dd>
+          <dt>${t("sleeveCondition")}</dt><dd>${r.sleeve_condition ?? t("none")}</dd>
+          <dt>${t("notes")}</dt><dd>${r.notes || t("none")}</dd>
+        </dl>
+        ${this.admin
+          ? html`<details class="edit">
+              <summary>${t("edit")}</summary>
+              <form id="edit" @submit=${this._saveRecord}>
+                <label>${t("mediaCondition")}
+                  <select name="media_condition">${this._gradeOptions(MEDIA_GRADES, r.media_condition)}</select>
+                </label>
+                <label>${t("sleeveCondition")}
+                  <select name="sleeve_condition">${this._gradeOptions(SLEEVE_GRADES, r.sleeve_condition)}</select>
+                </label>
+                <label>${t("notes")}<textarea name="notes" .value=${r.notes}></textarea></label>
+                <button type="submit">${t("save")}</button>
+                <button type="button" class="danger" id="remove-record" @click=${() => this._removeRecord(r.key)}>
+                  ${t("remove")}
+                </button>
+              </form>
+              ${this._renderOverride(r)} ${r.sort_key ? this._renderSortEditor(r) : nothing}
+            </details>`
+          : nothing}
+        <h3>${t("plays")}</h3>
+        <ul class="plays">
+          ${this._plays.map(
+            (p) => html`<li>
+              ${new Date(p.played_at).toLocaleString(this.hass.language)}
+              <button class="delete-play" @click=${() => this._deletePlay(p.id, r.key)}>${t("deletePlay")}</button>
+            </li>`,
+          )}
+        </ul>
+      </div>
+    </dialog>`;
+  }
+
+  /** A modal dialog goes in the browser's top layer: nothing in Home Assistant can clip or cover it. */
+  updated() {
+    const dialog = this.renderRoot.querySelector<HTMLDialogElement>("dialog.sheet-dialog");
+    if (!dialog || dialog.open) return;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
   }
 
   private _renderOverride(r: VRecord) {
@@ -897,20 +1042,20 @@ export class VinylLibraryPanel extends LitElement {
         )}
       </div>
       <div class="actions">
-        <button id="pick" @click=${() => this._pick(false)}>
+        <button id="pick" class="primary" @click=${() => this._pick(false)}>
           ${picked && !this._lastRediscovery ? t("reroll") : t("pick")}
         </button>
         <button id="rediscover" @click=${() => this._pick(true)}>${t("rediscover")}</button>
       </div>
       ${picked
-        ? html`<section class="detail picked">
+        ? html`<section class="detail picked card">
             ${picked.cover_url ? html`<img class="cover" src=${picked.cover_url} alt="" />` : nothing}
             <div>
               <h2>${picked.title}</h2>
               <p>${picked.artist} · ${picked.year || t("none")}</p>
               <p>${this._field("owner")} ${picked.owner}</p>
               ${this._place(picked.shelf, picked.trigram)}
-              <button id="picked-was-played" @click=${() => this._wasPlayed(picked.key)}>${t("wasPlayed")}</button>
+              <button id="picked-was-played" class="primary" @click=${() => this._wasPlayed(picked.key)}>${t("wasPlayed")}</button>
             </div>
           </section>`
         : nothing}
@@ -918,54 +1063,73 @@ export class VinylLibraryPanel extends LitElement {
   }
 
   private _renderShelving() {
-    if (this._selected) return this._renderDetail(this._selected);
     const t = this.t;
     const scope = this._scopes.find((s) => s.key === this._scope);
     const mode = this._shelving?.mode ?? scope?.shelving_mode ?? "artist";
     const modeLabel = (m: string) => t(`mode${m[0].toUpperCase()}${m.slice(1)}` as Key);
+    const settings = this.admin
+      ? html`<details class="settings">
+          <summary class="pill">${t("settings")}</summary>
+          ${this._renderRayons(mode)} ${this._renderFamilies()}
+        </details>`
+      : nothing;
     return html`
-      ${this._scopes.length > 1
-        ? html`<label class="all">
-            <input id="all-accounts" type="checkbox" .checked=${this._allTogether} @change=${this._toggleAll} />
-            ${t("allAccounts")}
-          </label>`
-        : nothing}
-      <label class="mode">${t("shelvingMode")}
-        <select id="mode" ?disabled=${!this.admin && !this._allTogether} @change=${this._setMode}>
-          ${SHELVING_MODES.map((m) => html`<option value=${m} ?selected=${m === mode}>${modeLabel(m)}</option>`)}
-        </select>
-      </label>
-      ${this._renderRayons(mode)}
-      ${this.admin ? this._renderFamilies() : nothing}
-      <div class="actions">
-        <button id="artists-toggle" aria-pressed=${this._showArtists} @click=${this._toggleArtists}>
-          ${t("artistsTitle")}
-        </button>
+      <div class="modes">
+        <span class="seg" role="group" aria-label=${t("shelvingMode")}>
+          ${SHELVING_MODES.map(
+            (m) => html`<button
+              type="button"
+              data-mode=${m}
+              aria-pressed=${m === mode ? "true" : "false"}
+              ?disabled=${!this.admin && !this._allTogether}
+              @click=${() => this._setMode(m)}
+            >
+              ${modeLabel(m)}
+            </button>`,
+          )}
+        </span>
+        <span class="modes-extra">
+          ${this._scopes.length > 1
+            ? html`<label class="all inline">
+                <input id="all-accounts" type="checkbox" .checked=${this._allTogether} @change=${this._toggleAll} />
+                ${t("allAccounts")}
+              </label>`
+            : nothing}
+          <button id="artists-toggle" class="pill" aria-pressed=${this._showArtists} @click=${this._toggleArtists}>
+            ${t("artistsTitle")}
+          </button>
+        </span>
       </div>
-      ${this._showArtists ? this._renderArtists() : nothing}
-      ${this._showArtists ? nothing : (this._shelving?.sections ?? []).map(
-        (s) => html`<section class="shelf">
-          <h3>
-            ${s.label}
-            <small>(${s.count} · ${s.first_rank}–${s.last_rank}${s.span && s.count >= 8 ? html` · ${s.span}` : nothing})</small>
-          </h3>
-          <ol start=${s.first_rank}>
-            ${s.records.map(
-              (r) => html`<li
-                class="shelf-record"
-                data-key=${r.key}
-                role="button"
-                tabindex="0"
-                @click=${() => this._openRecord(r.key)}
-                @keydown=${(e: KeyboardEvent) => e.key === "Enter" && this._openRecord(r.key)}
-              >
-                <span class="trigram">${r.trigram ?? ""}</span> ${r.title} — ${r.artist}
-                ${this._allTogether ? html`<small>(${this._accountName(r.account_id)})</small>` : nothing}
-              </li>`,
-            )}
-          </ol>
-        </section>`,
-      )}
+      ${settings} ${this._showArtists ? this._renderArtists() : nothing}
+      ${this._showArtists
+        ? nothing
+        : (this._shelving?.sections ?? []).map(
+            (s, index) => html`<details class="shelf" ?open=${index === 0}>
+              <summary>
+                <h3>
+                  ${s.label}
+                  <small>(${s.count} · ${s.first_rank}–${s.last_rank}${s.span && s.count >= 8 ? html` · ${s.span}` : nothing})</small>
+                </h3>
+                <span class="chev" aria-hidden="true">›</span>
+              </summary>
+              <ol start=${s.first_rank}>
+                ${s.records.map(
+                  (r) => html`<li
+                    class="shelf-record"
+                    data-key=${r.key}
+                    role="button"
+                    tabindex="0"
+                    @click=${() => this._openRecord(r.key)}
+                    @keydown=${this._openOnKey(r.key)}
+                  >
+                    <span class="trigram">${r.trigram ?? ""}</span>
+                    <span class="what">${r.title} — ${r.artist}${this._allTogether ? html` <small>(${this._accountName(r.account_id)})</small>` : nothing}</span>
+                    <span class="rank">${r.rank}</span>
+                  </li>`,
+                )}
+              </ol>
+            </details>`,
+          )}
     `;
   }
 
@@ -1104,69 +1268,168 @@ export class VinylLibraryPanel extends LitElement {
     const s = this._stats;
     if (!s) return nothing;
     const top = (title: Key, items: { name: string; plays: number }[]) => html`
-      <h3>${t(title)}</h3>
-      <ol>${items.map((i) => html`<li>${i.name} <small>(${i.plays})</small></li>`)}</ol>
+      <section>
+        <h3>${t(title)}</h3>
+        <ol>${items.map((i) => html`<li>${i.name} <small>(${i.plays})</small></li>`)}</ol>
+      </section>
     `;
+    const figure = (label: Key, value: string | number, id?: string) =>
+      html`<div class="figure"><dd id=${id ?? nothing}>${value}</dd><dt>${t(label)}</dt></div>`;
     return html`
       <dl class="figures">
-        <dt>${t("statsRecords")}</dt><dd id="stat-records">${s.records}</dd>
-        <dt>${t("statsNever")}</dt><dd>${s.never_played_share} %</dd>
-        <dt>${t("statsWeek")}</dt><dd>${s.plays_week}</dd>
-        <dt>${t("statsMonth")}</dt><dd>${s.plays_month}</dd>
-        <dt>${t("statsYear")}</dt><dd>${s.plays_year}</dd>
-        <dt>${t("statsTotal")}</dt><dd>${s.plays_total}</dd>
+        ${figure("statsRecords", s.records, "stat-records")} ${figure("statsNever", `${s.never_played_share} %`)}
+        ${figure("statsWeek", s.plays_week)} ${figure("statsMonth", s.plays_month)}
+        ${figure("statsYear", s.plays_year)} ${figure("statsTotal", s.plays_total)}
       </dl>
-      ${top("topRecords", s.top_records)} ${top("topArtists", s.top_artists)}
-      ${top("topGenres", s.top_genres)}
+      <div class="tops">
+        ${top("topRecords", s.top_records)} ${top("topArtists", s.top_artists)} ${top("topGenres", s.top_genres)}
+      </div>
     `;
   }
 
   static styles = css`
     :host { display: block; padding: 16px; color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
-    .page { max-width: 960px; margin: 0 auto; }
+    .page { max-width: 1100px; margin: 0 auto; }
+    .muted { color: var(--secondary-text-color); }
+
+    /* header and tabs: text and an underline, no filled buttons */
     header { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
-    nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    header h1 { margin: 0 0 4px; font-size: 1.4em; font-weight: 500; }
+    nav { display: flex; gap: 22px; flex-wrap: wrap; margin: 4px 0 16px; border-bottom: 1px solid var(--divider-color, #ddd); }
+    button.tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 0 8px; color: var(--secondary-text-color); }
+    button.tab:hover { color: var(--primary-text-color); }
+    button.tab.active { background: none; color: var(--primary-text-color); border-bottom-color: var(--primary-color); font-weight: 600; }
+    button.tab:hover:not(:disabled) { border-color: transparent; }
+    button.tab.active:hover:not(:disabled) { border-bottom-color: var(--primary-color); }
+
+    /* controls */
     button, select, input, textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: inherit; }
     button { cursor: pointer; }
-    button.tab.active { background: var(--primary-color); color: var(--text-primary-color, #fff); }
+    button:hover:not(:disabled) { border-color: var(--secondary-text-color); }
+    button:focus-visible, li[role="button"]:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+    button.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
     button.danger { color: var(--error-color, #b00020); }
+    button.pill { border-radius: 999px; padding: 8px 16px; }
+    .filters-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--primary-color); color: var(--text-primary-color, #fff); font-size: 0.75em; }
+    .seg { display: inline-flex; border: 1px solid var(--divider-color, #ccc); border-radius: 999px; overflow: hidden; background: var(--card-background-color, #fff); }
+    .seg button { border: 0; border-radius: 0; background: none; padding: 8px 14px; color: var(--secondary-text-color); }
+    .seg button[aria-pressed="true"] { color: var(--primary-text-color); background: color-mix(in srgb, var(--primary-color) 18%, transparent); font-weight: 600; }
+
+    /* toolbar and filters */
+    .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .tools .clearable { flex: 1 1 140px; min-width: 0; }
+    .tools .clearable input { border-radius: 999px; padding-left: 16px; }
     .filters, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .filters input { flex: 1 1 160px; }
+    .filters-panel { border: 1px solid var(--divider-color, #ddd); border-radius: 12px; padding: 12px; margin: 0 0 10px; background: var(--card-background-color, #fff); }
+    .filters-panel[hidden] { display: none; }
+    .filters-panel .filters, .filters-panel .decades { margin: 0 0 8px; }
+    .chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    button.active-chip { border: 0; border-radius: 999px; padding: 4px 12px; background: color-mix(in srgb, var(--primary-color) 16%, transparent); }
     .clearable { position: relative; flex: 1 1 160px; display: flex; }
     .clearable input { flex: 1; min-width: 0; padding-right: 34px; }
     button.clear-input { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 0 8px; border: none; background: none; font-size: 1.3em; line-height: 1.6; color: var(--secondary-text-color); }
-    .place { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--secondary-background-color, #eee); font-size: 0.9em; }
-    li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
     .decades { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     button.decade-chip { border-radius: 999px; padding: 4px 12px; }
     button.decade-chip.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
     button.decade-chip small { opacity: 0.7; }
-    ul.records { list-style: none; padding: 0; margin: 0; }
-    li.shelf-record { cursor: pointer; }
+    .count { margin: 4px 0 12px; color: var(--secondary-text-color); }
+
+    /* place and trigram */
+    .place { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--secondary-background-color, #eee); font-size: 0.9em; }
     .trigram { font-family: monospace; font-weight: 600; letter-spacing: 0.05em; }
+
+    /* the wall of covers */
+    ul.records { list-style: none; padding: 0; margin: 0; }
+    ul.records.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 18px 14px; }
+    li.cell { display: block; min-width: 0; cursor: pointer; }
+    li.cell .cover { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--secondary-background-color, #eee); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.15s, box-shadow 0.15s; }
+    li.cell:hover .cover, li.cell:focus-visible .cover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+    li.cell .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    li.cell .tri { position: absolute; left: 6px; bottom: 6px; padding: 4px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.65); color: #fff; font: 600 11px/1 monospace; letter-spacing: 0.06em; }
+    li.cell .t, li.cell .a { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    li.cell .t { margin-top: 8px; font-weight: 600; }
+    li.cell .a { color: var(--secondary-text-color); font-size: 0.9em; }
+    @media (prefers-reduced-motion: reduce) { li.cell .cover { transition: none; } }
+
+    /* the list */
+    li.record-row:not(.cell), li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
+    li.record-row:not(.cell):hover { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+    li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; }
+    .meta span { color: var(--secondary-text-color); font-size: 0.9em; }
+    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
+    .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }
+    li.shelf-record { cursor: pointer; }
+    li.shelf-record:hover, li.shelf-record:focus { background: var(--secondary-background-color, #eee); }
+
+    /* the record, in a pop-in */
+    dialog.sheet-dialog { padding: 0; border: none; border-radius: 16px; width: min(94vw, 460px); max-height: 92vh; overflow: auto; background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+    dialog.sheet-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    .sheet { position: relative; padding: 16px 20px 20px; }
+    .sheet img.cover { display: block; width: min(100%, 320px); height: auto; margin: 0 auto 14px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+    .sheet h2 { margin: 0 0 4px; font-size: 1.3em; font-weight: 500; overflow-wrap: anywhere; }
+    .sheet p { margin: 2px 0; overflow-wrap: anywhere; }
+    .sheet dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 14px 0 0; }
+    .sheet dt { color: var(--secondary-text-color); }
+    .sheet dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+    .sheet h3 { margin: 16px 0 6px; font-size: 1em; }
+    .sheet ul.plays { list-style: none; padding: 0; margin: 0; }
+    .sheet ul.plays li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--divider-color, #ddd); }
+    button.close { position: absolute; top: 12px; right: 12px; z-index: 1; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 1.4em; line-height: 1; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+    .detail { display: flex; gap: 16px; flex-wrap: wrap; margin: 4px 0; }
+    .detail > div { min-width: 0; flex: 1; }
+    .detail label { margin: 8px 0 4px; }
+    details.edit { margin-top: 14px; border-top: 1px dashed var(--divider-color, #ccc); padding-top: 10px; }
+    details.edit > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
     .sort-editor { margin: 12px 0; }
     .sort-editor label { display: block; margin: 8px 0; }
+
+    /* shelving */
+    .modes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 12px; }
+    .modes-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .seg button:disabled { opacity: 0.6; cursor: default; }
+    details.settings { margin: 0 0 12px; }
+    details.settings > summary { display: inline-block; cursor: pointer; list-style: none; border: 1px solid var(--divider-color, #ccc); border-radius: 999px; padding: 8px 16px; background: var(--card-background-color, #fff); }
+    details.settings > summary:hover { border-color: var(--secondary-text-color); }
+    details.settings > summary::-webkit-details-marker { display: none; }
+    details.settings[open] > summary { margin-bottom: 8px; }
+    details.shelf { border-top: 1px solid var(--divider-color, #ddd); }
+    details.shelf > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px; cursor: pointer; list-style: none; }
+    details.shelf > summary::-webkit-details-marker { display: none; }
+    details.shelf h3 { margin: 0; font-size: 1.15em; font-weight: 600; }
+    details.shelf h3 small { font-weight: 400; color: var(--secondary-text-color); font-size: 0.75em; margin-left: 6px; }
+    details.shelf .chev { color: var(--secondary-text-color); transition: transform 0.15s; }
+    details.shelf[open] .chev { transform: rotate(90deg); }
+    details.shelf ol { list-style: none; margin: 0; padding: 0 4px 10px; }
+    li.shelf-record { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 12px; align-items: baseline; padding: 6px 8px; border-radius: 6px; }
+    li.shelf-record .what { min-width: 0; overflow-wrap: anywhere; }
+    li.shelf-record .rank { color: var(--secondary-text-color); font-size: 0.85em; }
+    @media (prefers-reduced-motion: reduce) { details.shelf .chev { transition: none; } }
+
+    /* the pick keeps its own, wider layout */
+    .picked button#picked-was-played { display: block; margin-top: 12px; }
+    .picked.card { border: 1px solid var(--divider-color, #ddd); border-radius: 14px; padding: 16px; margin-top: 16px; background: var(--card-background-color, #fff); }
+    .picked img.cover { width: 240px; max-width: 100%; height: auto; align-self: flex-start; border-radius: 8px; }
+
+    form { display: grid; gap: 8px; max-width: 480px; }
+    label { display: grid; gap: 4px; }
     .artist-row { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; }
     .artist-row.corrected .artist-trigram { border-color: var(--primary-color, #03a9f4); }
     .artist-trigram { font-family: monospace; font-weight: 600; text-transform: uppercase; width: 4em; }
-    li.shelf-record:hover, li.shelf-record:focus { background: var(--secondary-background-color, #eee); }
-    li.record-row, li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
-    li img, .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
-    .meta { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .meta span { color: var(--secondary-text-color); font-size: 0.9em; }
-    .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }
-    .detail { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
-    /* In a flex row an image stretches to the height of its neighbour: keep the cover's own proportions. */
-    img.cover { width: 240px; max-width: 100%; height: auto; align-self: flex-start; border-radius: 8px; }
-    form { display: grid; gap: 8px; max-width: 480px; }
-    label { display: grid; gap: 4px; }
     .family { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; gap: 6px; }
     fieldset.genres { display: flex; flex-wrap: wrap; gap: 4px 14px; border: 1px solid var(--divider-color, #ccc); border-radius: 8px; }
     label.inline { display: flex; align-items: center; gap: 6px; }
     .error { color: var(--error-color, #b00020); }
     .message { color: var(--success-color, #2e7d32); }
-    .pager { display: flex; gap: 8px; margin-top: 12px; }
-    .figures { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+    .pager { display: flex; gap: 8px; margin-top: 16px; }
+    .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; margin: 0 0 24px; }
+    .figure { border-bottom: 1px solid var(--divider-color, #ddd); padding: 0 0 10px; }
+    .figure dd { margin: 0; font-size: 1.8em; font-weight: 600; line-height: 1.2; }
+    .figure dt { color: var(--secondary-text-color); font-size: 0.9em; }
+    .tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 32px; }
+    .tops h3 { margin: 0 0 6px; font-size: 1em; }
+    .tops ol { margin: 0; padding-left: 1.4em; }
+    .tops li { padding: 2px 0; overflow-wrap: anywhere; }
     video { max-width: 100%; border-radius: 8px; }
   `;
 }

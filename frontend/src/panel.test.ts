@@ -109,6 +109,13 @@ const $$ = (el: VinylLibraryPanel, selector: string) => [...el.shadowRoot!.query
 
 beforeEach(() => {
   document.body.innerHTML = "";
+  const store = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, String(v)),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear(),
+  });
 });
 
 import type { VlMultiselect } from "./multiselect";
@@ -313,9 +320,7 @@ describe("shelving and stats", () => {
     await settle(panel);
     expect(panel.shadowRoot!.textContent).toContain("Kind of Blue — Miles Davis");
 
-    const mode = $<HTMLSelectElement>(panel, "#mode")!;
-    mode.value = "genre";
-    mode.dispatchEvent(new Event("change"));
+    $<HTMLButtonElement>(panel, '[data-mode="genre"]')!.click();
     await settle(panel);
     expect(calls.find((c) => c.type === "vinyl_library/set_setting")).toMatchObject({
       name: "shelving_mode",
@@ -463,10 +468,9 @@ describe("shelving all accounts together", () => {
     box.dispatchEvent(new Event("change"));
     await settle(panel);
 
-    const mode = $<HTMLSelectElement>(panel, "#mode")!;
+    const mode = $<HTMLButtonElement>(panel, '[data-mode="year"]')!;
     expect(mode.disabled).toBe(false);
-    mode.value = "year";
-    mode.dispatchEvent(new Event("change"));
+    mode.click();
     await settle(panel);
 
     expect(calls.some((c) => c.type === "vinyl_library/set_setting")).toBe(false);
@@ -613,7 +617,8 @@ describe("shelving families", () => {
 
       expect(calls.filter((c) => c.type === "vinyl_library/record").at(-1)).toMatchObject({ key: "1:1" });
       expect($(panel, "#was-played")).not.toBeNull();
-      expect($(panel, ".shelf")).toBeNull(); // the sheet replaces the list
+      expect($(panel, "dialog.sheet-dialog")).not.toBeNull();
+      expect($(panel, ".shelf")).not.toBeNull(); // the sheet opens over the list, which stays
     });
 
     it("opens it from the keyboard too", async () => {
@@ -633,7 +638,7 @@ describe("shelving families", () => {
       await settle(panel);
       const before = calls.filter((c) => c.type === "vinyl_library/shelving").length;
 
-      $<HTMLButtonElement>(panel, ".back")!.click();
+      $<HTMLButtonElement>(panel, "#close-sheet")!.click();
       await settle(panel);
 
       expect($(panel, ".shelf")).not.toBeNull();
@@ -906,7 +911,7 @@ describe("navigation: the back button closes the sheet instead of leaving the pa
     const panel = await mount(hass);
     await open(panel, where);
 
-    $<HTMLButtonElement>(panel, ".back")!.click();
+    $<HTMLButtonElement>(panel, "#close-sheet")!.click();
     await new Promise((r) => setTimeout(r, 30));
     await settle(panel);
 
@@ -918,7 +923,7 @@ describe("navigation: the back button closes the sheet instead of leaving the pa
     const { hass } = makeHass({ handlers: handlers() });
     const panel = await mount(hass);
     await open(panel, "shelving", 0);
-    $<HTMLButtonElement>(panel, ".back")!.click();
+    $<HTMLButtonElement>(panel, "#close-sheet")!.click();
     await new Promise((r) => setTimeout(r, 30));
     await settle(panel);
     const afterOne = history.state;
@@ -1069,7 +1074,7 @@ describe("navigation: the list stays where you were", () => {
 
     ($(panel, where === "shelving" ? ".shelf-record" : ".record-row") as HTMLElement).click();
     await settle(panel);
-    expect(box.scrollTop).toBe(0); // the sheet starts at its top
+    expect(box.scrollTop).toBe(1500); // the list does not move under the pop-in
     history.back();
     await new Promise((r) => setTimeout(r, 30));
     await settle(panel);
@@ -1201,9 +1206,7 @@ describe("navigation: the rest of the panel keeps its place", () => {
     all.checked = true;
     all.dispatchEvent(new Event("change"));
     await settle(panel);
-    const mode = $<HTMLSelectElement>(panel, "#mode")!;
-    mode.value = "year";
-    mode.dispatchEvent(new Event("change"));
+    $<HTMLButtonElement>(panel, '[data-mode="year"]')!.click();
     await settle(panel);
 
     ($(panel, ".shelf-record") as HTMLElement).click();
@@ -1244,7 +1247,7 @@ describe("navigation: the rest of the panel keeps its place", () => {
     select.value = "classic";
     select.dispatchEvent(new Event("change"));
     await settle(panel);
-    $<HTMLButtonElement>(panel, ".back")!.click();
+    $<HTMLButtonElement>(panel, "#close-sheet")!.click();
     await wait();
     await settle(panel);
 
@@ -1523,6 +1526,7 @@ describe("where to find it, where to put it back: the category and the place", (
       record({ key: "1:3", title: "No shelf yet", shelf: undefined }),
     ];
     const { hass } = makeHass({ handlers: { "vinyl_library/records": () => ({ total: 3, records: rows }) } });
+    localStorage.setItem("vinyl_library.view", "list");
     const panel = await mount(hass);
 
     const places = $$(panel, ".record-row").map((row) => place(row.querySelector(".place")));
@@ -1541,7 +1545,7 @@ describe("where to find it, where to put it back: the category and the place", (
     await settle(panel);
     expect(place($(panel, ".detail .place"))).toBe("Jazz · 12 / 25");
 
-    $<HTMLButtonElement>(panel, ".back")!.click();
+    $<HTMLButtonElement>(panel, "#close-sheet")!.click();
     await settle(panel);
     $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
     await settle(panel);
@@ -1564,6 +1568,7 @@ describe("where to find it, where to put it back: the category and the place", (
       language: "fr",
       handlers: { "vinyl_library/records": () => ({ total: 1, records: [record({ shelf: { section: "Non-Music", rank: 1, of: 2 } })] }) },
     });
+    localStorage.setItem("vinyl_library.view", "list");
     const panel = await mount(hass);
 
     expect(place($(panel, ".record-row .place"))).toBe("Autre · 1 / 2");
@@ -1734,6 +1739,7 @@ describe("the trigram: shown wherever a record is placed, and corrected where it
 
   it("writes the trigram after the place, in the list and on the sheet", async () => {
     const { hass } = makeHass({ handlers: handlers() });
+    localStorage.setItem("vinyl_library.view", "list");
     const panel = await mount(hass);
 
     expect($(panel, ".record-row .place")!.textContent).toContain("M · 1 / 1");
@@ -1905,5 +1911,267 @@ describe("the trigram: shown wherever a record is placed, and corrected where it
     await openRecord(panel);
 
     expect($(panel, ".sort-editor")!.textContent).toContain("Rangé sous");
+  });
+});
+
+
+describe("the collection as a wall of covers", () => {
+  const withCover = (extra: Partial<VRecord> = {}) =>
+    record({ cover_url: "https://i.discogs.com/c.jpg", thumb_url: "https://i.discogs.com/t.jpg", trigram: "DAV", ...extra });
+  const handlers = () => ({
+    "vinyl_library/records": () => ({ total: 1, records: [withCover()] }),
+    "vinyl_library/record": () => withCover(),
+  });
+
+  it("shows covers by default, with title, artist and the trigram on the cover", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+
+    expect($(panel, "ul.records.grid")).not.toBeNull();
+    expect($(panel, "ul.records.list")).toBeNull();
+    const cell = $(panel, ".record-row")!;
+    expect(cell.querySelector("img")!.getAttribute("src")).toBe("https://i.discogs.com/c.jpg");
+    expect(cell.querySelector(".cover .tri")!.textContent).toBe("DAV");
+    expect(cell.textContent).toContain("Kind of Blue");
+    expect(cell.textContent).toContain("Miles Davis");
+  });
+
+  it("switches to a dense list with the place, and remembers the choice", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await mount(hass);
+
+    $<HTMLButtonElement>(panel, "#view-list")!.click();
+    await settle(panel);
+    expect($(panel, "ul.records.list")).not.toBeNull();
+    expect($(panel, "#view-list")!.getAttribute("aria-pressed")).toBe("true");
+    expect($(panel, ".record-row .place")!.textContent).toContain("M · 1 / 1");
+    expect($(panel, ".record-row .place .trigram")!.textContent).toBe("DAV");
+
+    document.body.innerHTML = "";
+    const again = await mount(makeHass({ handlers: handlers() }).hass);
+    expect($(again, "ul.records.list")).not.toBeNull();
+  });
+
+  it("keeps the filters folded until asked, and counts what is ticked on the button", async () => {
+    const { hass } = makeHass();
+    const panel = await mount(hass);
+
+    const toggle = $<HTMLButtonElement>(panel, "#filters-toggle")!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect($<HTMLElement>(panel, "#filters-panel")!.hidden).toBe(true);
+    expect($(panel, ".filters-count")).toBeNull();
+
+    toggle.click();
+    await settle(panel);
+    expect($<HTMLElement>(panel, "#filters-panel")!.hidden).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    await chip(panel, 1970);
+    await chip(panel, 1990);
+    expect($(panel, ".filters-count")!.textContent).toBe("2");
+  });
+
+  it("shows what is ticked as chips under the toolbar, each removable on its own", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    await chip(panel, 1970);
+    await chip(panel, 1990);
+
+    const chips = $$(panel, ".active-chip");
+    expect(chips.map((c) => c.textContent!.replace(/\s+/g, " ").trim())).toEqual(["1970s ×", "1990s ×"]);
+
+    (chips[0] as HTMLButtonElement).click();
+    await settle(panel);
+    expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)).toMatchObject({ decades: [1990] });
+    expect($$(panel, ".active-chip")).toHaveLength(1);
+  });
+
+  it("shows the filters of the pick tab all the time", async () => {
+    const { hass } = makeHass();
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
+    await settle(panel);
+
+    expect($(panel, "#filters-toggle")).toBeNull();
+    expect($<HTMLElement>(panel, ".filters-panel")?.hidden ?? false).toBe(false);
+    expect($(panel, ".decade-chip")).not.toBeNull();
+  });
+});
+
+describe("a record opens in a pop-in over the list", () => {
+  const open = async (panel: VinylLibraryPanel) => {
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+  };
+
+  it("keeps the list under the pop-in", async () => {
+    const { hass } = makeHass();
+    const panel = await mount(hass);
+    await open(panel);
+
+    const dialog = $<HTMLDialogElement>(panel, "dialog.sheet-dialog")!;
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain("Kind of Blue");
+    expect($$(panel, ".record-row")).toHaveLength(1);
+  });
+
+  it("closes with the cross, like the back button does", async () => {
+    const { hass } = makeHass();
+    const panel = await mount(hass);
+    await open(panel);
+    $<HTMLButtonElement>(panel, "#close-sheet")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle(panel);
+
+    expect($(panel, "dialog.sheet-dialog")).toBeNull();
+  });
+
+  it("closes with a click outside the window, not inside", async () => {
+    const { hass } = makeHass();
+    const panel = await mount(hass);
+    await open(panel);
+
+    $<HTMLElement>(panel, "dialog.sheet-dialog .sheet")!.click();
+    await settle(panel);
+    expect($(panel, "dialog.sheet-dialog")).not.toBeNull();
+
+    $<HTMLElement>(panel, "dialog.sheet-dialog")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle(panel);
+    expect($(panel, "dialog.sheet-dialog")).toBeNull();
+  });
+
+  it("keeps the editing behind a Modifier fold for administrators, and nothing for readers", async () => {
+    const admin = await mount(makeHass({ admin: true }).hass);
+    await open(admin);
+    const fold = $<HTMLDetailsElement>(admin, "details.edit")!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("form#edit")).not.toBeNull();
+    expect(fold.querySelector("summary")!.textContent).toBe("Edit");
+
+    document.body.innerHTML = "";
+    const reader = await mount(makeHass().hass);
+    await open(reader);
+    expect($(reader, "details.edit")).toBeNull();
+    expect(reader.shadowRoot!.textContent).toContain("Near Mint (NM or M-)");
+  });
+
+  it("shows the cover at its own proportions, above the text", async () => {
+    const { hass } = makeHass({
+      handlers: { "vinyl_library/record": () => record({ cover_url: "https://i.discogs.com/c.jpg" }) },
+    });
+    const panel = await mount(hass);
+    await open(panel);
+
+    expect($<HTMLImageElement>(panel, "dialog.sheet-dialog img.cover")!.src).toBe("https://i.discogs.com/c.jpg");
+  });
+});
+
+
+describe("the shelving tab as shelves that fold", () => {
+  const section = (label: string, titles: string[], first = 1) => ({
+    label,
+    group: label,
+    count: titles.length,
+    first_rank: first,
+    last_rank: first + titles.length - 1,
+    span: null,
+    records: titles.map((title, i) => ({
+      key: `1:${first + i}`,
+      account_id: "1",
+      title,
+      artist: "Somebody",
+      trigram: label.slice(0, 1).repeat(3),
+      rank: first + i,
+      of: 5,
+    })),
+  });
+  const handlers = () => ({
+    "vinyl_library/shelving": () => ({
+      mode: "artist",
+      total: 5,
+      sections: [section("B", ["Abbey Road", "Revolver"]), section("D", ["Kind of Blue"], 3), section("0–9", ["1999"], 4)],
+    }),
+    "vinyl_library/set_setting": () => ({}),
+  });
+  const openShelving = async (hass: Hass) => {
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+    return panel;
+  };
+
+  it("chooses the mode with four buttons, the current one pressed", async () => {
+    const { hass, calls } = makeHass({ admin: true, handlers: handlers() });
+    const panel = await openShelving(hass);
+
+    expect($(panel, "select#mode")).toBeNull();
+    const buttons = $$(panel, ".modes [data-mode]") as HTMLButtonElement[];
+    expect(buttons.map((b) => b.dataset.mode)).toEqual(["artist", "genre", "style", "year"]);
+    expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false"]);
+    expect(buttons.map((b) => b.textContent!.trim())).toEqual(["Artist", "Genre", "Style", "Year"]);
+
+    buttons[2].click();
+    await settle(panel);
+    expect(calls.find((c) => c.type === "vinyl_library/set_setting")).toMatchObject({ name: "shelving_mode", value: "style" });
+  });
+
+  it("lets a reader look at the mode but not change it", async () => {
+    const { hass, calls } = makeHass({ handlers: handlers() });
+    const panel = await openShelving(hass);
+
+    const buttons = $$(panel, ".modes [data-mode]") as HTMLButtonElement[];
+    expect(buttons.every((b) => b.disabled)).toBe(true);
+    buttons[1].click();
+    await settle(panel);
+    expect(calls.some((c) => c.type === "vinyl_library/set_setting")).toBe(false);
+  });
+
+  it("folds each shelf, the first one open, with its name, how many it holds and its range", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await openShelving(hass);
+
+    const shelves = $$(panel, "details.shelf") as HTMLDetailsElement[];
+    expect(shelves.map((d) => d.open)).toEqual([true, false, false]);
+    expect(shelves.map((d) => d.querySelector("h3")!.textContent!.replace(/\s+/g, " ").trim())).toEqual([
+      "B (2 · 1–2)",
+      "D (1 · 3–3)",
+      "0–9 (1 · 4–4)",
+    ]);
+  });
+
+  it("writes on each line the trigram, the record and its rank on the shelf", async () => {
+    const { hass } = makeHass({ handlers: handlers() });
+    const panel = await openShelving(hass);
+
+    const line = $(panel, ".shelf-record")!;
+    expect(line.querySelector(".trigram")!.textContent).toBe("BBB");
+    expect(line.textContent).toContain("Abbey Road — Somebody");
+    expect(line.querySelector(".rank")!.textContent).toBe("1");
+  });
+
+  it("puts the shelf settings of an administrator behind one fold, and gives readers none", async () => {
+    const admin = await openShelving(makeHass({ admin: true, handlers: handlers() }).hass);
+    const fold = $<HTMLDetailsElement>(admin, "details.settings")!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")!.textContent).toBe("Settings");
+    expect(fold.querySelector("#families-toggle")).not.toBeNull();
+
+    document.body.innerHTML = "";
+    const reader = await openShelving(makeHass({ handlers: handlers() }).hass);
+    expect($(reader, "details.settings")).toBeNull();
+  });
+
+  it("speaks French", async () => {
+    const { hass } = makeHass({ admin: true, language: "fr", handlers: handlers() });
+    const panel = await openShelving(hass);
+
+    expect($(panel, "details.settings summary")!.textContent).toBe("Réglages");
+    expect(($$(panel, ".modes [data-mode]") as HTMLElement[]).map((b) => b.textContent!.trim())).toEqual([
+      "Artiste",
+      "Genre",
+      "Style",
+      "Année",
+    ]);
   });
 });
