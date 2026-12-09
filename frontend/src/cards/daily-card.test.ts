@@ -496,3 +496,144 @@ describe("the visual editor", () => {
     expect(form.computeLabel({ name: "title" })).toBe("Titre (facultatif)");
   });
 });
+
+describe("the detail pop-in", () => {
+  const full = (extra: Partial<VRecord> = {}) =>
+    state(
+      {},
+      {
+        labels: ["Columbia"],
+        trigram: "DAV",
+        media_condition: "Near Mint (NM or M-)",
+        sleeve_condition: "Very Good Plus (VG+)",
+        notes: "Bought in Paris",
+        ...extra,
+      },
+    );
+  const popin = (card: HTMLElement) => $<HTMLElement>(card, ".popin");
+  const rows = (card: HTMLElement) =>
+    Object.fromEntries(
+      [...card.shadowRoot!.querySelectorAll(".popin dt")].map((dt) => [
+        dt.textContent!.trim(),
+        dt.nextElementSibling!.textContent!.replace(/\s+/g, " ").trim(),
+      ]),
+    );
+  const flat = (el: Element | null) => el!.textContent!.replace(/\s+/g, " ").trim();
+
+  it("is closed until the cover is clicked, then shows the whole record", async () => {
+    const { hass } = makeHass({ initial: full() });
+    const card = await mount("random", hass);
+    expect(popin(card)).toBeNull();
+
+    $<HTMLElement>(card, ".cover-frame")!.click();
+    await settle(card);
+
+    const body = flat(popin(card));
+    expect(body).toContain("Kind of Blue");
+    expect(body).toContain("Miles Davis · 1959");
+    expect(body).toContain("Columbia");
+    expect(body).toContain("Jazz · Modal");
+    expect(body).toContain("Jazz · 12 / 25 · DAV");
+    expect(rows(card)).toEqual({
+      Label: "Columbia",
+      Owner: "anna",
+      Plays: "3 · Last played 8 months ago",
+      "Media condition": "Near Mint (NM or M-)",
+      "Sleeve condition": "Very Good Plus (VG+)",
+      Notes: "Bought in Paris",
+    });
+    expect($<HTMLImageElement>(card, ".popin img.big-cover")!.src).toBe("https://i.discogs.com/cover.jpg");
+  });
+
+  it("opens from the title too, and from the keyboard", async () => {
+    const { hass } = makeHass({ initial: full() });
+    const card = await mount("random", hass);
+
+    const title = $<HTMLElement>(card, ".info h2")!;
+    title.click();
+    await settle(card);
+    expect(popin(card)).not.toBeNull();
+
+    $<HTMLButtonElement>(card, ".popin .close")!.click();
+    await settle(card);
+    const frame = $<HTMLElement>(card, ".cover-frame")!;
+    expect(frame.getAttribute("role")).toBe("button");
+    expect(frame.tabIndex).toBe(0);
+    frame.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await settle(card);
+    expect(popin(card)).not.toBeNull();
+  });
+
+  it("closes with the button, Escape, or a click outside the window, but not a click inside", async () => {
+    const { hass } = makeHass({ initial: full() });
+    const card = await mount("random", hass);
+    const open = async () => {
+      $<HTMLElement>(card, ".cover-frame")!.click();
+      await settle(card);
+    };
+
+    await open();
+    $<HTMLElement>(card, ".popin .sheet")!.click();
+    await settle(card);
+    expect(popin(card)).not.toBeNull();
+
+    $<HTMLButtonElement>(card, ".popin .close")!.click();
+    await settle(card);
+    expect(popin(card)).toBeNull();
+
+    await open();
+    popin(card)!.dispatchEvent(new Event("cancel", { cancelable: true }));
+    await settle(card);
+    expect(popin(card)).toBeNull();
+
+    await open();
+    popin(card)!.click();
+    await settle(card);
+    expect(popin(card)).toBeNull();
+  });
+
+  it("leaves out what the record does not have, instead of printing empty lines", async () => {
+    const { hass } = makeHass({
+      initial: full({ labels: [], notes: "", media_condition: null, sleeve_condition: null, cover_url: null, last_played: null, trigram: undefined }),
+    });
+    const card = await mount("random", hass);
+    $<HTMLElement>(card, ".cover-frame")!.click();
+    await settle(card);
+
+    const body = flat(popin(card));
+    expect(Object.keys(rows(card))).toEqual(["Owner", "Plays"]);
+    expect($(card, ".popin img.big-cover")).toBeNull();
+    expect(body).toContain("Never played");
+  });
+
+  it("follows the record when another one is picked while it is open", async () => {
+    const { hass } = makeHass({ initial: full() });
+    const card = await mount("random", hass);
+    $<HTMLElement>(card, ".cover-frame")!.click();
+    await settle(card);
+    expect(flat(popin(card))).toContain("Last played");
+
+    $<HTMLButtonElement>(card, "#again")!.click();
+    await settle(card);
+    expect(flat(popin(card))).toContain("Blue Train");
+  });
+
+  it("speaks French", async () => {
+    const { hass } = makeHass({ initial: full(), language: "fr" });
+    const card = await mount("random", hass);
+    $<HTMLElement>(card, ".cover-frame")!.click();
+    await settle(card);
+
+    expect(Object.keys(rows(card))).toEqual(["Label", "Propriétaire", "Écoutes", "État du disque", "État de la pochette", "Notes"]);
+    expect($<HTMLButtonElement>(card, ".popin .close")!.getAttribute("aria-label")).toBe("Fermer");
+  });
+
+  it("works the same on the rediscovery card", async () => {
+    const { hass } = makeHass({ initial: { ...full(), kind: "rediscovery" } });
+    const card = await mount("rediscovery", hass);
+    $<HTMLElement>(card, ".cover-frame")!.click();
+    await settle(card);
+
+    expect(flat(popin(card))).toContain("Kind of Blue");
+  });
+});
