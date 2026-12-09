@@ -1985,17 +1985,6 @@ describe("the collection as a wall of covers", () => {
     expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)).toMatchObject({ decades: [1990] });
     expect($$(panel, ".active-chip")).toHaveLength(1);
   });
-
-  it("shows the filters of the pick tab all the time", async () => {
-    const { hass } = makeHass();
-    const panel = await mount(hass);
-    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
-    await settle(panel);
-
-    expect($(panel, "#filters-toggle")).toBeNull();
-    expect($<HTMLElement>(panel, ".filters-panel")?.hidden ?? false).toBe(false);
-    expect($(panel, ".decade-chip")).not.toBeNull();
-  });
 });
 
 describe("a record opens in a pop-in over the list", () => {
@@ -2173,5 +2162,151 @@ describe("the shelving tab as shelves that fold", () => {
       "Style",
       "Année",
     ]);
+  });
+});
+
+
+describe("the pick tab looks like the dashboard cards", () => {
+  const picked = (extra: Partial<VRecord> = {}) =>
+    record({
+      key: "1:9",
+      title: "Nevermind",
+      artist: "Nirvana",
+      year: 1991,
+      genres: ["Rock"],
+      styles: ["Grunge"],
+      cover_url: "https://i.discogs.com/n.jpg",
+      owner: "anna",
+      last_played: "2026-04-08T10:00:00+00:00",
+      trigram: "NIR",
+      shelf: { section: "Rock", rank: 3, of: 64 },
+      ...extra,
+    });
+  const handlers = () => ({ "vinyl_library/pick": () => picked(), "vinyl_library/record": () => picked() });
+  const flat = (el: Element | null) => el!.textContent!.replace(/\s+/g, " ").trim();
+  const openPick = async (hass: Hass) => {
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="pick"]')!.click();
+    await settle(panel);
+    return panel;
+  };
+  const press = async (panel: VinylLibraryPanel, selector: string) => {
+    $<HTMLButtonElement>(panel, selector)!.click();
+    await settle(panel);
+  };
+
+  it("offers the two picks as the cards do, the first one standing out, before anything is picked", async () => {
+    const panel = await openPick(makeHass({ handlers: handlers() }).hass);
+
+    expect($(panel, ".picked")).toBeNull();
+    expect(flat($(panel, "#pick"))).toBe("Play something");
+    expect(flat($(panel, "#rediscover"))).toBe("Rediscover something");
+    expect($(panel, "#pick")!.classList.contains("primary")).toBe(true);
+    expect($(panel, "#picked-was-played")).toBeNull();
+  });
+
+  it("shows the picked record the way a card does: cover, title, artist, year, kinds, place, owner", async () => {
+    const panel = await openPick(makeHass({ handlers: handlers() }).hass);
+    await press(panel, "#pick");
+
+    expect($<HTMLImageElement>(panel, ".picked .cover-frame img.cover")!.src).toBe("https://i.discogs.com/n.jpg");
+    expect(flat($(panel, ".picked h2"))).toBe("Nevermind");
+    expect(flat($(panel, ".picked .info"))).toContain("Nirvana · 1991");
+    expect(flat($(panel, ".picked .info"))).toContain("Rock · Grunge");
+    expect(flat($(panel, ".picked .place"))).toBe("Rock · 3 / 64 · NIR");
+    expect(flat($(panel, ".picked .owner"))).toBe("anna");
+    expect($(panel, ".picked .last-played")).toBeNull();
+  });
+
+  it("words the buttons as the cards do, and the one that was used becomes 'something else'", async () => {
+    const panel = await openPick(makeHass({ handlers: handlers() }).hass);
+    await press(panel, "#pick");
+    expect(flat($(panel, "#picked-was-played"))).toBe("Mark as played");
+    expect($(panel, "#picked-was-played")!.classList.contains("primary")).toBe(true);
+    expect(flat($(panel, "#pick"))).toBe("Play something else");
+    expect(flat($(panel, "#rediscover"))).toBe("Rediscover something");
+    expect($(panel, "#pick")!.classList.contains("primary")).toBe(false);
+
+    await press(panel, "#rediscover");
+    expect(flat($(panel, "#pick"))).toBe("Play something");
+    expect(flat($(panel, "#rediscover"))).toBe("Rediscover something else");
+  });
+
+  it("tells when a rediscovery was last played, like the rediscovery card", async () => {
+    const panel = await openPick(makeHass({ handlers: handlers() }).hass);
+    await press(panel, "#rediscover");
+    expect(flat($(panel, ".picked .last-played"))).toMatch(/^Last played .+ ago$|^Last played /);
+
+    document.body.innerHTML = "";
+    const never = await openPick(makeHass({ handlers: { "vinyl_library/pick": () => picked({ last_played: null }) } }).hass);
+    await press(never, "#rediscover");
+    expect(flat($(never, ".picked .last-played"))).toBe("Never played");
+  });
+
+  it("marks it played with a green frame and a done button, until another is picked", async () => {
+    const { hass, calls } = makeHass({ handlers: handlers() });
+    const panel = await openPick(hass);
+    await press(panel, "#pick");
+    expect($(panel, ".picked .cover-frame")!.classList.contains("played")).toBe(false);
+
+    await press(panel, "#picked-was-played");
+    expect(calls.some((c) => c.type === "vinyl_library/log_play" && c.record === "1:9")).toBe(true);
+    expect($(panel, ".picked .cover-frame")!.classList.contains("played")).toBe(true);
+    const done = $<HTMLButtonElement>(panel, "#picked-was-played")!;
+    expect(flat(done)).toBe("Played ✓");
+    expect(done.disabled).toBe(true);
+
+    await press(panel, "#pick");
+    expect($(panel, ".picked .cover-frame")!.classList.contains("played")).toBe(false);
+    expect(flat($(panel, "#picked-was-played"))).toBe("Mark as played");
+  });
+
+  it("opens the record in the pop-in when its cover or title is clicked, or on Enter", async () => {
+    const panel = await openPick(makeHass({ handlers: handlers() }).hass);
+    await press(panel, "#pick");
+
+    const frame = $<HTMLElement>(panel, ".picked .cover-frame")!;
+    expect(frame.getAttribute("role")).toBe("button");
+    expect(frame.tabIndex).toBe(0);
+    frame.click();
+    await settle(panel);
+    expect($<HTMLDialogElement>(panel, "dialog.sheet-dialog")!.open).toBe(true);
+    expect(flat($(panel, "dialog.sheet-dialog"))).toContain("Nevermind");
+
+    await press(panel, "#close-sheet");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle(panel);
+    $<HTMLElement>(panel, ".picked h2")!.click();
+    await settle(panel);
+    expect($(panel, "dialog.sheet-dialog")).not.toBeNull();
+  });
+
+  it("keeps the filters of the pick behind a 'Refine' fold, with a count of what is ticked", async () => {
+    const { hass, calls } = makeHass({ handlers: handlers() });
+    const panel = await openPick(hass);
+
+    const fold = $<HTMLDetailsElement>(panel, "details.refine")!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")!.textContent).toContain("Refine the pick");
+    expect(fold.querySelector("vl-multiselect")).not.toBeNull();
+    expect(fold.querySelector("#pick-days")).not.toBeNull();
+    expect(fold.querySelector(".filters-count")).toBeNull();
+
+    await chip(panel, 1970);
+    expect(fold.querySelector(".filters-count")!.textContent).toBe("1");
+    await press(panel, "#pick");
+    expect(calls.filter((c) => c.type === "vinyl_library/pick").at(-1)).toMatchObject({ decades: [1970] });
+  });
+
+  it("speaks French", async () => {
+    const panel = await openPick(makeHass({ language: "fr", handlers: handlers() }).hass);
+    expect(flat($(panel, "#pick"))).toBe("Écouter quelque chose");
+    expect(flat($(panel, "#rediscover"))).toBe("Redécouvrir quelque chose");
+    expect(flat($(panel, "details.refine summary"))).toContain("Affiner le tirage");
+
+    await press(panel, "#rediscover");
+    expect(flat($(panel, "#picked-was-played"))).toBe("Indiquer comme écouté");
+    expect(flat($(panel, "#rediscover"))).toBe("Redécouvrir autre chose");
+    expect($(panel, ".picked .last-played")!.textContent).toContain("Dernière écoute\u00a0:"); // a non-breaking space
   });
 });

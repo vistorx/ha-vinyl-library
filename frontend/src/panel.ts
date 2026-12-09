@@ -18,6 +18,7 @@ import {
 } from "./api";
 import { translator, type Key } from "./i18n";
 import "./multiselect";
+import { pickCardStyles, renderPickCard } from "./pick-card";
 
 type Tab = "collection" | "pick" | "shelving" | "stats";
 const PAGE = 50;
@@ -52,6 +53,7 @@ export class VinylLibraryPanel extends LitElement {
     _facets: { state: true },
     _notPlayedDays: { state: true },
     _lastRediscovery: { state: true },
+    _pickedPlayed: { state: true },
     _shelving: { state: true },
     _allTogether: { state: true },
     _families: { state: true },
@@ -85,6 +87,7 @@ export class VinylLibraryPanel extends LitElement {
   declare _facets: Facets;
   declare _notPlayedDays: string;
   declare _lastRediscovery: boolean;
+  declare _pickedPlayed: boolean;
   declare _shelving: ShelvingResult | null;
   declare _allTogether: boolean;
   declare _families: FamiliesOverview | null;
@@ -119,6 +122,7 @@ export class VinylLibraryPanel extends LitElement {
     this._facets = { genres: [], styles: [], owners: [], decades: [] };
     this._notPlayedDays = "";
     this._lastRediscovery = false;
+    this._pickedPlayed = false;
     this._shelving = null;
     this._allTogether = false;
     this._families = null;
@@ -465,12 +469,16 @@ export class VinylLibraryPanel extends LitElement {
     await this._run(async () => {
       await this.api.logPlay(key, timestamp);
       if (this._selected?.key === key) await this._openRecord(key);
-      if (this._picked?.key === key) this._picked = await this.api.record(key);
+      if (this._picked?.key === key) {
+        this._picked = await this.api.record(key);
+        this._pickedPlayed = true;
+      }
     });
   }
 
   private async _pick(rediscovery: boolean) {
     this._lastRediscovery = rediscovery;
+    this._pickedPlayed = false;
     await this._run(async () => {
       this._picked = await this.api.pick(
         this._scope,
@@ -1022,43 +1030,71 @@ export class VinylLibraryPanel extends LitElement {
   private _renderPick() {
     const t = this.t;
     const picked = this._picked;
+    const f = this._filters;
+    const refined = Object.values(f).reduce((n, v) => n + (v?.length ?? 0), 0) + (this._notPlayedDays ? 1 : 0);
+    const fr = this.hass?.language?.startsWith("fr");
     return html`
-      ${this._renderFilters()}
-      <div class="filters">
-        ${this._clearable(
-          "clear-days",
-          this._notPlayedDays,
-          () => (this._notPlayedDays = ""),
-          html`<input
-            id="pick-days"
-            type="number"
-            min="0"
-            placeholder=${t("notPlayedDays")}
-            .value=${this._notPlayedDays}
-            @input=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
-            @change=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
-          />`,
-          "pick-days",
-        )}
+      <div class="pickcard card">
+        ${picked
+          ? html`<section class="picked">
+              ${renderPickCard({
+                record: picked,
+                played: this._pickedPlayed,
+                language: this.hass.language,
+                showLastPlayed: this._lastRediscovery,
+                text: {
+                  openDetails: t("openDetails"),
+                  lastPlayed: t("lastPlayed") + (fr ? "\u00a0:" : ""),
+                  neverPlayed: t("neverPlayed"),
+                  none: t("none"),
+                  genreNonMusic: t("genreNonMusic"),
+                },
+                onOpen: () => this._openRecord(picked.key),
+              })}
+            </section>`
+          : nothing}
+        <div class="actions pick-actions">
+          ${picked
+            ? html`<button
+                id="picked-was-played"
+                class=${this._pickedPlayed ? "done" : "primary"}
+                ?disabled=${this._pickedPlayed}
+                @click=${() => this._wasPlayed(picked.key)}
+              >
+                ${this._pickedPlayed ? t("played") : t("markPlayed")}
+              </button>`
+            : nothing}
+          <button id="pick" class=${picked ? "" : "primary"} @click=${() => this._pick(false)}>
+            ${picked && !this._lastRediscovery ? t("reroll") : t("pick")}
+          </button>
+          <button id="rediscover" @click=${() => this._pick(true)}>
+            ${picked && this._lastRediscovery ? t("rediscoverAgain") : t("rediscover")}
+          </button>
+        </div>
       </div>
-      <div class="actions">
-        <button id="pick" class="primary" @click=${() => this._pick(false)}>
-          ${picked && !this._lastRediscovery ? t("reroll") : t("pick")}
-        </button>
-        <button id="rediscover" @click=${() => this._pick(true)}>${t("rediscover")}</button>
-      </div>
-      ${picked
-        ? html`<section class="detail picked card">
-            ${picked.cover_url ? html`<img class="cover" src=${picked.cover_url} alt="" />` : nothing}
-            <div>
-              <h2>${picked.title}</h2>
-              <p>${picked.artist} · ${picked.year || t("none")}</p>
-              <p>${this._field("owner")} ${picked.owner}</p>
-              ${this._place(picked.shelf, picked.trigram)}
-              <button id="picked-was-played" class="primary" @click=${() => this._wasPlayed(picked.key)}>${t("wasPlayed")}</button>
-            </div>
-          </section>`
-        : nothing}
+      <details class="refine">
+        <summary class="pill">
+          ${t("refine")}${refined ? html` <span class="filters-count">${refined}</span>` : nothing}
+        </summary>
+        ${this._renderFilters()}
+        <div class="filters">
+          ${this._clearable(
+            "clear-days",
+            this._notPlayedDays,
+            () => (this._notPlayedDays = ""),
+            html`<input
+              id="pick-days"
+              type="number"
+              min="0"
+              placeholder=${t("notPlayedDays")}
+              .value=${this._notPlayedDays}
+              @input=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
+              @change=${(e: Event) => (this._notPlayedDays = (e.target as HTMLInputElement).value)}
+            />`,
+            "pick-days",
+          )}
+        </div>
+      </details>
     `;
   }
 
@@ -1406,10 +1442,17 @@ export class VinylLibraryPanel extends LitElement {
     li.shelf-record .rank { color: var(--secondary-text-color); font-size: 0.85em; }
     @media (prefers-reduced-motion: reduce) { details.shelf .chev { transition: none; } }
 
-    /* the pick keeps its own, wider layout */
-    .picked button#picked-was-played { display: block; margin-top: 12px; }
-    .picked.card { border: 1px solid var(--divider-color, #ddd); border-radius: 14px; padding: 16px; margin-top: 16px; background: var(--card-background-color, #fff); }
-    .picked img.cover { width: 240px; max-width: 100%; height: auto; align-self: flex-start; border-radius: 8px; }
+    /* the pick: the same card as on the dashboard */
+    ${pickCardStyles}
+    .pickcard.card { border: 1px solid var(--divider-color, #ddd); border-radius: 14px; padding: 16px; margin: 0 0 14px; background: var(--card-background-color, #fff); }
+    .pick-actions { margin-top: 16px; }
+    .pick-actions button { flex: 1 1 140px; padding: 10px 14px; border-radius: 10px; }
+    button.done, button.done:disabled { background: var(--success-color, #43a047); border-color: var(--success-color, #43a047); color: #fff; opacity: 1; }
+    button:disabled { cursor: default; }
+    details.refine > summary { display: inline-block; cursor: pointer; list-style: none; border: 1px solid var(--divider-color, #ccc); border-radius: 999px; padding: 8px 16px; background: var(--card-background-color, #fff); }
+    details.refine > summary::-webkit-details-marker { display: none; }
+    details.refine > summary:hover { border-color: var(--secondary-text-color); }
+    details.refine[open] > summary { margin-bottom: 10px; }
 
     form { display: grid; gap: 8px; max-width: 480px; }
     label { display: grid; gap: 4px; }
