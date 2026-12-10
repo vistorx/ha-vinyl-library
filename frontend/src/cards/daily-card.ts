@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
-import { ago, labels, translator } from "./i18n";
+import { labels, translator } from "./i18n";
 import type { VRecord } from "../api";
-import { pickCardStyles, placeLine, renderPickCard } from "../pick-card";
+import { pickCardStyles, renderPickCard, renderRecordLines } from "../pick-card";
 import type { CardConfig, CardHass, DailyState, Kind } from "./types";
 
 /** The Pick tab of the panel as a card: the record to play, marked as played, or another one. */
@@ -157,14 +157,21 @@ export abstract class DailyCard extends LitElement {
     else dialog.setAttribute("open", "");
   }
 
+  private _text(language: string) {
+    const t = translator(language);
+    return {
+      openDetails: t("openDetails"),
+      lastPlayed: t("lastPlayed"),
+      neverPlayed: t("neverPlayed"),
+      none: "—",
+      genreNonMusic: t("genreNonMusic"),
+    };
+  }
+
   private _renderPopin(record: VRecord, language: string) {
     const t = translator(language);
-    const genreName = (g: string) => (g === "Non-Music" ? t("genreNonMusic") : g);
     const row = (label: string, value: unknown) =>
       value ? html`<dt>${label}</dt><dd>${value}</dd>` : nothing;
-    const lastPlayed = record.last_played
-      ? html`${t("lastPlayed")} ${ago(record.last_played, language)}`
-      : t("neverPlayed");
     return html`<dialog
       class="popin"
       aria-label=${record.title}
@@ -180,15 +187,11 @@ export abstract class DailyCard extends LitElement {
         <button class="close" aria-label=${t("close")} @click=${this._hide}>×</button>
         ${record.cover_url ? html`<img class="big-cover" src=${record.cover_url} alt="" />` : nothing}
         <h2>${record.title}</h2>
-        <p>${record.artist} · ${record.year || "—"}</p>
-        <p class="muted">${[...record.genres.map(genreName), ...record.styles].join(" · ")}</p>
-        ${record.shelf ? html`<p class="place">${placeLine(record)}</p>` : nothing}
+        ${renderRecordLines(record, language, this._text(language))}
         <dl>
-          ${row(t("label"), record.labels.join(", "))}
-          ${row(t("owner"), record.owner)}
-          <dt>${t("plays")}</dt><dd>${record.play_count} · ${lastPlayed}</dd>
-          ${row(t("mediaCondition"), record.media_condition)}
-          ${row(t("sleeveCondition"), record.sleeve_condition)}
+          ${row(t("label"), record.labels.join(", "))} ${row(t("owner"), record.owner)}
+          <dt>${t("plays")}</dt><dd>${record.play_count}</dd>
+          ${row(t("mediaCondition"), record.media_condition)} ${row(t("sleeveCondition"), record.sleeve_condition)}
           ${row(t("notes"), record.notes)}
         </dl>
       </div>
@@ -218,14 +221,7 @@ export abstract class DailyCard extends LitElement {
               record,
               played: state!.played,
               language,
-              showLastPlayed: this.kind === "rediscovery",
-              text: {
-                openDetails: t("openDetails"),
-                lastPlayed: t("lastPlayed"),
-                neverPlayed: t("neverPlayed"),
-                none: "—",
-                genreNonMusic: t("genreNonMusic"),
-              },
+              text: this._text(language),
               onOpen: this._show,
             })
           : nothing}

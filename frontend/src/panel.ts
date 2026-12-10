@@ -18,7 +18,7 @@ import {
 } from "./api";
 import { translator, type Key } from "./i18n";
 import "./multiselect";
-import { pickCardStyles, renderPickCard } from "./pick-card";
+import { pickCardStyles, renderPickCard, renderRecordLines, type PickCardText } from "./pick-card";
 
 type Tab = "collection" | "pick" | "shelving" | "stats";
 const PAGE = 50;
@@ -358,10 +358,6 @@ export class VinylLibraryPanel extends LitElement {
   }
 
   /** A label followed by its colon: French puts a non-breaking space before it. */
-  private _field(key: Key): string {
-    return this.t(key) + (this.hass?.language?.startsWith("fr") ? "\u00a0:" : ":");
-  }
-
   private _familyLabel(f: Family): string {
     return f.names?.[this.hass.language.split("-")[0]] ?? f.name;
   }
@@ -496,14 +492,17 @@ export class VinylLibraryPanel extends LitElement {
     return accountId;
   }
 
-  /** Where a record is kept, or where to put it back: its category and its place in it. */
-  private _place(shelf: VRecord["shelf"], trigram?: string) {
-    if (!shelf) return nothing;
-    return html`<span class="place" title=${this.t("shelfPosition")}
-      ><strong>${this._genreName(shelf.section)}</strong> · ${shelf.rank} / ${shelf.of}${trigram
-        ? html` · <span class="trigram">${trigram}</span>`
-        : nothing}</span
-    >`;
+  /** The words the shared record lines need. */
+  private _cardText(): PickCardText {
+    const t = this.t;
+    const fr = this.hass?.language?.startsWith("fr");
+    return {
+      openDetails: t("openDetails"),
+      lastPlayed: t("lastPlayed") + (fr ? "\u00a0:" : ""),
+      neverPlayed: t("neverPlayed"),
+      none: t("none"),
+      genreNonMusic: t("genreNonMusic"),
+    };
   }
 
   private _genreName(genre: string): string {
@@ -725,9 +724,8 @@ export class VinylLibraryPanel extends LitElement {
     >
       ${r.thumb_url ? html`<img class="thumb" src=${r.thumb_url} loading="lazy" alt="" />` : html`<div class="thumb"></div>`}
       <div class="meta">
-        <strong>${r.title}</strong>
-        <span>${r.artist} · ${r.year || this.t("none")}</span>
-        ${this._place(r.shelf, r.trigram)}
+        <strong class="title">${r.title}</strong>
+        ${renderRecordLines(r, this.hass.language, this._cardText())}
       </div>
       <span class="chip">${r.play_count}</span>
     </li>`;
@@ -859,15 +857,7 @@ export class VinylLibraryPanel extends LitElement {
         <section class="detail">
           <div>
             <h2>${r.title}</h2>
-            <p>${r.artist} · ${r.year || t("none")}</p>
-            <p class="muted">${[...r.genres.map((g) => this._genreName(g)), ...r.styles].join(" · ")}</p>
-            <p class="muted">${r.labels.join(", ")}</p>
-            ${this._place(r.shelf, r.trigram)}
-            <p>${this._field("owner")} ${r.owner}</p>
-            <p>
-              ${this._field("plays")} ${r.play_count} · ${this._field("lastPlayed")}
-              ${r.last_played ? new Date(r.last_played).toLocaleDateString(this.hass.language) : t("never")}
-            </p>
+            ${renderRecordLines(r, this.hass.language, this._cardText())}
             <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
             <button
               id="was-played"
@@ -882,6 +872,9 @@ export class VinylLibraryPanel extends LitElement {
           </div>
         </section>
         <dl>
+          ${r.labels.length ? html`<dt>${t("label")}</dt><dd>${r.labels.join(", ")}</dd>` : nothing}
+          <dt>${t("owner")}</dt><dd>${r.owner}</dd>
+          <dt>${t("plays")}</dt><dd>${r.play_count}</dd>
           <dt>${t("mediaCondition")}</dt><dd>${r.media_condition ?? t("none")}</dd>
           <dt>${t("sleeveCondition")}</dt><dd>${r.sleeve_condition ?? t("none")}</dd>
           <dt>${t("notes")}</dt><dd>${r.notes || t("none")}</dd>
@@ -1032,7 +1025,6 @@ export class VinylLibraryPanel extends LitElement {
     const picked = this._picked;
     const f = this._filters;
     const refined = Object.values(f).reduce((n, v) => n + (v?.length ?? 0), 0) + (this._notPlayedDays ? 1 : 0);
-    const fr = this.hass?.language?.startsWith("fr");
     return html`
       <div class="pickcard card">
         ${picked
@@ -1041,14 +1033,7 @@ export class VinylLibraryPanel extends LitElement {
                 record: picked,
                 played: this._pickedPlayed,
                 language: this.hass.language,
-                showLastPlayed: this._lastRediscovery,
-                text: {
-                  openDetails: t("openDetails"),
-                  lastPlayed: t("lastPlayed") + (fr ? "\u00a0:" : ""),
-                  neverPlayed: t("neverPlayed"),
-                  none: t("none"),
-                  genreNonMusic: t("genreNonMusic"),
-                },
+                text: this._cardText(),
                 onOpen: () => this._openRecord(picked.key),
               })}
             </section>`
@@ -1392,7 +1377,7 @@ export class VinylLibraryPanel extends LitElement {
     li.record-row:not(.cell), li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
     li.record-row:not(.cell):hover { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
     li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; }
-    .meta span { color: var(--secondary-text-color); font-size: 0.9em; }
+    li.record-row .record-lines p { font-size: 0.9em; }
     .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
     .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }
     li.shelf-record { cursor: pointer; }

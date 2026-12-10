@@ -1274,23 +1274,21 @@ describe("navigation: the rest of the panel keeps its place", () => {
 });
 
 
-describe("wording: labels followed by a colon", () => {
-  it("puts the non-breaking space before the colon in French, none in English", async () => {
+describe("wording: the last play line puts a non-breaking space before its colon in French", () => {
+  it("has one in French and none in English", async () => {
     const fr = await mount(makeHass({ language: "fr" }).hass);
     ($(fr, ".record-row") as HTMLElement).click();
     await settle(fr);
     const frText = fr.shadowRoot!.textContent!;
-    expect(frText).toContain("Propriétaire\u00a0:");
     expect(frText).toContain("Dernière écoute\u00a0:");
-    for (const label of ["Propriétaire", "Dernière écoute", "Écoutes", "Étagère"]) {
-      expect(frText).not.toContain(`${label}:`);
-    }
+    expect(frText).not.toContain("Dernière écoute:");
 
     document.body.innerHTML = "";
     const en = await mount(makeHass({ language: "en" }).hass);
     ($(en, ".record-row") as HTMLElement).click();
     await settle(en);
-    expect(en.shadowRoot!.textContent).toContain("Owner:");
+    expect(en.shadowRoot!.textContent).toContain("Last played");
+    expect(en.shadowRoot!.textContent).not.toContain("Last played:");
   });
 });
 
@@ -2215,7 +2213,7 @@ describe("the pick tab looks like the dashboard cards", () => {
     expect(flat($(panel, ".picked .info"))).toContain("Rock · Grunge");
     expect(flat($(panel, ".picked .place"))).toBe("Rock · 3 / 64 · NIR");
     expect(flat($(panel, ".picked .owner"))).toBe("anna");
-    expect($(panel, ".picked .last-played")).toBeNull();
+    expect(flat($(panel, ".picked .last-played"))).toContain("Last played");
   });
 
   it("words the buttons as the cards do, and the one that was used becomes 'something else'", async () => {

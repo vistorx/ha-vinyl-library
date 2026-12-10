@@ -246,11 +246,21 @@ describe("rediscovery shows when it was last played", () => {
     }
   });
 
-  it("is not shown on the random card", async () => {
+  it("is shown on the random card too, so both cards say the same things", async () => {
     const { hass } = makeHass();
     const card = await mount("random", hass);
 
-    expect($(card, ".last-played")).toBeNull();
+    expect($(card, ".last-played")).not.toBeNull();
+  });
+
+  it("never shows the Discogs 'Non-Music' as the category of the place", async () => {
+    const { hass } = makeHass({
+      language: "fr",
+      initial: state({}, { genres: ["Non-Music"], shelf: { section: "Non-Music", rank: 1, of: 2 } }),
+    });
+    const card = await mount("random", hass);
+
+    expect($(card, ".place")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Autre · 1 / 2");
   });
 });
 
@@ -537,7 +547,7 @@ describe("the detail pop-in", () => {
     expect(rows(card)).toEqual({
       Label: "Columbia",
       Owner: "anna",
-      Plays: "3 · Last played 8 months ago",
+      Plays: "3",
       "Media condition": "Near Mint (NM or M-)",
       "Sleeve condition": "Very Good Plus (VG+)",
       Notes: "Bought in Paris",

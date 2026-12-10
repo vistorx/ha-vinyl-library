@@ -22,14 +22,14 @@ let de = class {
     return this.cssText;
   }
 };
-const ve = (o) => new de(typeof o == "string" ? o : o + "", void 0, Z), pe = (o, ...e) => {
+const me = (o) => new de(typeof o == "string" ? o : o + "", void 0, Z), pe = (o, ...e) => {
   const t = o.length === 1 ? o[0] : e.reduce((s, i, r) => s + ((n) => {
     if (n._$cssResult$ === !0) return n.cssText;
     if (typeof n == "number") return n;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(i) + o[r + 1], o[0]);
   return new de(t, o, Z);
-}, be = (o, e) => {
+}, ve = (o, e) => {
   if (K) o.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
   else for (const t of e) {
     const s = document.createElement("style"), i = H.litNonce;
@@ -38,17 +38,17 @@ const ve = (o) => new de(typeof o == "string" ? o : o + "", void 0, Z), pe = (o,
 }, ee = K ? (o) => o : (o) => o instanceof CSSStyleSheet ? ((e) => {
   let t = "";
   for (const s of e.cssRules) t += s.cssText;
-  return ve(t);
+  return me(t);
 })(o) : o;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: we, defineProperty: Ae, getOwnPropertyDescriptor: xe, getOwnPropertyNames: Se, getOwnPropertySymbols: Ee, getPrototypeOf: ke } = Object, y = globalThis, te = y.trustedTypes, Ce = te ? te.emptyScript : "", I = y.reactiveElementPolyfillSupport, C = (o, e) => o, F = { toAttribute(o, e) {
+const { is: be, defineProperty: Ae, getOwnPropertyDescriptor: we, getOwnPropertyNames: xe, getOwnPropertySymbols: Se, getPrototypeOf: Ee } = Object, y = globalThis, te = y.trustedTypes, ke = te ? te.emptyScript : "", I = y.reactiveElementPolyfillSupport, C = (o, e) => o, F = { toAttribute(o, e) {
   switch (e) {
     case Boolean:
-      o = o ? Ce : null;
+      o = o ? ke : null;
       break;
     case Object:
     case Array:
@@ -73,7 +73,7 @@ const { is: we, defineProperty: Ae, getOwnPropertyDescriptor: xe, getOwnProperty
       }
   }
   return t;
-} }, ue = (o, e) => !we(o, e), se = { attribute: !0, type: String, converter: F, reflect: !1, useDefault: !1, hasChanged: ue };
+} }, ue = (o, e) => !be(o, e), se = { attribute: !0, type: String, converter: F, reflect: !1, useDefault: !1, hasChanged: ue };
 Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), y.litPropertyMetadata ?? (y.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 let w = class extends HTMLElement {
   static addInitializer(e) {
@@ -89,7 +89,7 @@ let w = class extends HTMLElement {
     }
   }
   static getPropertyDescriptor(e, t, s) {
-    const { get: i, set: r } = xe(this.prototype, e) ?? { get() {
+    const { get: i, set: r } = we(this.prototype, e) ?? { get() {
       return this[t];
     }, set(n) {
       this[t] = n;
@@ -104,13 +104,13 @@ let w = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(C("elementProperties"))) return;
-    const e = ke(this);
+    const e = Ee(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
     if (this.hasOwnProperty(C("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(C("properties"))) {
-      const t = this.properties, s = [...Se(t), ...Ee(t)];
+      const t = this.properties, s = [...xe(t), ...Se(t)];
       for (const i of s) this.createProperty(i, t[i]);
     }
     const e = this[Symbol.metadata];
@@ -159,7 +159,7 @@ let w = class extends HTMLElement {
   }
   createRenderRoot() {
     const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return be(e, this.constructor.elementStyles), e;
+    return ve(e, this.constructor.elementStyles), e;
   }
   connectedCallback() {
     var e;
@@ -284,22 +284,22 @@ w.elementStyles = [], w.shadowRootOptions = { mode: "open" }, w[C("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const P = globalThis, ie = (o) => o, L = P.trustedTypes, oe = L ? L.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, fe = "$lit$", g = `lit$${Math.random().toFixed(9).slice(2)}$`, _e = "?" + g, Pe = `<${_e}>`, b = document, R = () => b.createComment(""), M = (o) => o === null || typeof o != "object" && typeof o != "function", G = Array.isArray, Re = (o) => G(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", V = `[ 	
+const P = globalThis, ie = (o) => o, D = P.trustedTypes, oe = D ? D.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, fe = "$lit$", g = `lit$${Math.random().toFixed(9).slice(2)}$`, _e = "?" + g, Ce = `<${_e}>`, A = document, R = () => A.createComment(""), M = (o) => o === null || typeof o != "object" && typeof o != "function", G = Array.isArray, Pe = (o) => G(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", V = `[ 	
 \f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, re = /-->/g, ne = />/g, $ = RegExp(`>|${V}(?:([^\\s"'>=/]+)(${V}*=${V}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), ae = /'/g, le = /"/g, ge = /^(?:script|style|textarea|title)$/i, Me = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), p = Me(1), S = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), ce = /* @__PURE__ */ new WeakMap(), m = b.createTreeWalker(b, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ae = /'/g, le = /"/g, ge = /^(?:script|style|textarea|title)$/i, Re = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), u = Re(1), S = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), ce = /* @__PURE__ */ new WeakMap(), v = A.createTreeWalker(A, 129);
 function ye(o, e) {
   if (!G(o) || !o.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return oe !== void 0 ? oe.createHTML(e) : e;
 }
-const Ne = (o, e) => {
+const Me = (o, e) => {
   const t = o.length - 1, s = [];
   let i, r = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", n = k;
   for (let l = 0; l < t; l++) {
     const a = o[l];
-    let d, u, h = -1, f = 0;
-    for (; f < a.length && (n.lastIndex = f, u = n.exec(a), u !== null); ) f = n.lastIndex, n === k ? u[1] === "!--" ? n = re : u[1] !== void 0 ? n = ne : u[2] !== void 0 ? (ge.test(u[2]) && (i = RegExp("</" + u[2], "g")), n = $) : u[3] !== void 0 && (n = $) : n === $ ? u[0] === ">" ? (n = i ?? k, h = -1) : u[1] === void 0 ? h = -2 : (h = n.lastIndex - u[2].length, d = u[1], n = u[3] === void 0 ? $ : u[3] === '"' ? le : ae) : n === le || n === ae ? n = $ : n === re || n === ne ? n = k : (n = $, i = void 0);
+    let d, p, h = -1, f = 0;
+    for (; f < a.length && (n.lastIndex = f, p = n.exec(a), p !== null); ) f = n.lastIndex, n === k ? p[1] === "!--" ? n = re : p[1] !== void 0 ? n = ne : p[2] !== void 0 ? (ge.test(p[2]) && (i = RegExp("</" + p[2], "g")), n = $) : p[3] !== void 0 && (n = $) : n === $ ? p[0] === ">" ? (n = i ?? k, h = -1) : p[1] === void 0 ? h = -2 : (h = n.lastIndex - p[2].length, d = p[1], n = p[3] === void 0 ? $ : p[3] === '"' ? le : ae) : n === le || n === ae ? n = $ : n === re || n === ne ? n = k : (n = $, i = void 0);
     const _ = n === $ && o[l + 1].startsWith("/>") ? " " : "";
-    r += n === k ? a + Pe : h >= 0 ? (s.push(d), a.slice(0, h) + fe + a.slice(h) + g + _) : a + g + (h === -2 ? l : _);
+    r += n === k ? a + Ce : h >= 0 ? (s.push(d), a.slice(0, h) + fe + a.slice(h) + g + _) : a + g + (h === -2 ? l : _);
   }
   return [ye(o, r + (o[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
 };
@@ -308,22 +308,22 @@ class N {
     let i;
     this.parts = [];
     let r = 0, n = 0;
-    const l = e.length - 1, a = this.parts, [d, u] = Ne(e, t);
-    if (this.el = N.createElement(d, s), m.currentNode = this.el.content, t === 2 || t === 3) {
+    const l = e.length - 1, a = this.parts, [d, p] = Me(e, t);
+    if (this.el = N.createElement(d, s), v.currentNode = this.el.content, t === 2 || t === 3) {
       const h = this.el.content.firstChild;
       h.replaceWith(...h.childNodes);
     }
-    for (; (i = m.nextNode()) !== null && a.length < l; ) {
+    for (; (i = v.nextNode()) !== null && a.length < l; ) {
       if (i.nodeType === 1) {
         if (i.hasAttributes()) for (const h of i.getAttributeNames()) if (h.endsWith(fe)) {
-          const f = u[n++], _ = i.getAttribute(h).split(g), U = /([.?@])?(.*)/.exec(f);
-          a.push({ type: 1, index: r, name: U[2], strings: _, ctor: U[1] === "." ? Ue : U[1] === "?" ? Te : U[1] === "@" ? He : j }), i.removeAttribute(h);
+          const f = p[n++], _ = i.getAttribute(h).split(g), U = /([.?@])?(.*)/.exec(f);
+          a.push({ type: 1, index: r, name: U[2], strings: _, ctor: U[1] === "." ? Oe : U[1] === "?" ? Ue : U[1] === "@" ? Te : j }), i.removeAttribute(h);
         } else h.startsWith(g) && (a.push({ type: 6, index: r }), i.removeAttribute(h));
         if (ge.test(i.tagName)) {
           const h = i.textContent.split(g), f = h.length - 1;
           if (f > 0) {
-            i.textContent = L ? L.emptyScript : "";
-            for (let _ = 0; _ < f; _++) i.append(h[_], R()), m.nextNode(), a.push({ type: 2, index: ++r });
+            i.textContent = D ? D.emptyScript : "";
+            for (let _ = 0; _ < f; _++) i.append(h[_], R()), v.nextNode(), a.push({ type: 2, index: ++r });
             i.append(h[f], R());
           }
         }
@@ -336,7 +336,7 @@ class N {
     }
   }
   static createElement(e, t) {
-    const s = b.createElement("template");
+    const s = A.createElement("template");
     return s.innerHTML = e, s;
   }
 }
@@ -347,7 +347,7 @@ function E(o, e, t = o, s) {
   const r = M(e) ? void 0 : e._$litDirective$;
   return (i == null ? void 0 : i.constructor) !== r && ((l = i == null ? void 0 : i._$AO) == null || l.call(i, !1), r === void 0 ? i = void 0 : (i = new r(o), i._$AT(o, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = i : t._$Cl = i), i !== void 0 && (e = E(o, i._$AS(o, e.values), i, s)), e;
 }
-class Oe {
+class Ne {
   constructor(e, t) {
     this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
   }
@@ -358,17 +358,17 @@ class Oe {
     return this._$AM._$AU;
   }
   u(e) {
-    const { el: { content: t }, parts: s } = this._$AD, i = ((e == null ? void 0 : e.creationScope) ?? b).importNode(t, !0);
-    m.currentNode = i;
-    let r = m.nextNode(), n = 0, l = 0, a = s[0];
+    const { el: { content: t }, parts: s } = this._$AD, i = ((e == null ? void 0 : e.creationScope) ?? A).importNode(t, !0);
+    v.currentNode = i;
+    let r = v.nextNode(), n = 0, l = 0, a = s[0];
     for (; a !== void 0; ) {
       if (n === a.index) {
         let d;
-        a.type === 2 ? d = new O(r, r.nextSibling, this, e) : a.type === 1 ? d = new a.ctor(r, a.name, a.strings, this, e) : a.type === 6 && (d = new Le(r, this, e)), this._$AV.push(d), a = s[++l];
+        a.type === 2 ? d = new O(r, r.nextSibling, this, e) : a.type === 1 ? d = new a.ctor(r, a.name, a.strings, this, e) : a.type === 6 && (d = new He(r, this, e)), this._$AV.push(d), a = s[++l];
       }
-      n !== (a == null ? void 0 : a.index) && (r = m.nextNode(), n++);
+      n !== (a == null ? void 0 : a.index) && (r = v.nextNode(), n++);
     }
-    return m.currentNode = b, i;
+    return v.currentNode = A, i;
   }
   p(e) {
     let t = 0;
@@ -395,7 +395,7 @@ class O {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = E(this, e, t), M(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== S && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Re(e) ? this.k(e) : this._(e);
+    e = E(this, e, t), M(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== S && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Pe(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -404,14 +404,14 @@ class O {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== c && M(this._$AH) ? this._$AA.nextSibling.data = e : this.T(b.createTextNode(e)), this._$AH = e;
+    this._$AH !== c && M(this._$AH) ? this._$AA.nextSibling.data = e : this.T(A.createTextNode(e)), this._$AH = e;
   }
   $(e) {
     var r;
     const { values: t, _$litType$: s } = e, i = typeof s == "number" ? this._$AC(e) : (s.el === void 0 && (s.el = N.createElement(ye(s.h, s.h[0]), this.options)), s);
     if (((r = this._$AH) == null ? void 0 : r._$AD) === i) this._$AH.p(t);
     else {
-      const n = new Oe(i, this), l = n.u(this.options);
+      const n = new Ne(i, this), l = n.u(this.options);
       n.p(t), this.T(l), this._$AH = n;
     }
   }
@@ -463,7 +463,7 @@ class j {
     e === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class Ue extends j {
+class Oe extends j {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -471,7 +471,7 @@ class Ue extends j {
     this.element[this.name] = e === c ? void 0 : e;
   }
 }
-class Te extends j {
+class Ue extends j {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -479,7 +479,7 @@ class Te extends j {
     this.element.toggleAttribute(this.name, !!e && e !== c);
   }
 }
-class He extends j {
+class Te extends j {
   constructor(e, t, s, i, r) {
     super(e, t, s, i, r), this.type = 5;
   }
@@ -493,7 +493,7 @@ class He extends j {
     typeof this._$AH == "function" ? this._$AH.call(((t = this.options) == null ? void 0 : t.host) ?? this.element, e) : this._$AH.handleEvent(e);
   }
 }
-class Le {
+class He {
   constructor(e, t, s) {
     this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = s;
   }
@@ -520,7 +520,7 @@ const De = (o, e, t) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const v = globalThis;
+const b = globalThis;
 class x extends w {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
@@ -547,11 +547,11 @@ class x extends w {
   }
 }
 var he;
-x._$litElement$ = !0, x.finalized = !0, (he = v.litElementHydrateSupport) == null || he.call(v, { LitElement: x });
-const B = v.litElementPolyfillSupport;
+x._$litElement$ = !0, x.finalized = !0, (he = b.litElementHydrateSupport) == null || he.call(b, { LitElement: x });
+const B = b.litElementPolyfillSupport;
 B == null || B({ LitElement: x });
-(v.litElementVersions ?? (v.litElementVersions = [])).push("4.2.2");
-const ze = {
+(b.litElementVersions ?? (b.litElementVersions = [])).push("4.2.2");
+const Le = {
   playSomething: "Play something",
   playSomethingElse: "Play something else",
   rediscoverSomething: "Rediscover something",
@@ -576,7 +576,7 @@ const ze = {
   nameRediscovery: "Vinyl Library: Rediscover something",
   descRandom: "A record picked at random, to play now. Mark it as played, or ask for another one.",
   descRediscovery: "A record you never or rarely play, to rediscover. Shows when you last played it."
-}, qe = {
+}, ze = {
   playSomething: "Écouter quelque chose",
   playSomethingElse: "Écouter autre chose",
   rediscoverSomething: "Redécouvrir quelque chose",
@@ -602,12 +602,12 @@ const ze = {
   descRandom: "Un disque tiré au hasard, à écouter maintenant. Indiquez-le comme écouté, ou demandez-en un autre.",
   descRediscovery: "Un disque que vous n'écoutez jamais ou rarement, à redécouvrir. Montre sa dernière écoute."
 };
-function A(o) {
-  const e = (o ?? "en").toLowerCase().startsWith("fr") ? qe : ze;
+function m(o) {
+  const e = (o ?? "en").toLowerCase().startsWith("fr") ? ze : Le;
   return (t) => e[t];
 }
-const je = (o) => o === "random" ? { first: "playSomething", again: "playSomethingElse" } : { first: "rediscoverSomething", again: "rediscoverSomethingElse" };
-function $e(o, e, t = /* @__PURE__ */ new Date()) {
+const qe = (o) => o === "random" ? { first: "playSomething", again: "playSomethingElse" } : { first: "rediscoverSomething", again: "rediscoverSomethingElse" };
+function je(o, e, t = /* @__PURE__ */ new Date()) {
   const s = (l) => new Date(l.getFullYear(), l.getMonth(), l.getDate()).getTime(), i = Math.round((s(t) - s(new Date(o))) / 864e5), r = new Intl.RelativeTimeFormat(e, { numeric: "auto" });
   if (i < 45) return r.format(-i, "day");
   const n = Math.round(i / 30.44);
@@ -617,7 +617,7 @@ const Q = class Q extends x {
   constructor() {
     super(), this._asked = !1, this._label = (e) => {
       var s;
-      const t = A((s = this._hass) == null ? void 0 : s.language);
+      const t = m((s = this._hass) == null ? void 0 : s.language);
       return e.name === "collection" ? t("collection") : t("titleOptional");
     }, this._changed = (e) => {
       const t = { ...this._config, ...e.detail.value };
@@ -641,7 +641,7 @@ const Q = class Q extends x {
       },
       { name: "title", selector: { text: {} } }
     ];
-    return p`<ha-form
+    return u`<ha-form
       .hass=${this._hass}
       .data=${this._config}
       .schema=${e}
@@ -655,41 +655,49 @@ Q.properties = {
   _scopes: { state: !0 }
 };
 let J = Q;
-function me(o) {
-  const e = o.shelf;
-  return e ? p`<strong>${e.section}</strong> · ${e.rank} / ${e.of}${o.trigram ? p` · <span class="trigram">${o.trigram}</span>` : c}` : c;
+function Ie(o, e = "Non-Music") {
+  const t = o.shelf;
+  if (!t) return c;
+  const s = t.section === "Non-Music" ? e : t.section;
+  return u`<strong>${s}</strong> · ${t.rank} / ${t.of}${o.trigram ? u` · <span class="trigram">${o.trigram}</span>` : c}`;
 }
-function Ie(o) {
-  const { record: e, text: t } = o, s = (r) => r === "Non-Music" ? t.genreNonMusic : r, i = (r) => {
-    r.key !== "Enter" && r.key !== " " || (r.preventDefault(), o.onOpen());
+function $e(o, e, t) {
+  const s = (i) => i === "Non-Music" ? t.genreNonMusic : i;
+  return u`<div class="record-lines">
+    <p>${o.artist} · ${o.year || t.none}</p>
+    <p class="muted">${[...o.genres.map(s), ...o.styles].join(" · ")}</p>
+    ${o.shelf ? u`<p class="place">${Ie(o, t.genreNonMusic)}</p>` : c}
+    <p
+      class="last-played muted"
+      title=${o.last_played ? new Date(o.last_played).toLocaleDateString(e, { dateStyle: "long" }) : ""}
+    >
+      ${o.last_played ? u`${t.lastPlayed} ${je(o.last_played, e)}` : t.neverPlayed}
+    </p>
+  </div>`;
+}
+function Ve(o) {
+  const { record: e, text: t } = o, s = (i) => {
+    i.key !== "Enter" && i.key !== " " || (i.preventDefault(), o.onOpen());
   };
-  return p`<div class="body">
+  return u`<div class="body">
     <div
       class="cover-frame ${o.played ? "played" : ""}"
       role="button"
       tabindex="0"
       aria-label=${t.openDetails}
       @click=${o.onOpen}
-      @keydown=${i}
+      @keydown=${s}
     >
-      ${e.cover_url ? p`<img class="cover" src=${e.cover_url} alt="" />` : p`<div class="cover-empty"></div>`}
+      ${e.cover_url ? u`<img class="cover" src=${e.cover_url} alt="" />` : u`<div class="cover-empty"></div>`}
     </div>
     <div class="info">
       <h2 class="open" @click=${o.onOpen}>${e.title}</h2>
-      <p>${e.artist} · ${e.year || t.none}</p>
-      <p class="muted">${[...e.genres.map(s), ...e.styles].join(" · ")}</p>
-      ${e.shelf ? p`<p class="place" title=${e.shelf.section}>${me(e)}</p>` : c}
-      ${o.showLastPlayed ? p`<p
-            class="last-played muted"
-            title=${e.last_played ? new Date(e.last_played).toLocaleDateString(o.language, { dateStyle: "long" }) : ""}
-          >
-            ${e.last_played ? p`${t.lastPlayed} ${$e(e.last_played, o.language)}` : t.neverPlayed}
-          </p>` : c}
+      ${$e(e, o.language, t)}
       <p class="muted owner">${e.owner}</p>
     </div>
   </div>`;
 }
-const Ve = pe`
+const We = pe`
   .body { display: flex; gap: 16px; align-items: flex-start; }
   .cover-frame { flex: 0 0 38%; max-width: 220px; aspect-ratio: 1; border-radius: 10px; border: 4px solid transparent; box-sizing: border-box; overflow: hidden; background: var(--secondary-background-color, #eee); transition: border-color 0.3s; cursor: pointer; }
   .cover-frame.played { border-color: var(--success-color, #43a047); }
@@ -698,7 +706,7 @@ const Ve = pe`
   .info { min-width: 0; flex: 1; }
   .info h2 { margin: 0 0 4px; font-size: 1.25em; font-weight: 500; overflow-wrap: anywhere; }
   .info h2.open { cursor: pointer; }
-  .info p { margin: 2px 0; overflow-wrap: anywhere; }
+  .info p, .record-lines p { margin: 2px 0; overflow-wrap: anywhere; }
   .muted { color: var(--secondary-text-color); font-size: 0.9em; }
   .place { margin-top: 8px; padding: 4px 10px; display: inline-block; border-radius: 999px; background: var(--secondary-background-color, #eee); }
   .trigram { font-family: monospace; font-weight: 600; letter-spacing: 0.05em; }
@@ -781,7 +789,7 @@ const Ve = pe`
         s === this._generation ? this._unsubscribe = r : r();
       },
       (r) => {
-        s === this._generation && (this._error = (r == null ? void 0 : r.message) ?? A(e.language)("error"));
+        s === this._generation && (this._error = (r == null ? void 0 : r.message) ?? m(e.language)("error"));
       }
     );
   }
@@ -792,7 +800,7 @@ const Ve = pe`
       try {
         await e();
       } catch (s) {
-        this._error = (s == null ? void 0 : s.message) ?? A((t = this._hass) == null ? void 0 : t.language)("error");
+        this._error = (s == null ? void 0 : s.message) ?? m((t = this._hass) == null ? void 0 : t.language)("error");
       } finally {
         this._busy = !1;
       }
@@ -804,60 +812,59 @@ const Ve = pe`
     const e = (t = this.shadowRoot) == null ? void 0 : t.querySelector("dialog.popin");
     !e || e.open || (typeof e.showModal == "function" ? e.showModal() : e.setAttribute("open", ""));
   }
+  _text(e) {
+    const t = m(e);
+    return {
+      openDetails: t("openDetails"),
+      lastPlayed: t("lastPlayed"),
+      neverPlayed: t("neverPlayed"),
+      none: "—",
+      genreNonMusic: t("genreNonMusic")
+    };
+  }
   _renderPopin(e, t) {
-    const s = A(t), i = (l) => l === "Non-Music" ? s("genreNonMusic") : l, r = (l, a) => a ? p`<dt>${l}</dt><dd>${a}</dd>` : c, n = e.last_played ? p`${s("lastPlayed")} ${$e(e.last_played, t)}` : s("neverPlayed");
-    return p`<dialog
+    const s = m(t), i = (r, n) => n ? u`<dt>${r}</dt><dd>${n}</dd>` : c;
+    return u`<dialog
       class="popin"
       aria-label=${e.title}
-      @cancel=${(l) => {
-      l.preventDefault(), this._hide();
+      @cancel=${(r) => {
+      r.preventDefault(), this._hide();
     }}
-      @click=${(l) => {
-      l.target === l.currentTarget && this._hide();
+      @click=${(r) => {
+      r.target === r.currentTarget && this._hide();
     }}
     >
       <div class="sheet">
         <button class="close" aria-label=${s("close")} @click=${this._hide}>×</button>
-        ${e.cover_url ? p`<img class="big-cover" src=${e.cover_url} alt="" />` : c}
+        ${e.cover_url ? u`<img class="big-cover" src=${e.cover_url} alt="" />` : c}
         <h2>${e.title}</h2>
-        <p>${e.artist} · ${e.year || "—"}</p>
-        <p class="muted">${[...e.genres.map(i), ...e.styles].join(" · ")}</p>
-        ${e.shelf ? p`<p class="place">${me(e)}</p>` : c}
+        ${$e(e, t, this._text(t))}
         <dl>
-          ${r(s("label"), e.labels.join(", "))}
-          ${r(s("owner"), e.owner)}
-          <dt>${s("plays")}</dt><dd>${e.play_count} · ${n}</dd>
-          ${r(s("mediaCondition"), e.media_condition)}
-          ${r(s("sleeveCondition"), e.sleeve_condition)}
-          ${r(s("notes"), e.notes)}
+          ${i(s("label"), e.labels.join(", "))} ${i(s("owner"), e.owner)}
+          <dt>${s("plays")}</dt><dd>${e.play_count}</dd>
+          ${i(s("mediaCondition"), e.media_condition)} ${i(s("sleeveCondition"), e.sleeve_condition)}
+          ${i(s("notes"), e.notes)}
         </dl>
       </div>
     </dialog>`;
   }
   render() {
     var n;
-    const e = ((n = this._hass) == null ? void 0 : n.language) ?? "en", t = A(e), s = je(this.kind), i = this._state, r = (i == null ? void 0 : i.record) ?? null;
-    return p`
+    const e = ((n = this._hass) == null ? void 0 : n.language) ?? "en", t = m(e), s = qe(this.kind), i = this._state, r = (i == null ? void 0 : i.record) ?? null;
+    return u`
       <ha-card>
-        ${this._config.title ? p`<h1 class="card-title">${this._config.title}</h1>` : c}
-        ${r ? Ie({
+        ${this._config.title ? u`<h1 class="card-title">${this._config.title}</h1>` : c}
+        ${r ? Ve({
       record: r,
       played: i.played,
       language: e,
-      showLastPlayed: this.kind === "rediscovery",
-      text: {
-        openDetails: t("openDetails"),
-        lastPlayed: t("lastPlayed"),
-        neverPlayed: t("neverPlayed"),
-        none: "—",
-        genreNonMusic: t("genreNonMusic")
-      },
+      text: this._text(e),
       onOpen: this._show
     }) : c}
-        ${this._error ? p`<p class="error">${this._error}</p>` : c}
+        ${this._error ? u`<p class="error">${this._error}</p>` : c}
         ${this._open && r ? this._renderPopin(r, e) : c}
         <div class="actions">
-          ${r ? p`<button id="played" class=${i.played ? "done" : "primary"} ?disabled=${this._busy || i.played} @click=${this._markPlayed}>
+          ${r ? u`<button id="played" class=${i.played ? "done" : "primary"} ?disabled=${this._busy || i.played} @click=${this._markPlayed}>
                 ${i.played ? t("played") : t("markPlayed")}
               </button>` : c}
           <button id="again" class=${r ? "" : "primary"} ?disabled=${this._busy} @click=${this._again}>
@@ -875,7 +882,7 @@ q.properties = {
   _error: { state: !0 },
   _open: { state: !0 }
 }, q.styles = pe`
-    ${Ve}
+    ${We}
     ha-card { display: block; padding: 16px; }
     .card-title { margin: 0 0 12px; font-size: 1.2em; font-weight: 500; }
     dialog.popin { padding: 0; border: none; border-radius: 16px; width: min(92vw, 440px); max-height: 90vh; overflow: auto; background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
@@ -895,13 +902,13 @@ q.properties = {
     button:disabled { opacity: 0.6; cursor: default; }
     button.done { background: var(--success-color, #43a047); border-color: var(--success-color, #43a047); color: #fff; opacity: 1; }
   `;
-let D = q;
-class We extends D {
+let L = q;
+class Be extends L {
   get kind() {
     return "random";
   }
 }
-class Be extends D {
+class Fe extends L {
   get kind() {
     return "rediscovery";
   }
@@ -909,10 +916,10 @@ class Be extends D {
 function Y(o, e) {
   customElements.get(o) || customElements.define(o, e);
 }
-Y("vinyl-library-random-card", We);
-Y("vinyl-library-rediscovery-card", Be);
+Y("vinyl-library-random-card", Be);
+Y("vinyl-library-rediscovery-card", Fe);
 Y("vinyl-library-card-editor", J);
-const T = A(typeof navigator > "u" ? "en" : navigator.language), z = window;
+const T = m(typeof navigator > "u" ? "en" : navigator.language), z = window;
 z.customCards = z.customCards ?? [];
 for (const [o, e, t] of [
   ["vinyl-library-random-card", T("nameRandom"), T("descRandom")],

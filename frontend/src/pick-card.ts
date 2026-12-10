@@ -12,28 +12,46 @@ export interface PickCardText {
 }
 
 /** Where a record goes: its category, its place in it and the trigram it is filed under. */
-export function placeLine(record: VRecord): TemplateResult | typeof nothing {
+export function placeLine(record: VRecord, nonMusic = "Non-Music"): TemplateResult | typeof nothing {
   const shelf = record.shelf;
   if (!shelf) return nothing;
-  return html`<strong>${shelf.section}</strong> · ${shelf.rank} / ${shelf.of}${record.trigram
+  const section = shelf.section === "Non-Music" ? nonMusic : shelf.section;
+  return html`<strong>${section}</strong> · ${shelf.rank} / ${shelf.of}${record.trigram
     ? html` · <span class="trigram">${record.trigram}</span>`
     : nothing}`;
 }
 
 /**
+ * What a record says about itself, in one order, wherever it is shown (card, pop-in, Pick tab, list):
+ * artist and year, kinds, place and trigram, last play. The title goes above, in the shape of the view.
+ */
+export function renderRecordLines(record: VRecord, language: string, text: PickCardText): TemplateResult {
+  const genreName = (g: string) => (g === "Non-Music" ? text.genreNonMusic : g);
+  return html`<div class="record-lines">
+    <p>${record.artist} · ${record.year || text.none}</p>
+    <p class="muted">${[...record.genres.map(genreName), ...record.styles].join(" · ")}</p>
+    ${record.shelf ? html`<p class="place">${placeLine(record, text.genreNonMusic)}</p>` : nothing}
+    <p
+      class="last-played muted"
+      title=${record.last_played ? new Date(record.last_played).toLocaleDateString(language, { dateStyle: "long" }) : ""}
+    >
+      ${record.last_played ? html`${text.lastPlayed} ${ago(record.last_played, language)}` : text.neverPlayed}
+    </p>
+  </div>`;
+}
+
+/**
  * A record to play, the same on a dashboard card and in the Pick tab: the cover (a click opens the
- * detail), then the title, the artist, the kinds, the place and the owner.
+ * detail), then the title and the lines of every view, then the owner.
  */
 export function renderPickCard(o: {
   record: VRecord;
   played: boolean;
   language: string;
-  showLastPlayed: boolean;
   text: PickCardText;
   onOpen: () => void;
 }): TemplateResult {
   const { record, text } = o;
-  const genreName = (g: string) => (g === "Non-Music" ? text.genreNonMusic : g);
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
@@ -54,19 +72,7 @@ export function renderPickCard(o: {
     </div>
     <div class="info">
       <h2 class="open" @click=${o.onOpen}>${record.title}</h2>
-      <p>${record.artist} · ${record.year || text.none}</p>
-      <p class="muted">${[...record.genres.map(genreName), ...record.styles].join(" · ")}</p>
-      ${record.shelf ? html`<p class="place" title=${record.shelf.section}>${placeLine(record)}</p>` : nothing}
-      ${o.showLastPlayed
-        ? html`<p
-            class="last-played muted"
-            title=${record.last_played
-              ? new Date(record.last_played).toLocaleDateString(o.language, { dateStyle: "long" })
-              : ""}
-          >
-            ${record.last_played ? html`${text.lastPlayed} ${ago(record.last_played, o.language)}` : text.neverPlayed}
-          </p>`
-        : nothing}
+      ${renderRecordLines(record, o.language, text)}
       <p class="muted owner">${record.owner}</p>
     </div>
   </div>`;
@@ -81,7 +87,7 @@ export const pickCardStyles = css`
   .info { min-width: 0; flex: 1; }
   .info h2 { margin: 0 0 4px; font-size: 1.25em; font-weight: 500; overflow-wrap: anywhere; }
   .info h2.open { cursor: pointer; }
-  .info p { margin: 2px 0; overflow-wrap: anywhere; }
+  .info p, .record-lines p { margin: 2px 0; overflow-wrap: anywhere; }
   .muted { color: var(--secondary-text-color); font-size: 0.9em; }
   .place { margin-top: 8px; padding: 4px 10px; display: inline-block; border-radius: 999px; background: var(--secondary-background-color, #eee); }
   .trigram { font-family: monospace; font-weight: 600; letter-spacing: 0.05em; }
