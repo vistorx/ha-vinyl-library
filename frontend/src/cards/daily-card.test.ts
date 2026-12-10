@@ -106,7 +106,7 @@ describe("what the card shows", () => {
     expect(text(card)).toContain("Kind of Blue");
     expect(text(card)).toContain("Miles Davis · 1959");
     expect(text(card)).toContain("Jazz · Modal");
-    expect(text(card)).toContain("anna");
+    expect(text(card)).not.toContain("anna"); // the Discogs account is not part of what a card says
   });
 
   it("says where the record goes: its category and its place in it", async () => {
@@ -546,7 +546,6 @@ describe("the detail pop-in", () => {
     expect(body).toContain("Jazz · 12 / 25 · DAV");
     expect(rows(card)).toEqual({
       Label: "Columbia",
-      Owner: "anna",
       Plays: "3",
       "Media condition": "Near Mint (NM or M-)",
       "Sleeve condition": "Very Good Plus (VG+)",
@@ -611,7 +610,7 @@ describe("the detail pop-in", () => {
     await settle(card);
 
     const body = flat(popin(card));
-    expect(Object.keys(rows(card))).toEqual(["Owner", "Plays"]);
+    expect(Object.keys(rows(card))).toEqual(["Plays"]);
     expect($(card, ".popin img.big-cover")).toBeNull();
     expect(body).toContain("Never played");
   });
@@ -634,7 +633,7 @@ describe("the detail pop-in", () => {
     $<HTMLElement>(card, ".cover-frame")!.click();
     await settle(card);
 
-    expect(Object.keys(rows(card))).toEqual(["Label", "Propriétaire", "Écoutes", "État du disque", "État de la pochette", "Notes"]);
+    expect(Object.keys(rows(card))).toEqual(["Label", "Écoutes", "État du disque", "État de la pochette", "Notes"]);
     expect($<HTMLButtonElement>(card, ".popin .close")!.getAttribute("aria-label")).toBe("Fermer");
   });
 

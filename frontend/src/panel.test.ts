@@ -2203,7 +2203,7 @@ describe("the pick tab looks like the dashboard cards", () => {
     expect($(panel, "#picked-was-played")).toBeNull();
   });
 
-  it("shows the picked record the way a card does: cover, title, artist, year, kinds, place, owner", async () => {
+  it("shows the picked record the way a card does: cover, title, artist, year, kinds, place", async () => {
     const panel = await openPick(makeHass({ handlers: handlers() }).hass);
     await press(panel, "#pick");
 
@@ -2212,7 +2212,7 @@ describe("the pick tab looks like the dashboard cards", () => {
     expect(flat($(panel, ".picked .info"))).toContain("Nirvana · 1991");
     expect(flat($(panel, ".picked .info"))).toContain("Rock · Grunge");
     expect(flat($(panel, ".picked .place"))).toBe("Rock · 3 / 64 · NIR");
-    expect(flat($(panel, ".picked .owner"))).toBe("anna");
+    expect($(panel, ".picked .owner")).toBeNull(); // not the Discogs account
     expect(flat($(panel, ".picked .last-played"))).toContain("Last played");
   });
 

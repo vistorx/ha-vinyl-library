@@ -873,7 +873,6 @@ export class VinylLibraryPanel extends LitElement {
         </section>
         <dl>
           ${r.labels.length ? html`<dt>${t("label")}</dt><dd>${r.labels.join(", ")}</dd>` : nothing}
-          <dt>${t("owner")}</dt><dd>${r.owner}</dd>
           <dt>${t("plays")}</dt><dd>${r.play_count}</dd>
           <dt>${t("mediaCondition")}</dt><dd>${r.media_condition ?? t("none")}</dd>
           <dt>${t("sleeveCondition")}</dt><dd>${r.sleeve_condition ?? t("none")}</dd>

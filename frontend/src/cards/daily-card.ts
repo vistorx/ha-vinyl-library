@@ -189,7 +189,7 @@ export abstract class DailyCard extends LitElement {
         <h2>${record.title}</h2>
         ${renderRecordLines(record, language, this._text(language))}
         <dl>
-          ${row(t("label"), record.labels.join(", "))} ${row(t("owner"), record.owner)}
+          ${row(t("label"), record.labels.join(", "))}
           <dt>${t("plays")}</dt><dd>${record.play_count}</dd>
           ${row(t("mediaCondition"), record.media_condition)} ${row(t("sleeveCondition"), record.sleeve_condition)}
           ${row(t("notes"), record.notes)}

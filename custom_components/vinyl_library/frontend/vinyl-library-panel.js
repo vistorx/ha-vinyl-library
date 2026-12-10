@@ -22,7 +22,7 @@ let ue = class {
     return this.cssText;
   }
 };
-const be = (o) => new ue(typeof o == "string" ? o : o + "", void 0, J), Q = (o, ...e) => {
+const $e = (o) => new ue(typeof o == "string" ? o : o + "", void 0, J), Q = (o, ...e) => {
   const t = o.length === 1 ? o[0] : e.reduce((s, i, a) => s + ((r) => {
     if (r._$cssResult$ === !0) return r.cssText;
     if (typeof r == "number") return r;
@@ -38,7 +38,7 @@ const be = (o) => new ue(typeof o == "string" ? o : o + "", void 0, J), Q = (o, 
 }, ee = K ? (o) => o : (o) => o instanceof CSSStyleSheet ? ((e) => {
   let t = "";
   for (const s of e.cssRules) t += s.cssText;
-  return be(t);
+  return $e(t);
 })(o) : o;
 /**
  * @license
@@ -284,9 +284,9 @@ x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[R("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const P = globalThis, ie = (o) => o, L = P.trustedTypes, re = L ? L.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, fe = "$lit$", g = `lit$${Math.random().toFixed(9).slice(2)}$`, ge = "?" + g, Ce = `<${ge}>`, b = document, E = () => b.createComment(""), C = (o) => o === null || typeof o != "object" && typeof o != "function", Z = Array.isArray, Ne = (o) => Z(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", z = `[ 	
+const P = globalThis, ie = (o) => o, L = P.trustedTypes, re = L ? L.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, fe = "$lit$", g = `lit$${Math.random().toFixed(9).slice(2)}$`, ge = "?" + g, Ce = `<${ge}>`, $ = document, E = () => $.createComment(""), C = (o) => o === null || typeof o != "object" && typeof o != "function", Z = Array.isArray, Ne = (o) => Z(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", z = `[ 	
 \f\r]`, A = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ae = /-->/g, oe = />/g, y = RegExp(`>|${z}(?:([^\\s"'>=/]+)(${z}*=${z}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), le = /'/g, ne = /"/g, _e = /^(?:script|style|textarea|title)$/i, Te = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), l = Te(1), k = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), ce = /* @__PURE__ */ new WeakMap(), v = b.createTreeWalker(b, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), le = /'/g, ne = /"/g, _e = /^(?:script|style|textarea|title)$/i, Te = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), l = Te(1), k = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), ce = /* @__PURE__ */ new WeakMap(), v = $.createTreeWalker($, 129);
 function ye(o, e) {
   if (!Z(o) || !o.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return re !== void 0 ? re.createHTML(e) : e;
@@ -336,7 +336,7 @@ class N {
     }
   }
   static createElement(e, t) {
-    const s = b.createElement("template");
+    const s = $.createElement("template");
     return s.innerHTML = e, s;
   }
 }
@@ -358,7 +358,7 @@ class De {
     return this._$AM._$AU;
   }
   u(e) {
-    const { el: { content: t }, parts: s } = this._$AD, i = ((e == null ? void 0 : e.creationScope) ?? b).importNode(t, !0);
+    const { el: { content: t }, parts: s } = this._$AD, i = ((e == null ? void 0 : e.creationScope) ?? $).importNode(t, !0);
     v.currentNode = i;
     let a = v.nextNode(), r = 0, n = 0, c = s[0];
     for (; c !== void 0; ) {
@@ -368,7 +368,7 @@ class De {
       }
       r !== (c == null ? void 0 : c.index) && (a = v.nextNode(), r++);
     }
-    return v.currentNode = b, i;
+    return v.currentNode = $, i;
   }
   p(e) {
     let t = 0;
@@ -404,7 +404,7 @@ class T {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== d && C(this._$AH) ? this._$AA.nextSibling.data = e : this.T(b.createTextNode(e)), this._$AH = e;
+    this._$AH !== d && C(this._$AH) ? this._$AA.nextSibling.data = e : this.T($.createTextNode(e)), this._$AH = e;
   }
   $(e) {
     var a;
@@ -520,7 +520,7 @@ const qe = (o, e, t) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const $ = globalThis;
+const b = globalThis;
 class w extends x {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
@@ -547,10 +547,10 @@ class w extends x {
   }
 }
 var pe;
-w._$litElement$ = !0, w.finalized = !0, (pe = $.litElementHydrateSupport) == null || pe.call($, { LitElement: w });
-const G = $.litElementPolyfillSupport;
+w._$litElement$ = !0, w.finalized = !0, (pe = b.litElementHydrateSupport) == null || pe.call(b, { LitElement: w });
+const G = b.litElementPolyfillSupport;
 G == null || G({ LitElement: w });
-($.litElementVersions ?? ($.litElementVersions = [])).push("4.2.2");
+(b.litElementVersions ?? (b.litElementVersions = [])).push("4.2.2");
 const ve = [
   "Mint (M)",
   "Near Mint (NM or M-)",
@@ -945,7 +945,6 @@ function We(o) {
     <div class="info">
       <h2 class="open" @click=${o.onOpen}>${e.title}</h2>
       ${Y(e, o.language, t)}
-      <p class="muted owner">${e.owner}</p>
     </div>
   </div>`;
 }
@@ -963,10 +962,10 @@ const Ke = Q`
   .place { margin-top: 8px; padding: 4px 10px; display: inline-block; border-radius: 999px; background: var(--secondary-background-color, #eee); }
   .trigram { font-family: monospace; font-weight: 600; letter-spacing: 0.05em; }
   @media (max-width: 420px) { .body { flex-direction: column; } .cover-frame { flex-basis: auto; width: 70%; max-width: none; align-self: center; } }
-`, D = 50, B = "vinylSheet", $e = "vinyl_library.view";
+`, D = 50, B = "vinylSheet", be = "vinyl_library.view";
 function Je() {
   try {
-    return localStorage.getItem($e) === "list" ? "list" : "grid";
+    return localStorage.getItem(be) === "list" ? "list" : "grid";
   } catch {
     return "grid";
   }
@@ -1294,7 +1293,7 @@ const U = class U extends w {
   _setView(e) {
     this._view = e;
     try {
-      localStorage.setItem($e, e);
+      localStorage.setItem(be, e);
     } catch {
     }
   }
@@ -1530,7 +1529,6 @@ const U = class U extends w {
         </section>
         <dl>
           ${e.labels.length ? l`<dt>${t("label")}</dt><dd>${e.labels.join(", ")}</dd>` : d}
-          <dt>${t("owner")}</dt><dd>${e.owner}</dd>
           <dt>${t("plays")}</dt><dd>${e.play_count}</dd>
           <dt>${t("mediaCondition")}</dt><dd>${e.media_condition ?? t("none")}</dd>
           <dt>${t("sleeveCondition")}</dt><dd>${e.sleeve_condition ?? t("none")}</dd>

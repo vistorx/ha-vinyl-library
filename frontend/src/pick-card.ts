@@ -42,7 +42,7 @@ export function renderRecordLines(record: VRecord, language: string, text: PickC
 
 /**
  * A record to play, the same on a dashboard card and in the Pick tab: the cover (a click opens the
- * detail), then the title and the lines of every view, then the owner.
+ * detail), then the title and the lines of every view.
  */
 export function renderPickCard(o: {
   record: VRecord;
@@ -73,7 +73,6 @@ export function renderPickCard(o: {
     <div class="info">
       <h2 class="open" @click=${o.onOpen}>${record.title}</h2>
       ${renderRecordLines(record, o.language, text)}
-      <p class="muted owner">${record.owner}</p>
     </div>
   </div>`;
 }

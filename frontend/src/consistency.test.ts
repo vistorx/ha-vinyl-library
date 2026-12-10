@@ -24,7 +24,7 @@ const RECORD: VRecord = {
   notes: "",
   cover_url: "https://i.discogs.com/cover.jpg",
   thumb_url: "https://i.discogs.com/thumb.jpg",
-  owner: "anna",
+  owner: "zorglub",
   play_count: 3,
   last_played: "2026-12-01T10:00:00+00:00",
   shelf: { section: "Jazz", rank: 12, of: 25 },
@@ -108,55 +108,60 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-/** Every view that shows a record in full, as a function returning its title and lines. */
-type View = { name: string; lines: (record: VRecord, language: string) => Promise<string[]> };
-const views: View[] = [
+/** Every view that shows a record in full: the element that holds all it says about the record. */
+type Shown = { name: string; root: (record: VRecord, language: string) => Promise<Element> };
+const shown: Shown[] = [
   {
     name: "the random card",
-    lines: async (r, lang) => readLines((await cardWith("random", r, lang)).shadowRoot!.querySelector(".info")!),
+    root: async (r, lang) => (await cardWith("random", r, lang)).shadowRoot!.querySelector(".body")!,
   },
   {
     name: "the rediscovery card",
-    lines: async (r, lang) => readLines((await cardWith("rediscovery", r, lang)).shadowRoot!.querySelector(".info")!),
+    root: async (r, lang) => (await cardWith("rediscovery", r, lang)).shadowRoot!.querySelector(".body")!,
   },
   {
     name: "the pop-in of a card",
-    lines: async (r, lang) => {
+    root: async (r, lang) => {
       const card = await cardWith("random", r, lang);
       card.shadowRoot!.querySelector<HTMLElement>(".cover-frame")!.click();
       await settle(card);
-      return readLines(card.shadowRoot!.querySelector(".popin .sheet")!);
+      return card.shadowRoot!.querySelector(".popin .sheet")!;
     },
   },
   {
     name: "the Pick tab",
-    lines: async (r, lang) => {
+    root: async (r, lang) => {
       const panel = await panelWith(r, lang);
       panel.shadowRoot!.querySelector<HTMLElement>('[data-tab="pick"]')!.click();
       await settle(panel);
       panel.shadowRoot!.querySelector<HTMLElement>("#pick")!.click();
       await settle(panel);
-      return readLines(panel.shadowRoot!.querySelector(".picked .info")!);
+      return panel.shadowRoot!.querySelector(".picked")!;
     },
   },
   {
     name: "the pop-in of the panel",
-    lines: async (r, lang) => {
+    root: async (r, lang) => {
       const panel = await panelWith(r, lang);
       panel.shadowRoot!.querySelector<HTMLElement>(".record-row")!.click();
       await settle(panel);
-      return readLines(panel.shadowRoot!.querySelector("dialog.sheet-dialog .sheet")!);
+      return panel.shadowRoot!.querySelector("dialog.sheet-dialog .sheet")!;
     },
   },
   {
     name: "the list of the collection",
-    lines: async (r, lang) => {
+    root: async (r, lang) => {
       localStorage.setItem("vinyl_library.view", "list");
       const panel = await panelWith(r, lang);
-      return readLines(panel.shadowRoot!.querySelector(".record-row .meta")!);
+      return panel.shadowRoot!.querySelector(".record-row")!;
     },
   },
 ];
+const views = shown.map(({ name, root }) => ({
+  name,
+  root,
+  lines: async (r: VRecord, lang: string) => readLines(await root(r, lang)),
+}));
 
 describe("a record says the same things in the same order, whatever the view", () => {
   const english = ["Kind of Blue", "Miles Davis · 1959", "Jazz · Modal", "Jazz · 12 / 25 · DAV", "Last played 7 days ago"];
@@ -179,5 +184,9 @@ describe("a record says the same things in the same order, whatever the view", (
   it.each(views)("$name: leaves out the place when the record has none, and keeps the order", async ({ lines }) => {
     const unplaced = { ...RECORD, shelf: undefined, trigram: undefined };
     expect(await lines(unplaced, "en")).toEqual([english[0], english[1], english[2], english[4]]);
+  });
+
+  it.each(views)("$name: does not show the name of the Discogs account that owns it", async ({ root }) => {
+    expect((await root(RECORD, "en")).textContent).not.toContain("zorglub");
   });
 });
