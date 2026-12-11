@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/vistorx/ha-vinyl-library/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/vistorx/ha-vinyl-library?color=ff7a00"></a>
+  <a href="https://github.com/vistorx/ha-vinyl-library/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/vistorx/ha-vinyl-library/tests.yml?branch=main&label=tests"></a>
   <img alt="Home Assistant 2026.10 or later" src="https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41bdf5?logo=homeassistant&logoColor=white">
   <img alt="Installs through HACS as a custom repository" src="https://img.shields.io/badge/HACS-custom%20repository-41bdf5">
 </p>
