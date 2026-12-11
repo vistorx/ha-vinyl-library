@@ -216,6 +216,10 @@ Vinyl Library is free and made on my own time. If it earns a spot in your evenin
 
 A star on the repository, a bug report or a word to a friend with a turntable helps just as much.
 
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE): free for personal use, hobby projects, study, and non-profit or educational organisations. You can read, change and share the code under the same terms. Commercial use is not allowed. This is a source-available license, not an OSI "open source" one. For a commercial use, open an issue.
+
 ## Development
 
 ```bash
