@@ -16,7 +16,7 @@ export function placeLine(record: VRecord, nonMusic = "Non-Music"): TemplateResu
   const shelf = record.shelf;
   if (!shelf) return nothing;
   const section = shelf.section === "Non-Music" ? nonMusic : shelf.section;
-  return html`<strong>${section}</strong> · ${shelf.rank} / ${shelf.of}${record.trigram
+  return html`${shelf.format ? html`${shelf.format} · ` : nothing}<strong>${section}</strong> · ${shelf.rank} / ${shelf.of}${record.trigram
     ? html` · <span class="trigram">${record.trigram}</span>`
     : nothing}`;
 }

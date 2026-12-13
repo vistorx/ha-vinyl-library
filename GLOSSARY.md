@@ -44,6 +44,8 @@ _Avoid_: Sort order, shelf layout
 A named set of Discogs **styles** and **genres** that gets one section in genre **Shelving mode**. By default there is one **Family** per Discogs genre; optional ones (French chanson, metal, jazz bop, ...) are off until switched on. A **Record** goes to the first switched-on optional **Family** that lists one of its styles; otherwise to the **Family** of its genre. The order Discogs lists a **Record**'s genres in carries no meaning and is never used. A **Record** can be put on a **Family** by hand.
 _Avoid_: Category, bucket, tag, group
 
+**Format**: the Discogs format *name* of a **Record** (Vinyl, CD, Cassette, File), apart from its descriptions (LP, Album, Compilation). Each format has its own shelves; the owner can filter by format or switch a format off in the options of an **Account** (ADR 0010).
+
 **Pick**:
 A **Record** chosen at random and proposed for listening. A **Pick** does not create a **Play**; the listening is confirmed separately.
 _Avoid_: Draw, suggestion, random

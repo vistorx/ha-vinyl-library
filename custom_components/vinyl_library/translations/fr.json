@@ -208,10 +208,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Groupe",
-        "description": "Les comptes qui partagent le même nom de groupe voient leurs collections combinées. Laissez vide pour garder ce compte seul.",
+        "title": "Groupe et formats",
+        "description": "Les comptes qui partagent un nom de groupe voient leurs collections réunies. Laisse vide pour garder ce compte seul. Décoche un format pour l'écarter partout (collection, tirages, cartes, statistiques et rangement) : rien ne change sur Discogs.",
         "data": {
-          "group": "Nom du groupe"
+          "group": "Nom du groupe",
+          "formats": "Formats utilisés"
         }
       }
     }

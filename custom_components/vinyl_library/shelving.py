@@ -118,6 +118,10 @@ def _order(record: Record, mode: str, plan: Plan, language: str, sorter: Sorter)
     return (label == UNKNOWN, label.casefold(), *within)
 
 
+def _format_of(record: Record, language: str) -> str:
+    return record.format_names[0] if record.format_names else _other(language)
+
+
 def shelve(
     records: list[Record],
     mode: str,
@@ -125,7 +129,32 @@ def shelve(
     config: FamilyConfig | None = None,
     sorter: Sorter | None = None,
 ) -> dict[str, Any]:
-    """Sections in storage order, each Record carrying its rank (N of M)."""
+    """Sections in storage order, each Record carrying its rank (N of M).
+
+    Each format (Vinyl, CD...) has its own shelves, the most numerous first, so that a CD is never
+    filed between two LPs. A collection of a single format is shelved as one, with no format shown.
+    """
+    by_format: dict[str, list[Record]] = {}
+    for record in records:
+        by_format.setdefault(_format_of(record, language), []).append(record)
+    if len(by_format) < 2:
+        return _shelve_one(records, mode, language, config, sorter, None)
+    sections: list[dict[str, Any]] = []
+    for name in sorted(by_format, key=lambda n: (-len(by_format[n]), n.casefold())):
+        sections.extend(
+            _shelve_one(by_format[name], mode, language, config, sorter, name)["sections"]
+        )
+    return {"mode": mode, "total": len(records), "sections": sections}
+
+
+def _shelve_one(
+    records: list[Record],
+    mode: str,
+    language: str,
+    config: FamilyConfig | None,
+    sorter: Sorter | None,
+    format_name: str | None,
+) -> dict[str, Any]:
     plan = _genre_plan(records, language, config or default_config()) if mode == "genre" else {}
     sorter = sorter or Sorter(_NO_KNOWLEDGE, language)
     ordered = sorted(records, key=lambda record: _order(record, mode, plan, language, sorter))
@@ -145,6 +174,7 @@ def shelve(
             sections.append(
                 {
                     "label": label,
+                    "format": format_name,
                     "group": group,
                     "count": 0,
                     "first_rank": rank,

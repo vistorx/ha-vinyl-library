@@ -103,9 +103,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: VinylLibraryConfigEntry
 
 
 async def _options_changed(hass: HomeAssistant, entry: VinylLibraryConfigEntry) -> None:
-    """Only a change of Group matters: re-elect the hosts of the old and the new scope."""
+    """A change of Group re-elects the hosts of the old and the new scope; formats just refresh."""
     old = entry.runtime_data.scope_key
     if scope_key_of(entry) == old:
+        hass.data[LIBRARY_KEY].notify()  # the formats left out show or hide records at once
         return
     hass.config_entries.async_schedule_reload(entry.entry_id)
     for other in hass.config_entries.async_entries(DOMAIN):

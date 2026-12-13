@@ -26,6 +26,7 @@ def release_item(
     styles: list[str] | None = None,
     artist_id: int | None = None,
     formats: list[str] | None = None,
+    format_name: str = "Vinyl",
 ) -> dict:
     item = {
         "id": release_id,
@@ -42,7 +43,7 @@ def release_item(
             "cover_image": f"https://i.discogs.com/cover-{release_id}.jpeg",
             "formats": [
                 {
-                    "name": "Vinyl",
+                    "name": format_name,
                     "qty": "1",
                     "descriptions": formats if formats is not None else ["LP", "Album"],
                 }

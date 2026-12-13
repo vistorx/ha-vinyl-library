@@ -49,6 +49,7 @@ def async_register_services(hass: HomeAssistant) -> None:
             styles=tuple(call.data.get("style", ())),
             owners=library.owner_ids(scope, call.data.get("owner", [])),
             decades=tuple(call.data.get("decade", ())),
+            formats=tuple(call.data.get("format", ())),
         )
         record = library.pick(
             scope,
@@ -94,6 +95,7 @@ def async_register_services(hass: HomeAssistant) -> None:
                 vol.Optional("genre"): vol.All(cv.ensure_list, [cv.string]),
                 vol.Optional("style"): vol.All(cv.ensure_list, [cv.string]),
                 vol.Optional("owner"): vol.All(cv.ensure_list, [cv.string]),
+                vol.Optional("format"): vol.All(cv.ensure_list, [cv.string]),
                 vol.Optional("decade"): vol.All(
                     cv.ensure_list, [vol.All(int, vol.Range(min=0, max=2100))]
                 ),

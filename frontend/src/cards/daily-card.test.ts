@@ -645,4 +645,13 @@ describe("the detail pop-in", () => {
 
     expect(flat(popin(card))).toContain("Kind of Blue");
   });
+
+  it("tells the format in the place of a record that is not on the vinyl shelves", async () => {
+    const { hass } = makeHass({
+      initial: state({}, { shelf: { section: "Rock", rank: 2, of: 5, format: "CD" }, trigram: "BEA" }),
+    });
+    const card = await mount("random", hass);
+
+    expect($(card, ".place")!.textContent!.replace(/\s+/g, " ").trim()).toBe("CD · Rock · 2 / 5 · BEA");
+  });
 });

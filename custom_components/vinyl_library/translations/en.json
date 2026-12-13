@@ -208,10 +208,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Group",
-        "description": "Accounts that share a group name have their collections combined. Leave it empty to keep this account on its own.",
+        "title": "Group and formats",
+        "description": "Accounts that share a group name have their collections combined. Leave it empty to keep this account on its own. Untick a format to leave it out everywhere (collection, picks, cards, stats and shelves): nothing changes on Discogs.",
         "data": {
-          "group": "Group name"
+          "group": "Group name",
+          "formats": "Formats used"
         }
       }
     }

@@ -104,6 +104,7 @@ FILTER_FIELDS = {
     vol.Optional("styles"): _values(str),
     vol.Optional("owners"): _values(str),
     vol.Optional("decades"): _values(int),
+    vol.Optional("formats"): _values(str),
     # The single-value forms of panels older than 0.5 still work.
     vol.Optional("genre"): str,
     vol.Optional("style"): str,

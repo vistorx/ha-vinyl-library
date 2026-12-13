@@ -29,7 +29,8 @@ export interface VRecord {
   owner: string;
   play_count: number;
   last_played: string | null;
-  shelf?: { section: string; rank: number; of: number };
+  formats?: string[];
+  shelf?: { section: string; rank: number; of: number; format?: string }; // format: only with several
   family_override?: string | null;
   trigram?: string;
   sort_name?: string;
@@ -79,6 +80,7 @@ export interface ShelvingResult {
   total: number;
   sections: {
     label: string;
+    format?: string | null; // set when the collection holds several formats
     group: string;
     count: number;
     first_rank: number;
@@ -114,6 +116,7 @@ export interface Filters {
   styles?: string[];
   owners?: string[]; // Discogs account ids
   decades?: number[]; // 1970 for the 1970s, 0 for no year
+  formats?: string[]; // Discogs format names: Vinyl, CD, Cassette...
 }
 
 export interface PickFilters extends Filters {
@@ -131,6 +134,7 @@ export interface Facets {
   styles: Facet[];
   owners: (Facet & { label: string })[];
   decades: { value: number; count: number }[];
+  formats?: Facet[]; // absent from servers older than 0.9
 }
 
 export const MEDIA_GRADES = [

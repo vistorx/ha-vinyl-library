@@ -95,8 +95,8 @@ let x = class extends HTMLElement {
       this[t] = r;
     } };
     return { get: i, set(r) {
-      const n = i == null ? void 0 : i.call(this);
-      a == null || a.call(this, r), this.requestUpdate(e, n, s);
+      const d = i == null ? void 0 : i.call(this);
+      a == null || a.call(this, r), this.requestUpdate(e, d, s);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
@@ -192,17 +192,17 @@ let x = class extends HTMLElement {
     var a, r;
     const s = this.constructor, i = s._$Eh.get(e);
     if (i !== void 0 && this._$Em !== i) {
-      const n = s.getPropertyOptions(i), c = typeof n.converter == "function" ? { fromAttribute: n.converter } : ((a = n.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? n.converter : I;
+      const d = s.getPropertyOptions(i), l = typeof d.converter == "function" ? { fromAttribute: d.converter } : ((a = d.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? d.converter : I;
       this._$Em = i;
-      const p = c.fromAttribute(t, n.type);
-      this[i] = p ?? ((r = this._$Ej) == null ? void 0 : r.get(i)) ?? p, this._$Em = null;
+      const h = l.fromAttribute(t, d.type);
+      this[i] = h ?? ((r = this._$Ej) == null ? void 0 : r.get(i)) ?? h, this._$Em = null;
     }
   }
   requestUpdate(e, t, s, i = !1, a) {
     var r;
     if (e !== void 0) {
-      const n = this.constructor;
-      if (i === !1 && (a = this[e]), s ?? (s = n.getPropertyOptions(e)), !((s.hasChanged ?? me)(a, t) || s.useDefault && s.reflect && a === ((r = this._$Ej) == null ? void 0 : r.get(e)) && !this.hasAttribute(n._$Eu(e, s)))) return;
+      const d = this.constructor;
+      if (i === !1 && (a = this[e]), s ?? (s = d.getPropertyOptions(e)), !((s.hasChanged ?? me)(a, t) || s.useDefault && s.reflect && a === ((r = this._$Ej) == null ? void 0 : r.get(e)) && !this.hasAttribute(d._$Eu(e, s)))) return;
       this.C(e, t, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -233,8 +233,8 @@ let x = class extends HTMLElement {
       }
       const i = this.constructor.elementProperties;
       if (i.size > 0) for (const [a, r] of i) {
-        const { wrapped: n } = r, c = this[a];
-        n !== !0 || this._$AL.has(a) || c === void 0 || this.C(a, void 0, r, c);
+        const { wrapped: d } = r, l = this[a];
+        d !== !0 || this._$AL.has(a) || l === void 0 || this.C(a, void 0, r, l);
       }
     }
     let e = !1;
@@ -286,7 +286,7 @@ x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[R("elementProper
  */
 const P = globalThis, ie = (o) => o, L = P.trustedTypes, re = L ? L.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, fe = "$lit$", g = `lit$${Math.random().toFixed(9).slice(2)}$`, ge = "?" + g, Ce = `<${ge}>`, $ = document, E = () => $.createComment(""), C = (o) => o === null || typeof o != "object" && typeof o != "function", Z = Array.isArray, Ne = (o) => Z(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", z = `[ 	
 \f\r]`, A = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ae = /-->/g, oe = />/g, y = RegExp(`>|${z}(?:([^\\s"'>=/]+)(${z}*=${z}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), le = /'/g, ne = /"/g, _e = /^(?:script|style|textarea|title)$/i, Te = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), l = Te(1), k = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), ce = /* @__PURE__ */ new WeakMap(), v = $.createTreeWalker($, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), le = /'/g, ne = /"/g, _e = /^(?:script|style|textarea|title)$/i, Te = (o) => (e, ...t) => ({ _$litType$: o, strings: e, values: t }), n = Te(1), k = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), ce = /* @__PURE__ */ new WeakMap(), v = $.createTreeWalker($, 129);
 function ye(o, e) {
   if (!Z(o) || !o.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return re !== void 0 ? re.createHTML(e) : e;
@@ -294,12 +294,12 @@ function ye(o, e) {
 const Me = (o, e) => {
   const t = o.length - 1, s = [];
   let i, a = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", r = A;
-  for (let n = 0; n < t; n++) {
-    const c = o[n];
-    let p, h, u = -1, m = 0;
-    for (; m < c.length && (r.lastIndex = m, h = r.exec(c), h !== null); ) m = r.lastIndex, r === A ? h[1] === "!--" ? r = ae : h[1] !== void 0 ? r = oe : h[2] !== void 0 ? (_e.test(h[2]) && (i = RegExp("</" + h[2], "g")), r = y) : h[3] !== void 0 && (r = y) : r === y ? h[0] === ">" ? (r = i ?? A, u = -1) : h[1] === void 0 ? u = -2 : (u = r.lastIndex - h[2].length, p = h[1], r = h[3] === void 0 ? y : h[3] === '"' ? ne : le) : r === ne || r === le ? r = y : r === ae || r === oe ? r = A : (r = y, i = void 0);
-    const f = r === y && o[n + 1].startsWith("/>") ? " " : "";
-    a += r === A ? c + Ce : u >= 0 ? (s.push(p), c.slice(0, u) + fe + c.slice(u) + g + f) : c + g + (u === -2 ? n : f);
+  for (let d = 0; d < t; d++) {
+    const l = o[d];
+    let h, m, p = -1, u = 0;
+    for (; u < l.length && (r.lastIndex = u, m = r.exec(l), m !== null); ) u = r.lastIndex, r === A ? m[1] === "!--" ? r = ae : m[1] !== void 0 ? r = oe : m[2] !== void 0 ? (_e.test(m[2]) && (i = RegExp("</" + m[2], "g")), r = y) : m[3] !== void 0 && (r = y) : r === y ? m[0] === ">" ? (r = i ?? A, p = -1) : m[1] === void 0 ? p = -2 : (p = r.lastIndex - m[2].length, h = m[1], r = m[3] === void 0 ? y : m[3] === '"' ? ne : le) : r === ne || r === le ? r = y : r === ae || r === oe ? r = A : (r = y, i = void 0);
+    const f = r === y && o[d + 1].startsWith("/>") ? " " : "";
+    a += r === A ? l + Ce : p >= 0 ? (s.push(h), l.slice(0, p) + fe + l.slice(p) + g + f) : l + g + (p === -2 ? d : f);
   }
   return [ye(o, a + (o[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
 };
@@ -308,29 +308,29 @@ class N {
     let i;
     this.parts = [];
     let a = 0, r = 0;
-    const n = e.length - 1, c = this.parts, [p, h] = Me(e, t);
-    if (this.el = N.createElement(p, s), v.currentNode = this.el.content, t === 2 || t === 3) {
-      const u = this.el.content.firstChild;
-      u.replaceWith(...u.childNodes);
+    const d = e.length - 1, l = this.parts, [h, m] = Me(e, t);
+    if (this.el = N.createElement(h, s), v.currentNode = this.el.content, t === 2 || t === 3) {
+      const p = this.el.content.firstChild;
+      p.replaceWith(...p.childNodes);
     }
-    for (; (i = v.nextNode()) !== null && c.length < n; ) {
+    for (; (i = v.nextNode()) !== null && l.length < d; ) {
       if (i.nodeType === 1) {
-        if (i.hasAttributes()) for (const u of i.getAttributeNames()) if (u.endsWith(fe)) {
-          const m = h[r++], f = i.getAttribute(u).split(g), M = /([.?@])?(.*)/.exec(m);
-          c.push({ type: 1, index: a, name: M[2], strings: f, ctor: M[1] === "." ? Oe : M[1] === "?" ? Le : M[1] === "@" ? Fe : q }), i.removeAttribute(u);
-        } else u.startsWith(g) && (c.push({ type: 6, index: a }), i.removeAttribute(u));
+        if (i.hasAttributes()) for (const p of i.getAttributeNames()) if (p.endsWith(fe)) {
+          const u = m[r++], f = i.getAttribute(p).split(g), M = /([.?@])?(.*)/.exec(u);
+          l.push({ type: 1, index: a, name: M[2], strings: f, ctor: M[1] === "." ? Oe : M[1] === "?" ? Le : M[1] === "@" ? Fe : q }), i.removeAttribute(p);
+        } else p.startsWith(g) && (l.push({ type: 6, index: a }), i.removeAttribute(p));
         if (_e.test(i.tagName)) {
-          const u = i.textContent.split(g), m = u.length - 1;
-          if (m > 0) {
+          const p = i.textContent.split(g), u = p.length - 1;
+          if (u > 0) {
             i.textContent = L ? L.emptyScript : "";
-            for (let f = 0; f < m; f++) i.append(u[f], E()), v.nextNode(), c.push({ type: 2, index: ++a });
-            i.append(u[m], E());
+            for (let f = 0; f < u; f++) i.append(p[f], E()), v.nextNode(), l.push({ type: 2, index: ++a });
+            i.append(p[u], E());
           }
         }
-      } else if (i.nodeType === 8) if (i.data === ge) c.push({ type: 2, index: a });
+      } else if (i.nodeType === 8) if (i.data === ge) l.push({ type: 2, index: a });
       else {
-        let u = -1;
-        for (; (u = i.data.indexOf(g, u + 1)) !== -1; ) c.push({ type: 7, index: a }), u += g.length - 1;
+        let p = -1;
+        for (; (p = i.data.indexOf(g, p + 1)) !== -1; ) l.push({ type: 7, index: a }), p += g.length - 1;
       }
       a++;
     }
@@ -341,11 +341,11 @@ class N {
   }
 }
 function S(o, e, t = o, s) {
-  var r, n;
+  var r, d;
   if (e === k) return e;
   let i = s !== void 0 ? (r = t._$Co) == null ? void 0 : r[s] : t._$Cl;
   const a = C(e) ? void 0 : e._$litDirective$;
-  return (i == null ? void 0 : i.constructor) !== a && ((n = i == null ? void 0 : i._$AO) == null || n.call(i, !1), a === void 0 ? i = void 0 : (i = new a(o), i._$AT(o, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = i : t._$Cl = i), i !== void 0 && (e = S(o, i._$AS(o, e.values), i, s)), e;
+  return (i == null ? void 0 : i.constructor) !== a && ((d = i == null ? void 0 : i._$AO) == null || d.call(i, !1), a === void 0 ? i = void 0 : (i = new a(o), i._$AT(o, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = i : t._$Cl = i), i !== void 0 && (e = S(o, i._$AS(o, e.values), i, s)), e;
 }
 class De {
   constructor(e, t) {
@@ -360,13 +360,13 @@ class De {
   u(e) {
     const { el: { content: t }, parts: s } = this._$AD, i = ((e == null ? void 0 : e.creationScope) ?? $).importNode(t, !0);
     v.currentNode = i;
-    let a = v.nextNode(), r = 0, n = 0, c = s[0];
-    for (; c !== void 0; ) {
-      if (r === c.index) {
-        let p;
-        c.type === 2 ? p = new T(a, a.nextSibling, this, e) : c.type === 1 ? p = new c.ctor(a, c.name, c.strings, this, e) : c.type === 6 && (p = new Ue(a, this, e)), this._$AV.push(p), c = s[++n];
+    let a = v.nextNode(), r = 0, d = 0, l = s[0];
+    for (; l !== void 0; ) {
+      if (r === l.index) {
+        let h;
+        l.type === 2 ? h = new T(a, a.nextSibling, this, e) : l.type === 1 ? h = new l.ctor(a, l.name, l.strings, this, e) : l.type === 6 && (h = new Ue(a, this, e)), this._$AV.push(h), l = s[++d];
       }
-      r !== (c == null ? void 0 : c.index) && (a = v.nextNode(), r++);
+      r !== (l == null ? void 0 : l.index) && (a = v.nextNode(), r++);
     }
     return v.currentNode = $, i;
   }
@@ -381,7 +381,7 @@ class T {
     return ((e = this._$AM) == null ? void 0 : e._$AU) ?? this._$Cv;
   }
   constructor(e, t, s, i) {
-    this.type = 2, this._$AH = d, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = s, this.options = i, this._$Cv = (i == null ? void 0 : i.isConnected) ?? !0;
+    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = s, this.options = i, this._$Cv = (i == null ? void 0 : i.isConnected) ?? !0;
   }
   get parentNode() {
     let e = this._$AA.parentNode;
@@ -395,7 +395,7 @@ class T {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = S(this, e, t), C(e) ? e === d || e == null || e === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : e !== this._$AH && e !== k && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Ne(e) ? this.k(e) : this._(e);
+    e = S(this, e, t), C(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== k && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Ne(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -404,15 +404,15 @@ class T {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== d && C(this._$AH) ? this._$AA.nextSibling.data = e : this.T($.createTextNode(e)), this._$AH = e;
+    this._$AH !== c && C(this._$AH) ? this._$AA.nextSibling.data = e : this.T($.createTextNode(e)), this._$AH = e;
   }
   $(e) {
     var a;
     const { values: t, _$litType$: s } = e, i = typeof s == "number" ? this._$AC(e) : (s.el === void 0 && (s.el = N.createElement(ye(s.h, s.h[0]), this.options)), s);
     if (((a = this._$AH) == null ? void 0 : a._$AD) === i) this._$AH.p(t);
     else {
-      const r = new De(i, this), n = r.u(this.options);
-      r.p(t), this.T(n), this._$AH = r;
+      const r = new De(i, this), d = r.u(this.options);
+      r.p(t), this.T(d), this._$AH = r;
     }
   }
   _$AC(e) {
@@ -446,21 +446,21 @@ class q {
     return this._$AM._$AU;
   }
   constructor(e, t, s, i, a) {
-    this.type = 1, this._$AH = d, this._$AN = void 0, this.element = e, this.name = t, this._$AM = i, this.options = a, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = d;
+    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = e, this.name = t, this._$AM = i, this.options = a, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = c;
   }
   _$AI(e, t = this, s, i) {
     const a = this.strings;
     let r = !1;
     if (a === void 0) e = S(this, e, t, 0), r = !C(e) || e !== this._$AH && e !== k, r && (this._$AH = e);
     else {
-      const n = e;
-      let c, p;
-      for (e = a[0], c = 0; c < a.length - 1; c++) p = S(this, n[s + c], t, c), p === k && (p = this._$AH[c]), r || (r = !C(p) || p !== this._$AH[c]), p === d ? e = d : e !== d && (e += (p ?? "") + a[c + 1]), this._$AH[c] = p;
+      const d = e;
+      let l, h;
+      for (e = a[0], l = 0; l < a.length - 1; l++) h = S(this, d[s + l], t, l), h === k && (h = this._$AH[l]), r || (r = !C(h) || h !== this._$AH[l]), h === c ? e = c : e !== c && (e += (h ?? "") + a[l + 1]), this._$AH[l] = h;
     }
     r && !i && this.j(e);
   }
   j(e) {
-    e === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+    e === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
 class Oe extends q {
@@ -468,7 +468,7 @@ class Oe extends q {
     super(...arguments), this.type = 3;
   }
   j(e) {
-    this.element[this.name] = e === d ? void 0 : e;
+    this.element[this.name] = e === c ? void 0 : e;
   }
 }
 class Le extends q {
@@ -476,7 +476,7 @@ class Le extends q {
     super(...arguments), this.type = 4;
   }
   j(e) {
-    this.element.toggleAttribute(this.name, !!e && e !== d);
+    this.element.toggleAttribute(this.name, !!e && e !== c);
   }
 }
 class Fe extends q {
@@ -484,8 +484,8 @@ class Fe extends q {
     super(e, t, s, i, a), this.type = 5;
   }
   _$AI(e, t = this) {
-    if ((e = S(this, e, t, 0) ?? d) === k) return;
-    const s = this._$AH, i = e === d && s !== d || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, a = e !== d && (s === d || i);
+    if ((e = S(this, e, t, 0) ?? c) === k) return;
+    const s = this._$AH, i = e === c && s !== c || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, a = e !== c && (s === c || i);
     i && this.element.removeEventListener(this.name, this, s), a && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
   handleEvent(e) {
@@ -580,6 +580,7 @@ const je = {
   genres: "Genres",
   styles: "Styles",
   owners: "Owners",
+  formats: "Formats",
   decades: "Decades",
   noYear: "No year",
   clearFilters: "Clear filters",
@@ -687,6 +688,7 @@ const je = {
   genres: "Genres",
   styles: "Styles",
   owners: "Propriétaires",
+  formats: "Formats",
   decades: "Décennies",
   noYear: "Sans année",
   clearFilters: "Effacer les filtres",
@@ -822,28 +824,28 @@ const Ie = 8, he = (o) => o.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
   }
   /** Keep the list inside the space the panel has: shift it left near the right edge. */
   updated() {
-    var r, n;
+    var r, d;
     const e = (r = this.shadowRoot) == null ? void 0 : r.querySelector(".ms-panel");
     if (!e) return;
     e.style.left = "";
-    const t = this.getRootNode(), s = (n = t instanceof ShadowRoot ? t.host : this.parentElement) == null ? void 0 : n.getBoundingClientRect();
+    const t = this.getRootNode(), s = (d = t instanceof ShadowRoot ? t.host : this.parentElement) == null ? void 0 : d.getBoundingClientRect();
     if (!s) return;
     const i = e.getBoundingClientRect(), a = Math.min(0, s.right - 8 - i.right);
     e.style.left = a ? `${Math.max(a, s.left - i.left)}px` : "";
   }
   render() {
     const e = this._all(), t = this._query ? e.filter((i) => he(i.label).includes(he(this._query))) : e, s = this.selected.length;
-    return l`
+    return n`
       <button
         type="button"
         class="ms-toggle ${s ? "active" : ""}"
         aria-expanded=${this._open ? "true" : "false"}
         @click=${() => this._open ? this._close() : this._open = !0}
       >
-        ${this.label}${s ? l` (${s})` : d}
+        ${this.label}${s ? n` (${s})` : c}
       </button>
-      ${this._open ? l`<div class="ms-panel" @keydown=${(i) => i.key === "Escape" && this._close()}>
-            ${e.length >= Ie ? l`<span class="ms-searchbox">
+      ${this._open ? n`<div class="ms-panel" @keydown=${(i) => i.key === "Escape" && this._close()}>
+            ${e.length >= Ie ? n`<span class="ms-searchbox">
                   <input
                     class="ms-search"
                     type="search"
@@ -851,11 +853,11 @@ const Ie = 8, he = (o) => o.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
                     .value=${this._query}
                     @input=${(i) => this._query = i.target.value}
                   />
-                  ${this._query ? l`<button type="button" class="ms-erase" aria-label=${this.eraseLabel} title=${this.eraseLabel} @click=${this._erase}>×</button>` : d}
-                </span>` : d}
+                  ${this._query ? n`<button type="button" class="ms-erase" aria-label=${this.eraseLabel} title=${this.eraseLabel} @click=${this._erase}>×</button>` : c}
+                </span>` : c}
             <div class="ms-list">
               ${t.map(
-      (i) => l`<label class="ms-option">
+      (i) => n`<label class="ms-option">
                   <input
                     type="checkbox"
                     data-value=${i.value}
@@ -863,13 +865,13 @@ const Ie = 8, he = (o) => o.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
                     @change=${(a) => this._toggle(i.value, a.target.checked)}
                   />
                   <span>${i.label}</span>
-                  ${i.count !== void 0 ? l`<small>${i.count}</small>` : d}
+                  ${i.count !== void 0 ? n`<small>${i.count}</small>` : c}
                 </label>`
     )}
-              ${t.length === 0 ? l`<p class="ms-empty">${this.emptyLabel}</p>` : d}
+              ${t.length === 0 ? n`<p class="ms-empty">${this.emptyLabel}</p>` : c}
             </div>
-            ${s ? l`<button type="button" class="ms-clear" @click=${() => this._emit([])}>${this.clearLabel}</button>` : d}
-          </div>` : d}
+            ${s ? n`<button type="button" class="ms-clear" @click=${() => this._emit([])}>${this.clearLabel}</button>` : c}
+          </div>` : c}
     `;
   }
 };
@@ -902,28 +904,28 @@ F.properties = {
 let V = F;
 customElements.get("vl-multiselect") || customElements.define("vl-multiselect", V);
 function Ve(o, e, t = /* @__PURE__ */ new Date()) {
-  const s = (n) => new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), i = Math.round((s(t) - s(new Date(o))) / 864e5), a = new Intl.RelativeTimeFormat(e, { numeric: "auto" });
+  const s = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), i = Math.round((s(t) - s(new Date(o))) / 864e5), a = new Intl.RelativeTimeFormat(e, { numeric: "auto" });
   if (i < 45) return a.format(-i, "day");
   const r = Math.round(i / 30.44);
   return r < 24 ? a.format(-r, "month") : a.format(-Math.round(i / 365.25), "year");
 }
 function Ye(o, e = "Non-Music") {
   const t = o.shelf;
-  if (!t) return d;
+  if (!t) return c;
   const s = t.section === "Non-Music" ? e : t.section;
-  return l`<strong>${s}</strong> · ${t.rank} / ${t.of}${o.trigram ? l` · <span class="trigram">${o.trigram}</span>` : d}`;
+  return n`${t.format ? n`${t.format} · ` : c}<strong>${s}</strong> · ${t.rank} / ${t.of}${o.trigram ? n` · <span class="trigram">${o.trigram}</span>` : c}`;
 }
 function Y(o, e, t) {
   const s = (i) => i === "Non-Music" ? t.genreNonMusic : i;
-  return l`<div class="record-lines">
+  return n`<div class="record-lines">
     <p>${o.artist} · ${o.year || t.none}</p>
     <p class="muted">${[...o.genres.map(s), ...o.styles].join(" · ")}</p>
-    ${o.shelf ? l`<p class="place">${Ye(o, t.genreNonMusic)}</p>` : d}
+    ${o.shelf ? n`<p class="place">${Ye(o, t.genreNonMusic)}</p>` : c}
     <p
       class="last-played muted"
       title=${o.last_played ? new Date(o.last_played).toLocaleDateString(e, { dateStyle: "long" }) : ""}
     >
-      ${o.last_played ? l`${t.lastPlayed} ${Ve(o.last_played, e)}` : t.neverPlayed}
+      ${o.last_played ? n`${t.lastPlayed} ${Ve(o.last_played, e)}` : t.neverPlayed}
     </p>
   </div>`;
 }
@@ -931,7 +933,7 @@ function We(o) {
   const { record: e, text: t } = o, s = (i) => {
     i.key !== "Enter" && i.key !== " " || (i.preventDefault(), o.onOpen());
   };
-  return l`<div class="body">
+  return n`<div class="body">
     <div
       class="cover-frame ${o.played ? "played" : ""}"
       role="button"
@@ -940,7 +942,7 @@ function We(o) {
       @click=${o.onOpen}
       @keydown=${s}
     >
-      ${e.cover_url ? l`<img class="cover" src=${e.cover_url} alt="" />` : l`<div class="cover-empty"></div>`}
+      ${e.cover_url ? n`<img class="cover" src=${e.cover_url} alt="" />` : n`<div class="cover-empty"></div>`}
     </div>
     <div class="info">
       <h2 class="open" @click=${o.onOpen}>${e.title}</h2>
@@ -978,13 +980,13 @@ const U = class U extends w {
       t && !this._selected ? (this._sheetPushed = !0, this._showRecord(t)) : this._selected && this._sheetPushed && (this._sheetPushed = !1, this._hideSheet());
     }, this._onKey = (e) => {
       e.key === "Escape" && this._selected && this._closeRecord();
-    }, this._clearFilters = () => this._setFilters({ genres: [], styles: [], owners: [], decades: [] }), this._setScope = async (e) => {
+    }, this._clearFilters = () => this._setFilters({ genres: [], styles: [], owners: [], decades: [], formats: [] }), this._setScope = async (e) => {
       this._scope = e.target.value, this._offset = 0, this._picked = null, this._filters = {}, this._dropSheet(), await this._run(async () => {
         await this._loadFacets(), await this._refreshCurrentTab();
       });
     }, this._openOnKey = (e) => (t) => {
       (t.key === "Enter" || t.key === " ") && (t.preventDefault(), this._openRecord(e));
-    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._selected = null, this._plays = [], this._picked = null, this._filters = {}, this._facets = { genres: [], styles: [], owners: [], decades: [] }, this._notPlayedDays = "", this._lastRediscovery = !1, this._pickedPlayed = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._editing = !1, this._view = Je(), this._filtersOpen = !1, this._showRayons = !1, this._showArtists = !1, this._sortArtists = [], this._draft = [], this._stats = null, this._message = "", this._error = "";
+    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._selected = null, this._plays = [], this._picked = null, this._filters = {}, this._facets = { genres: [], styles: [], owners: [], decades: [], formats: [] }, this._notPlayedDays = "", this._lastRediscovery = !1, this._pickedPlayed = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._editing = !1, this._view = Je(), this._filtersOpen = !1, this._showRayons = !1, this._showArtists = !1, this._sortArtists = [], this._draft = [], this._stats = null, this._message = "", this._error = "";
   }
   get api() {
     return this._api ?? (this._api = new de(this.hass)), this._api;
@@ -1256,33 +1258,33 @@ const U = class U extends w {
   // ---------- rendering
   render() {
     const e = this.t;
-    return l`
+    return n`
       <div class="page">
         <header>
           <h1>${e("title")}</h1>
-          ${this._scopes.length > 1 ? l`<select id="scope" @change=${this._setScope}>
+          ${this._scopes.length > 1 ? n`<select id="scope" @change=${this._setScope}>
                 ${this._scopes.map(
-      (t) => l`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
+      (t) => n`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
     )}
-              </select>` : d}
+              </select>` : c}
         </header>
         <nav>
           ${this._tabButton("collection", "tabCollection")}
           ${this._tabButton("pick", "tabPick")} ${this._tabButton("shelving", "tabShelving")}
           ${this._tabButton("stats", "tabStats")}
         </nav>
-        ${this._error ? l`<p class="error">${this._error}</p>` : d}
-        ${this._message ? l`<p class="message">${this._message}</p>` : d}
-        ${this._tab === "collection" ? this._renderCollection() : d}
-        ${this._tab === "pick" ? this._renderPick() : d}
-        ${this._tab === "shelving" ? this._renderShelving() : d}
-        ${this._tab === "stats" ? this._renderStats() : d}
-        ${this._selected ? this._renderDetail(this._selected) : d}
+        ${this._error ? n`<p class="error">${this._error}</p>` : c}
+        ${this._message ? n`<p class="message">${this._message}</p>` : c}
+        ${this._tab === "collection" ? this._renderCollection() : c}
+        ${this._tab === "pick" ? this._renderPick() : c}
+        ${this._tab === "shelving" ? this._renderShelving() : c}
+        ${this._tab === "stats" ? this._renderStats() : c}
+        ${this._selected ? this._renderDetail(this._selected) : c}
       </div>
     `;
   }
   _tabButton(e, t) {
-    return l`<button
+    return n`<button
       class="tab ${this._tab === e ? "active" : ""}"
       data-tab=${e}
       @click=${() => this._goTab(e)}
@@ -1299,13 +1301,13 @@ const U = class U extends w {
   }
   _renderCollection() {
     const e = this.t, t = this._chosenFilters(), s = this._view === "grid";
-    return l`
+    return n`
       <div class="tools">
         ${this._clearable(
       "clear-search",
       this._query,
       () => this._setQuery(""),
-      l`<input
+      n`<input
             id="search"
             placeholder=${e("search")}
             .value=${this._query}
@@ -1324,7 +1326,7 @@ const U = class U extends w {
           aria-controls="filters-panel"
           @click=${() => this._filtersOpen = !this._filtersOpen}
         >
-          ${e("filtersButton")}${t.length ? l` <span class="filters-count">${t.length}</span>` : d}
+          ${e("filtersButton")}${t.length ? n` <span class="filters-count">${t.length}</span>` : c}
         </button>
         <span class="seg" role="group">
           <button
@@ -1350,9 +1352,9 @@ const U = class U extends w {
         </span>
       </div>
       <div id="filters-panel" class="filters-panel" ?hidden=${!this._filtersOpen}>${this._renderFilters()}</div>
-      ${t.length ? l`<div class="chosen">
+      ${t.length ? n`<div class="chosen">
             ${t.map(
-      (i) => l`<button
+      (i) => n`<button
                 type="button"
                 class="active-chip"
                 data-filter=${i.name}
@@ -1363,9 +1365,9 @@ const U = class U extends w {
                 ${i.label} ×
               </button>`
     )}
-          </div>` : d}
+          </div>` : c}
       <p class="count">${this._total} ${e("records")}</p>
-      ${this._records.length === 0 ? l`<p>${e("noRecords")}</p>` : l`<ul class="records ${s ? "grid" : "list"}">
+      ${this._records.length === 0 ? n`<p>${e("noRecords")}</p>` : n`<ul class="records ${s ? "grid" : "list"}">
             ${this._records.map((i) => s ? this._renderCell(i) : this._renderRow(i))}
           </ul>`}
       <div class="pager">
@@ -1378,7 +1380,7 @@ const U = class U extends w {
   }
   _renderCell(e) {
     const t = e.cover_url ?? e.thumb_url;
-    return l`<li
+    return n`<li
       class="record-row cell"
       data-key=${e.key}
       role="button"
@@ -1387,15 +1389,15 @@ const U = class U extends w {
       @keydown=${this._openOnKey(e.key)}
     >
       <div class="cover">
-        ${t ? l`<img src=${t} loading="lazy" alt="" />` : d}
-        ${e.trigram ? l`<span class="tri">${e.trigram}</span>` : d}
+        ${t ? n`<img src=${t} loading="lazy" alt="" />` : c}
+        ${e.trigram ? n`<span class="tri">${e.trigram}</span>` : c}
       </div>
       <strong class="t" title=${e.title}>${e.title}</strong>
       <span class="a">${e.artist} · ${e.year || this.t("none")}</span>
     </li>`;
   }
   _renderRow(e) {
-    return l`<li
+    return n`<li
       class="record-row"
       data-key=${e.key}
       role="button"
@@ -1403,7 +1405,7 @@ const U = class U extends w {
       @click=${() => this._openRecord(e.key)}
       @keydown=${this._openOnKey(e.key)}
     >
-      ${e.thumb_url ? l`<img class="thumb" src=${e.thumb_url} loading="lazy" alt="" />` : l`<div class="thumb"></div>`}
+      ${e.thumb_url ? n`<img class="thumb" src=${e.thumb_url} loading="lazy" alt="" />` : n`<div class="thumb"></div>`}
       <div class="meta">
         <strong class="title">${e.title}</strong>
         ${Y(e, this.hass.language, this._cardText())}
@@ -1417,6 +1419,7 @@ const U = class U extends w {
     for (const i of e.genres ?? []) s.push({ name: "genres", value: i, label: this._genreName(i) });
     for (const i of e.styles ?? []) s.push({ name: "styles", value: i, label: i });
     for (const i of e.owners ?? []) s.push({ name: "owners", value: i, label: t.get(i) ?? i });
+    for (const i of e.formats ?? []) s.push({ name: "formats", value: i, label: i });
     for (const i of e.decades ?? []) s.push({ name: "decades", value: i, label: i === 0 ? this.t("noYear") : `${i}s` });
     return s;
   }
@@ -1430,12 +1433,12 @@ const U = class U extends w {
   /** A field with a button that empties it in one tap, shown only when there is something to empty. */
   _clearable(e, t, s, i, a) {
     const r = () => {
-      var n;
-      return (n = this.renderRoot.querySelector(`#${a}`)) == null ? void 0 : n.focus();
+      var d;
+      return (d = this.renderRoot.querySelector(`#${a}`)) == null ? void 0 : d.focus();
     };
-    return l`<span class="clearable">
+    return n`<span class="clearable">
       ${i}
-      ${t ? l`<button
+      ${t ? n`<button
             type="button"
             id=${e}
             class="clear-input"
@@ -1446,57 +1449,59 @@ const U = class U extends w {
     }}
           >
             ×
-          </button>` : d}
+          </button>` : c}
     </span>`;
   }
   /** The same filters on every tab: genres, styles, owners (when there are several), decades. */
   _renderFilters() {
-    const e = this.t, t = this._filters, s = this._facets, i = { searchLabel: e("filterSearch"), clearLabel: e("clearSelection"), emptyLabel: e("noChoice") }, a = (n, c, p) => l`
+    var d;
+    const e = this.t, t = this._filters, s = this._facets, i = { searchLabel: e("filterSearch"), clearLabel: e("clearSelection"), emptyLabel: e("noChoice") }, a = (l, h, m) => n`
       <vl-multiselect
-        data-filter=${n}
-        .label=${e(c)}
-        .options=${p}
-        .selected=${t[n] ?? []}
+        data-filter=${l}
+        .label=${e(h)}
+        .options=${m}
+        .selected=${t[l] ?? []}
         .searchLabel=${i.searchLabel}
         .eraseLabel=${e("erase")}
         .clearLabel=${i.clearLabel}
         .emptyLabel=${i.emptyLabel}
-        @change=${(h) => this._setFilters({ [n]: h.detail })}
-      ></vl-multiselect>`, r = Object.values(t).some((n) => n && n.length > 0);
-    return l`
+        @change=${(p) => this._setFilters({ [l]: p.detail })}
+      ></vl-multiselect>`, r = Object.values(t).some((l) => l && l.length > 0);
+    return n`
       <div class="filters">
-        ${a("genres", "genres", s.genres.map((n) => ({ value: n.value, label: this._genreName(n.value), count: n.count })))}
-        ${a("styles", "styles", s.styles.map((n) => ({ value: n.value, label: n.value, count: n.count })))}
-        ${s.owners.length > 1 ? a("owners", "owners", s.owners) : d}
-        ${r ? l`<button type="button" id="clear-filters" @click=${this._clearFilters}>${e("clearFilters")}</button>` : d}
+        ${a("genres", "genres", s.genres.map((l) => ({ value: l.value, label: this._genreName(l.value), count: l.count })))}
+        ${a("styles", "styles", s.styles.map((l) => ({ value: l.value, label: l.value, count: l.count })))}
+        ${s.owners.length > 1 ? a("owners", "owners", s.owners) : c}
+        ${(((d = s.formats) == null ? void 0 : d.length) ?? 0) > 1 ? a("formats", "formats", s.formats.map((l) => ({ value: l.value, label: l.value, count: l.count }))) : c}
+        ${r ? n`<button type="button" id="clear-filters" @click=${this._clearFilters}>${e("clearFilters")}</button>` : c}
       </div>
-      ${s.decades.length > 1 ? l`<div class="decades" role="group" aria-label=${e("decades")}>
-            ${s.decades.map((n) => {
-      const c = (t.decades ?? []).includes(n.value);
-      return l`<button
+      ${s.decades.length > 1 ? n`<div class="decades" role="group" aria-label=${e("decades")}>
+            ${s.decades.map((l) => {
+      const h = (t.decades ?? []).includes(l.value);
+      return n`<button
                 type="button"
-                class="decade-chip ${c ? "on" : ""}"
-                data-decade=${n.value}
-                aria-pressed=${c ? "true" : "false"}
-                @click=${() => this._toggleDecade(n.value)}
+                class="decade-chip ${h ? "on" : ""}"
+                data-decade=${l.value}
+                aria-pressed=${h ? "true" : "false"}
+                @click=${() => this._toggleDecade(l.value)}
               >
-                ${n.value === 0 ? e("noYear") : `${n.value}s`} <small>${n.count}</small>
+                ${l.value === 0 ? e("noYear") : `${l.value}s`} <small>${l.count}</small>
               </button>`;
     })}
-          </div>` : d}
+          </div>` : c}
     `;
   }
   _page(e) {
     this._offset = Math.max(0, this._offset + e), this._run(() => this._loadRecords());
   }
   _gradeOptions(e, t) {
-    return l`<option value=""></option>${e.map(
-      (s) => l`<option value=${s} ?selected=${s === t}>${s}</option>`
+    return n`<option value=""></option>${e.map(
+      (s) => n`<option value=${s} ?selected=${s === t}>${s}</option>`
     )}`;
   }
   _renderDetail(e) {
     const t = this.t;
-    return l`<dialog
+    return n`<dialog
       class="sheet-dialog"
       aria-label=${e.title}
       @cancel=${(s) => s.preventDefault()}
@@ -1508,7 +1513,7 @@ const U = class U extends w {
         <button id="close-sheet" class="close" aria-label=${t("close")} title=${t("close")} @click=${() => this._closeRecord()}>
           ×
         </button>
-        ${e.cover_url ? l`<img class="cover" src=${e.cover_url} alt="" />` : d}
+        ${e.cover_url ? n`<img class="cover" src=${e.cover_url} alt="" />` : c}
         <section class="detail">
           <div>
             <h2>${e.title}</h2>
@@ -1528,13 +1533,13 @@ const U = class U extends w {
           </div>
         </section>
         <dl>
-          ${e.labels.length ? l`<dt>${t("label")}</dt><dd>${e.labels.join(", ")}</dd>` : d}
+          ${e.labels.length ? n`<dt>${t("label")}</dt><dd>${e.labels.join(", ")}</dd>` : c}
           <dt>${t("plays")}</dt><dd>${e.play_count}</dd>
           <dt>${t("mediaCondition")}</dt><dd>${e.media_condition ?? t("none")}</dd>
           <dt>${t("sleeveCondition")}</dt><dd>${e.sleeve_condition ?? t("none")}</dd>
           <dt>${t("notes")}</dt><dd>${e.notes || t("none")}</dd>
         </dl>
-        ${this.admin ? l`<details class="edit">
+        ${this.admin ? n`<details class="edit">
               <summary>${t("edit")}</summary>
               <form id="edit" @submit=${this._saveRecord}>
                 <label>${t("mediaCondition")}
@@ -1549,12 +1554,12 @@ const U = class U extends w {
                   ${t("remove")}
                 </button>
               </form>
-              ${this._renderOverride(e)} ${e.sort_key ? this._renderSortEditor(e) : d}
-            </details>` : d}
+              ${this._renderOverride(e)} ${e.sort_key ? this._renderSortEditor(e) : c}
+            </details>` : c}
         <h3>${t("plays")}</h3>
         <ul class="plays">
           ${this._plays.map(
-      (s) => l`<li>
+      (s) => n`<li>
               ${new Date(s.played_at).toLocaleString(this.hass.language)}
               <button class="delete-play" @click=${() => this._deletePlay(s.id, e.key)}>${t("deletePlay")}</button>
             </li>`
@@ -1569,18 +1574,18 @@ const U = class U extends w {
     !e || e.open || (typeof e.showModal == "function" ? e.showModal() : e.setAttribute("open", ""));
   }
   _renderOverride(e) {
-    return l`<label class="override">${this.t("familyOverride")}
+    return n`<label class="override">${this.t("familyOverride")}
       <select id="family-override" @change=${this._setOverride}>
         <option value="" ?selected=${!e.family_override}>${this.t("familyAuto")}</option>
         ${this._choices.filter((t) => t.enabled || t.id === e.family_override).map(
-      (t) => l`<option value=${t.id} ?selected=${t.id === e.family_override}>${this._familyLabel(t)}</option>`
+      (t) => n`<option value=${t.id} ?selected=${t.id === e.family_override}>${this._familyLabel(t)}</option>`
     )}
       </select>
     </label>`;
   }
   _renderSortEditor(e) {
     const t = this.t;
-    return l`<form class="sort-editor" @submit=${(s) => this._saveSort(s, e)}>
+    return n`<form class="sort-editor" @submit=${(s) => this._saveSort(s, e)}>
       <h3>${t("sortedUnder")}</h3>
       <p><small>${t("sortHelp")}</small></p>
       <label>${t("sortName")}
@@ -1590,19 +1595,19 @@ const U = class U extends w {
         <input id="sort-trigram" name="trigram" maxlength="3" size="4" .value=${e.trigram ?? ""} />
       </label>
       <button type="submit" id="sort-save">${t("sortSave")}</button>
-      ${e.sort_overridden ? l`<button type="button" id="sort-reset" @click=${() => this._correctSort(e, e.sort_key, null, null)}>
+      ${e.sort_overridden ? n`<button type="button" id="sort-reset" @click=${() => this._correctSort(e, e.sort_key, null, null)}>
             ${t("sortReset")}
-          </button>` : d}
+          </button>` : c}
     </form>`;
   }
   async _saveSort(e, t) {
     e.preventDefault();
-    const s = e.target, i = s.querySelector("#sort-name").value.trim(), a = s.querySelector("#sort-trigram").value.trim(), r = i !== (t.sort_name ?? ""), n = a.toUpperCase() !== (t.trigram ?? "");
+    const s = e.target, i = s.querySelector("#sort-name").value.trim(), a = s.querySelector("#sort-trigram").value.trim(), r = i !== (t.sort_name ?? ""), d = a.toUpperCase() !== (t.trigram ?? "");
     await this._correctSort(
       t,
       t.sort_key,
       r ? i : null,
-      n ? a.toUpperCase() : null
+      d ? a.toUpperCase() : null
     );
   }
   async _correctSort(e, t, s, i) {
@@ -1617,10 +1622,10 @@ const U = class U extends w {
   }
   _renderArtists() {
     const e = this.t;
-    return l`<section id="artists" class="artists">
+    return n`<section id="artists" class="artists">
       <p><small>${e("artistsHelp")}</small></p>
       ${this._sortArtists.map(
-      (t) => l`<div class="artist-row ${t.overridden ? "corrected" : ""}" data-key=${t.key}>
+      (t) => n`<div class="artist-row ${t.overridden ? "corrected" : ""}" data-key=${t.key}>
           <input
             class="artist-trigram"
             maxlength="3"
@@ -1632,9 +1637,9 @@ const U = class U extends w {
           />
           <span class="artist-name">${t.artist}</span>
           <small>${t.name !== t.artist ? `→ ${t.name} · ` : ""}${t.records} ${e("artistRecords")}</small>
-          ${this.admin && t.overridden ? l`<button class="artist-reset" @click=${() => this._correctSort(null, t.key, null, null)}>
+          ${this.admin && t.overridden ? n`<button class="artist-reset" @click=${() => this._correctSort(null, t.key, null, null)}>
                 ${e("sortReset")}
-              </button>` : d}
+              </button>` : c}
         </div>`
     )}
     </section>`;
@@ -1646,9 +1651,9 @@ const U = class U extends w {
   }
   _renderPick() {
     const e = this.t, t = this._picked, s = this._filters, i = Object.values(s).reduce((a, r) => a + ((r == null ? void 0 : r.length) ?? 0), 0) + (this._notPlayedDays ? 1 : 0);
-    return l`
+    return n`
       <div class="pickcard card">
-        ${t ? l`<section class="picked">
+        ${t ? n`<section class="picked">
               ${We({
       record: t,
       played: this._pickedPlayed,
@@ -1656,16 +1661,16 @@ const U = class U extends w {
       text: this._cardText(),
       onOpen: () => this._openRecord(t.key)
     })}
-            </section>` : d}
+            </section>` : c}
         <div class="actions pick-actions">
-          ${t ? l`<button
+          ${t ? n`<button
                 id="picked-was-played"
                 class=${this._pickedPlayed ? "done" : "primary"}
                 ?disabled=${this._pickedPlayed}
                 @click=${() => this._wasPlayed(t.key)}
               >
                 ${this._pickedPlayed ? e("played") : e("markPlayed")}
-              </button>` : d}
+              </button>` : c}
           <button id="pick" class=${t ? "" : "primary"} @click=${() => this._pick(!1)}>
             ${t && !this._lastRediscovery ? e("reroll") : e("pick")}
           </button>
@@ -1676,7 +1681,7 @@ const U = class U extends w {
       </div>
       <details class="refine">
         <summary class="pill">
-          ${e("refine")}${i ? l` <span class="filters-count">${i}</span>` : d}
+          ${e("refine")}${i ? n` <span class="filters-count">${i}</span>` : c}
         </summary>
         ${this._renderFilters()}
         <div class="filters">
@@ -1684,7 +1689,7 @@ const U = class U extends w {
       "clear-days",
       this._notPlayedDays,
       () => this._notPlayedDays = "",
-      l`<input
+      n`<input
               id="pick-days"
               type="number"
               min="0"
@@ -1700,97 +1705,103 @@ const U = class U extends w {
     `;
   }
   _renderShelving() {
-    var r, n;
-    const e = this.t, t = this._scopes.find((c) => c.key === this._scope), s = ((r = this._shelving) == null ? void 0 : r.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", i = (c) => e(`mode${c[0].toUpperCase()}${c.slice(1)}`), a = this.admin ? l`<details class="settings">
+    var r, d;
+    const e = this.t, t = this._scopes.find((l) => l.key === this._scope), s = ((r = this._shelving) == null ? void 0 : r.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", i = (l) => e(`mode${l[0].toUpperCase()}${l.slice(1)}`), a = this.admin ? n`<details class="settings">
           <summary class="pill">${e("settings")}</summary>
           ${this._renderRayons(s)} ${this._renderFamilies()}
-        </details>` : d;
-    return l`
+        </details>` : c;
+    return n`
       <div class="modes">
         <span class="seg" role="group" aria-label=${e("shelvingMode")}>
           ${ze.map(
-      (c) => l`<button
+      (l) => n`<button
               type="button"
-              data-mode=${c}
-              aria-pressed=${c === s ? "true" : "false"}
+              data-mode=${l}
+              aria-pressed=${l === s ? "true" : "false"}
               ?disabled=${!this.admin && !this._allTogether}
-              @click=${() => this._setMode(c)}
+              @click=${() => this._setMode(l)}
             >
-              ${i(c)}
+              ${i(l)}
             </button>`
     )}
         </span>
         <span class="modes-extra">
-          ${this._scopes.length > 1 ? l`<label class="all inline">
+          ${this._scopes.length > 1 ? n`<label class="all inline">
                 <input id="all-accounts" type="checkbox" .checked=${this._allTogether} @change=${this._toggleAll} />
                 ${e("allAccounts")}
-              </label>` : d}
+              </label>` : c}
           <button id="artists-toggle" class="pill" aria-pressed=${this._showArtists} @click=${this._toggleArtists}>
             ${e("artistsTitle")}
           </button>
         </span>
       </div>
-      ${a} ${this._showArtists ? this._renderArtists() : d}
-      ${this._showArtists ? d : (((n = this._shelving) == null ? void 0 : n.sections) ?? []).map(
-      (c, p) => l`<details class="shelf" ?open=${p === 0}>
+      ${a} ${this._showArtists ? this._renderArtists() : c}
+      ${this._showArtists ? c : (((d = this._shelving) == null ? void 0 : d.sections) ?? []).map(
+      (l, h, m) => {
+        var p;
+        return n`${l.format && l.format !== ((p = m[h - 1]) == null ? void 0 : p.format) ? n`<h2 class="format-head">
+                    ${l.format}
+                    (${m.filter((u) => u.format === l.format).reduce((u, f) => u + f.count, 0)})
+                  </h2>` : c}<details class="shelf" ?open=${h === 0}>
               <summary>
                 <h3>
-                  ${c.label}
-                  <small>(${c.count} · ${c.first_rank}–${c.last_rank}${c.span && c.count >= 8 ? l` · ${c.span}` : d})</small>
+                  ${l.label}
+                  <small>(${l.count} · ${l.first_rank}–${l.last_rank}${l.span && l.count >= 8 ? n` · ${l.span}` : c})</small>
                 </h3>
                 <span class="chev" aria-hidden="true">›</span>
               </summary>
-              <ol start=${c.first_rank}>
-                ${c.records.map(
-        (h) => l`<li
+              <ol start=${l.first_rank}>
+                ${l.records.map(
+          (u) => n`<li
                     class="shelf-record"
-                    data-key=${h.key}
+                    data-key=${u.key}
                     role="button"
                     tabindex="0"
-                    @click=${() => this._openRecord(h.key)}
-                    @keydown=${this._openOnKey(h.key)}
+                    @click=${() => this._openRecord(u.key)}
+                    @keydown=${this._openOnKey(u.key)}
                   >
-                    <span class="trigram">${h.trigram ?? ""}</span>
-                    <span class="what">${h.title} — ${h.artist}${this._allTogether ? l` <small>(${this._accountName(h.account_id)})</small>` : d}</span>
-                    <span class="rank">${h.rank}</span>
+                    <span class="trigram">${u.trigram ?? ""}</span>
+                    <span class="what">${u.title} — ${u.artist}${this._allTogether ? n` <small>(${this._accountName(u.account_id)})</small>` : c}</span>
+                    <span class="rank">${u.rank}</span>
                   </li>`
-      )}
+        )}
               </ol>
-            </details>`
+            </details>`;
+      }
     )}
     `;
   }
   _renderRayons(e) {
     const t = this._families;
-    if (!this.admin || e !== "genre" || !t || t.preset === "custom") return d;
+    if (!this.admin || e !== "genre" || !t || t.preset === "custom") return c;
     const s = this.t, i = t.families.filter((r) => r.optional), a = i.filter((r) => r.enabled).length;
-    return l`
+    return n`
       <div class="actions">
         <button id="rayons-toggle" @click=${() => this._showRayons = !this._showRayons}>
           ${s("rayonsTitle")} (${a}/${i.length})
         </button>
       </div>
-      ${this._showRayons ? l`<section id="rayons" class="rayons">
+      ${this._showRayons ? n`<section id="rayons" class="rayons">
             <p><small>${s("rayonsHelp")}</small></p>
             ${i.map(
-      (r) => l`<label class="rayon inline">
+      (r) => n`<label class="rayon inline">
                 <input
                   type="checkbox"
                   data-rayon=${r.id}
                   .checked=${r.enabled}
-                  @change=${(n) => this._setRayon(r.id, n.target.checked)}
+                  @change=${(d) => this._setRayon(r.id, d.target.checked)}
                 />
                 ${this._familyLabel(r)} <small>(${r.count ?? 0} ${s("familyRecords")})</small>
               </label>`
     )}
-          </section>` : d}
+          </section>` : c}
     `;
   }
   _renderFamilies() {
-    const e = this.t, t = this._families, s = l`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
+    const e = this.t, t = this._families, s = n`<button id="families-toggle" @click=${() => this._toggleFamilies()}>
       ${e("familiesToggle")}
     </button>`;
-    return !t || !this._editing ? l`<div class="actions">${s}</div>` : l`
+    return !t || !this._editing ? n`<div class="actions">${s}</div>` : n`
       <div class="actions">${s}</div>
       <section id="families" class="families">
         <h3>${e("familiesTitle")}</h3>
@@ -1799,7 +1810,7 @@ const U = class U extends w {
           <button id="preset-reset" @click=${() => this._resetShelves()}>${e("resetShelves")}</button>
         </div>
         ${this._draft.map(
-      (i, a) => l`<div class="family" data-family=${i.id}>
+      (i, a) => n`<div class="family" data-family=${i.id}>
             <label class="inline">
               <input
                 class="f-enabled"
@@ -1827,13 +1838,13 @@ const U = class U extends w {
             <fieldset class="genres">
               <legend>${e("familyGenres")}</legend>
               ${t.discogs_genres.map(
-        (r) => l`<label class="inline">
+        (r) => n`<label class="inline">
                   <input
                     type="checkbox"
                     class="f-genre"
                     data-genre=${r}
                     .checked=${i.genres.includes(r)}
-                    @change=${(n) => this._toggleGenre(i.id, r, n.target.checked)}
+                    @change=${(d) => this._toggleGenre(i.id, r, d.target.checked)}
                   />
                   ${this._genreName(r)}
                 </label>`
@@ -1844,7 +1855,7 @@ const U = class U extends w {
                 class="f-styles"
                 .value=${i.styles.join(", ")}
                 @change=${(r) => this._patchFamily(i.id, {
-        styles: r.target.value.split(",").map((n) => n.trim()).filter(Boolean)
+        styles: r.target.value.split(",").map((d) => d.trim()).filter(Boolean)
       })}
               ></textarea>
             </label>
@@ -1860,31 +1871,31 @@ const U = class U extends w {
           <button id="family-add" @click=${() => this._addFamily()}>${e("familyAdd")}</button>
           <button id="families-save" @click=${() => this._saveFamilies()}>${e("familiesSave")}</button>
         </div>
-        ${this._unclassified().length ? l`<h4>${e("familiesUnclassified")}</h4>
+        ${this._unclassified().length ? n`<h4>${e("familiesUnclassified")}</h4>
               <ul class="unclassified">
                 ${this._unclassified().map(
-      (i) => l`<li data-style=${i.style}>
+      (i) => n`<li data-style=${i.style}>
                     ${i.style} <small>(${i.count})</small>
                     <select @change=${(a) => this._fileStyle(i.style, a.target.value)}>
                       <option value="">${e("familiesAddTo")}</option>
-                      ${this._draft.map((a) => l`<option value=${a.id}>${this._familyLabel(a)}</option>`)}
+                      ${this._draft.map((a) => n`<option value=${a.id}>${this._familyLabel(a)}</option>`)}
                     </select>
                   </li>`
     )}
-              </ul>` : d}
+              </ul>` : c}
       </section>
     `;
   }
   _renderStats() {
     const e = this.t, t = this._stats;
-    if (!t) return d;
-    const s = (a, r) => l`
+    if (!t) return c;
+    const s = (a, r) => n`
       <section>
         <h3>${e(a)}</h3>
-        <ol>${r.map((n) => l`<li>${n.name} <small>(${n.plays})</small></li>`)}</ol>
+        <ol>${r.map((d) => n`<li>${d.name} <small>(${d.plays})</small></li>`)}</ol>
       </section>
-    `, i = (a, r, n) => l`<div class="figure"><dd id=${n ?? d}>${r}</dd><dt>${e(a)}</dt></div>`;
-    return l`
+    `, i = (a, r, d) => n`<div class="figure"><dd id=${d ?? c}>${r}</dd><dt>${e(a)}</dt></div>`;
+    return n`
       <dl class="figures">
         ${i("statsRecords", t.records, "stat-records")} ${i("statsNever", `${t.never_played_share} %`)}
         ${i("statsWeek", t.plays_week)} ${i("statsMonth", t.plays_month)}
@@ -1998,6 +2009,7 @@ U.properties = {
     li.record-row:not(.cell), li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
     li.record-row:not(.cell):hover { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
     li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; }
+    .format-head { font-size: 1.05em; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--divider-color, #ccc); }
     li.record-row .record-lines p { font-size: 0.9em; }
     .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
     .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }

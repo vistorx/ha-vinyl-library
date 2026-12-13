@@ -222,4 +222,7 @@ def _record_from_item(item: dict[str, Any], account_id: str) -> Record:
                 if text
             )
         ),
+        format_names=tuple(
+            dict.fromkeys(fmt["name"] for fmt in info.get("formats", []) if fmt.get("name"))
+        ),
     )

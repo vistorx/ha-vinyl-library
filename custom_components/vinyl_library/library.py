@@ -15,7 +15,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_GROUP, CONF_USERNAME, DOMAIN
+from .const import CONF_FORMATS_OFF, CONF_GROUP, CONF_USERNAME, DOMAIN
 from .coordinator import VinylLibraryConfigEntry, scope_key_of_entry
 from .daily import (
     DEFAULT_TIME,
@@ -224,7 +224,14 @@ class Library:
         for entry in scope.entries:
             coordinator = self._coordinator(entry)
             if coordinator is not None and coordinator.data is not None:
-                records.extend(coordinator.data)
+                off = {f.casefold() for f in entry.options.get(CONF_FORMATS_OFF, ())}
+                records.extend(
+                    r
+                    for r in coordinator.data
+                    if not (
+                        off and r.format_names and {f.casefold() for f in r.format_names} <= off
+                    )
+                )
         return records
 
     @callback
@@ -651,6 +658,8 @@ class Library:
             size = len(section["records"])
             for place, item in enumerate(section["records"], start=1):
                 ranks[item["key"]] = {"section": section["label"], "rank": place, "of": size}
+                if section["format"]:  # only a collection of several formats shows them
+                    ranks[item["key"]]["format"] = section["format"]
         return ranks
 
     # ----- writes to Discogs (administrators only, enforced by the callers)

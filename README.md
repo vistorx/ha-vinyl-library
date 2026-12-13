@@ -62,7 +62,8 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 
 - **Discogs sync**: your collection is imported when you add an account and refreshed every 6 hours, or on demand.
 - **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, covers and details. Every record shows its **category and its place in it** (for example *Jazz · 12 / 25*): where to find it, or where to put it back.
-- **Filters that fit your collection**: the same on the Collection and Pick tabs, filled with what you really own. Tick as many **genres** and **styles** as you like, filter by **owner** (the Discogs account, when you have several) and by **decade** (one tap each, with the number of records).
+- **Filters that fit your collection**: the same on the Collection and Pick tabs, filled with what you really own. Tick as many **genres** and **styles** as you like, filter by **owner** (the Discogs account, when you have several) by **format** (Vinyl, CD, cassette: only when your collection holds several) and by **decade** (one tap each, with the number of records).
+- **Formats**: a Discogs collection can hold CDs and cassettes next to the vinyl. Each format has its own shelves, a filter narrows the view, and in the options of an account you can untick a format to leave it out everywhere (collection, picks, cards, stats, shelves). Nothing changes on Discogs.
 - **Collection management** (administrators): change the media and sleeve condition and the notes, remove a record.
 - **Random pick**: with the same filters, or "not played for N days". A pick never logs a listening.
 - **Listening log**: one tap on "Was played", or log a play yourself with a date; delete a mistake.
@@ -163,7 +164,7 @@ Individual records are **not** entities: the panel and the services read them di
 | Service | Purpose |
 |---|---|
 | `vinyl_library.sync_now` | Refresh from Discogs now |
-| `vinyl_library.pick` | Pick a record (`genre`, `style`, `owner`, `decade`, each a value or a list; `not_played_days`; `rediscovery`). `owner` is an account name or Discogs id; returns the record |
+| `vinyl_library.pick` | Pick a record (`genre`, `style`, `owner`, `format`, `decade`, each a value or a list; `not_played_days`; `rediscovery`). `owner` is an account name or Discogs id; returns the record |
 | `vinyl_library.log_play` | Log a play for a `record` key, with an optional past `timestamp` |
 | `vinyl_library.delete_play` | Delete a play by `play_id` |
 | `vinyl_library.get_shelving` | The ordered sections of the active shelving mode |

@@ -24,6 +24,10 @@ pick:
       required: false
       selector:
         text:
+    format:
+      required: false
+      selector:
+        text:
     decade:
       required: false
       selector:

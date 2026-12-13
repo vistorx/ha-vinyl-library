@@ -2308,3 +2308,120 @@ describe("the pick tab looks like the dashboard cards", () => {
     expect($(panel, ".picked .last-played")!.textContent).toContain("Dernière écoute\u00a0:"); // a non-breaking space
   });
 });
+
+describe("formats (#20): CDs and cassettes next to the vinyl", () => {
+  const MIXED_FORMATS = {
+    ...FACETS,
+    formats: [
+      { value: "Vinyl", count: 80 },
+      { value: "CD", count: 11 },
+    ],
+  };
+  const ONE_FORMAT = { ...FACETS, formats: [{ value: "Vinyl", count: 91 }] };
+  const lastRecords = (calls: Record<string, unknown>[]) =>
+    [...calls].reverse().find((c) => c.type === "vinyl_library/records") as Record<string, unknown>;
+  const flat = (el: Element | null) => el!.textContent!.replace(/\s+/g, " ").trim();
+
+  it("offers a Format filter only when the collection has several formats", async () => {
+    const one = await mount(makeHass({ handlers: { "vinyl_library/facets": () => ONE_FORMAT } }).hass);
+    expect(ms(one, "formats")).toBeNull();
+
+    document.body.innerHTML = "";
+    const none = await mount(makeHass().hass); // an older server sends no formats at all
+    expect(ms(none, "formats")).toBeNull();
+
+    document.body.innerHTML = "";
+    const { hass } = makeHass({ handlers: { "vinyl_library/facets": () => MIXED_FORMATS } });
+    const panel = await mount(hass);
+    expect(ms(panel, "formats")).not.toBeNull();
+  });
+
+  it("sends the ticked formats with the records, and shows them as removable chips", async () => {
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/facets": () => MIXED_FORMATS } });
+    const panel = await mount(hass);
+
+    await tick(panel, "formats", "CD");
+
+    expect(lastRecords(calls)).toMatchObject({ formats: ["CD"] });
+    expect(flat($(panel, ".chosen")!)).toContain("CD");
+    $<HTMLButtonElement>(panel, ".chosen button")!.click();
+    await settle(panel);
+    expect(lastRecords(calls)!.formats).toBeUndefined();
+  });
+
+  it("sends the ticked formats with the pick, and 'Clear filters' empties them", async () => {
+    const { hass, calls } = makeHass({ handlers: { "vinyl_library/facets": () => MIXED_FORMATS } });
+    const panel = await mount(hass);
+    await tick(panel, "formats", "CD");
+
+    $<HTMLButtonElement>(panel, "#clear-filters")!.click();
+    await settle(panel);
+
+    expect(lastRecords(calls)!.formats).toBeUndefined();
+  });
+
+  const shelved = (format: string | null, label: string, n: number, first: number) => ({
+    label,
+    group: label,
+    format,
+    count: n,
+    first_rank: first,
+    last_rank: first + n - 1,
+    records: Array.from({ length: n }, (_, i) => ({
+      key: `1:${first + i}`,
+      account_id: "1",
+      title: `${format}-${label}-${i}`,
+      artist: "A",
+      rank: first + i,
+      of: n,
+    })),
+  });
+
+  it("shows each format's shelves under its own heading, when there are several formats", async () => {
+    const { hass } = makeHass({
+      handlers: {
+        "vinyl_library/facets": () => MIXED_FORMATS,
+        "vinyl_library/shelving": () => ({
+          mode: "genre",
+          total: 5,
+          sections: [shelved("Vinyl", "Jazz", 3, 1), shelved("CD", "Jazz", 2, 1)],
+        }),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+
+    const heads = [...panel.shadowRoot!.querySelectorAll(".format-head")].map(flat);
+    expect(heads).toEqual(["Vinyl (3)", "CD (2)"]);
+    expect(panel.shadowRoot!.querySelectorAll("details.shelf")).toHaveLength(2);
+  });
+
+  it("shows no format heading for a collection of one format", async () => {
+    const { hass } = makeHass({
+      handlers: {
+        "vinyl_library/shelving": () => ({ mode: "genre", total: 3, sections: [shelved(null, "Jazz", 3, 1)] }),
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLButtonElement>(panel, '[data-tab="shelving"]')!.click();
+    await settle(panel);
+
+    expect(panel.shadowRoot!.querySelector(".format-head")).toBeNull();
+  });
+
+  it("tells the format of the place of a record that is not on the vinyl shelves", async () => {
+    const cd = record({ shelf: { section: "Rock", rank: 2, of: 5, format: "CD" }, trigram: "BEA" });
+    const { hass } = makeHass({
+      handlers: {
+        "vinyl_library/records": () => ({ total: 1, records: [cd] }),
+        "vinyl_library/record": () => cd,
+      },
+    });
+    const panel = await mount(hass);
+    $<HTMLElement>(panel, ".record-row")!.click();
+    await settle(panel);
+
+    expect(flat($(panel, "dialog.sheet-dialog .place")!)).toBe("CD · Rock · 2 / 5 · BEA");
+  });
+});

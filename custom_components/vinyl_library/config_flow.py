@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Mapping
 from typing import Any
 
@@ -9,12 +10,22 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 
-from .const import CONF_API_TOKEN, CONF_GROUP, CONF_USERNAME, DOMAIN
+from .const import (
+    CONF_API_TOKEN,
+    CONF_FORMATS,
+    CONF_FORMATS_OFF,
+    CONF_GROUP,
+    CONF_USERNAME,
+    DOMAIN,
+)
 from .discogs import DiscogsAuthError, DiscogsUnavailableError, async_create_client
 
 _TOKEN = {
@@ -89,16 +100,37 @@ class VinylLibraryConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class VinylLibraryOptionsFlow(OptionsFlow):
-    """Accounts sharing a Group name have their Collections combined."""
+    """Accounts sharing a Group name have their Collections combined; formats can be left out."""
+
+    def _formats(self) -> list[str]:
+        """The formats of the real collection (Vinyl first, then by how many records each holds)."""
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        records = coordinator.data if coordinator and coordinator.data else []
+        counts = Counter(f for record in records for f in record.format_names)
+        return sorted(counts, key=lambda f: (-counts[f], f.casefold()))
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        available = self._formats()
+        off = list(self.config_entry.options.get(CONF_FORMATS_OFF, ()))
         if user_input is not None:
-            return self.async_create_entry(
-                data={CONF_GROUP: user_input.get(CONF_GROUP, "").strip()}
+            used = set(user_input.get(CONF_FORMATS, available))
+            # what is off stays off, even when no record has that format any more
+            now_off = [f for f in dict.fromkeys([*off, *available]) if f not in used]
+            options: dict[str, Any] = {CONF_GROUP: user_input.get(CONF_GROUP, "").strip()}
+            if now_off:
+                options[CONF_FORMATS_OFF] = now_off
+            return self.async_create_entry(data=options)
+        schema: dict[Any, Any] = {vol.Optional(CONF_GROUP, default=""): str}
+        shown = [*available, *[f for f in off if f not in available]]
+        if len(shown) > 1:
+            schema[vol.Optional(CONF_FORMATS, default=[f for f in shown if f not in off])] = (
+                SelectSelector(
+                    SelectSelectorConfig(options=shown, multiple=True, mode=SelectSelectorMode.LIST)
+                )
             )
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema({vol.Optional(CONF_GROUP, default=""): str}), self.config_entry.options
+                vol.Schema(schema), {CONF_GROUP: self.config_entry.options.get(CONF_GROUP, "")}
             ),
         )

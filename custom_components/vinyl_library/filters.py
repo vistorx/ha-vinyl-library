@@ -1,4 +1,4 @@
-"""The filters of the collection and of the pick: genres, styles, owners, decades.
+"""The filters of the collection and of the pick: genres, styles, owners, decades, formats.
 
 Within one filter any ticked value matches; different filters narrow each other down.
 """
@@ -27,6 +27,7 @@ class Filters:
     styles: tuple[str, ...] = ()
     owners: tuple[str, ...] = ()  # Discogs account ids
     decades: tuple[int, ...] = ()  # 1970 for the 1970s, 0 for no year
+    formats: tuple[str, ...] = ()  # Discogs format names: Vinyl, CD, Cassette...
     query: str = ""
     year: int | None = None  # exact year, for panels older than the decade choice
 
@@ -43,6 +44,7 @@ class Filters:
             styles=tuple(styles),
             owners=tuple(msg.get("owners", ())),
             decades=tuple(decades),
+            formats=tuple(msg.get("formats", ())),
             query=msg.get("query", ""),
             year=msg.get("year"),
         )
@@ -58,6 +60,10 @@ class Filters:
             return False
         if self.decades and decade_of(record) not in self.decades:
             return False
+        if self.formats:
+            have = {f.casefold() for f in record.format_names}
+            if not have & {f.casefold() for f in self.formats}:
+                return False
         if self.year is not None and record.year != self.year:
             return False
         if self.query:
@@ -72,6 +78,7 @@ def facets(records: list[Record], owner_name: Callable[[Record], str]) -> dict[s
     genres = Counter(g for r in records for g in r.genres)
     styles = Counter(s for r in records for s in r.styles)
     decades = Counter(decade_of(r) for r in records)
+    formats = Counter(f for r in records for f in r.format_names)
     owners: dict[str, tuple[str, int]] = {}
     for record in records:
         label, count = owners.get(record.account_id, (owner_name(record), 0))
@@ -87,6 +94,10 @@ def facets(records: list[Record], owner_name: Callable[[Record], str]) -> dict[s
             for account, (label, count) in sorted(
                 owners.items(), key=lambda kv: kv[1][0].casefold()
             )
+        ],
+        "formats": [
+            {"value": f, "count": formats[f]}
+            for f in sorted(formats, key=lambda f: (-formats[f], f.casefold()))
         ],
         "decades": [
             {"value": d, "count": decades[d]}

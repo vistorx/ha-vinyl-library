@@ -119,7 +119,7 @@ export class VinylLibraryPanel extends LitElement {
     this._plays = [];
     this._picked = null;
     this._filters = {};
-    this._facets = { genres: [], styles: [], owners: [], decades: [] };
+    this._facets = { genres: [], styles: [], owners: [], decades: [], formats: [] };
     this._notPlayedDays = "";
     this._lastRediscovery = false;
     this._pickedPlayed = false;
@@ -283,7 +283,7 @@ export class VinylLibraryPanel extends LitElement {
     this._setFilters({ decades: now.includes(decade) ? now.filter((d) => d !== decade) : [...now, decade] });
   }
 
-  private _clearFilters = () => this._setFilters({ genres: [], styles: [], owners: [], decades: [] });
+  private _clearFilters = () => this._setFilters({ genres: [], styles: [], owners: [], decades: [], formats: [] });
 
   private async _loadRecords() {
     if (!this._scope) return;
@@ -739,6 +739,7 @@ export class VinylLibraryPanel extends LitElement {
     for (const g of f.genres ?? []) out.push({ name: "genres", value: g, label: this._genreName(g) });
     for (const st of f.styles ?? []) out.push({ name: "styles", value: st, label: st });
     for (const o of f.owners ?? []) out.push({ name: "owners", value: o, label: owners.get(o) ?? o });
+    for (const fm of f.formats ?? []) out.push({ name: "formats", value: fm, label: fm });
     for (const d of f.decades ?? []) out.push({ name: "decades", value: d, label: d === 0 ? this.t("noYear") : `${d}s` });
     return out;
   }
@@ -789,7 +790,7 @@ export class VinylLibraryPanel extends LitElement {
     const f = this._filters;
     const fx = this._facets;
     const common = { searchLabel: t("filterSearch"), clearLabel: t("clearSelection"), emptyLabel: t("noChoice") };
-    const picker = (name: "genres" | "styles" | "owners", label: Key, options: { value: string; label: string; count: number }[]) => html`
+    const picker = (name: "genres" | "styles" | "owners" | "formats", label: Key, options: { value: string; label: string; count: number }[]) => html`
       <vl-multiselect
         data-filter=${name}
         .label=${t(label)}
@@ -807,6 +808,7 @@ export class VinylLibraryPanel extends LitElement {
         ${picker("genres", "genres", fx.genres.map((g) => ({ value: g.value, label: this._genreName(g.value), count: g.count })))}
         ${picker("styles", "styles", fx.styles.map((s) => ({ value: s.value, label: s.value, count: s.count })))}
         ${fx.owners.length > 1 ? picker("owners", "owners", fx.owners) : nothing}
+        ${(fx.formats?.length ?? 0) > 1 ? picker("formats", "formats", fx.formats!.map((x) => ({ value: x.value, label: x.value, count: x.count }))) : nothing}
         ${active ? html`<button type="button" id="clear-filters" @click=${this._clearFilters}>${t("clearFilters")}</button>` : nothing}
       </div>
       ${fx.decades.length > 1
@@ -1124,7 +1126,12 @@ export class VinylLibraryPanel extends LitElement {
       ${this._showArtists
         ? nothing
         : (this._shelving?.sections ?? []).map(
-            (s, index) => html`<details class="shelf" ?open=${index === 0}>
+            (s, index, all) => html`${s.format && s.format !== all[index - 1]?.format
+                ? html`<h2 class="format-head">
+                    ${s.format}
+                    (${all.filter((o) => o.format === s.format).reduce((n, o) => n + o.count, 0)})
+                  </h2>`
+                : nothing}<details class="shelf" ?open=${index === 0}>
               <summary>
                 <h3>
                   ${s.label}
@@ -1376,6 +1383,7 @@ export class VinylLibraryPanel extends LitElement {
     li.record-row:not(.cell), li.result-row { display: flex; gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--divider-color, #ddd); cursor: pointer; }
     li.record-row:not(.cell):hover { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
     li.record-row .meta { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; }
+    .format-head { font-size: 1.05em; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--divider-color, #ccc); }
     li.record-row .record-lines p { font-size: 0.9em; }
     .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--secondary-background-color, #eee); flex: none; }
     .chip { background: var(--secondary-background-color, #eee); border-radius: 12px; padding: 2px 10px; }

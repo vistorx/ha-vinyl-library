@@ -54,6 +54,7 @@ class Record:
     thumb_url: str | None
     artist_ids: tuple[int, ...] = ()
     formats: tuple[str, ...] = ()  # the format names and descriptions: Vinyl, LP, Compilation...
+    format_names: tuple[str, ...] = ()  # the format names alone: Vinyl, CD, Cassette...
 
     @property
     def key(self) -> str:
@@ -82,4 +83,5 @@ class Record:
             "date_added": self.date_added,
             "cover_url": self.cover_url,
             "thumb_url": self.thumb_url,
+            "formats": list(self.format_names),
         }
