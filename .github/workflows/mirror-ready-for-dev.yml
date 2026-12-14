@@ -12,7 +12,7 @@ jobs:
   mirror:
     runs-on: ubuntu-24.04
     steps:
-      - uses: vistorx/issue-mirror-sync@58ffca8aab663edb0d896d834e49db1da51a7f89
+      - uses: vistorx/issue-mirror-sync@2668ac1755a2d769c387ae248d318e3cdd038a10
         env:
           OWNER_LOGIN: ${{ github.repository_owner }}
           TRIGGER_LABEL: ready-for-dev
