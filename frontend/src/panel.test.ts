@@ -2241,10 +2241,13 @@ describe("the pick tab looks like the dashboard cards", () => {
     expect(order()).toEqual(["pick", "rediscover", "picked-was-played"]);
     expect(blue("pick") && blue("rediscover")).toBe(true);
     expect(blue("picked-was-played")).toBe(false); // not blue: the picks are the main thing
+    expect($(panel, "#picked-was-played")!.classList.contains("secondary")).toBe(true);
 
     await press(panel, "#picked-was-played");
     expect(order()).toEqual(["pick", "rediscover", "picked-was-played"]);
-    expect($(panel, "#picked-was-played")!.classList.contains("done")).toBe(true);
+    // the same colours once played: only the label changes, the cover frame turns green
+    expect($(panel, "#picked-was-played")!.classList.contains("secondary")).toBe(true);
+    expect($(panel, "#picked-was-played")!.classList.contains("done")).toBe(false);
     expect(blue("pick") && blue("rediscover")).toBe(true);
   });
 
@@ -2259,7 +2262,7 @@ describe("the pick tab looks like the dashboard cards", () => {
     expect(flat($(never, ".picked .last-played"))).toBe("Never played");
   });
 
-  it("marks it played with a green frame and a done button, until another is picked", async () => {
+  it("marks it played with a green frame and a 'Played' label, until another is picked", async () => {
     const { hass, calls } = makeHass({ handlers: handlers() });
     const panel = await openPick(hass);
     await press(panel, "#pick");

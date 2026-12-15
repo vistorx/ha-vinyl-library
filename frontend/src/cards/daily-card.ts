@@ -232,7 +232,7 @@ export abstract class DailyCard extends LitElement {
             ${record ? t(names.again) : t(names.first)}
           </button>
           ${record
-            ? html`<button id="played" class=${state!.played ? "done" : ""} ?disabled=${this._busy || state!.played} @click=${this._markPlayed}>
+            ? html`<button id="played" class="secondary" ?disabled=${this._busy || state!.played} @click=${this._markPlayed}>
                 ${state!.played ? t("played") : t("markPlayed")}
               </button>`
             : nothing}
@@ -260,7 +260,8 @@ export abstract class DailyCard extends LitElement {
     button { flex: 1 1 140px; font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: inherit; cursor: pointer; }
     button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
     button:disabled { opacity: 0.6; cursor: default; }
-    button.done { background: var(--success-color, #43a047); border-color: var(--success-color, #43a047); color: #fff; opacity: 1; }
+    button.secondary { background: transparent; color: var(--primary-text-color); border-color: var(--divider-color, #727272); }
+    button.secondary:disabled { opacity: 0.7; }
   `;
 }
 

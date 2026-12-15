@@ -1049,7 +1049,7 @@ export class VinylLibraryPanel extends LitElement {
           ${picked
             ? html`<button
                 id="picked-was-played"
-                class=${this._pickedPlayed ? "done" : ""}
+                class="secondary"
                 ?disabled=${this._pickedPlayed}
                 @click=${() => this._wasPlayed(picked.key)}
               >
@@ -1439,7 +1439,8 @@ export class VinylLibraryPanel extends LitElement {
     .pickcard.card { border: 1px solid var(--divider-color, #ddd); border-radius: 14px; padding: 16px; margin: 0 0 14px; background: var(--card-background-color, #fff); }
     .pick-actions { margin-top: 16px; }
     .pick-actions button { flex: 1 1 140px; padding: 10px 14px; border-radius: 10px; }
-    button.done, button.done:disabled { background: var(--success-color, #43a047); border-color: var(--success-color, #43a047); color: #fff; opacity: 1; }
+    button.secondary { background: transparent; color: var(--primary-text-color); border-color: var(--divider-color, #727272); }
+    button.secondary:disabled { opacity: 0.7; }
     button:disabled { cursor: default; }
     details.refine > summary { display: inline-block; cursor: pointer; list-style: none; border: 1px solid var(--divider-color, #ccc); border-radius: 999px; padding: 8px 16px; background: var(--card-background-color, #fff); }
     details.refine > summary::-webkit-details-marker { display: none; }

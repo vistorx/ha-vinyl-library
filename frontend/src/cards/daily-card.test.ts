@@ -278,7 +278,8 @@ describe("marking as played", () => {
     const done = $<HTMLButtonElement>(card, "#played")!;
     expect(done.textContent).toContain("Played");
     expect(done.disabled).toBe(true);
-    expect(done.classList.contains("done")).toBe(true); // green, like the border
+    expect(done.classList.contains("secondary")).toBe(true); // same colours as before: the frame is green
+    expect(done.classList.contains("done")).toBe(false);
   });
 
   it("starts green when the record was already played", async () => {
@@ -666,11 +667,13 @@ describe("the buttons", () => {
     expect(ids()).toEqual(["again", "played"]);
     expect($(card, "#again")!.classList.contains("primary")).toBe(true);
     expect($(card, "#played")!.classList.contains("primary")).toBe(false);
+    expect($(card, "#played")!.classList.contains("secondary")).toBe(true);
 
     $<HTMLButtonElement>(card, "#played")!.click();
     await settle(card);
     expect(ids()).toEqual(["again", "played"]);
     expect($(card, "#again")!.classList.contains("primary")).toBe(true);
-    expect($(card, "#played")!.classList.contains("done")).toBe(true);
+    expect($(card, "#played")!.classList.contains("secondary")).toBe(true); // same colours once played
+    expect($(card, "#played")!.classList.contains("done")).toBe(false);
   });
 });
