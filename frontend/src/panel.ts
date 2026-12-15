@@ -1040,22 +1040,22 @@ export class VinylLibraryPanel extends LitElement {
             </section>`
           : nothing}
         <div class="actions pick-actions">
+          <button id="pick" class="primary" @click=${() => this._pick(false)}>
+            ${picked && !this._lastRediscovery ? t("reroll") : t("pick")}
+          </button>
+          <button id="rediscover" class="primary" @click=${() => this._pick(true)}>
+            ${picked && this._lastRediscovery ? t("rediscoverAgain") : t("rediscover")}
+          </button>
           ${picked
             ? html`<button
                 id="picked-was-played"
-                class=${this._pickedPlayed ? "done" : "primary"}
+                class=${this._pickedPlayed ? "done" : ""}
                 ?disabled=${this._pickedPlayed}
                 @click=${() => this._wasPlayed(picked.key)}
               >
                 ${this._pickedPlayed ? t("played") : t("markPlayed")}
               </button>`
             : nothing}
-          <button id="pick" class=${picked ? "" : "primary"} @click=${() => this._pick(false)}>
-            ${picked && !this._lastRediscovery ? t("reroll") : t("pick")}
-          </button>
-          <button id="rediscover" @click=${() => this._pick(true)}>
-            ${picked && this._lastRediscovery ? t("rediscoverAgain") : t("rediscover")}
-          </button>
         </div>
       </div>
       <details class="refine">

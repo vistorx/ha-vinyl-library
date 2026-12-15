@@ -228,14 +228,14 @@ export abstract class DailyCard extends LitElement {
         ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
         ${this._open && record ? this._renderPopin(record, language) : nothing}
         <div class="actions">
+          <button id="again" class="primary" ?disabled=${this._busy} @click=${this._again}>
+            ${record ? t(names.again) : t(names.first)}
+          </button>
           ${record
-            ? html`<button id="played" class=${state!.played ? "done" : "primary"} ?disabled=${this._busy || state!.played} @click=${this._markPlayed}>
+            ? html`<button id="played" class=${state!.played ? "done" : ""} ?disabled=${this._busy || state!.played} @click=${this._markPlayed}>
                 ${state!.played ? t("played") : t("markPlayed")}
               </button>`
             : nothing}
-          <button id="again" class=${record ? "" : "primary"} ?disabled=${this._busy} @click=${this._again}>
-            ${record ? t(names.again) : t(names.first)}
-          </button>
         </div>
       </ha-card>
     `;

@@ -654,4 +654,23 @@ describe("the detail pop-in", () => {
 
     expect($(card, ".place")!.textContent!.replace(/\s+/g, " ").trim()).toBe("CD · Rock · 2 / 5 · BEA");
   });
+
+});
+
+describe("the buttons", () => {
+  it("puts the pick on the left, in blue, and 'Mark as played' on the right", async () => {
+    const { hass } = makeHass();
+    const card = await mount("random", hass);
+    const ids = () => [...card.shadowRoot!.querySelectorAll(".actions button")].map((b) => b.id);
+
+    expect(ids()).toEqual(["again", "played"]);
+    expect($(card, "#again")!.classList.contains("primary")).toBe(true);
+    expect($(card, "#played")!.classList.contains("primary")).toBe(false);
+
+    $<HTMLButtonElement>(card, "#played")!.click();
+    await settle(card);
+    expect(ids()).toEqual(["again", "played"]);
+    expect($(card, "#again")!.classList.contains("primary")).toBe(true);
+    expect($(card, "#played")!.classList.contains("done")).toBe(true);
+  });
 });

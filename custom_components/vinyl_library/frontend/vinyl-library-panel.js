@@ -1663,20 +1663,20 @@ const U = class U extends w {
     })}
             </section>` : c}
         <div class="actions pick-actions">
+          <button id="pick" class="primary" @click=${() => this._pick(!1)}>
+            ${t && !this._lastRediscovery ? e("reroll") : e("pick")}
+          </button>
+          <button id="rediscover" class="primary" @click=${() => this._pick(!0)}>
+            ${t && this._lastRediscovery ? e("rediscoverAgain") : e("rediscover")}
+          </button>
           ${t ? n`<button
                 id="picked-was-played"
-                class=${this._pickedPlayed ? "done" : "primary"}
+                class=${this._pickedPlayed ? "done" : ""}
                 ?disabled=${this._pickedPlayed}
                 @click=${() => this._wasPlayed(t.key)}
               >
                 ${this._pickedPlayed ? e("played") : e("markPlayed")}
               </button>` : c}
-          <button id="pick" class=${t ? "" : "primary"} @click=${() => this._pick(!1)}>
-            ${t && !this._lastRediscovery ? e("reroll") : e("pick")}
-          </button>
-          <button id="rediscover" @click=${() => this._pick(!0)}>
-            ${t && this._lastRediscovery ? e("rediscoverAgain") : e("rediscover")}
-          </button>
         </div>
       </div>
       <details class="refine">

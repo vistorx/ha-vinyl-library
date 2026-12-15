@@ -2220,14 +2220,32 @@ describe("the pick tab looks like the dashboard cards", () => {
     const panel = await openPick(makeHass({ handlers: handlers() }).hass);
     await press(panel, "#pick");
     expect(flat($(panel, "#picked-was-played"))).toBe("Mark as played");
-    expect($(panel, "#picked-was-played")!.classList.contains("primary")).toBe(true);
     expect(flat($(panel, "#pick"))).toBe("Play something else");
     expect(flat($(panel, "#rediscover"))).toBe("Rediscover something");
-    expect($(panel, "#pick")!.classList.contains("primary")).toBe(false);
 
     await press(panel, "#rediscover");
     expect(flat($(panel, "#pick"))).toBe("Play something");
     expect(flat($(panel, "#rediscover"))).toBe("Rediscover something else");
+  });
+
+  it("puts the picks on the left, in blue, and 'Mark as played' on the right, whatever was picked", async () => {
+    const panel = await openPick(makeHass({ handlers: handlers() }).hass);
+    const order = () => [...panel.shadowRoot!.querySelectorAll(".pick-actions button")].map((b) => b.id);
+    const blue = (id: string) => $(panel, `#${id}`)!.classList.contains("primary");
+
+    // before anything is picked: the two picks, both blue
+    expect(order()).toEqual(["pick", "rediscover"]);
+    expect(blue("pick") && blue("rediscover")).toBe(true);
+
+    await press(panel, "#pick");
+    expect(order()).toEqual(["pick", "rediscover", "picked-was-played"]);
+    expect(blue("pick") && blue("rediscover")).toBe(true);
+    expect(blue("picked-was-played")).toBe(false); // not blue: the picks are the main thing
+
+    await press(panel, "#picked-was-played");
+    expect(order()).toEqual(["pick", "rediscover", "picked-was-played"]);
+    expect($(panel, "#picked-was-played")!.classList.contains("done")).toBe(true);
+    expect(blue("pick") && blue("rediscover")).toBe(true);
   });
 
   it("tells when a rediscovery was last played, like the rediscovery card", async () => {
@@ -2424,4 +2442,5 @@ describe("formats (#20): CDs and cassettes next to the vinyl", () => {
 
     expect(flat($(panel, "dialog.sheet-dialog .place")!)).toBe("CD · Rock · 2 / 5 · BEA");
   });
+
 });
