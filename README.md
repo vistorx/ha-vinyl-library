@@ -25,7 +25,7 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 
 | Tab | What it does |
 |---|---|
-| **Collection** | Search and filter your records, open a sheet with the cover, details, grades, notes and plays. |
+| **Collection** | Search and filter your records, as tiles or as a list, and open a sheet with the cover, details, grades, notes and plays. |
 | **Pick** | Can't decide? Pick a record with the same filters, or ask for a **rediscovery**: something never played, or played longest ago. |
 | **Shelving** | Shows how to put your records away, shelf by shelf, with where each shelf starts and stops. |
 | **Stats** | Totals, share of records never played, plays per week, month and year, top records, artists and genres. |
@@ -34,19 +34,19 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 
 *Screenshots use example data: a small made-up collection of well-known albums, with generic covers.*
 
-<p align="center"><img src="docs/screenshots/collection-filters.png" alt="Collection tab: genres ticked in a drop-down with the number of records of each, decade chips, filtered list" width="100%"></p>
+<p align="center"><img src="docs/screenshots/collection-filters.png" alt="Collection tab: tiles of covers, the filters open with genres ticked in a drop-down with the number of records of each, and decade chips" width="100%"></p>
 
 **Collection**: the filters are filled with what you really own, with the number of records for each.
 
-<p align="center"><img src="docs/screenshots/pick.png" alt="Pick tab: the same filters, and a picked record with its cover, owner and shelf" width="100%"></p>
+<p align="center"><img src="docs/screenshots/pick.png" alt="Pick tab: a picked record with its cover, category, place and last play, the two pick buttons on the left and Mark as played on the right" width="100%"></p>
 
-**Pick**: the same filters, then one tap. You see where the record goes back.
+**Pick**: the same filters (under *Refine the pick*), then one tap. You see where the record goes back.
 
-<p align="center"><img src="docs/screenshots/shelving.png" alt="Shelving tab: one shelf per genre, records in order" width="100%"></p>
+<p align="center"><img src="docs/screenshots/shelving.png" alt="Shelving tab: the Vinyl shelves, then the CD shelves, one shelf per genre with its records in order" width="100%"></p>
 
-**Shelving**: ordered shelves, nothing to set up.
+**Shelving**: ordered shelves, one set per format, nothing to set up.
 
-<p align="center"><img src="docs/screenshots/sheet.png" alt="Record sheet: cover, plays, shelf, grades and notes" width="100%"></p>
+<p align="center"><img src="docs/screenshots/sheet.png" alt="Record sheet: cover, place, last play, grades and notes" width="100%"></p>
 
 **Record sheet**: plays, shelf, grades and notes.
 
@@ -62,11 +62,11 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 
 - **Discogs sync**: your collection is imported when you add an account and refreshed every 6 hours, or on demand.
 - **Browse**: a "Vinyl Library" panel appears in the sidebar by itself, with search, covers and details. Every record shows its **category and its place in it** (for example *Jazz · 12 / 25*): where to find it, or where to put it back.
-- **Filters that fit your collection**: the same on the Collection and Pick tabs, filled with what you really own. Tick as many **genres** and **styles** as you like, filter by **owner** (the Discogs account, when you have several) by **format** (Vinyl, CD, cassette: only when your collection holds several) and by **decade** (one tap each, with the number of records).
+- **Filters that fit your collection**: the same on the Collection and Pick tabs, filled with what you really own. Tick as many **genres** and **styles** as you like, filter by **owner** (the Discogs account, when you have several), by **format** (Vinyl, CD, cassette: only when your collection holds several) and by **decade** (one tap each, with the number of records).
 - **Formats**: a Discogs collection can hold CDs and cassettes next to the vinyl. Each format has its own shelves, a filter narrows the view, and in the options of an account you can untick a format to leave it out everywhere (collection, picks, cards, stats, shelves). Nothing changes on Discogs.
 - **Collection management** (administrators): change the media and sleeve condition and the notes, remove a record.
 - **Random pick**: with the same filters, or "not played for N days". A pick never logs a listening.
-- **Listening log**: one tap on "Was played", or log a play yourself with a date; delete a mistake.
+- **Listening log**: one tap on **Mark as played**, or log a play yourself with a date; delete a mistake.
 - **Rediscovery**: a pick drawn among records never played and the ones played longest ago.
 - **Dashboard cards**: a record to play tonight, picked at random, and one to rediscover. Put them wherever you like. See *Dashboard cards*.
 - **Several accounts**: keep them separate, or combine them into a group.
@@ -90,6 +90,7 @@ Each record carries its **trigram**, the first three letters of the name it is f
 - **Out of the box, genre mode** gives one shelf per Discogs genre, artists A to Z inside, with where a long shelf starts and stops. Nothing to set. Discogs lists several genres on a record in no meaningful order, so the extension uses the record's *styles* to pick the right one (Chanson is Pop, Soul is Funk / Soul, New Wave is Rock, ...).
 - **Optional shelves** (administrators): switch on, one by one, shelves that fit better than a big genre: French chanson, metal, alternative/indie/punk, blues-folk-hard-prog rock, pop rock, reggae/ska/dub, soul and smooth jazz, funk and disco, jazz periods, house and techno, ambient, soundtracks and video games, comedy and spoken word, traditional blues, Africa and world. Each shows how many of your records it would take. They stay folded behind a button until you ask for them.
 - **One record on a given shelf**: an administrator can put a single record on any shelf from its sheet. Under *Advanced*, you can replace everything by your own list.
+- **One set of shelves per format**: with vinyl, CDs and cassettes in the same collection, each format has its own shelves, the most numerous first, so that a CD is never filed between two LPs. A single-format collection is shelved as above, with no format shown.
 - **All accounts together**: with several accounts, shelve them on one set of shelves with the owner shown, without creating a group and without saving anything.
 - Click a record to open its sheet; the back button of the browser, the phone or the Home Assistant app closes it and returns you to the list exactly where you were.
 - Section names follow your Home Assistant language.
@@ -103,10 +104,10 @@ Two cards show what the Pick tab shows, wherever you want them on a dashboard:
 
 <p align="center"><img src="docs/screenshots/daily-cards.png" alt="The two cards: a record played (green border) and a record to rediscover with when it was last played" width="100%"></p>
 
-Each card shows the cover, the title, the artist, the year, the styles, and the **category and place** of the record. Two buttons:
+Each card shows the cover, the title, the artist, the year, the styles, and the **category and place** of the record. Two buttons, always the same colours and in the same place, on the cards and in the Pick tab:
 
-- **Mark as played** logs a play and puts a **green border** on the cover. The border stays until you ask for another record.
-- **Play something else** (or **Rediscover something else**) picks another record. With nothing shown yet, the button reads *Play something* or *Rediscover something*.
+- **Play something else** (or **Rediscover something else**), on the left in blue, picks another record. With nothing shown yet, the button reads *Play something* or *Rediscover something*.
+- **Mark as played**, on the right and dark, logs a play and puts a **green border** on the cover. The border stays until you ask for another record; the button only changes its label to *Played ✓*.
 
 A **new record is picked every night** (04:00 by default; change it with the *Daily pick time* entity). The card shows the same record all day, even after a restart, and follows changes made elsewhere right away.
 

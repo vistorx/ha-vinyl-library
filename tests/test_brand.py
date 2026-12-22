@@ -142,3 +142,14 @@ def test_the_readme_calls_it_the_marketplace_where_the_interface_does() -> None:
     assert "### With HACS" not in readme
     assert "HACS-custom" not in readme
     assert "badge/Marketplace-custom%20repository" in readme
+
+
+def test_the_docs_agree_on_who_reads_the_issues_and_how_the_buttons_are_called() -> None:
+    # the maintainer handles the issues: AGENTS.md must not send agents to them
+    agents = (ROOT / "AGENTS.md").read_text()
+    assert "via the `gh` CLI" not in agents
+    assert "handled by the maintainer" in agents
+    # the README words the button as the panel and the cards do
+    readme = (ROOT / "README.md").read_text()
+    assert "**Mark as played**" in readme
+    assert 'one tap on "Was played"' not in readme
