@@ -110,3 +110,35 @@ def test_every_screenshot_is_shown_in_the_readme_and_says_it_is_example_data() -
     for shot in shots:
         assert f"docs/screenshots/{shot.name}" in readme, shot.name
     assert "example data" in readme.lower()
+
+
+def _installation_section() -> str:
+    readme = (ROOT / "README.md").read_text()
+    start = readme.index("## Installation")
+    return readme[start : readme.index("\n## ", start + 1)]
+
+
+def test_installation_opens_with_the_one_click_marketplace_and_setup_buttons() -> None:
+    section = _installation_section()
+    # the links My Home Assistant generates, not the old hacs_repository redirect (#23)
+    marketplace = (
+        "https://my.home-assistant.io/redirect/marketplace_repository/"
+        "?owner=vistorx&repository=ha-vinyl-library&category=integration"
+    )
+    setup = "https://my.home-assistant.io/redirect/config_flow_start/?domain=vinyl_library"
+    assert marketplace in section
+    assert setup in section
+    assert "https://my.home-assistant.io/badges/marketplace_repository.svg" in section
+    assert "https://my.home-assistant.io/badges/config_flow_start.svg" in section
+    assert "hacs_repository" not in (ROOT / "README.md").read_text()
+    # buttons come first, the manual steps stay below them
+    assert section.index(marketplace) < section.index(setup) < section.index("custom repository")
+    # the account note the Marketplace asks for while the repository is not in the official catalog
+    assert "Settings > Devices & services > Marketplace" in section
+
+
+def test_the_readme_calls_it_the_marketplace_where_the_interface_does() -> None:
+    readme = (ROOT / "README.md").read_text()
+    assert "### With HACS" not in readme
+    assert "HACS-custom" not in readme
+    assert "badge/Marketplace-custom%20repository" in readme
