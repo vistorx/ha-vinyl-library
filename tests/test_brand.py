@@ -153,3 +153,84 @@ def test_the_docs_agree_on_who_reads_the_issues_and_how_the_buttons_are_called()
     readme = (ROOT / "README.md").read_text()
     assert "**Mark as played**" in readme
     assert 'one tap on "Was played"' not in readme
+
+
+def test_the_install_button_is_seen_before_anything_else_is_explained() -> None:
+    readme = (ROOT / "README.md").read_text()
+    button = "https://my.home-assistant.io/redirect/marketplace_repository/"
+    assert button in readme[: readme.index("## What you get")]
+    # right after the introduction: no screenshot, table or feature list before it
+    assert readme.index(button) < readme.index("| Tab |")
+    # and it says what the button needs, and where the whole procedure is
+    top = readme[: readme.index("## What you get")]
+    assert "Settings > Devices & services > Marketplace" in top
+    assert "(#installation)" in top
+
+
+SHELVING_DOC = ROOT / "docs" / "shelving.md"
+
+
+def test_the_shelving_settings_have_a_page_the_readme_links_to() -> None:
+    assert SHELVING_DOC.is_file()
+    section = (ROOT / "README.md").read_text()
+    section = section[section.index("## Shelving") : section.index("## Dashboard cards")]
+    assert "(docs/shelving.md)" in section
+
+
+def test_every_link_of_the_shelving_page_leads_somewhere() -> None:
+    import re
+
+    text = SHELVING_DOC.read_text()
+    for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", text):
+        assert (SHELVING_DOC.parent / target).resolve().exists(), target
+    anchors = {
+        re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-")
+        for h in re.findall(r"^#{2,3} (.+)$", text, flags=re.M)
+    }
+    for anchor in re.findall(r"\]\(#([^)]+)\)", text):
+        assert anchor in anchors, anchor
+
+
+def test_the_shelving_page_quotes_the_shelves_and_limits_of_the_code() -> None:
+    from custom_components.vinyl_library import families, shelving
+
+    text = SHELVING_DOC.read_text()
+    # every optional shelf: its id, both names, its priority
+    assert len(families._RAYONS) == 19 and "Nineteen shelves" in text
+    for home, id_, en, fr, priority, styles in families._RAYONS:
+        row = next(line for line in text.splitlines() if f"| `{id_}` |" in line)
+        assert en in row and fr in row and f"| {priority} |" in row and home in row
+        assert all(style in row for style in styles), id_
+    # the limits of the editor
+    assert f"at most **{families.MAX_FAMILIES} shelves**" in text
+    assert f"at most {families.MAX_NAME} characters" in text
+    assert f"(at most {families.MAX_GENRES})" in text
+    assert f"(at most {families.MAX_STYLES}, " in text
+    # how a big genre is cut
+    assert f"**{round(shelving.SPLIT_SHARE * 100)} %**" in text
+    assert f"at least {shelving.MIN_SECTION_SIZE} records" in text
+    assert f"more than {shelving.MAX_SECTIONS_PER_GENRE} sections" in text
+    # the four modes, the preset, the rule of the trigram
+    for mode in shelving.MODES:
+        assert f"`{mode}`" in text or f"**{mode.title()}**" in text, mode
+    assert f"`preset: {families.GENRE_GROUPS}`" in text
+
+
+def test_the_shelving_page_lists_the_commands_and_files_that_exist() -> None:
+    import re
+
+    text = SHELVING_DOC.read_text()
+    api = (ROOT / "custom_components" / "vinyl_library" / "api.py").read_text()
+    commands = re.findall(
+        r"^\| `([a-z_]+)`\*? ?\(?", text.split("WebSocket commands")[1], flags=re.M
+    )
+    assert len(commands) >= 9
+    for command in commands:
+        assert f'{{DOMAIN}}/{command}"' in api, command
+    services = (ROOT / "custom_components" / "vinyl_library" / "services.yaml").read_text()
+    assert "\nget_shelving:" in services and "vinyl_library.get_shelving" in text
+    library = (ROOT / "custom_components" / "vinyl_library" / "library.py").read_text()
+    sortinfo = (ROOT / "custom_components" / "vinyl_library" / "sortinfo.py").read_text()
+    for stored in ("settings", "families"):
+        assert f'f"{{DOMAIN}}.{stored}"' in library and f"`vinyl_library.{stored}`" in text
+    assert 'f"{DOMAIN}.sorting"' in sortinfo and "`vinyl_library.sorting`" in text
