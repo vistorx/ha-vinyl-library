@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 
 # Followed by a space. "A-ha", "Lemon Jelly" and "Theatre of Tragedy" are not touched.
 ARTICLES = ("the", "a", "an", "les", "le", "la", "los", "las", "el", "die", "der", "das")
@@ -31,6 +32,9 @@ def strip_article(name: str) -> str:
     return text
 
 
+# A collection files the same few names again and again (every album of one artist): the answers
+# below only depend on the text, so they are worked out once.
+@lru_cache(maxsize=8192)
 def sort_name(name: str, *, person: bool) -> str:
     """The name to file under: 'Davis, Miles' for a person, the written name for a group."""
     text = strip_article(name)
@@ -44,6 +48,7 @@ def sort_name(name: str, *, person: bool) -> str:
     return f"{words[-1]}, {' '.join(words[:-1])}"
 
 
+@lru_cache(maxsize=8192)
 def trigram(filed: str) -> str:
     """The first three letters or digits, upper case, without accents."""
     text = "".join(_SPECIAL.get(c, c) for c in filed)

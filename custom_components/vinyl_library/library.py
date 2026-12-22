@@ -31,7 +31,7 @@ from .families import (
     CUSTOM,
     DISCOGS_GENRES,
     FamilyConfig,
-    classify,
+    classifier,
     config_from_data,
     default_config,
     parse_families,
@@ -69,6 +69,7 @@ EVENT_PICK = f"{DOMAIN}_pick"
 EVENT_PLAY_LOGGED = f"{DOMAIN}_play_logged"
 DEFAULT_SHELVING_MODE = "artist"
 DEFAULT_REDISCOVERY_SHARE = 10
+STATS_FRESH_FOR = 1.0  # seconds: the sensors of one change all read the same figures
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +111,7 @@ class Library:
         )
         self.families: FamilyConfig = default_config()
         self._hosts: dict[str, str] = {}
+        self._stats: dict[str, tuple[float, dict[str, Any]]] = {}
 
     async def async_load(self) -> None:
         self._settings = await self._settings_store.async_load() or {}
@@ -122,6 +124,7 @@ class Library:
 
     @callback
     def notify(self) -> None:
+        self._stats.clear()  # whatever changed, the figures are worked out again
         async_dispatcher_send(self.hass, SIGNAL_CHANGED)
 
     # ----- scopes
@@ -510,12 +513,19 @@ class Library:
     # ----- figures and shelving
     @callback
     def stats(self, scope_key: str) -> dict[str, Any]:
-        return compute_stats(
+        """The figures of a scope. One change makes every sensor read them: worked out once."""
+        now = self.hass.loop.time()
+        cached = self._stats.get(scope_key)
+        if cached is not None and now - cached[0] < STATS_FRESH_FOR:
+            return cached[1]
+        stats = compute_stats(
             self.records(scope_key),
             self.scope_plays(scope_key),
             dt_util.utcnow(),
             self.hass.config.language,
         )
+        self._stats[scope_key] = (now, stats)
+        return stats
 
     @callback
     def shelving(self, scope_key: str, mode: str | None = None) -> dict[str, Any]:
@@ -867,8 +877,9 @@ class Library:
         everything = [r for scope in self.scopes() for r in self.records(scope)]
         counts: dict[str, int] = {f.id: 0 for f in self.families.families}
         unclassified: dict[str, int] = {}
+        classify = classifier(self.families)
         for record in everything:
-            family = classify(record, self.families)
+            family = classify(record)
             if family is not None:
                 counts[family.id] += 1
                 continue

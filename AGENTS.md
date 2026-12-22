@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues (`vistorx/ha-vinyl-library`, via the `gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues and discussions on this repository are handled by the maintainer: agents do not read, list, create, label or comment on them (nor on pull request comments). Ask the maintainer for the ticket, or work from the task notes you are given, and deliver a pull request that references it (`Fixes #N`). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

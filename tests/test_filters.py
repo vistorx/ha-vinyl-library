@@ -303,3 +303,30 @@ async def test_the_pick_service_takes_lists_and_an_owner_by_name_or_id(
         assert by_id["record"]["title"] in {"Kind of Blue", "Nevermind"}
     with pytest.raises(ServiceValidationError):
         await pick(owner="nobody")
+
+
+def test_the_name_of_an_owner_is_looked_up_once_per_account_not_once_per_record() -> None:
+    from custom_components.vinyl_library.filters import facets
+    from custom_components.vinyl_library.models import Record
+
+    def record(i: int, account: str) -> Record:
+        return Record(
+            account_id=account, instance_id=i, release_id=i, folder_id=1, title=f"T{i}",
+            artists=("A",), year=1970, labels=(), genres=("Rock",), styles=(),
+            media_condition=None, sleeve_condition=None, notes="", date_added="",
+            cover_url=None, thumb_url=None,
+        )  # fmt: skip
+
+    records = [record(i, "1" if i % 3 else "2") for i in range(300)]
+    asked: list[str] = []
+
+    def owner_name(r: Record) -> str:
+        asked.append(r.account_id)
+        return f"owner {r.account_id}"
+
+    owners = facets(records, owner_name)["owners"]
+    assert owners == [
+        {"value": "1", "label": "owner 1", "count": 200},
+        {"value": "2", "label": "owner 2", "count": 100},
+    ]
+    assert sorted(asked) == ["1", "2"]

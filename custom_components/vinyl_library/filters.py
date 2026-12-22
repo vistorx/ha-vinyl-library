@@ -81,7 +81,10 @@ def facets(records: list[Record], owner_name: Callable[[Record], str]) -> dict[s
     formats = Counter(f for r in records for f in r.format_names)
     owners: dict[str, tuple[str, int]] = {}
     for record in records:
-        label, count = owners.get(record.account_id, (owner_name(record), 0))
+        if record.account_id in owners:
+            label, count = owners[record.account_id]
+        else:  # the name is looked up once per account, not once per record
+            label, count = owner_name(record), 0
         owners[record.account_id] = (label, count + 1)
     return {
         "genres": [

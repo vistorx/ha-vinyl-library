@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from .families import FamilyConfig, classify, default_config
+from .families import FamilyConfig, classifier, default_config
 from .genres import display_genre, is_shown_last
 from .models import Record
 from .sortinfo import Sorter, SortInfo
@@ -74,8 +74,9 @@ def _genre_plan(records: list[Record], language: str, config: FamilyConfig) -> P
     """Groups first; what no group claims keeps its genre, a heavy one being cut by style."""
     plan: Plan = {}
     order = {f.id: i for i, f in enumerate(config.families)}
+    classify = classifier(config)
     for record in records:
-        family = classify(record, config)
+        family = classify(record)
         if family is not None:
             label = family.label(language)
             plan[record.key] = (0, order[family.id], label, label)

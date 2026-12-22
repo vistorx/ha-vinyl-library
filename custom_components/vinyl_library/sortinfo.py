@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -37,6 +38,7 @@ _TIER_TRIGRAMS = {
 }
 
 
+@lru_cache(maxsize=16384)
 def fold(text: str) -> str:
     """Case and accents ignored, for comparing."""
     plain = unicodedata.normalize("NFKD", text.casefold())
