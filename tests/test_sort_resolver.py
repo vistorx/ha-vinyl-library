@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 import pytest
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
@@ -159,7 +159,12 @@ async def test_the_screen_is_told_when_the_order_may_have_changed(
     library = await setup(hass, aioclient_mock, [item(1, "Kind of Blue", "Miles Davis", 12)])
     aioclient_mock.get(f"{API}/artists/12", json=PERSON)
     seen = []
-    async_dispatcher_connect(hass, SIGNAL_CHANGED, lambda: seen.append(1))
+
+    @callback
+    def noted() -> None:  # a plain function would run in a thread, and be counted too late
+        seen.append(1)
+
+    async_dispatcher_connect(hass, SIGNAL_CHANGED, noted)
 
     await library.async_resolve_sort_info()
     count = len(seen)
