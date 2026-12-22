@@ -1,5 +1,6 @@
 """The repository's face: icons Home Assistant and the Marketplace pick up, README banner, sponsor link."""
 
+import json
 import struct
 from pathlib import Path
 
@@ -234,3 +235,64 @@ def test_the_shelving_page_lists_the_commands_and_files_that_exist() -> None:
     for stored in ("settings", "families"):
         assert f'f"{{DOMAIN}}.{stored}"' in library and f"`vinyl_library.{stored}`" in text
     assert 'f"{DOMAIN}.sorting"' in sortinfo and "`vinyl_library.sorting`" in text
+
+
+# ---- the license: what the Marketplace catalog asks for (#28)
+
+GPL3_SHA256 = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"  # the text published on gnu.org, byte for byte
+
+
+def _text_files() -> list[Path]:
+    skipped = {".git", "node_modules", ".venv", ".pytest_cache", ".ruff_cache", "brand"}
+    found = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or skipped & set(path.relative_to(ROOT).parts):
+            continue
+        if (
+            path.suffix in {".md", ".yml", ".yaml", ".json", ".py", ".txt", ".toml"}
+            or path.name == "LICENSE"
+        ):
+            found.append(path)
+    return found
+
+
+def test_the_license_is_the_unmodified_gpl_3_text() -> None:
+    import hashlib
+
+    # GitHub only recognises (and the catalog only accepts) the license when the text is untouched
+    assert hashlib.sha256((ROOT / "LICENSE").read_bytes()).hexdigest() == GPL3_SHA256
+
+
+def test_the_readme_states_the_license_and_the_old_terms_of_earlier_releases() -> None:
+    readme = (ROOT / "README.md").read_text()
+    section = readme[readme.index("## License") : readme.index("## Development")]
+    assert "GPL-3.0" in section and "(LICENSE)" in section
+    assert "commercial" in section.lower() and "same license" in section
+    assert "v0.9.2" in section  # what was released before keeps its terms
+    assert "Commercial use is not allowed" not in readme
+
+
+def test_nothing_else_still_claims_the_old_noncommercial_license() -> None:
+    # the README names it once, for the earlier releases; the GPL text may use the word itself;
+    # validate.yml still carries a comment until `ignore: license` can go (see the ticket)
+    allowed = {"README.md", "test_brand.py", "LICENSE", "validate.yml"}
+    for path in _text_files():
+        if path.name in allowed:
+            continue
+        text = path.read_text(errors="ignore").lower()
+        assert "polyform" not in text and "noncommercial" not in text, path
+
+
+def test_the_manifest_lists_its_marketplace_categories() -> None:
+    import re
+
+    manifest = json.loads(
+        (ROOT / "custom_components" / "vinyl_library" / "manifest.json").read_text()
+    )
+    categories = manifest["categories"]
+    assert 1 <= len(categories) <= 3 and len(set(categories)) == len(categories)
+    assert all(re.fullmatch(r"[a-z_]+(\.[a-z_]+)?", value) for value in categories)
+    assert categories == ["media_entertainment.music_radio_services"]
+    # the keys of a manifest stay sorted after domain and name, as hassfest wants
+    keys = list(manifest)
+    assert keys[:2] == ["domain", "name"] and keys[2:] == sorted(keys[2:])
