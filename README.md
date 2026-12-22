@@ -21,6 +21,12 @@ Discogs stays the source of truth: your collection, grades and notes are read fr
 
 Made for a private collector, not a library: nothing to describe, nothing to configure. Add your Discogs token and the sidebar panel is ready.
 
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=vistorx&repository=ha-vinyl-library&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open the repository in your Home Assistant Marketplace."></a>
+</p>
+
+Vinyl Library is not in the official catalog yet, so this button needs your GitHub account linked to Home Assistant (*Settings > Devices & services > Marketplace*). The steps, by button or by hand, are in [Installation](#installation).
+
 ## What you get
 
 | Tab | What it does |
@@ -75,6 +81,8 @@ Made for a private collector, not a library: nothing to describe, nothing to con
 ## Shelving
 
 Pick a mode in the Shelving tab: artist, genre, style or year. You get ordered sections with the rank of each record; no need to describe your furniture.
+
+**Every setting, in one page**: the optional shelves, your own list of shelves, one record on another shelf, sort names and trigrams with their corrections, formats, and how to reach them from automations are in [Shelving: settings and advanced options](docs/shelving.md).
 
 **Records are filed like in a record shop**, the same way everywhere:
 
