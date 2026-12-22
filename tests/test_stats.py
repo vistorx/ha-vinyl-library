@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -73,3 +74,29 @@ async def test_stats_of_a_group_cover_every_account_and_others_stay_out(
 
     assert hass.states.get("sensor.family_plays_in_total").state == "2"
     assert hass.states.get("sensor.cleo_plays_in_total").state == "1"
+
+
+async def test_one_change_works_the_figures_out_once_for_all_the_sensors(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Six sensors read the same figures: a play is counted once, not once per sensor."""
+    from custom_components.vinyl_library import library as library_module
+
+    mock_collection(aioclient_mock, [release_item(1, 10, "Kind of Blue", "Miles Davis")])
+    await add_account(hass)
+
+    with patch.object(
+        library_module, "compute_stats", wraps=library_module.compute_stats
+    ) as compute:
+        await _log(hass, 1)
+        await hass.async_block_till_done()
+        assert compute.call_count == 1
+        assert hass.states.get("sensor.testuser_plays_in_total").state == "1"
+
+        # the next change is seen: nothing stale is served
+        await _log(hass, 1)
+        await hass.async_block_till_done()
+        assert compute.call_count == 2
+        assert hass.states.get("sensor.testuser_plays_in_total").state == "2"
+        stats = (await call_ws(hass_ws_client, hass, {"type": "vinyl_library/stats"}))["result"]
+        assert stats["plays_total"] == 2

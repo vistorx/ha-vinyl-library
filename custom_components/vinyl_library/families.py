@@ -18,6 +18,7 @@ hand, whatever the rules say.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -301,20 +302,33 @@ def config_from_data(data: dict[str, Any]) -> FamilyConfig:
 # ---------------------------------------------------------------- classification
 
 
-def classify(record: Record, config: FamilyConfig) -> Family | None:
-    """The shelf that claims a Record: a chosen one, else by style, else by genre."""
+def classifier(config: FamilyConfig) -> Callable[[Record], Family | None]:
+    """`classify` for one configuration, with what does not depend on the Record worked out once.
+
+    Use it to classify many Records: the lookups are built a single time, not once per Record.
+    """
     by_id = config.by_id()
-    forced = by_id.get(config.overrides.get(record.key, ""))
-    if forced is not None:
-        return forced  # a choice made for one record is always honoured
     order = {f.id: i for i, f in enumerate(config.families)}
     on = [f for f in config.families if config.is_on(f)]
-    by_style = [f for f in on if f.styles & set(record.styles)]
-    if by_style:
-        return min(by_style, key=lambda f: (f.priority, order[f.id]))
-    primary = primary_genre(record.styles, record.genres)
-    for wanted in ({primary} if primary else set(), set(record.genres)):
-        by_genre = [f for f in on if f.genres & wanted]
-        if by_genre:
-            return min(by_genre, key=lambda f: (f.priority, order[f.id]))
-    return None
+
+    def classify_one(record: Record) -> Family | None:
+        forced = by_id.get(config.overrides.get(record.key, ""))
+        if forced is not None:
+            return forced  # a choice made for one record is always honoured
+        styles = set(record.styles)
+        by_style = [f for f in on if f.styles & styles]
+        if by_style:
+            return min(by_style, key=lambda f: (f.priority, order[f.id]))
+        primary = primary_genre(record.styles, record.genres)
+        for wanted in ({primary} if primary else set(), set(record.genres)):
+            by_genre = [f for f in on if f.genres & wanted]
+            if by_genre:
+                return min(by_genre, key=lambda f: (f.priority, order[f.id]))
+        return None
+
+    return classify_one
+
+
+def classify(record: Record, config: FamilyConfig) -> Family | None:
+    """The shelf that claims a Record: a chosen one, else by style, else by genre."""
+    return classifier(config)(record)

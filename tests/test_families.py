@@ -489,3 +489,40 @@ async def test_an_older_panel_that_still_sends_heavy_only_keeps_working(
     )
 
     assert answer["success"], answer
+
+
+def test_a_classifier_built_once_answers_as_classify_does() -> None:
+    """Shelving builds one classifier for a whole collection: it must never disagree with classify."""
+    from dataclasses import replace
+
+    from custom_components.vinyl_library.families import (
+        classifier,
+        classify,
+        default_config,
+        preset_config,
+    )
+    from custom_components.vinyl_library.models import Record
+
+    def record(i: int, genres: tuple[str, ...], styles: tuple[str, ...]) -> Record:
+        return Record(
+            account_id="1", instance_id=i, release_id=i, folder_id=1, title=f"T{i}", artists=("A",),
+            year=1970, labels=(), genres=genres, styles=styles, media_condition=None,
+            sleeve_condition=None, notes="", date_added="", cover_url=None, thumb_url=None,
+        )  # fmt: skip
+
+    records = [
+        record(1, ("Rock",), ("Punk",)),
+        record(2, ("Jazz",), ("Modal", "Hard Bop")),
+        record(3, ("Funk / Soul",), ()),
+        record(4, ("Electronic", "Pop"), ("Techno",)),
+        record(5, (), ()),
+    ]
+    for config in (default_config(), preset_config("cross_genre")):
+        first = classify(records[0], config)
+        # a choice made for one record is honoured, and switching a shelf off is seen
+        forced = replace(config, overrides={records[1].key: config.families[0].id})
+        for each in (config, forced):
+            one_for_all = classifier(each)
+            assert [one_for_all(r) for r in records] == [classify(r, each) for r in records]
+        assert classifier(forced)(records[1]) == config.families[0]
+        assert first == classifier(config)(records[0])
