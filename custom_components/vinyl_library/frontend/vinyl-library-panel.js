@@ -610,7 +610,6 @@ const je = {
   plays: "Plays",
   lastPlayed: "Last played",
   never: "Never",
-  wasPlayed: "Was played",
   deletePlay: "Delete",
   remove: "Remove from Discogs",
   confirmRemove: "Remove this record from Discogs? Its plays are kept.",
@@ -718,7 +717,6 @@ const je = {
   plays: "Écoutes",
   lastPlayed: "Dernière écoute",
   never: "Jamais",
-  wasPlayed: "A été écouté",
   deletePlay: "Supprimer",
   remove: "Retirer de Discogs",
   confirmRemove: "Retirer ce disque de Discogs ? Ses écoutes sont conservées.",
@@ -998,6 +996,16 @@ const U = class U extends w {
   get admin() {
     var e, t;
     return !!((t = (e = this.hass) == null ? void 0 : e.user) != null && t.is_admin);
+  }
+  /**
+   * Home Assistant hands over a new `hass` every time any entity changes. The panel draws only the
+   * language and the role from it, so an update that changes neither is not worth a redraw.
+   */
+  shouldUpdate(e) {
+    var s, i;
+    if (e.size !== 1 || !e.has("hass")) return !0;
+    const t = e.get("hass");
+    return !t || t.language !== ((s = this.hass) == null ? void 0 : s.language) || !!((i = t.user) != null && i.is_admin) !== this.admin;
   }
   willUpdate(e) {
     e.has("hass") && this.hass && !this._booted && (this._booted = !0, this._api = new de(this.hass), this._boot());
@@ -1521,14 +1529,14 @@ const U = class U extends w {
             <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
             <button
               id="was-played"
-              class="primary"
+              class="secondary"
               @click=${() => {
       var i;
       const s = (i = this._q("#played-at")) == null ? void 0 : i.value;
       this._wasPlayed(e.key, s ? new Date(s).toISOString() : void 0);
     }}
             >
-              ${t("wasPlayed")}
+              ${t("markPlayed")}
             </button>
           </div>
         </section>

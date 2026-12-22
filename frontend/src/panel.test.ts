@@ -165,7 +165,7 @@ describe("browsing", () => {
     expect(calls.filter((c) => c.type === "vinyl_library/records").at(-1)?.query).toBe("miles");
   });
 
-  it("opens a record with its details and plays, and logs a play on 'Was played'", async () => {
+  it("opens a record with its details and plays, and logs a play on 'Mark as played'", async () => {
     const { hass, calls } = makeHass();
     const panel = await mount(hass);
 
@@ -2228,6 +2228,19 @@ describe("the pick tab looks like the dashboard cards", () => {
     expect(flat($(panel, "#rediscover"))).toBe("Rediscover something else");
   });
 
+  it("words and colours 'Mark as played' in the record sheet as in the Pick tab and on the cards", async () => {
+    for (const [language, label] of [["en", "Mark as played"], ["fr", "Indiquer comme écouté"]] as const) {
+      document.body.innerHTML = "";
+      const panel = await mount(makeHass({ language }).hass);
+      $<HTMLElement>(panel, ".record-row")!.click();
+      await settle(panel);
+      const button = $(panel, "#was-played")!;
+      expect(flat(button)).toBe(label);
+      expect(button.classList.contains("secondary")).toBe(true); // dark, never blue
+      expect(button.classList.contains("primary")).toBe(false);
+    }
+  });
+
   it("puts the picks on the left, in blue, and 'Mark as played' on the right, whatever was picked", async () => {
     const panel = await openPick(makeHass({ handlers: handlers() }).hass);
     const order = () => [...panel.shadowRoot!.querySelectorAll(".pick-actions button")].map((b) => b.id);
@@ -2447,3 +2460,27 @@ describe("formats (#20): CDs and cassettes next to the vinyl", () => {
   });
 
 });
+
+describe("hass updates", () => {
+  it("does not redraw the panel for the many hass updates that change nothing it shows", async () => {
+    const { hass, calls } = makeHass();
+    const panel = await mount(hass);
+    const render = vi.spyOn(panel as unknown as { render: () => unknown }, "render");
+    const asked = calls.length;
+
+    // Home Assistant hands over a new hass each time any entity changes
+    for (let i = 0; i < 5; i++) {
+      panel.hass = { ...hass, states: { tick: i } } as unknown as Hass;
+      await settle(panel);
+    }
+    expect(render).not.toHaveBeenCalled();
+    expect(calls.length).toBe(asked); // and nothing is fetched again either
+
+    // but the language or the role still do change what is drawn
+    panel.hass = { ...hass, language: "fr" } as unknown as Hass;
+    await settle(panel);
+    expect(render).toHaveBeenCalled();
+    expect(panel.shadowRoot!.textContent).toContain("Collection");
+  });
+});
+

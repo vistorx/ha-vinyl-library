@@ -150,6 +150,20 @@ export class VinylLibraryPanel extends LitElement {
     return !!this.hass?.user?.is_admin;
   }
 
+  /**
+   * Home Assistant hands over a new `hass` every time any entity changes. The panel draws only the
+   * language and the role from it, so an update that changes neither is not worth a redraw.
+   */
+  shouldUpdate(changed: Map<string, unknown>): boolean {
+    if (changed.size !== 1 || !changed.has("hass")) return true;
+    const before = changed.get("hass") as Hass | undefined;
+    return (
+      !before ||
+      before.language !== this.hass?.language ||
+      !!before.user?.is_admin !== this.admin
+    );
+  }
+
   willUpdate(changed: Map<string, unknown>) {
     if (changed.has("hass") && this.hass && !this._booted) {
       this._booted = true;
@@ -863,13 +877,13 @@ export class VinylLibraryPanel extends LitElement {
             <label>${t("playedAt")}<input id="played-at" type="datetime-local" /></label>
             <button
               id="was-played"
-              class="primary"
+              class="secondary"
               @click=${() => {
                 const value = (this._q("#played-at") as HTMLInputElement | null)?.value;
                 void this._wasPlayed(r.key, value ? new Date(value).toISOString() : undefined);
               }}
             >
-              ${t("wasPlayed")}
+              ${t("markPlayed")}
             </button>
           </div>
         </section>
