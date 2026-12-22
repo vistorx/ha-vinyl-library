@@ -273,14 +273,19 @@ def test_the_readme_states_the_license_and_the_old_terms_of_earlier_releases() -
 
 
 def test_nothing_else_still_claims_the_old_noncommercial_license() -> None:
-    # the README names it once, for the earlier releases; the GPL text may use the word itself;
-    # validate.yml still carries a comment until `ignore: license` can go (see the ticket)
-    allowed = {"README.md", "test_brand.py", "LICENSE", "validate.yml"}
+    # the README names it once, for the earlier releases; the GPL text may use the word itself
+    allowed = {"README.md", "test_brand.py", "LICENSE"}
     for path in _text_files():
         if path.name in allowed:
             continue
         text = path.read_text(errors="ignore").lower()
         assert "polyform" not in text and "noncommercial" not in text, path
+
+
+def test_the_hacs_check_runs_without_ignoring_anything() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "validate.yml").read_text()
+    assert "ignore:" not in workflow and "license" not in workflow.lower()
+    assert "hacs/action" in workflow  # still checked, now in full
 
 
 def test_the_manifest_lists_its_marketplace_categories() -> None:
