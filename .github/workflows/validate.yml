@@ -20,5 +20,3 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # GitHub does not recognise PolyForm Noncommercial (no SPDX id), see LICENSE
-          ignore: license
