@@ -1,6 +1,9 @@
 {
   "domain": "vinyl_library",
   "name": "Vinyl Library",
+  "categories": [
+    "media_entertainment.music_radio_services"
+  ],
   "codeowners": [
     "@vistorx"
   ],
@@ -16,5 +19,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/vistorx/ha-vinyl-library/issues",
   "requirements": [],
-  "version": "0.9.2"
+  "version": "0.9.3"
 }

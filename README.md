@@ -239,7 +239,9 @@ A star on the repository, a bug report or a word to a friend with a turntable he
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE): free for personal use, hobby projects, study, and non-profit or educational organisations. You can read, change and share the code under the same terms. Commercial use is not allowed. This is a source-available license, not an OSI "open source" one. For a commercial use, open an issue.
+Copyright (c) 2026 vistorx. [GPL-3.0](LICENSE) (GNU General Public License, version 3): you can use, study, change and share the code, commercial use included, as long as the versions you distribute are shared with their source under the same license.
+
+Releases up to v0.9.2 stay under the terms they were published with (PolyForm Noncommercial 1.0.0).
 
 ## Development
 
