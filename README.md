@@ -6,7 +6,7 @@
   <a href="https://github.com/vistorx/ha-vinyl-library/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/vistorx/ha-vinyl-library?color=ff7a00"></a>
   <a href="https://github.com/vistorx/ha-vinyl-library/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/vistorx/ha-vinyl-library/tests.yml?branch=main&label=tests"></a>
   <img alt="Home Assistant 2026.10 or later" src="https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41bdf5?logo=homeassistant&logoColor=white">
-  <img alt="Installs through HACS as a custom repository" src="https://img.shields.io/badge/HACS-custom%20repository-41bdf5">
+  <img alt="Installs through the Marketplace as a custom repository" src="https://img.shields.io/badge/Marketplace-custom%20repository-41bdf5">
 </p>
 
 <p align="center">
@@ -122,9 +122,19 @@ title: Tonight                                # optional
 
 ## Installation
 
-### With HACS (Marketplace)
+### With the Marketplace (formerly HACS)
 
-1. Add `https://github.com/vistorx/ha-vinyl-library` as a custom repository (category *Integration*).
+[![Open the repository in your Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vistorx&repository=ha-vinyl-library&category=integration)
+
+Once it is installed and Home Assistant has restarted:
+
+[![Start the setup of the Vinyl Library integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=vinyl_library)
+
+Vinyl Library is not in the official catalog yet, so the first button needs your GitHub account linked to Home Assistant: *Settings > Devices & services > Marketplace*. It then opens the project in your Marketplace, ready to install.
+
+The same thing by hand:
+
+1. In the Marketplace, add `https://github.com/vistorx/ha-vinyl-library` as a custom repository (category *Integration*).
 2. Install **Vinyl Library** and restart Home Assistant.
 3. *Settings > Devices & services > Add integration > Vinyl Library*.
 
