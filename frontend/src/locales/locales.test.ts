@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { CARDS } from "./cards";
 import { PANEL } from "./panel";
 import { resolveLanguage } from "./resolve";
 import { translator } from "../i18n";
 import { translator as cardsTranslator } from "../cards/i18n";
+
+const named = (files: Record<string, Record<string, string>>) =>
+  Object.fromEntries(Object.entries(files).map(([path, table]) => [path.replace(/^.*\/([^/]+)\.json$/, "$1"), table]));
+// Every file of the cards, read straight from the folder: no list to keep in step.
+const CARDS = named(import.meta.glob("./cards/*.json", { eager: true, import: "default" }));
 
 // The languages the backend has, read from its files: the three layers must stay in step.
 const backend = Object.keys(
@@ -75,11 +79,25 @@ describe("the languages", () => {
 });
 
 describe("the translators", () => {
+  const PLURAL_KEYS = ["records", "familyRecords", "artistRecords"] as const;
+
+  it.each(Object.keys(PANEL))("%s writes a count of records with every form its language needs", (code) => {
+    // every form that an integer from 0 to 1000 can take in this language, and 'other'
+    const rules = new Intl.PluralRules(code);
+    const needed = new Set<string>(["other"]);
+    for (let n = 0; n <= 1000; n++) needed.add(rules.select(n));
+    for (const key of PLURAL_KEYS) {
+      const text = PANEL[code][key];
+      expect(text, `${code} ${key}`).toMatch(/^\{count, plural,.*\}$/);
+      expect(text, `${code} ${key} has the number`).toContain("#");
+      for (const form of needed) expect(text, `${code} ${key} lacks '${form}'`).toMatch(new RegExp(`\\b${form}\\s*\\{`));
+    }
+  });
+
   it("follow the language, its base language, and fall back to English", () => {
     expect(translator("fr-CA")("tabPick")).toBe(PANEL.fr.tabPick);
     expect(translator("tlh")("tabPick")).toBe(PANEL.en.tabPick);
     expect(translator(undefined)("tabPick")).toBe(PANEL.en.tabPick);
-    expect(cardsTranslator("fr")("markPlayed")).toBe(CARDS.fr.markPlayed);
     expect(cardsTranslator("tlh")("markPlayed")).toBe(CARDS.en.markPlayed);
   });
 

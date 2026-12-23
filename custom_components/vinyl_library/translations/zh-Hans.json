@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "添加 Discogs 账户",
+        "description": "输入 Discogs 个人访问令牌（Discogs > 设置 > 开发者）。",
+        "data": {
+          "api_token": "个人访问令牌",
+          "group": "群组名称（可选）"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新验证",
+        "description": "Discogs 拒绝了已保存的令牌。请输入新的个人访问令牌。",
+        "data": {
+          "api_token": "个人访问令牌"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs 拒绝了此令牌。",
+      "cannot_connect": "无法连接到 Discogs。"
+    },
+    "abort": {
+      "already_configured": "此 Discogs 账户已添加。",
+      "reauth_successful": "重新验证成功。",
+      "wrong_account": "此令牌属于另一个 Discogs 账户。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "唱片"
+      },
+      "never_played_share": {
+        "name": "从未播放"
+      },
+      "plays_week": {
+        "name": "本周播放"
+      },
+      "plays_month": {
+        "name": "本月播放"
+      },
+      "plays_year": {
+        "name": "今年播放"
+      },
+      "plays_total": {
+        "name": "累计播放"
+      },
+      "latest_pick": {
+        "name": "最近一次挑选"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "挑选的封面"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "挑选一张唱片"
+      },
+      "pick_rediscovery": {
+        "name": "挑选一张重温的唱片"
+      },
+      "was_played": {
+        "name": "已播放"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "排架模式",
+        "state": {
+          "artist": "艺术家",
+          "genre": "流派",
+          "style": "风格",
+          "year": "年份"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "重温比例"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "每日挑选时间"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "立即同步",
+      "description": "立即从 Discogs 刷新收藏。",
+      "fields": {
+        "config_entry_id": {
+          "name": "账户",
+          "description": "仅此账户。默认：全部。"
+        }
+      }
+    },
+    "pick": {
+      "name": "挑选一张唱片",
+      "description": "随机挑选一张唱片。不会记录播放。",
+      "fields": {
+        "config_entry_id": {
+          "name": "账户",
+          "description": "从中挑选的账户或群组。"
+        },
+        "genre": {
+          "name": "流派",
+          "description": "仅此流派。"
+        },
+        "style": {
+          "name": "风格",
+          "description": "仅此风格。"
+        },
+        "owner": {
+          "name": "所有者",
+          "description": "仅此 Discogs 账户拥有的唱片（名称或 ID）。"
+        },
+        "decade": {
+          "name": "年代",
+          "description": "仅此年代，例如 1970。"
+        },
+        "not_played_days": {
+          "name": "未播放天数",
+          "description": "仅至少这么多天没有播放过的唱片。"
+        },
+        "rediscovery": {
+          "name": "重温",
+          "description": "从从未播放或最久没有播放的唱片中挑选。"
+        }
+      }
+    },
+    "log_play": {
+      "name": "记录一次播放",
+      "description": "记录某张唱片已播放。",
+      "fields": {
+        "record": {
+          "name": "唱片",
+          "description": "唱片的键，与挑选结果中显示的一致。"
+        },
+        "timestamp": {
+          "name": "时间",
+          "description": "播放的时间。默认：现在。"
+        }
+      }
+    },
+    "delete_play": {
+      "name": "删除一次播放",
+      "description": "删除误记录的播放。",
+      "fields": {
+        "play_id": {
+          "name": "播放",
+          "description": "播放的 ID。"
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "获取排架",
+      "description": "按当前排架模式，返回分区排列的收藏。",
+      "fields": {
+        "config_entry_id": {
+          "name": "账户",
+          "description": "账户或群组。"
+        }
+      }
+    },
+    "update_record": {
+      "name": "更新唱片",
+      "description": "更改唱片的成色评级和备注。会写入 Discogs。仅限管理员。",
+      "fields": {
+        "record": {
+          "name": "唱片",
+          "description": "唱片的键。"
+        },
+        "media_condition": {
+          "name": "唱片成色",
+          "description": "黑胶本身的 Discogs 评级。"
+        },
+        "sleeve_condition": {
+          "name": "封套成色",
+          "description": "封套的 Discogs 评级。"
+        },
+        "notes": {
+          "name": "备注",
+          "description": "自由备注。"
+        }
+      }
+    },
+    "remove_record": {
+      "name": "移除唱片",
+      "description": "从 Discogs 删除一张唱片。其播放记录会保留。仅限管理员。",
+      "fields": {
+        "record": {
+          "name": "唱片",
+          "description": "唱片的键。"
+        },
+        "confirm": {
+          "name": "确认",
+          "description": "必须开启，否则不会删除任何内容。"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "群组和格式",
+        "description": "群组名称相同的账户，其收藏会合并在一起。留空则此账户保持独立。取消勾选某个格式，即可在所有地方（收藏、挑选、卡片、统计和排架）忽略它：Discogs 上不会有任何改动。",
+        "data": {
+          "group": "群组名称",
+          "formats": "使用的格式"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "没有符合条件的唱片。"
+    },
+    "unknown_record": {
+      "message": "此唱片不在收藏中。"
+    },
+    "future_play": {
+      "message": "播放时间不能在未来。"
+    },
+    "no_pick_yet": {
+      "message": "还没有挑选过任何唱片。"
+    },
+    "unknown_play": {
+      "message": "此播放记录不存在。"
+    },
+    "scope_required": {
+      "message": "存在多个收藏：请选择一个账户。"
+    },
+    "unknown_scope": {
+      "message": "此账户不属于 Vinyl Library。"
+    },
+    "invalid_grade": {
+      "message": "这不是 Discogs 的成色评级。"
+    },
+    "confirm_required": {
+      "message": "请将 confirm 设为 true，才能从 Discogs 移除唱片。"
+    },
+    "account_unavailable": {
+      "message": "拥有此项的账户目前不可用。"
+    },
+    "invalid_setting": {
+      "message": "此值对该设置无效。"
+    },
+    "invalid_timestamp": {
+      "message": "这不是有效的日期和时间。"
+    },
+    "invalid_families": {
+      "message": "架位无效：{reason}"
+    },
+    "unknown_owner": {
+      "message": "此所有者不属于该收藏。"
+    },
+    "not_found": {
+      "message": "收藏中没有这位艺术家。"
+    },
+    "invalid_format": {
+      "message": "三字码由一到三个字母或数字组成。"
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lisää Discogs-tili",
+        "description": "Syötä Discogsin henkilökohtainen käyttöoikeustunnus (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Henkilökohtainen käyttöoikeustunnus",
+          "group": "Ryhmän nimi (valinnainen)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Todenna uudelleen",
+        "description": "Discogs hylkäsi tallennetun tunnuksen. Syötä uusi henkilökohtainen käyttöoikeustunnus.",
+        "data": {
+          "api_token": "Henkilökohtainen käyttöoikeustunnus"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs hylkäsi tämän tunnuksen.",
+      "cannot_connect": "Yhteyttä Discogsiin ei saatu."
+    },
+    "abort": {
+      "already_configured": "Tämä Discogs-tili on jo lisätty.",
+      "reauth_successful": "Uudelleentodennus onnistui.",
+      "wrong_account": "Tämä tunnus kuuluu toiselle Discogs-tilille."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Levyt"
+      },
+      "never_played_share": {
+        "name": "Ei koskaan soitettu"
+      },
+      "plays_week": {
+        "name": "Soitot tällä viikolla"
+      },
+      "plays_month": {
+        "name": "Soitot tässä kuussa"
+      },
+      "plays_year": {
+        "name": "Soitot tänä vuonna"
+      },
+      "plays_total": {
+        "name": "Soitot yhteensä"
+      },
+      "latest_pick": {
+        "name": "Viimeisin valinta"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Valinnan kansi"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Valitse levy"
+      },
+      "pick_rediscovery": {
+        "name": "Valitse levy löydettäväksi uudelleen"
+      },
+      "was_played": {
+        "name": "Soitettu"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Hyllytystapa",
+        "state": {
+          "artist": "Esittäjä",
+          "genre": "Genre",
+          "style": "Tyyli",
+          "year": "Vuosi"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Uudelleenlöytöjen osuus"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Päivän valinnan aika"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Synkronoi nyt",
+      "description": "Päivitä kokoelma Discogsista heti.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Tili",
+          "description": "Vain tämä tili. Oletus: kaikki."
+        }
+      }
+    },
+    "pick": {
+      "name": "Valitse levy",
+      "description": "Valitse levy satunnaisesti. Tämä ei kirjaa soittoa.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Tili",
+          "description": "Tili tai ryhmä, josta valitaan."
+        },
+        "genre": {
+          "name": "Genre",
+          "description": "Vain tämä genre."
+        },
+        "style": {
+          "name": "Tyyli",
+          "description": "Vain tämä tyyli."
+        },
+        "owner": {
+          "name": "Omistaja",
+          "description": "Vain tämän Discogs-tilin omistamat levyt (nimi tai tunnus)."
+        },
+        "decade": {
+          "name": "Vuosikymmen",
+          "description": "Vain tämä vuosikymmen, esimerkiksi 1970."
+        },
+        "not_played_days": {
+          "name": "Soittamatta (päivää)",
+          "description": "Vain levyt, joita ei ole soitettu vähintään näin montaan päivään."
+        },
+        "rediscovery": {
+          "name": "Uudelleenlöytö",
+          "description": "Valitse levyistä, joita ei ole koskaan soitettu tai joiden soitosta on kulunut pisin aika."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Kirjaa soitto",
+      "description": "Kirjaa, että levy on soitettu.",
+      "fields": {
+        "record": {
+          "name": "Levy",
+          "description": "Levyn avain, kuten se näkyy valinnassa."
+        },
+        "timestamp": {
+          "name": "Milloin",
+          "description": "Milloin levy soitettiin. Oletus: nyt."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Poista soitto",
+      "description": "Poista erehdyksessä kirjattu soitto.",
+      "fields": {
+        "play_id": {
+          "name": "Soitto",
+          "description": "Soiton tunnus."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Hae hyllytys",
+      "description": "Palauta kokoelma osioihin järjestettynä käytössä olevan hyllytystavan mukaan.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Tili",
+          "description": "Tili tai ryhmä."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Päivitä levy",
+      "description": "Muuta levyn kuntoluokituksia ja muistiinpanoja. Tallennetaan Discogsiin. Vain ylläpitäjille.",
+      "fields": {
+        "record": {
+          "name": "Levy",
+          "description": "Levyn avain."
+        },
+        "media_condition": {
+          "name": "Levyn kunto",
+          "description": "Levyn Discogs-kuntoluokitus."
+        },
+        "sleeve_condition": {
+          "name": "Kannen kunto",
+          "description": "Kannen Discogs-kuntoluokitus."
+        },
+        "notes": {
+          "name": "Muistiinpanot",
+          "description": "Vapaat muistiinpanot."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Poista levy",
+      "description": "Poista levy Discogsista. Sen soitot säilyvät. Vain ylläpitäjille.",
+      "fields": {
+        "record": {
+          "name": "Levy",
+          "description": "Levyn avain."
+        },
+        "confirm": {
+          "name": "Vahvista",
+          "description": "Pitää olla päällä, muuten mitään ei poisteta."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ryhmä ja formaatit",
+        "description": "Samaan ryhmään kuuluvien tilien kokoelmat yhdistetään. Jätä kenttä tyhjäksi, jos haluat pitää tämän tilin erillään. Poista formaatin valinta, jos haluat jättää sen pois kaikkialta (kokoelma, valinnat, kortit, tilastot ja hyllyt): Discogsissa mikään ei muutu.",
+        "data": {
+          "group": "Ryhmän nimi",
+          "formats": "Käytetyt formaatit"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Yksikään levy ei vastaa hakua."
+    },
+    "unknown_record": {
+      "message": "Tämä levy ei ole kokoelmassa."
+    },
+    "future_play": {
+      "message": "Soitto ei voi olla tulevaisuudessa."
+    },
+    "no_pick_yet": {
+      "message": "Mitään ei ole vielä valittu."
+    },
+    "unknown_play": {
+      "message": "Tätä soittoa ei ole olemassa."
+    },
+    "scope_required": {
+      "message": "Kokoelmia on useita: valitse tili."
+    },
+    "unknown_scope": {
+      "message": "Tämä tili ei kuulu Vinyl Libraryyn."
+    },
+    "invalid_grade": {
+      "message": "Tämä luokitus ei ole Discogsin kuntoluokitus."
+    },
+    "confirm_required": {
+      "message": "Aseta vahvistus päälle, jotta levy voidaan poistaa Discogsista."
+    },
+    "account_unavailable": {
+      "message": "Tämän omistava tili ei ole juuri nyt käytettävissä."
+    },
+    "invalid_setting": {
+      "message": "Tämä arvo ei kelpaa tälle asetukselle."
+    },
+    "invalid_timestamp": {
+      "message": "Tämä ei ole kelvollinen päivämäärä ja aika."
+    },
+    "invalid_families": {
+      "message": "Hyllyt eivät kelpaa: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Tämä omistaja ei kuulu tähän kokoelmaan."
+    },
+    "not_found": {
+      "message": "Tämä esittäjä ei ole kokoelmassa."
+    },
+    "invalid_format": {
+      "message": "Kolmikirjain on yhdestä kolmeen kirjainta tai numeroa."
+    }
+  }
+}

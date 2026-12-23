@@ -1,6 +1,7 @@
 """The repository's face: icons Home Assistant and the Marketplace pick up, README banner, sponsor link."""
 
 import json
+import re
 import struct
 from pathlib import Path
 
@@ -304,3 +305,53 @@ def test_the_manifest_lists_its_marketplace_categories() -> None:
     # the keys of a manifest stay sorted after domain and name, as hassfest wants
     keys = list(manifest)
     assert keys[:2] == ["domain", "name"] and keys[2:] == sorted(keys[2:])
+
+
+# ---- the languages are listed, and the list is true (#5)
+
+
+def _languages_section() -> str:
+    readme = (ROOT / "README.md").read_text()
+    start = readme.index("## Languages")
+    return readme[start : readme.index("\n## ", start + 1)]
+
+
+def test_the_readme_lists_every_language_with_its_name_and_code() -> None:
+    from custom_components.vinyl_library import names
+
+    section = _languages_section()
+    for code, mine in names.NAMES.items():
+        row = next((line for line in section.splitlines() if f"| `{code}` |" in line), "")
+        assert mine.language in row, code
+    # no language in the table that does not exist
+    listed = set(re.findall(r"^\| [^|]+ \| `([A-Za-z-]+)` \|", section, flags=re.M))
+    assert listed == set(names.LANGUAGES)
+
+
+def test_the_readme_counts_the_languages_and_is_honest_about_their_review() -> None:
+    from custom_components.vinyl_library import names
+
+    readme = (ROOT / "README.md").read_text()
+    assert f"**{len(names.LANGUAGES)} languages**" in readme
+    section = _languages_section()
+    assert "docs/translating.md" in section
+    assert "not been reviewed" in section or "not yet reviewed" in section
+    # the two the author reads and maintains are not called machine-written
+    for code in ("en", "fr"):
+        row = next(line for line in section.splitlines() if f"| `{code}` |" in line)
+        assert "machine" not in row.lower(), code
+
+
+def test_the_translating_guide_exists_and_every_link_of_it_resolves() -> None:
+    guide = ROOT / "docs" / "translating.md"
+    text = guide.read_text()
+    for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", text):
+        assert (guide.parent / target).resolve().exists(), target
+    # the files of a language that it names are the ones the tests check
+    for needle in (
+        "translations/<code>.json",
+        "names/<code>.json",
+        "panel/<code>.json",
+        "cards/<code>.json",
+    ):
+        assert needle in text

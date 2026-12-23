@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing } from "lit";
-import { labels, translator } from "./i18n";
+import { labels, loadLanguage, translator } from "./i18n";
 import type { VRecord } from "../api";
 import { pickCardStyles, renderPickCard, renderRecordLines } from "../pick-card";
 import type { CardConfig, CardHass, DailyState, Kind } from "./types";
@@ -39,7 +39,10 @@ export abstract class DailyCard extends LitElement {
     const language = this._hass?.language;
     this._hass = hass;
     this._follow();
-    if (language !== hass.language) this.requestUpdate();
+    if (language !== hass.language) {
+      this.requestUpdate();
+      void loadLanguage(hass.language).then((arrived) => arrived && this.requestUpdate());
+    }
   }
   get hass(): CardHass | undefined {
     return this._hass;

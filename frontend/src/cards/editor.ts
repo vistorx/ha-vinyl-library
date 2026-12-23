@@ -1,5 +1,5 @@
 import { LitElement, html } from "lit";
-import { translator } from "./i18n";
+import { loadLanguage, translator } from "./i18n";
 import type { CardConfig, CardHass } from "./types";
 
 /** The visual editor of both cards: which collection, and an optional title. */
@@ -20,8 +20,12 @@ export class CardEditor extends LitElement {
   }
 
   set hass(hass: CardHass) {
+    const language = this._hass?.language;
     this._hass = hass;
     this.requestUpdate();
+    if (language !== hass.language) {
+      void loadLanguage(hass.language).then((arrived) => arrived && this.requestUpdate());
+    }
     if (!this._asked) {
       this._asked = true;
       void hass

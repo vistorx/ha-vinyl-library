@@ -149,7 +149,7 @@ describe("browsing", () => {
 
     expect($$(panel, ".record-row")).toHaveLength(1);
     expect(panel.shadowRoot!.textContent).toContain("Kind of Blue");
-    expect(panel.shadowRoot!.textContent).toContain("1 records");
+    expect(panel.shadowRoot!.textContent).toContain("1 record");
     expect(calls.find((c) => c.type === "vinyl_library/records")?.scope).toBe("account:1");
   });
 
@@ -353,7 +353,7 @@ describe("language", () => {
     const panel = await mount(hass);
 
     expect(panel.shadowRoot!.textContent).toContain("Tirage");
-    expect(panel.shadowRoot!.textContent).toContain("1 disques");
+    expect(panel.shadowRoot!.textContent).toContain("1 disque");
   });
 });
 
@@ -2484,3 +2484,18 @@ describe("hass updates", () => {
   });
 });
 
+
+describe("the tab bar", () => {
+  it("stays on one line and scrolls, so a long word in another language never breaks it (#5)", async () => {
+    const { hass } = makeHass({ language: "ru" });
+    const panel = await mount(hass);
+    const css = [panel.constructor as unknown as { styles: { cssText: string } | { cssText: string }[] }]
+      .flatMap((c) => (Array.isArray(c.styles) ? c.styles : [c.styles]))
+      .map((s) => s.cssText)
+      .join("\n");
+    const nav = /nav\s*\{[^}]*\}/.exec(css)![0];
+    expect(nav).toContain("overflow-x: auto");
+    expect(nav).not.toContain("wrap");
+    expect(/button\.tab\s*\{[^}]*\}/.exec(css)![0]).toContain("white-space: nowrap");
+  });
+});

@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Legg til en Discogs-konto",
+        "description": "Skriv inn et personlig tilgangstoken fra Discogs (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Personlig tilgangstoken",
+          "group": "Gruppenavn (valgfritt)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentiser på nytt",
+        "description": "Discogs avviste det lagrede tokenet. Skriv inn et nytt personlig tilgangstoken.",
+        "data": {
+          "api_token": "Personlig tilgangstoken"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs avviste dette tokenet.",
+      "cannot_connect": "Fikk ikke kontakt med Discogs."
+    },
+    "abort": {
+      "already_configured": "Denne Discogs-kontoen er allerede lagt til.",
+      "reauth_successful": "Ny autentisering var vellykket.",
+      "wrong_account": "Dette tokenet tilhører en annen Discogs-konto."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Plater"
+      },
+      "never_played_share": {
+        "name": "Aldri spilt"
+      },
+      "plays_week": {
+        "name": "Avspillinger denne uken"
+      },
+      "plays_month": {
+        "name": "Avspillinger denne måneden"
+      },
+      "plays_year": {
+        "name": "Avspillinger i år"
+      },
+      "plays_total": {
+        "name": "Avspillinger totalt"
+      },
+      "latest_pick": {
+        "name": "Siste valg"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Omslag for valget"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Velg en plate"
+      },
+      "pick_rediscovery": {
+        "name": "Velg en plate å gjenoppdage"
+      },
+      "was_played": {
+        "name": "Merk som spilt"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Hyllemodus",
+        "state": {
+          "artist": "Artist",
+          "genre": "Sjanger",
+          "style": "Stil",
+          "year": "År"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Andel til gjenoppdagelse"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Tidspunkt for dagens valg"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Synkroniser nå",
+      "description": "Oppdater samlingen fra Discogs umiddelbart.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Bare denne kontoen. Standard: alle."
+        }
+      }
+    },
+    "pick": {
+      "name": "Velg en plate",
+      "description": "Velg en tilfeldig plate. Dette logger ingen avspilling.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Kontoen eller gruppen det skal velges fra."
+        },
+        "genre": {
+          "name": "Sjanger",
+          "description": "Bare denne sjangeren."
+        },
+        "style": {
+          "name": "Stil",
+          "description": "Bare denne stilen."
+        },
+        "owner": {
+          "name": "Eier",
+          "description": "Bare plater som eies av denne Discogs-kontoen (navn eller id)."
+        },
+        "decade": {
+          "name": "Tiår",
+          "description": "Bare dette tiåret, for eksempel 1970."
+        },
+        "not_played_days": {
+          "name": "Ikke spilt på (dager)",
+          "description": "Bare plater som ikke er spilt på minst så mange dager."
+        },
+        "rediscovery": {
+          "name": "Gjenoppdagelse",
+          "description": "Velg blant plater som aldri er spilt eller som ble spilt for lengst tid siden."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Logg en avspilling",
+      "description": "Registrer at en plate er spilt.",
+      "fields": {
+        "record": {
+          "name": "Plate",
+          "description": "Platenøkkelen, slik den vises i valget."
+        },
+        "timestamp": {
+          "name": "Når",
+          "description": "Når den ble spilt. Standard: nå."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Slett en avspilling",
+      "description": "Fjern en avspilling som ble logget ved en feil.",
+      "fields": {
+        "play_id": {
+          "name": "Avspilling",
+          "description": "Id-en til avspillingen."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Hent hyllesortering",
+      "description": "Returner samlingen ordnet i seksjoner etter den aktive hyllemodusen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Kontoen eller gruppen."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Oppdater en plate",
+      "description": "Endre karakterer og notater for en plate. Skrives til Discogs. Bare for administratorer.",
+      "fields": {
+        "record": {
+          "name": "Plate",
+          "description": "Platenøkkelen."
+        },
+        "media_condition": {
+          "name": "Tilstand, plate",
+          "description": "Discogs-karakteren for vinylen."
+        },
+        "sleeve_condition": {
+          "name": "Tilstand, omslag",
+          "description": "Discogs-karakteren for omslaget."
+        },
+        "notes": {
+          "name": "Notater",
+          "description": "Fritt notat."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Fjern en plate",
+      "description": "Slett en plate fra Discogs. Avspillingene beholdes. Bare for administratorer.",
+      "fields": {
+        "record": {
+          "name": "Plate",
+          "description": "Platenøkkelen."
+        },
+        "confirm": {
+          "name": "Bekreft",
+          "description": "Må være på, ellers slettes ingenting."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gruppe og formater",
+        "description": "Kontoer med samme gruppenavn får samlingene sine slått sammen. La feltet stå tomt for å beholde denne kontoen alene. Fjern haken ved et format for å utelate det overalt (samling, valg, kort, statistikk og hyller). Ingenting endres på Discogs.",
+        "data": {
+          "group": "Gruppenavn",
+          "formats": "Formater i bruk"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Ingen plate passer."
+    },
+    "unknown_record": {
+      "message": "Denne platen finnes ikke i samlingen."
+    },
+    "future_play": {
+      "message": "En avspilling kan ikke ligge i fremtiden."
+    },
+    "no_pick_yet": {
+      "message": "Ingenting er valgt ennå."
+    },
+    "unknown_play": {
+      "message": "Denne avspillingen finnes ikke."
+    },
+    "scope_required": {
+      "message": "Det finnes flere samlinger. Velg en konto."
+    },
+    "unknown_scope": {
+      "message": "Denne kontoen er ikke en del av Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Denne karakteren er ikke en av Discogs-karakterene."
+    },
+    "confirm_required": {
+      "message": "Sett confirm til true for å fjerne en plate fra Discogs."
+    },
+    "account_unavailable": {
+      "message": "Kontoen som eier dette, er ikke tilgjengelig akkurat nå."
+    },
+    "invalid_setting": {
+      "message": "Denne verdien er ikke gyldig for denne innstillingen."
+    },
+    "invalid_timestamp": {
+      "message": "Dette er ikke en gyldig dato og tid."
+    },
+    "invalid_families": {
+      "message": "Hyllene er ikke gyldige: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Denne eieren er ikke en del av samlingen."
+    },
+    "not_found": {
+      "message": "Denne artisten finnes ikke i samlingen."
+    },
+    "invalid_format": {
+      "message": "Et trigram er én til tre bokstaver eller sifre."
+    }
+  }
+}

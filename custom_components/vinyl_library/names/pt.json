@@ -1,0 +1,35 @@
+{
+  "language": "Português",
+  "other": "Outros",
+  "compilations": {
+    "name": "Coletâneas / Vários artistas",
+    "trigram": "VAR"
+  },
+  "soundtracks": {
+    "name": "Trilhas sonoras",
+    "trigram": "OST"
+  },
+  "preset": "Gêneros do Discogs, com prateleiras opcionais",
+  "genres": {},
+  "shelves": {
+    "blues": "Blues tradicional",
+    "dance": "House, techno e dance",
+    "ambient": "Ambient e experimental",
+    "world": "África e world music",
+    "soul": "Soul e smooth jazz",
+    "funk_disco": "Funk e disco",
+    "jazz_swing": "Jazz: swing e clássico",
+    "jazz_bop": "Jazz: bop, hard bop e post bop",
+    "jazz_fusion": "Jazz: fusion e jazz-rock",
+    "jazz_free": "Jazz: free e improvisação",
+    "jazz_latin": "Jazz: latino e bossa",
+    "chanson": "Chanson francesa",
+    "reggae": "Reggae, ska e dub",
+    "metal": "Metal",
+    "alternative": "Alternativo, indie, new wave e punk",
+    "classic": "Blues, folk, hard e prog rock",
+    "pop_rock": "Pop rock",
+    "screen": "Trilhas sonoras e videogames",
+    "spoken": "Humor e palavra falada"
+  }
+}

@@ -76,7 +76,7 @@ Vinyl Library is not in the official catalog yet, so this button needs your GitH
 - **Rediscovery**: a pick drawn among records never played and the ones played longest ago.
 - **Dashboard cards**: a record to play tonight, picked at random, and one to rediscover. Put them wherever you like. See *Dashboard cards*.
 - **Several accounts**: keep them separate, or combine them into a group.
-- **English and French**, following your Home Assistant language.
+- **17 languages**, following your Home Assistant language (see *Languages*).
 
 ## Shelving
 
@@ -128,6 +128,32 @@ title: Tonight                                # optional
 ```
 
 **A notification with the record of the night**: [`daily-pick-notification.yaml`](docs/examples/daily-pick-notification.yaml) tells your phone about the new record, with an *I played it* button, and [`daily-pick-played-action.yaml`](docs/examples/daily-pick-played-action.yaml) logs the play when you tap it.
+
+## Languages
+
+Vinyl Library follows the language of Home Assistant: the panel, the dashboard cards, the pages of the integration (entities, setup, services) and the names of the shelves. What is not translated shows in English, never an empty word.
+
+| Language | Code | Status |
+|---|---|---|
+| English | `en` | maintained by the author |
+| Čeština | `cs` | machine-written, not yet reviewed |
+| Dansk | `da` | machine-written, not yet reviewed |
+| Deutsch | `de` | machine-written, not yet reviewed |
+| Español | `es` | machine-written, not yet reviewed |
+| Suomi | `fi` | machine-written, not yet reviewed |
+| Français | `fr` | maintained by the author |
+| Italiano | `it` | machine-written, not yet reviewed |
+| 日本語 | `ja` | machine-written, not yet reviewed |
+| Norsk bokmål | `nb` | machine-written, not yet reviewed |
+| Nederlands | `nl` | machine-written, not yet reviewed |
+| Polski | `pl` | machine-written, not yet reviewed |
+| Português | `pt` | machine-written, not yet reviewed |
+| Русский | `ru` | machine-written, not yet reviewed |
+| Svenska | `sv` | machine-written, not yet reviewed |
+| Türkçe | `tr` | machine-written, not yet reviewed |
+| 简体中文 | `zh-Hans` | machine-written, not yet reviewed |
+
+The languages other than English and French are machine-written and have not been reviewed by native speakers: expect a wrong or awkward word here and there. Corrections and new languages are welcome as a pull request, the steps are in [Translating](docs/translating.md).
 
 ## Installation
 

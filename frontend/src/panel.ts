@@ -18,6 +18,7 @@ import {
 } from "./api";
 import { translator, type Key } from "./i18n";
 import { resolveLanguage } from "./locales/resolve";
+import { plural } from "./plural";
 import "./multiselect";
 import { pickCardStyles, renderPickCard, renderRecordLines, type PickCardText } from "./pick-card";
 
@@ -694,7 +695,7 @@ export class VinylLibraryPanel extends LitElement {
             )}
           </div>`
         : nothing}
-      <p class="count">${this._total} ${t("records")}</p>
+      <p class="count">${plural(t("records"), this._total, this.hass.language)}</p>
       ${this._records.length === 0
         ? html`<p>${t("noRecords")}</p>`
         : html`<ul class="records ${grid ? "grid" : "list"}">
@@ -1018,7 +1019,7 @@ export class VinylLibraryPanel extends LitElement {
               this._correctSort(null, a.key, null, (e.target as HTMLInputElement).value.trim().toUpperCase() || null)}
           />
           <span class="artist-name">${a.artist}</span>
-          <small>${a.name !== a.artist ? `→ ${a.name} · ` : ""}${a.records} ${t("artistRecords")}</small>
+          <small>${a.name !== a.artist ? `→ ${a.name} · ` : ""}${plural(t("artistRecords"), a.records, this.hass.language)}</small>
           ${this.admin && a.overridden
             ? html`<button class="artist-reset" @click=${() => this._correctSort(null, a.key, null, null)}>
                 ${t("sortReset")}
@@ -1198,7 +1199,7 @@ export class VinylLibraryPanel extends LitElement {
                   .checked=${f.enabled}
                   @change=${(e: Event) => this._setRayon(f.id, (e.target as HTMLInputElement).checked)}
                 />
-                ${this._familyLabel(f)} <small>(${f.count ?? 0} ${t("familyRecords")})</small>
+                ${this._familyLabel(f)} <small>(${plural(t("familyRecords"), f.count ?? 0, this.hass.language)})</small>
               </label>`,
             )}
           </section>`
@@ -1275,7 +1276,7 @@ export class VinylLibraryPanel extends LitElement {
                   })}
               ></textarea>
             </label>
-            <small>${f.count ?? 0} ${t("familyRecords")}</small>
+            <small>${plural(t("familyRecords"), f.count ?? 0, this.hass.language)}</small>
             <div class="actions">
               <button class="f-up" ?disabled=${index === 0} @click=${() => this._moveFamily(f.id, -1)}>${t("familyUp")}</button>
               <button class="f-down" ?disabled=${index === this._draft.length - 1} @click=${() => this._moveFamily(f.id, 1)}>${t("familyDown")}</button>
@@ -1337,8 +1338,9 @@ export class VinylLibraryPanel extends LitElement {
     /* header and tabs: text and an underline, no filled buttons */
     header { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
     header h1 { margin: 0 0 4px; font-size: 1.4em; font-weight: 500; }
-    nav { display: flex; gap: 22px; flex-wrap: wrap; margin: 4px 0 16px; border-bottom: 1px solid var(--divider-color, #ddd); }
-    button.tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 0 8px; color: var(--secondary-text-color); }
+    nav { display: flex; gap: 22px; margin: 4px 0 16px; border-bottom: 1px solid var(--divider-color, #ddd); overflow-x: auto; scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+    button.tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 0 8px; color: var(--secondary-text-color); white-space: nowrap; flex: none; }
     button.tab:hover { color: var(--primary-text-color); }
     button.tab.active { background: none; color: var(--primary-text-color); border-bottom-color: var(--primary-color); font-weight: 600; }
     button.tab:hover:not(:disabled) { border-color: transparent; }

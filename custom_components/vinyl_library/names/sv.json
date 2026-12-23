@@ -1,0 +1,35 @@
+{
+  "language": "Svenska",
+  "other": "Övrigt",
+  "compilations": {
+    "name": "Samlingar / Diverse artister",
+    "trigram": "DIV"
+  },
+  "soundtracks": {
+    "name": "Filmmusik och soundtracks",
+    "trigram": "OST"
+  },
+  "preset": "Discogs-genrer, med valfria hyllor",
+  "genres": {},
+  "shelves": {
+    "blues": "Traditionell blues",
+    "dance": "House, techno och dance",
+    "ambient": "Ambient och experimentell",
+    "world": "Afrika och världsmusik",
+    "soul": "Soul och smooth jazz",
+    "funk_disco": "Funk och disco",
+    "jazz_swing": "Jazz: swing och klassisk",
+    "jazz_bop": "Jazz: bop, hard bop och post bop",
+    "jazz_fusion": "Jazz: fusion och jazzrock",
+    "jazz_free": "Jazz: free jazz och improvisation",
+    "jazz_latin": "Jazz: latin och bossa",
+    "chanson": "Fransk chanson",
+    "reggae": "Reggae, ska och dub",
+    "metal": "Metal",
+    "alternative": "Alternativ, indie, new wave och punk",
+    "classic": "Blues-, folk-, hård- och progrock",
+    "pop_rock": "Poprock",
+    "screen": "Filmmusik och spelmusik",
+    "spoken": "Humor och talat ord"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "language": "Polski",
+  "other": "Inne",
+  "compilations": {
+    "name": "Składanki / Różni wykonawcy",
+    "trigram": "VAR"
+  },
+  "soundtracks": {
+    "name": "Ścieżki dźwiękowe",
+    "trigram": "OST"
+  },
+  "preset": "Gatunki Discogs, z półkami opcjonalnymi",
+  "genres": {},
+  "shelves": {
+    "blues": "Blues tradycyjny",
+    "dance": "House, techno i dance",
+    "ambient": "Ambient i muzyka eksperymentalna",
+    "world": "Afryka i muzyka świata",
+    "soul": "Soul i smooth jazz",
+    "funk_disco": "Funk i disco",
+    "jazz_swing": "Jazz: swing i klasyka",
+    "jazz_bop": "Jazz: bop, hard bop i post bop",
+    "jazz_fusion": "Jazz: fusion i jazz-rock",
+    "jazz_free": "Jazz: free i improwizacja",
+    "jazz_latin": "Jazz: latin i bossa",
+    "chanson": "Chanson francuski",
+    "reggae": "Reggae, ska i dub",
+    "metal": "Metal",
+    "alternative": "Alternatywa, indie, new wave i punk",
+    "classic": "Rock: blues, folk, hard i prog",
+    "pop_rock": "Pop rock",
+    "screen": "Ścieżki dźwiękowe i muzyka z gier",
+    "spoken": "Kabaret i słowo mówione"
+  }
+}

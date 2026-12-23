@@ -1,0 +1,35 @@
+{
+  "language": "Čeština",
+  "other": "Ostatní",
+  "compilations": {
+    "name": "Kompilace / Různí interpreti",
+    "trigram": "RUZ"
+  },
+  "soundtracks": {
+    "name": "Soundtracky",
+    "trigram": "OST"
+  },
+  "preset": "Žánry Discogs s volitelnými policemi",
+  "genres": {},
+  "shelves": {
+    "blues": "Tradiční blues",
+    "dance": "House, techno & taneční hudba",
+    "ambient": "Ambient & experimentální",
+    "world": "Afrika & svět",
+    "soul": "Soul & smooth jazz",
+    "funk_disco": "Funk & disco",
+    "jazz_swing": "Jazz: swing & klasika",
+    "jazz_bop": "Jazz: bop, hard bop & post bop",
+    "jazz_fusion": "Jazz: fusion & jazzrock",
+    "jazz_free": "Jazz: free & improvizace",
+    "jazz_latin": "Jazz: latin & bossa nova",
+    "chanson": "Francouzský šanson",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternativa, indie, new wave & punk",
+    "classic": "Blues, folk, hard & progresivní rock",
+    "pop_rock": "Popový rock",
+    "screen": "Soundtracky & videohry",
+    "spoken": "Komedie & mluvené slovo"
+  }
+}

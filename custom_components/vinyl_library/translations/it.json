@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aggiungi un account Discogs",
+        "description": "Inserisci un token di accesso personale Discogs (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Token di accesso personale",
+          "group": "Nome del gruppo (opzionale)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Riautenticazione",
+        "description": "Discogs ha rifiutato il token salvato. Inserisci un nuovo token di accesso personale.",
+        "data": {
+          "api_token": "Token di accesso personale"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs ha rifiutato questo token.",
+      "cannot_connect": "Impossibile raggiungere Discogs."
+    },
+    "abort": {
+      "already_configured": "Questo account Discogs è già stato aggiunto.",
+      "reauth_successful": "Riautenticazione riuscita.",
+      "wrong_account": "Questo token appartiene a un altro account Discogs."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Dischi"
+      },
+      "never_played_share": {
+        "name": "Mai ascoltati"
+      },
+      "plays_week": {
+        "name": "Ascolti questa settimana"
+      },
+      "plays_month": {
+        "name": "Ascolti questo mese"
+      },
+      "plays_year": {
+        "name": "Ascolti quest'anno"
+      },
+      "plays_total": {
+        "name": "Ascolti in totale"
+      },
+      "latest_pick": {
+        "name": "Ultima scelta"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Copertina della scelta"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Scegli un disco"
+      },
+      "pick_rediscovery": {
+        "name": "Scegli un disco da riscoprire"
+      },
+      "was_played": {
+        "name": "È stato ascoltato"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Modalità di disposizione",
+        "state": {
+          "artist": "Artista",
+          "genre": "Genere",
+          "style": "Stile",
+          "year": "Anno"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Quota di riscoperta"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Ora della scelta giornaliera"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Sincronizza ora",
+      "description": "Aggiorna subito la collezione da Discogs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Solo questo account. Predefinito: tutti."
+        }
+      }
+    },
+    "pick": {
+      "name": "Scegli un disco",
+      "description": "Sceglie un disco a caso. Non registra alcun ascolto.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "L'account o il gruppo da cui scegliere."
+        },
+        "genre": {
+          "name": "Genere",
+          "description": "Solo questo genere."
+        },
+        "style": {
+          "name": "Stile",
+          "description": "Solo questo stile."
+        },
+        "owner": {
+          "name": "Proprietario",
+          "description": "Solo i dischi di questo account Discogs (nome o id)."
+        },
+        "decade": {
+          "name": "Decennio",
+          "description": "Solo questo decennio, ad esempio 1970."
+        },
+        "not_played_days": {
+          "name": "Non ascoltato da (giorni)",
+          "description": "Solo i dischi non ascoltati da almeno questo numero di giorni."
+        },
+        "rediscovery": {
+          "name": "Riscoperta",
+          "description": "Sceglie tra i dischi mai ascoltati o ascoltati da più tempo."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Registra un ascolto",
+      "description": "Registra che un disco è stato ascoltato.",
+      "fields": {
+        "record": {
+          "name": "Disco",
+          "description": "La chiave del disco, come mostrata nella scelta."
+        },
+        "timestamp": {
+          "name": "Quando",
+          "description": "Quando è stato ascoltato. Predefinito: adesso."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Elimina un ascolto",
+      "description": "Elimina un ascolto registrato per errore.",
+      "fields": {
+        "play_id": {
+          "name": "Ascolto",
+          "description": "L'id dell'ascolto."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Ottieni la disposizione",
+      "description": "Restituisce la collezione ordinata in sezioni secondo la modalità di disposizione attiva.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "L'account o il gruppo."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Modifica un disco",
+      "description": "Cambia le condizioni e le note di un disco. Viene scritto su Discogs. Solo per gli amministratori.",
+      "fields": {
+        "record": {
+          "name": "Disco",
+          "description": "La chiave del disco."
+        },
+        "media_condition": {
+          "name": "Condizione del disco",
+          "description": "La condizione Discogs del vinile."
+        },
+        "sleeve_condition": {
+          "name": "Condizione della copertina",
+          "description": "La condizione Discogs della copertina."
+        },
+        "notes": {
+          "name": "Note",
+          "description": "Note libere."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Rimuovi un disco",
+      "description": "Elimina un disco da Discogs. I suoi ascolti vengono conservati. Solo per gli amministratori.",
+      "fields": {
+        "record": {
+          "name": "Disco",
+          "description": "La chiave del disco."
+        },
+        "confirm": {
+          "name": "Conferma",
+          "description": "Deve essere attivo, altrimenti non viene eliminato nulla."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gruppo e formati",
+        "description": "Gli account con lo stesso nome di gruppo hanno le collezioni riunite. Lascialo vuoto per tenere questo account separato. Deseleziona un formato per escluderlo ovunque (collezione, scelte, schede, statistiche e scaffali): su Discogs non cambia nulla.",
+        "data": {
+          "group": "Nome del gruppo",
+          "formats": "Formati usati"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Nessun disco corrisponde."
+    },
+    "unknown_record": {
+      "message": "Questo disco non è nella collezione."
+    },
+    "future_play": {
+      "message": "Un ascolto non può essere nel futuro."
+    },
+    "no_pick_yet": {
+      "message": "Non è ancora stato scelto nulla."
+    },
+    "unknown_play": {
+      "message": "Questo ascolto non esiste."
+    },
+    "scope_required": {
+      "message": "Esistono più collezioni: scegli un account."
+    },
+    "unknown_scope": {
+      "message": "Questo account non fa parte di Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Questa condizione non è una delle condizioni Discogs."
+    },
+    "confirm_required": {
+      "message": "Imposta confirm su true per rimuovere un disco da Discogs."
+    },
+    "account_unavailable": {
+      "message": "L'account a cui appartiene non è al momento disponibile."
+    },
+    "invalid_setting": {
+      "message": "Questo valore non è valido per questa impostazione."
+    },
+    "invalid_timestamp": {
+      "message": "Questa non è una data e un'ora valide."
+    },
+    "invalid_families": {
+      "message": "Gli scaffali non sono validi: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Questo proprietario non fa parte di questa collezione."
+    },
+    "not_found": {
+      "message": "Questo artista non è nella collezione."
+    },
+    "invalid_format": {
+      "message": "Un trigramma è composto da una a tre lettere o cifre."
+    }
+  }
+}

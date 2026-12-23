@@ -1,0 +1,35 @@
+{
+  "language": "Nederlands",
+  "other": "Overig",
+  "compilations": {
+    "name": "Compilaties / Diverse artiesten",
+    "trigram": "DIV"
+  },
+  "soundtracks": {
+    "name": "Soundtracks",
+    "trigram": "OST"
+  },
+  "preset": "Discogs-genres, met optionele planken",
+  "genres": {},
+  "shelves": {
+    "blues": "Traditionele blues",
+    "dance": "House, techno en dance",
+    "ambient": "Ambient en experimenteel",
+    "world": "Afrika en wereldmuziek",
+    "soul": "Soul en smooth jazz",
+    "funk_disco": "Funk en disco",
+    "jazz_swing": "Jazz: swing en klassiek",
+    "jazz_bop": "Jazz: bop, hardbop en postbop",
+    "jazz_fusion": "Jazz: fusion en jazzrock",
+    "jazz_free": "Jazz: free en improvisatie",
+    "jazz_latin": "Jazz: latin en bossa",
+    "chanson": "Franse chanson",
+    "reggae": "Reggae, ska en dub",
+    "metal": "Metal",
+    "alternative": "Alternative, indie, new wave en punk",
+    "classic": "Blues-, folk-, hard- en progrock",
+    "pop_rock": "Poprock",
+    "screen": "Soundtracks en videogames",
+    "spoken": "Comedy en gesproken woord"
+  }
+}

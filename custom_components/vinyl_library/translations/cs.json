@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Přidat účet Discogs",
+        "description": "Zadejte osobní přístupový token Discogs (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Osobní přístupový token",
+          "group": "Název skupiny (volitelné)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Znovu ověřit",
+        "description": "Discogs odmítl uložený token. Zadejte nový osobní přístupový token.",
+        "data": {
+          "api_token": "Osobní přístupový token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs tento token odmítl.",
+      "cannot_connect": "Discogs se nepodařilo kontaktovat."
+    },
+    "abort": {
+      "already_configured": "Tento účet Discogs už je přidán.",
+      "reauth_successful": "Opětovné ověření proběhlo úspěšně.",
+      "wrong_account": "Tento token patří jinému účtu Discogs."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Desky"
+      },
+      "never_played_share": {
+        "name": "Nikdy nepřehrané"
+      },
+      "plays_week": {
+        "name": "Přehrání tento týden"
+      },
+      "plays_month": {
+        "name": "Přehrání tento měsíc"
+      },
+      "plays_year": {
+        "name": "Přehrání letos"
+      },
+      "plays_total": {
+        "name": "Přehrání celkem"
+      },
+      "latest_pick": {
+        "name": "Poslední výběr"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Obal vybrané desky"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Vybrat desku"
+      },
+      "pick_rediscovery": {
+        "name": "Vybrat desku k znovuobjevení"
+      },
+      "was_played": {
+        "name": "Bylo přehráno"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Režim řazení",
+        "state": {
+          "artist": "Interpret",
+          "genre": "Žánr",
+          "style": "Styl",
+          "year": "Rok"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Podíl znovuobjevování"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Čas denního výběru"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Synchronizovat hned",
+      "description": "Okamžitě obnovit sbírku z Discogs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Účet",
+          "description": "Pouze tento účet. Výchozí: všechny."
+        }
+      }
+    },
+    "pick": {
+      "name": "Vybrat desku",
+      "description": "Vybrat náhodnou desku. Nezaznamená přehrání.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Účet",
+          "description": "Účet nebo skupina, ze které se vybírá."
+        },
+        "genre": {
+          "name": "Žánr",
+          "description": "Pouze tento žánr."
+        },
+        "style": {
+          "name": "Styl",
+          "description": "Pouze tento styl."
+        },
+        "owner": {
+          "name": "Vlastník",
+          "description": "Pouze desky vlastněné tímto účtem Discogs (jméno nebo ID)."
+        },
+        "decade": {
+          "name": "Desetiletí",
+          "description": "Pouze toto desetiletí, například 1970."
+        },
+        "not_played_days": {
+          "name": "Nepřehráno už (dny)",
+          "description": "Pouze desky, které se nepřehrály alespoň tento počet dní."
+        },
+        "rediscovery": {
+          "name": "Znovuobjevení",
+          "description": "Vybírat z desek, které se nikdy nepřehrály nebo naposledy před nejdelší dobou."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Zaznamenat přehrání",
+      "description": "Zaznamenat, že byla deska přehrána.",
+      "fields": {
+        "record": {
+          "name": "Deska",
+          "description": "Klíč desky, jak je uveden ve výběru."
+        },
+        "timestamp": {
+          "name": "Kdy",
+          "description": "Kdy byla přehrána. Výchozí: teď."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Smazat přehrání",
+      "description": "Odstranit přehrání zaznamenané omylem.",
+      "fields": {
+        "play_id": {
+          "name": "Přehrání",
+          "description": "ID přehrání."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Získat řazení",
+      "description": "Vrátit sbírku seřazenou do sekcí podle aktivního režimu řazení.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Účet",
+          "description": "Účet nebo skupina."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Upravit desku",
+      "description": "Změnit stavy a poznámky desky. Zapíše se do Discogs. Pouze pro správce.",
+      "fields": {
+        "record": {
+          "name": "Deska",
+          "description": "Klíč desky."
+        },
+        "media_condition": {
+          "name": "Stav desky",
+          "description": "Stav vinylu podle Discogs."
+        },
+        "sleeve_condition": {
+          "name": "Stav obalu",
+          "description": "Stav obalu podle Discogs."
+        },
+        "notes": {
+          "name": "Poznámky",
+          "description": "Volné poznámky."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Odebrat desku",
+      "description": "Smazat desku z Discogs. Její přehrání zůstanou zachována. Pouze pro správce.",
+      "fields": {
+        "record": {
+          "name": "Deska",
+          "description": "Klíč desky."
+        },
+        "confirm": {
+          "name": "Potvrdit",
+          "description": "Musí být zapnuto, jinak se nic nesmaže."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Skupina a formáty",
+        "description": "Účty, které sdílejí název skupiny, mají své sbírky sloučené. Nechte prázdné, pokud má tento účet zůstat samostatný. Zrušte zaškrtnutí formátu, aby se všude vynechal (sbírka, výběry, karty, statistiky a řazení): na Discogs se nic nezmění.",
+        "data": {
+          "group": "Název skupiny",
+          "formats": "Používané formáty"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Žádná deska neodpovídá."
+    },
+    "unknown_record": {
+      "message": "Tato deska není ve sbírce."
+    },
+    "future_play": {
+      "message": "Přehrání nemůže být v budoucnosti."
+    },
+    "no_pick_yet": {
+      "message": "Zatím nebylo nic vybráno."
+    },
+    "unknown_play": {
+      "message": "Toto přehrání neexistuje."
+    },
+    "scope_required": {
+      "message": "Existuje několik sbírek: vyberte účet."
+    },
+    "unknown_scope": {
+      "message": "Tento účet není součástí Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Tento stav není jedním ze stavů Discogs."
+    },
+    "confirm_required": {
+      "message": "Pro odebrání desky z Discogs nastavte confirm na true."
+    },
+    "account_unavailable": {
+      "message": "Účet, který to vlastní, teď není dostupný."
+    },
+    "invalid_setting": {
+      "message": "Tato hodnota není pro toto nastavení platná."
+    },
+    "invalid_timestamp": {
+      "message": "Toto není platné datum a čas."
+    },
+    "invalid_families": {
+      "message": "Police nejsou platné: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Tento vlastník není součástí této sbírky."
+    },
+    "not_found": {
+      "message": "Tento interpret není ve sbírce."
+    },
+    "invalid_format": {
+      "message": "Trigram tvoří jedno až tři písmena nebo číslice."
+    }
+  }
+}
