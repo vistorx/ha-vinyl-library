@@ -198,7 +198,10 @@ def test_the_shelving_page_quotes_the_shelves_and_limits_of_the_code() -> None:
     text = SHELVING_DOC.read_text()
     # every optional shelf: its id, both names, its priority
     assert len(families._RAYONS) == 19 and "Nineteen shelves" in text
-    for home, id_, en, fr, priority, styles in families._RAYONS:
+    from custom_components.vinyl_library import names
+
+    for home, id_, priority, styles in families._RAYONS:
+        en, fr = names.NAMES["en"].shelves[id_], names.NAMES["fr"].shelves[id_]
         row = next(line for line in text.splitlines() if f"| `{id_}` |" in line)
         assert en in row and fr in row and f"| {priority} |" in row and home in row
         assert all(style in row for style in styles), id_

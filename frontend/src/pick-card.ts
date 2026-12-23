@@ -1,6 +1,6 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 import type { VRecord } from "./api";
-import { ago } from "./cards/i18n";
+import { ago } from "./time";
 
 /** The words the record card needs, in the language of whoever shows it. */
 export interface PickCardText {

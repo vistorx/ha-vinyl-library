@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from .names import NAMES, resolve_language
+
 # Discogs names a few genres in a way we do not want to show.
 DISPLAY_NAMES: dict[str, dict[str, str]] = {
-    "Non-Music": {"en": "Other", "fr": "Autre"},
+    "Non-Music": {code: names.other for code, names in NAMES.items()},
 }
 
 
@@ -12,7 +14,7 @@ def display_genre(genre: str, language: str = "en") -> str:
     names = DISPLAY_NAMES.get(genre)
     if names is None:
         return genre
-    return names.get(language.split("-")[0], names["en"])
+    return names[resolve_language(language)]
 
 
 def is_shown_last(genre: str) -> bool:

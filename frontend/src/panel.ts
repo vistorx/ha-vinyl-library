@@ -17,6 +17,7 @@ import {
   type VRecord,
 } from "./api";
 import { translator, type Key } from "./i18n";
+import { resolveLanguage } from "./locales/resolve";
 import "./multiselect";
 import { pickCardStyles, renderPickCard, renderRecordLines, type PickCardText } from "./pick-card";
 
@@ -371,9 +372,10 @@ export class VinylLibraryPanel extends LitElement {
     this._draft = this._draft.map((f) => (f.id === id ? { ...f, ...patch } : f));
   }
 
-  /** A label followed by its colon: French puts a non-breaking space before it. */
+  /** The name of a shelf in the language of Home Assistant; a shelf you named yourself keeps your name. */
   private _familyLabel(f: Family): string {
-    return f.names?.[this.hass.language.split("-")[0]] ?? f.name;
+    const names = f.names ?? {};
+    return names[resolveLanguage(this.hass.language, Object.keys(names))] ?? f.name;
   }
 
   private _renameFamily(f: Family, value: string) {
@@ -509,10 +511,9 @@ export class VinylLibraryPanel extends LitElement {
   /** The words the shared record lines need. */
   private _cardText(): PickCardText {
     const t = this.t;
-    const fr = this.hass?.language?.startsWith("fr");
     return {
       openDetails: t("openDetails"),
-      lastPlayed: t("lastPlayed") + (fr ? "\u00a0:" : ""),
+      lastPlayed: t("lastPlayed"),
       neverPlayed: t("neverPlayed"),
       none: t("none"),
       genreNonMusic: t("genreNonMusic"),
