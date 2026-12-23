@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discogs hesabı ekle",
+        "description": "Bir Discogs kişisel erişim jetonu girin (Discogs > Ayarlar > Geliştiriciler).",
+        "data": {
+          "api_token": "Kişisel erişim jetonu",
+          "group": "Grup adı (isteğe bağlı)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Yeniden kimlik doğrula",
+        "description": "Discogs kayıtlı jetonu reddetti. Yeni bir kişisel erişim jetonu girin.",
+        "data": {
+          "api_token": "Kişisel erişim jetonu"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs bu jetonu reddetti.",
+      "cannot_connect": "Discogs'a ulaşılamadı."
+    },
+    "abort": {
+      "already_configured": "Bu Discogs hesabı zaten eklenmiş.",
+      "reauth_successful": "Yeniden kimlik doğrulama başarılı oldu.",
+      "wrong_account": "Bu jeton başka bir Discogs hesabına ait."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Plaklar"
+      },
+      "never_played_share": {
+        "name": "Hiç dinlenmeyenler"
+      },
+      "plays_week": {
+        "name": "Bu haftaki dinlemeler"
+      },
+      "plays_month": {
+        "name": "Bu ayki dinlemeler"
+      },
+      "plays_year": {
+        "name": "Bu yılki dinlemeler"
+      },
+      "plays_total": {
+        "name": "Toplam dinleme"
+      },
+      "latest_pick": {
+        "name": "Son seçim"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Seçimin kapağı"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Bir plak seç"
+      },
+      "pick_rediscovery": {
+        "name": "Yeniden keşfedilecek bir plak seç"
+      },
+      "was_played": {
+        "name": "Dinlendi"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Raf düzeni modu",
+        "state": {
+          "artist": "Sanatçı",
+          "genre": "Tür",
+          "style": "Stil",
+          "year": "Yıl"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Yeniden keşif payı"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Günlük seçim saati"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Şimdi eşitle",
+      "description": "Koleksiyonu Discogs'tan hemen yenile.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hesap",
+          "description": "Yalnızca bu hesap. Varsayılan: tümü."
+        }
+      }
+    },
+    "pick": {
+      "name": "Bir plak seç",
+      "description": "Rastgele bir plak seç. Bu, bir dinleme kaydetmez.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hesap",
+          "description": "Seçimin yapılacağı hesap veya grup."
+        },
+        "genre": {
+          "name": "Tür",
+          "description": "Yalnızca bu tür."
+        },
+        "style": {
+          "name": "Stil",
+          "description": "Yalnızca bu stil."
+        },
+        "owner": {
+          "name": "Sahibi",
+          "description": "Yalnızca bu Discogs hesabına ait plaklar (ad veya kimlik)."
+        },
+        "decade": {
+          "name": "On yıl",
+          "description": "Yalnızca bu on yıl, örneğin 1970."
+        },
+        "not_played_days": {
+          "name": "Kaç gündür dinlenmedi",
+          "description": "Yalnızca en az bu kadar gündür dinlenmemiş plaklar."
+        },
+        "rediscovery": {
+          "name": "Yeniden keşfet",
+          "description": "Hiç dinlenmemiş veya en uzun süredir dinlenmemiş plaklar arasından seç."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Dinleme kaydet",
+      "description": "Bir plağın dinlendiğini kaydet.",
+      "fields": {
+        "record": {
+          "name": "Plak",
+          "description": "Seçimde gösterilen plak anahtarı."
+        },
+        "timestamp": {
+          "name": "Ne zaman",
+          "description": "Ne zaman dinlendiği. Varsayılan: şimdi."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Dinleme sil",
+      "description": "Yanlışlıkla kaydedilen bir dinlemeyi kaldır.",
+      "fields": {
+        "play_id": {
+          "name": "Dinleme",
+          "description": "Dinleme kimliği."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Raf düzenini al",
+      "description": "Koleksiyonu, etkin raf düzeni moduna göre bölümlere ayrılmış sırayla döndür.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hesap",
+          "description": "Hesap veya grup."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Plağı güncelle",
+      "description": "Bir plağın durumlarını ve notlarını değiştir. Discogs'a yazılır. Yalnızca yöneticiler.",
+      "fields": {
+        "record": {
+          "name": "Plak",
+          "description": "Plak anahtarı."
+        },
+        "media_condition": {
+          "name": "Plak durumu",
+          "description": "Vinilin Discogs durumu."
+        },
+        "sleeve_condition": {
+          "name": "Kapak durumu",
+          "description": "Kapağın Discogs durumu."
+        },
+        "notes": {
+          "name": "Notlar",
+          "description": "Serbest notlar."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Plağı kaldır",
+      "description": "Bir plağı Discogs'tan sil. Dinlemeleri saklanır. Yalnızca yöneticiler.",
+      "fields": {
+        "record": {
+          "name": "Plak",
+          "description": "Plak anahtarı."
+        },
+        "confirm": {
+          "name": "Onayla",
+          "description": "Açık olmalı, yoksa hiçbir şey silinmez."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Grup ve formatlar",
+        "description": "Grup adını paylaşan hesapların koleksiyonları birleştirilir. Bu hesabı tek başına tutmak için boş bırakın. Bir formatı her yerden (koleksiyon, seçimler, kartlar, istatistikler ve raf düzeni) çıkarmak için işaretini kaldırın: Discogs'ta hiçbir şey değişmez.",
+        "data": {
+          "group": "Grup adı",
+          "formats": "Kullanılan formatlar"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Eşleşen plak yok."
+    },
+    "unknown_record": {
+      "message": "Bu plak koleksiyonda yok."
+    },
+    "future_play": {
+      "message": "Bir dinleme gelecekte olamaz."
+    },
+    "no_pick_yet": {
+      "message": "Henüz hiçbir plak seçilmedi."
+    },
+    "unknown_play": {
+      "message": "Bu dinleme yok."
+    },
+    "scope_required": {
+      "message": "Birden fazla koleksiyon var: lütfen bir hesap seçin."
+    },
+    "unknown_scope": {
+      "message": "Bu hesap Vinyl Library'ye ait değil."
+    },
+    "invalid_grade": {
+      "message": "Bu durum, Discogs durumlarından biri değil."
+    },
+    "confirm_required": {
+      "message": "Bir plağı Discogs'tan kaldırmak için confirm değerini true yapın."
+    },
+    "account_unavailable": {
+      "message": "Bunun sahibi olan hesap şu anda kullanılamıyor."
+    },
+    "invalid_setting": {
+      "message": "Bu değer bu ayar için geçerli değil."
+    },
+    "invalid_timestamp": {
+      "message": "Bu geçerli bir tarih ve saat değil."
+    },
+    "invalid_families": {
+      "message": "Raflar geçerli değil: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Bu sahip bu koleksiyonun parçası değil."
+    },
+    "not_found": {
+      "message": "Bu sanatçı koleksiyonda yok."
+    },
+    "invalid_format": {
+      "message": "Üç harfli kod bir ila üç harf veya rakamdan oluşur."
+    }
+  }
+}

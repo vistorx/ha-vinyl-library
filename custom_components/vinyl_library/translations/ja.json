@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discogsアカウントを追加",
+        "description": "Discogsのパーソナルアクセストークンを入力してください（Discogs > Settings > Developers）。",
+        "data": {
+          "api_token": "パーソナルアクセストークン",
+          "group": "グループ名（任意）"
+        }
+      },
+      "reauth_confirm": {
+        "title": "再認証",
+        "description": "保存されているトークンがDiscogsに拒否されました。新しいパーソナルアクセストークンを入力してください。",
+        "data": {
+          "api_token": "パーソナルアクセストークン"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "このトークンはDiscogsに拒否されました。",
+      "cannot_connect": "Discogsに接続できませんでした。"
+    },
+    "abort": {
+      "already_configured": "このDiscogsアカウントはすでに追加されています。",
+      "reauth_successful": "再認証に成功しました。",
+      "wrong_account": "このトークンは別のDiscogsアカウントのものです。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "レコード"
+      },
+      "never_played_share": {
+        "name": "未再生"
+      },
+      "plays_week": {
+        "name": "今週の再生"
+      },
+      "plays_month": {
+        "name": "今月の再生"
+      },
+      "plays_year": {
+        "name": "今年の再生"
+      },
+      "plays_total": {
+        "name": "再生の合計"
+      },
+      "latest_pick": {
+        "name": "最新のおまかせ"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "おまかせのジャケット"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "レコードを選ぶ"
+      },
+      "pick_rediscovery": {
+        "name": "再発見するレコードを選ぶ"
+      },
+      "was_played": {
+        "name": "再生した"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "棚割りモード",
+        "state": {
+          "artist": "アーティスト",
+          "genre": "ジャンル",
+          "style": "スタイル",
+          "year": "年"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "再発見の割合"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "毎日のおまかせの時刻"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "今すぐ同期",
+      "description": "Discogsからコレクションをすぐに更新します。",
+      "fields": {
+        "config_entry_id": {
+          "name": "アカウント",
+          "description": "このアカウントのみ。デフォルト：すべて。"
+        }
+      }
+    },
+    "pick": {
+      "name": "レコードを選ぶ",
+      "description": "レコードをランダムに選びます。再生は記録されません。",
+      "fields": {
+        "config_entry_id": {
+          "name": "アカウント",
+          "description": "選ぶ対象のアカウントまたはグループ。"
+        },
+        "genre": {
+          "name": "ジャンル",
+          "description": "このジャンルのみ。"
+        },
+        "style": {
+          "name": "スタイル",
+          "description": "このスタイルのみ。"
+        },
+        "owner": {
+          "name": "所有者",
+          "description": "このDiscogsアカウント（名前またはID）が所有するレコードのみ。"
+        },
+        "decade": {
+          "name": "年代",
+          "description": "この年代のみ。例：1970。"
+        },
+        "not_played_days": {
+          "name": "未再生の日数",
+          "description": "少なくともこの日数のあいだ再生していないレコードのみ。"
+        },
+        "rediscovery": {
+          "name": "再発見",
+          "description": "一度も再生していないレコード、または最後の再生が最も古いレコードから選びます。"
+        }
+      }
+    },
+    "log_play": {
+      "name": "再生を記録",
+      "description": "レコードを再生したことを記録します。",
+      "fields": {
+        "record": {
+          "name": "レコード",
+          "description": "おまかせに表示されるレコードのキー。"
+        },
+        "timestamp": {
+          "name": "日時",
+          "description": "再生した日時。デフォルト：現在。"
+        }
+      }
+    },
+    "delete_play": {
+      "name": "再生を削除",
+      "description": "間違って記録した再生を削除します。",
+      "fields": {
+        "play_id": {
+          "name": "再生",
+          "description": "再生のID。"
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "棚割りを取得",
+      "description": "現在の棚割りモードに従って、コレクションをセクションごとに並べて返します。",
+      "fields": {
+        "config_entry_id": {
+          "name": "アカウント",
+          "description": "アカウントまたはグループ。"
+        }
+      }
+    },
+    "update_record": {
+      "name": "レコードを更新",
+      "description": "レコードのグレードとメモを変更します。Discogsに書き込まれます。管理者のみ。",
+      "fields": {
+        "record": {
+          "name": "レコード",
+          "description": "レコードのキー。"
+        },
+        "media_condition": {
+          "name": "盤のコンディション",
+          "description": "盤（ヴァイナル）のDiscogsグレード。"
+        },
+        "sleeve_condition": {
+          "name": "ジャケットのコンディション",
+          "description": "ジャケットのDiscogsグレード。"
+        },
+        "notes": {
+          "name": "メモ",
+          "description": "自由なメモ。"
+        }
+      }
+    },
+    "remove_record": {
+      "name": "レコードを削除",
+      "description": "Discogsからレコードを削除します。再生の記録は残ります。管理者のみ。",
+      "fields": {
+        "record": {
+          "name": "レコード",
+          "description": "レコードのキー。"
+        },
+        "confirm": {
+          "name": "確認",
+          "description": "オンにしないと何も削除されません。"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "グループとフォーマット",
+        "description": "同じグループ名を持つアカウントは、コレクションが統合されます。このアカウントを単独のままにするには、空欄にしてください。フォーマットのチェックを外すと、すべての場所（コレクション、おまかせ、カード、統計、棚割り）から除外されます。Discogs側は何も変わりません。",
+        "data": {
+          "group": "グループ名",
+          "formats": "使用するフォーマット"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "一致するレコードがありません。"
+    },
+    "unknown_record": {
+      "message": "このレコードはコレクションにありません。"
+    },
+    "future_play": {
+      "message": "未来の日時で再生を記録することはできません。"
+    },
+    "no_pick_yet": {
+      "message": "まだ何も選ばれていません。"
+    },
+    "unknown_play": {
+      "message": "この再生は存在しません。"
+    },
+    "scope_required": {
+      "message": "コレクションが複数あります。アカウントを選んでください。"
+    },
+    "unknown_scope": {
+      "message": "このアカウントはVinyl Libraryに含まれていません。"
+    },
+    "invalid_grade": {
+      "message": "このグレードはDiscogsのグレードではありません。"
+    },
+    "confirm_required": {
+      "message": "Discogsからレコードを削除するには、confirmをtrueにしてください。"
+    },
+    "account_unavailable": {
+      "message": "所有しているアカウントは現在利用できません。"
+    },
+    "invalid_setting": {
+      "message": "この値はこの設定では無効です。"
+    },
+    "invalid_timestamp": {
+      "message": "有効な日時ではありません。"
+    },
+    "invalid_families": {
+      "message": "棚が無効です：{reason}"
+    },
+    "unknown_owner": {
+      "message": "この所有者はこのコレクションに含まれていません。"
+    },
+    "not_found": {
+      "message": "このアーティストはコレクションにいません。"
+    },
+    "invalid_format": {
+      "message": "3文字コードは1〜3文字の英数字です。"
+    }
+  }
+}

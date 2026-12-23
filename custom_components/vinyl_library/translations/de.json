@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discogs-Konto hinzufügen",
+        "description": "Gib ein persönliches Zugriffstoken von Discogs ein (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Persönliches Zugriffstoken",
+          "group": "Gruppenname (optional)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut authentifizieren",
+        "description": "Discogs hat das gespeicherte Token abgelehnt. Gib ein neues persönliches Zugriffstoken ein.",
+        "data": {
+          "api_token": "Persönliches Zugriffstoken"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs hat dieses Token abgelehnt.",
+      "cannot_connect": "Discogs ist nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Dieses Discogs-Konto wurde bereits hinzugefügt.",
+      "reauth_successful": "Die erneute Authentifizierung war erfolgreich.",
+      "wrong_account": "Dieses Token gehört zu einem anderen Discogs-Konto."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Platten"
+      },
+      "never_played_share": {
+        "name": "Nie gespielt"
+      },
+      "plays_week": {
+        "name": "Wiedergaben diese Woche"
+      },
+      "plays_month": {
+        "name": "Wiedergaben diesen Monat"
+      },
+      "plays_year": {
+        "name": "Wiedergaben dieses Jahr"
+      },
+      "plays_total": {
+        "name": "Wiedergaben insgesamt"
+      },
+      "latest_pick": {
+        "name": "Letzte Auswahl"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Cover der Auswahl"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Platte auswählen"
+      },
+      "pick_rediscovery": {
+        "name": "Platte zum Wiederentdecken auswählen"
+      },
+      "was_played": {
+        "name": "Wurde gespielt"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Regalmodus",
+        "state": {
+          "artist": "Künstler",
+          "genre": "Genre",
+          "style": "Stil",
+          "year": "Jahr"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Anteil Wiederentdeckung"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Uhrzeit der Tagesauswahl"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Jetzt synchronisieren",
+      "description": "Die Sammlung sofort von Discogs aktualisieren.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Nur dieses Konto. Standard: alle."
+        }
+      }
+    },
+    "pick": {
+      "name": "Platte auswählen",
+      "description": "Eine Platte zufällig auswählen. Dabei wird keine Wiedergabe erfasst.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Das Konto oder die Gruppe, aus der ausgewählt wird."
+        },
+        "genre": {
+          "name": "Genre",
+          "description": "Nur dieses Genre."
+        },
+        "style": {
+          "name": "Stil",
+          "description": "Nur dieser Stil."
+        },
+        "owner": {
+          "name": "Besitzer",
+          "description": "Nur Platten, die zu diesem Discogs-Konto gehören (Name oder ID)."
+        },
+        "decade": {
+          "name": "Jahrzehnt",
+          "description": "Nur dieses Jahrzehnt, zum Beispiel 1970."
+        },
+        "not_played_days": {
+          "name": "Nicht gespielt seit (Tagen)",
+          "description": "Nur Platten, die seit mindestens so vielen Tagen nicht gespielt wurden."
+        },
+        "rediscovery": {
+          "name": "Wiederentdecken",
+          "description": "Unter den Platten auswählen, die nie oder am längsten nicht gespielt wurden."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Wiedergabe erfassen",
+      "description": "Festhalten, dass eine Platte gespielt wurde.",
+      "fields": {
+        "record": {
+          "name": "Platte",
+          "description": "Der Schlüssel der Platte, wie in der Auswahl angezeigt."
+        },
+        "timestamp": {
+          "name": "Wann",
+          "description": "Wann sie gespielt wurde. Standard: jetzt."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Wiedergabe löschen",
+      "description": "Eine versehentlich erfasste Wiedergabe entfernen.",
+      "fields": {
+        "play_id": {
+          "name": "Wiedergabe",
+          "description": "Die ID der Wiedergabe."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Regalordnung abrufen",
+      "description": "Die Sammlung nach dem aktiven Regalmodus in Abschnitte geordnet zurückgeben.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Das Konto oder die Gruppe."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Platte aktualisieren",
+      "description": "Die Zustandsnoten und Notizen einer Platte ändern. Wird auf Discogs gespeichert. Nur für Administratoren.",
+      "fields": {
+        "record": {
+          "name": "Platte",
+          "description": "Der Schlüssel der Platte."
+        },
+        "media_condition": {
+          "name": "Zustand der Platte",
+          "description": "Die Discogs-Note für die Platte."
+        },
+        "sleeve_condition": {
+          "name": "Zustand der Hülle",
+          "description": "Die Discogs-Note für die Hülle."
+        },
+        "notes": {
+          "name": "Notizen",
+          "description": "Freie Notizen."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Platte entfernen",
+      "description": "Eine Platte aus Discogs löschen. Ihre Wiedergaben bleiben erhalten. Nur für Administratoren.",
+      "fields": {
+        "record": {
+          "name": "Platte",
+          "description": "Der Schlüssel der Platte."
+        },
+        "confirm": {
+          "name": "Bestätigen",
+          "description": "Muss aktiviert sein, sonst wird nichts gelöscht."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gruppe und Formate",
+        "description": "Konten mit demselben Gruppennamen werden zu einer gemeinsamen Sammlung zusammengefasst. Lass das Feld leer, damit dieses Konto für sich bleibt. Entferne das Häkchen bei einem Format, um es überall wegzulassen (Sammlung, Auswahl, Karten, Statistiken und Regale). Auf Discogs ändert sich nichts.",
+        "data": {
+          "group": "Gruppenname",
+          "formats": "Verwendete Formate"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Keine Platte passt."
+    },
+    "unknown_record": {
+      "message": "Diese Platte ist nicht in der Sammlung."
+    },
+    "future_play": {
+      "message": "Eine Wiedergabe kann nicht in der Zukunft liegen."
+    },
+    "no_pick_yet": {
+      "message": "Es wurde noch nichts ausgewählt."
+    },
+    "unknown_play": {
+      "message": "Diese Wiedergabe existiert nicht."
+    },
+    "scope_required": {
+      "message": "Es gibt mehrere Sammlungen: Wähle ein Konto aus."
+    },
+    "unknown_scope": {
+      "message": "Dieses Konto gehört nicht zu Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Diese Note gehört nicht zu den Discogs-Noten."
+    },
+    "confirm_required": {
+      "message": "Setze „Bestätigen“ auf „Ein“, um eine Platte aus Discogs zu entfernen."
+    },
+    "account_unavailable": {
+      "message": "Das Konto, dem das gehört, ist im Moment nicht verfügbar."
+    },
+    "invalid_setting": {
+      "message": "Dieser Wert ist für diese Einstellung nicht gültig."
+    },
+    "invalid_timestamp": {
+      "message": "Das ist kein gültiges Datum mit Uhrzeit."
+    },
+    "invalid_families": {
+      "message": "Die Regale sind ungültig: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Dieser Besitzer gehört nicht zu dieser Sammlung."
+    },
+    "not_found": {
+      "message": "Dieser Künstler ist nicht in der Sammlung."
+    },
+    "invalid_format": {
+      "message": "Ein Kürzel besteht aus einem bis drei Buchstaben oder Ziffern."
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "language": "Norsk bokmål",
+  "other": "Annet",
+  "compilations": {
+    "name": "Samleplater / Diverse artister",
+    "trigram": "DIV"
+  },
+  "soundtracks": {
+    "name": "Filmmusikk og lydspor",
+    "trigram": "OST"
+  },
+  "preset": "Discogs-sjangere, med valgfrie hyller",
+  "genres": {},
+  "shelves": {
+    "blues": "Tradisjonell blues",
+    "dance": "House, techno & dans",
+    "ambient": "Ambient & eksperimentell",
+    "world": "Afrika & verdensmusikk",
+    "soul": "Soul & smooth jazz",
+    "funk_disco": "Funk & disco",
+    "jazz_swing": "Jazz: swing & klassisk",
+    "jazz_bop": "Jazz: bop, hard bop & post bop",
+    "jazz_fusion": "Jazz: fusion & jazzrock",
+    "jazz_free": "Jazz: free & improvisasjon",
+    "jazz_latin": "Jazz: latin & bossa",
+    "chanson": "Fransk chanson",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternativ, indie, new wave & punk",
+    "classic": "Blues, folk, hard- & progrock",
+    "pop_rock": "Poprock",
+    "screen": "Filmmusikk & dataspill",
+    "spoken": "Komedie & talt ord"
+  }
+}

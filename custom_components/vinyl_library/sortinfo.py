@@ -16,6 +16,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
 from .models import Record
+from .names import for_language
 from .sortname import sort_name, strip_article, trigram
 
 STORAGE_VERSION = 1
@@ -24,18 +25,6 @@ KIND_PERSON = "person"
 KIND_GROUP = "group"
 KIND_UNKNOWN = "unknown"
 TIER_ARTIST, TIER_COMPILATION, TIER_SOUNDTRACK = 0, 1, 2
-
-_TIER_NAMES = {
-    "en": {TIER_COMPILATION: "Compilations / Various artists", TIER_SOUNDTRACK: "Soundtracks"},
-    "fr": {
-        TIER_COMPILATION: "Compilations / Divers artistes",
-        TIER_SOUNDTRACK: "Bandes originales",
-    },
-}
-_TIER_TRIGRAMS = {
-    "en": {TIER_COMPILATION: "VAR", TIER_SOUNDTRACK: "OST"},
-    "fr": {TIER_COMPILATION: "DIV", TIER_SOUNDTRACK: "BOF"},
-}
 
 
 @lru_cache(maxsize=16384)
@@ -111,7 +100,7 @@ class Sorter:
 
     def __init__(self, info: SortInfo, language: str = "en") -> None:
         self._info = info
-        self._lang = "fr" if language.lower().startswith("fr") else "en"
+        self._names = for_language(language)
         self._places: dict[str, Place] = {}
 
     def forget(self) -> None:
@@ -119,7 +108,11 @@ class Sorter:
         self._places.clear()
 
     def tier_name(self, tier: int) -> str:
-        return _TIER_NAMES[self._lang][tier]
+        return self._names.compilations if tier == TIER_COMPILATION else self._names.soundtracks
+
+    def _trigram(self, tier: int) -> str:
+        names = self._names
+        return names.compilations_trigram if tier == TIER_COMPILATION else names.soundtracks_trigram
 
     @staticmethod
     def _tier(record: Record) -> int:
@@ -137,7 +130,7 @@ class Sorter:
         tier = self._tier(record)
         if tier != TIER_ARTIST:
             title = strip_article(record.title)
-            place = Place(tier, _TIER_TRIGRAMS[self._lang][tier], title, "", record.artist)
+            place = Place(tier, self._trigram(tier), title, "", record.artist)
         else:
             place = self._artist_place(record)
         self._places[record.key] = place

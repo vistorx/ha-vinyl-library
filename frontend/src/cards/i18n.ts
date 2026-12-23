@@ -1,76 +1,45 @@
+import en from "../locales/cards/en.json";
+import { resolveLanguage } from "../locales/resolve";
 import type { Kind } from "./types";
 
-const EN = {
-  playSomething: "Play something",
-  playSomethingElse: "Play something else",
-  rediscoverSomething: "Rediscover something",
-  rediscoverSomethingElse: "Rediscover something else",
-  markPlayed: "Mark as played",
-  played: "Played ✓",
-  neverPlayed: "Never played",
-  lastPlayed: "Last played",
-  genreNonMusic: "Other",
-  close: "Close",
-  plays: "Plays",
-  label: "Label",
-  mediaCondition: "Media condition",
-  sleeveCondition: "Sleeve condition",
-  notes: "Notes",
-  openDetails: "Show the details",
-  error: "Something went wrong.",
-  collection: "Collection",
-  titleOptional: "Title (optional)",
-  nameRandom: "Vinyl Library: Play something",
-  nameRediscovery: "Vinyl Library: Rediscover something",
-  descRandom: "A record picked at random, to play now. Mark it as played, or ask for another one.",
-  descRediscovery: "A record you never or rarely play, to rediscover. Shows when you last played it.",
-};
+export type Key = keyof typeof en;
+export { ago } from "../time";
 
-const FR: Record<keyof typeof EN, string> = {
-  playSomething: "Écouter quelque chose",
-  playSomethingElse: "Écouter autre chose",
-  rediscoverSomething: "Redécouvrir quelque chose",
-  rediscoverSomethingElse: "Redécouvrir autre chose",
-  markPlayed: "Indiquer comme écouté",
-  played: "Écouté ✓",
-  neverPlayed: "Jamais écouté",
-  lastPlayed: "Dernière écoute\u00a0:",
-  genreNonMusic: "Autre",
-  close: "Fermer",
-  plays: "Écoutes",
-  label: "Label",
-  mediaCondition: "État du disque",
-  sleeveCondition: "État de la pochette",
-  notes: "Notes",
-  openDetails: "Voir le détail",
-  error: "Une erreur est survenue.",
-  collection: "Collection",
-  titleOptional: "Titre (facultatif)",
-  nameRandom: "Vinyl Library : Écouter quelque chose",
-  nameRediscovery: "Vinyl Library : Redécouvrir quelque chose",
-  descRandom: "Un disque tiré au hasard, à écouter maintenant. Indiquez-le comme écouté, ou demandez-en un autre.",
-  descRediscovery: "Un disque que vous n'écoutez jamais ou rarement, à redécouvrir. Montre sa dernière écoute.",
-};
+type Table = Record<Key, string>;
 
-export type Key = keyof typeof EN;
+/**
+ * The cards are loaded by Home Assistant on every page, so they carry English only. Any other
+ * language is a small file of its own, fetched when a card needs it (`loadLanguage`); until it has
+ * arrived the card speaks English. Adding a language is adding its file: nothing to register.
+ */
+const files = new Map(
+  Object.entries(
+    import.meta.glob<Table>(["../locales/cards/*.json", "!../locales/cards/en.json"], { import: "default" }),
+  ).map(([path, load]) => [path.replace(/^.*\/([^/]+)\.json$/, "$1"), load]),
+);
+const codes = ["en", ...files.keys()];
+const loaded = new Map<string, Table>([["en", en]]);
+const codeOf = (language: string | undefined) => resolveLanguage(language, codes);
 
+/** Fetch the language of Home Assistant (or of the browser). True when something new arrived. */
+export async function loadLanguage(language: string | undefined): Promise<boolean> {
+  const code = codeOf(language);
+  if (loaded.has(code)) return false;
+  try {
+    loaded.set(code, await files.get(code)!());
+    return true;
+  } catch {
+    return false; // the file could not be fetched: English, never a broken card
+  }
+}
+
+/** The words of the cards in a language, English for what has not been loaded (yet). */
 export function translator(language: string | undefined) {
-  const table = (language ?? "en").toLowerCase().startsWith("fr") ? FR : EN;
-  return (key: Key): string => table[key];
+  const table = loaded.get(codeOf(language)) ?? en;
+  return (key: Key): string => table[key] ?? en[key];
 }
 
 export const labels = (kind: Kind): { first: Key; again: Key } =>
   kind === "random"
     ? { first: "playSomething", again: "playSomethingElse" }
     : { first: "rediscoverSomething", again: "rediscoverSomethingElse" };
-
-/** "8 months ago", "yesterday", "il y a 8 mois": days for a few weeks, then months, then years. */
-export function ago(when: string, language: string, now = new Date()): string {
-  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const days = Math.round((start(now) - start(new Date(when))) / 86_400_000);
-  const rtf = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
-  if (days < 45) return rtf.format(-days, "day");
-  const months = Math.round(days / 30.44);
-  if (months < 24) return rtf.format(-months, "month");
-  return rtf.format(-Math.round(days / 365.25), "year");
-}

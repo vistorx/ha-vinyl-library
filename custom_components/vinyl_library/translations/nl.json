@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Een Discogs-account toevoegen",
+        "description": "Voer een persoonlijk toegangstoken van Discogs in (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Persoonlijk toegangstoken",
+          "group": "Groepsnaam (optioneel)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw verifiëren",
+        "description": "Discogs heeft het opgeslagen token geweigerd. Voer een nieuw persoonlijk toegangstoken in.",
+        "data": {
+          "api_token": "Persoonlijk toegangstoken"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs heeft dit token geweigerd.",
+      "cannot_connect": "Kan geen verbinding maken met Discogs."
+    },
+    "abort": {
+      "already_configured": "Dit Discogs-account is al toegevoegd.",
+      "reauth_successful": "Opnieuw verifiëren is gelukt.",
+      "wrong_account": "Dit token hoort bij een ander Discogs-account."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Platen"
+      },
+      "never_played_share": {
+        "name": "Nooit gedraaid"
+      },
+      "plays_week": {
+        "name": "Draaibeurten deze week"
+      },
+      "plays_month": {
+        "name": "Draaibeurten deze maand"
+      },
+      "plays_year": {
+        "name": "Draaibeurten dit jaar"
+      },
+      "plays_total": {
+        "name": "Draaibeurten in totaal"
+      },
+      "latest_pick": {
+        "name": "Laatste keuze"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Hoes van de keuze"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Een plaat kiezen"
+      },
+      "pick_rediscovery": {
+        "name": "Een plaat kiezen om te herontdekken"
+      },
+      "was_played": {
+        "name": "Is gedraaid"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Indelingsmodus",
+        "state": {
+          "artist": "Artiest",
+          "genre": "Genre",
+          "style": "Stijl",
+          "year": "Jaar"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Aandeel herontdekking"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Tijdstip dagelijkse keuze"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Nu synchroniseren",
+      "description": "Ververs de collectie direct vanuit Discogs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen dit account. Standaard: alle accounts."
+        }
+      }
+    },
+    "pick": {
+      "name": "Een plaat kiezen",
+      "description": "Kies willekeurig een plaat. Hiermee wordt geen draaibeurt vastgelegd.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Het account of de groep waaruit gekozen wordt."
+        },
+        "genre": {
+          "name": "Genre",
+          "description": "Alleen dit genre."
+        },
+        "style": {
+          "name": "Stijl",
+          "description": "Alleen deze stijl."
+        },
+        "owner": {
+          "name": "Eigenaar",
+          "description": "Alleen platen van dit Discogs-account (naam of id)."
+        },
+        "decade": {
+          "name": "Decennium",
+          "description": "Alleen dit decennium, bijvoorbeeld 1970."
+        },
+        "not_played_days": {
+          "name": "Niet gedraaid sinds (dagen)",
+          "description": "Alleen platen die minstens zoveel dagen niet zijn gedraaid."
+        },
+        "rediscovery": {
+          "name": "Herontdekking",
+          "description": "Kies uit platen die nog nooit zijn gedraaid of het langst geleden."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Een draaibeurt vastleggen",
+      "description": "Leg vast dat een plaat is gedraaid.",
+      "fields": {
+        "record": {
+          "name": "Plaat",
+          "description": "De sleutel van de plaat, zoals getoond bij de keuze."
+        },
+        "timestamp": {
+          "name": "Wanneer",
+          "description": "Wanneer de plaat is gedraaid. Standaard: nu."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Een draaibeurt verwijderen",
+      "description": "Verwijder een per ongeluk vastgelegde draaibeurt.",
+      "fields": {
+        "play_id": {
+          "name": "Draaibeurt",
+          "description": "De id van de draaibeurt."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Indeling ophalen",
+      "description": "Geeft de collectie terug, in afdelingen geordend volgens de actieve indelingsmodus.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Het account of de groep."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Een plaat bijwerken",
+      "description": "Wijzig de conditie en de notities van een plaat. Wordt naar Discogs geschreven. Alleen voor beheerders.",
+      "fields": {
+        "record": {
+          "name": "Plaat",
+          "description": "De sleutel van de plaat."
+        },
+        "media_condition": {
+          "name": "Conditie van de plaat",
+          "description": "De Discogs-conditie van de vinyl."
+        },
+        "sleeve_condition": {
+          "name": "Conditie van de hoes",
+          "description": "De Discogs-conditie van de hoes."
+        },
+        "notes": {
+          "name": "Notities",
+          "description": "Vrije notities."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Een plaat verwijderen",
+      "description": "Verwijder een plaat uit Discogs. De draaibeurten blijven bewaard. Alleen voor beheerders.",
+      "fields": {
+        "record": {
+          "name": "Plaat",
+          "description": "De sleutel van de plaat."
+        },
+        "confirm": {
+          "name": "Bevestigen",
+          "description": "Moet aan staan, anders wordt er niets verwijderd."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Groep en formaten",
+        "description": "Accounts met dezelfde groepsnaam worden samen als één collectie getoond. Laat het veld leeg om dit account apart te houden. Vink een formaat uit om het overal weg te laten (collectie, keuzes, kaarten, statistieken en indeling): op Discogs verandert er niets.",
+        "data": {
+          "group": "Groepsnaam",
+          "formats": "Gebruikte formaten"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Er is geen passende plaat."
+    },
+    "unknown_record": {
+      "message": "Deze plaat zit niet in de collectie."
+    },
+    "future_play": {
+      "message": "Een draaibeurt kan niet in de toekomst liggen."
+    },
+    "no_pick_yet": {
+      "message": "Er is nog niets gekozen."
+    },
+    "unknown_play": {
+      "message": "Deze draaibeurt bestaat niet."
+    },
+    "scope_required": {
+      "message": "Er zijn meerdere collecties: kies een account."
+    },
+    "unknown_scope": {
+      "message": "Dit account maakt geen deel uit van Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Deze conditie is geen van de Discogs-condities."
+    },
+    "confirm_required": {
+      "message": "Zet bevestigen op aan om een plaat uit Discogs te verwijderen."
+    },
+    "account_unavailable": {
+      "message": "Het account waar dit bij hoort is op dit moment niet beschikbaar."
+    },
+    "invalid_setting": {
+      "message": "Deze waarde is niet geldig voor deze instelling."
+    },
+    "invalid_timestamp": {
+      "message": "Dit is geen geldige datum en tijd."
+    },
+    "invalid_families": {
+      "message": "De planken zijn niet geldig: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Deze eigenaar hoort niet bij deze collectie."
+    },
+    "not_found": {
+      "message": "Deze artiest zit niet in de collectie."
+    },
+    "invalid_format": {
+      "message": "Een lettercode bestaat uit één tot drie letters of cijfers."
+    }
+  }
+}

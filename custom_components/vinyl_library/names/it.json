@@ -1,0 +1,35 @@
+{
+  "language": "Italiano",
+  "other": "Altro",
+  "compilations": {
+    "name": "Compilation / Artisti vari",
+    "trigram": "AAV"
+  },
+  "soundtracks": {
+    "name": "Colonne sonore",
+    "trigram": "OST"
+  },
+  "preset": "Generi Discogs, con scaffali opzionali",
+  "genres": {},
+  "shelves": {
+    "blues": "Blues tradizionale",
+    "dance": "House, techno & dance",
+    "ambient": "Ambient & sperimentale",
+    "world": "Africa & world music",
+    "soul": "Soul e smooth jazz",
+    "funk_disco": "Funk & disco",
+    "jazz_swing": "Jazz: swing e classico",
+    "jazz_bop": "Jazz: bop, hard bop e post bop",
+    "jazz_fusion": "Jazz: fusion e jazz-rock",
+    "jazz_free": "Jazz: free e improvvisazione",
+    "jazz_latin": "Jazz: latin e bossa",
+    "chanson": "Chanson francese",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternativo, indie, new wave & punk",
+    "classic": "Rock blues, folk, hard & prog",
+    "pop_rock": "Pop rock",
+    "screen": "Colonne sonore & videogiochi",
+    "spoken": "Cabaret & parlato"
+  }
+}

@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "./index";
+import { loadLanguage, translator } from "./i18n";
 import type { DailyCard } from "./daily-card";
 import type { VRecord } from "../api";
 import type { CardHass, DailyState } from "./types";
@@ -93,8 +94,24 @@ async function mount(tag: "random" | "rediscovery", hass: CardHass, config: Reco
 const $ = <T extends Element>(el: HTMLElement, selector: string) => el.shadowRoot!.querySelector(selector) as T | null;
 const text = (el: HTMLElement) => el.shadowRoot!.textContent!.replace(/\s+/g, " ").trim();
 
+beforeAll(async () => {
+  await loadLanguage("fr"); // the tests below that speak French: the file of a language arrives before it is shown
+});
+
 beforeEach(() => {
   document.body.innerHTML = "";
+});
+
+describe("the language of a card", () => {
+  it("is English until its file has arrived, then the card draws itself again in it", async () => {
+    const { hass } = makeHass({ language: "es" });
+    const card = await mount("random", hass);
+    await settle(card); // the file arrives while the card is already there
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await settle(card);
+    expect(text(card)).toContain(translator("es")("markPlayed"));
+    expect(translator("es")("markPlayed")).not.toBe(translator("en")("markPlayed"));
+  });
 });
 
 describe("what the card shows", () => {

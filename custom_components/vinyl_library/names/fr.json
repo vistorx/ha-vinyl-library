@@ -1,0 +1,38 @@
+{
+  "language": "Français",
+  "other": "Autre",
+  "compilations": {
+    "name": "Compilations / Divers artistes",
+    "trigram": "DIV"
+  },
+  "soundtracks": {
+    "name": "Bandes originales",
+    "trigram": "BOF"
+  },
+  "preset": "Genres Discogs, avec rayons en option",
+  "genres": {
+    "Classical": "Classique",
+    "Electronic": "Électronique"
+  },
+  "shelves": {
+    "blues": "Blues traditionnel",
+    "dance": "House, techno & dance",
+    "ambient": "Ambient & expérimental",
+    "world": "Afrique & monde",
+    "soul": "Soul & smooth jazz",
+    "funk_disco": "Funk & disco",
+    "jazz_swing": "Jazz swing & classique",
+    "jazz_bop": "Jazz bop, hard bop & post bop",
+    "jazz_fusion": "Jazz fusion & jazz-rock",
+    "jazz_free": "Free jazz & improvisation",
+    "jazz_latin": "Jazz latin & bossa",
+    "chanson": "Chanson française",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternatif, indie, new wave & punk",
+    "classic": "Rock blues, folk, hard, psyché & prog",
+    "pop_rock": "Pop rock",
+    "screen": "Bandes originales & jeux vidéo",
+    "spoken": "Humour & parlé"
+  }
+}

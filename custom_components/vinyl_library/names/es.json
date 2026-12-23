@@ -1,0 +1,35 @@
+{
+  "language": "Español",
+  "other": "Otros",
+  "compilations": {
+    "name": "Recopilaciones / Varios artistas",
+    "trigram": "VAR"
+  },
+  "soundtracks": {
+    "name": "Bandas sonoras",
+    "trigram": "BSO"
+  },
+  "preset": "Géneros de Discogs, con estantes opcionales",
+  "genres": {},
+  "shelves": {
+    "blues": "Blues tradicional",
+    "dance": "House, techno y dance",
+    "ambient": "Ambient y experimental",
+    "world": "África y músicas del mundo",
+    "soul": "Soul y smooth jazz",
+    "funk_disco": "Funk y disco",
+    "jazz_swing": "Jazz: swing y clásico",
+    "jazz_bop": "Jazz: bop, hard bop y post bop",
+    "jazz_fusion": "Jazz: fusión y jazz-rock",
+    "jazz_free": "Jazz: free e improvisación",
+    "jazz_latin": "Jazz: latino y bossa",
+    "chanson": "Chanson francesa",
+    "reggae": "Reggae, ska y dub",
+    "metal": "Metal",
+    "alternative": "Alternativo, indie, new wave y punk",
+    "classic": "Blues, folk, hard y prog rock",
+    "pop_rock": "Pop rock",
+    "screen": "Bandas sonoras y videojuegos",
+    "spoken": "Humor y palabra hablada"
+  }
+}

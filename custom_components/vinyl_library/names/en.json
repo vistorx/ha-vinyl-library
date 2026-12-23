@@ -1,0 +1,35 @@
+{
+  "language": "English",
+  "other": "Other",
+  "compilations": {
+    "name": "Compilations / Various artists",
+    "trigram": "VAR"
+  },
+  "soundtracks": {
+    "name": "Soundtracks",
+    "trigram": "OST"
+  },
+  "preset": "Discogs genres, with optional shelves",
+  "genres": {},
+  "shelves": {
+    "blues": "Traditional blues",
+    "dance": "House, techno & dance",
+    "ambient": "Ambient & experimental",
+    "world": "Africa & world",
+    "soul": "Soul & smooth jazz",
+    "funk_disco": "Funk & disco",
+    "jazz_swing": "Jazz: swing & classic",
+    "jazz_bop": "Jazz: bop, hard bop & post bop",
+    "jazz_fusion": "Jazz: fusion & jazz-rock",
+    "jazz_free": "Jazz: free & improvisation",
+    "jazz_latin": "Jazz: latin & bossa",
+    "chanson": "French chanson",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternative, indie, new wave & punk",
+    "classic": "Blues, folk, hard & prog rock",
+    "pop_rock": "Pop rock",
+    "screen": "Soundtracks & video games",
+    "spoken": "Comedy & spoken word"
+  }
+}

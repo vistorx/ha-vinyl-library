@@ -1,0 +1,35 @@
+{
+  "language": "Suomi",
+  "other": "Muut",
+  "compilations": {
+    "name": "Kokoelmalevyt / Eri esittäjiä",
+    "trigram": "ERI"
+  },
+  "soundtracks": {
+    "name": "Soundtrackit",
+    "trigram": "OST"
+  },
+  "preset": "Discogsin genret, valinnaisilla hyllyillä",
+  "genres": {},
+  "shelves": {
+    "blues": "Perinteinen blues",
+    "dance": "House, techno & tanssimusiikki",
+    "ambient": "Ambient & kokeellinen",
+    "world": "Afrikka & maailmanmusiikki",
+    "soul": "Soul & smooth jazz",
+    "funk_disco": "Funk & disko",
+    "jazz_swing": "Jazz: swing & klassinen",
+    "jazz_bop": "Jazz: bop, hard bop & post bop",
+    "jazz_fusion": "Jazz: fuusio & jazz-rock",
+    "jazz_free": "Jazz: free & improvisaatio",
+    "jazz_latin": "Jazz: latin & bossa",
+    "chanson": "Ranskalainen chanson",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternative, indie, new wave & punk",
+    "classic": "Blues-, folk-, hard- & progerock",
+    "pop_rock": "Poprock",
+    "screen": "Elokuva- & pelimusiikki",
+    "spoken": "Komiikka & puhuttu sana"
+  }
+}

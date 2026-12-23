@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lägg till ett Discogs-konto",
+        "description": "Ange en personlig åtkomsttoken från Discogs (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Personlig åtkomsttoken",
+          "group": "Gruppnamn (valfritt)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentisera igen",
+        "description": "Discogs avvisade den sparade token. Ange en ny personlig åtkomsttoken.",
+        "data": {
+          "api_token": "Personlig åtkomsttoken"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs avvisade den här token.",
+      "cannot_connect": "Det gick inte att nå Discogs."
+    },
+    "abort": {
+      "already_configured": "Det här Discogs-kontot är redan tillagt.",
+      "reauth_successful": "Autentiseringen lyckades.",
+      "wrong_account": "Den här token tillhör ett annat Discogs-konto."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Skivor"
+      },
+      "never_played_share": {
+        "name": "Aldrig spelade"
+      },
+      "plays_week": {
+        "name": "Lyssningar den här veckan"
+      },
+      "plays_month": {
+        "name": "Lyssningar den här månaden"
+      },
+      "plays_year": {
+        "name": "Lyssningar i år"
+      },
+      "plays_total": {
+        "name": "Lyssningar totalt"
+      },
+      "latest_pick": {
+        "name": "Senaste slumpval"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Omslag för slumpval"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Slumpa en skiva"
+      },
+      "pick_rediscovery": {
+        "name": "Slumpa en skiva att återupptäcka"
+      },
+      "was_played": {
+        "name": "Har spelats"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Läge för hyllordning",
+        "state": {
+          "artist": "Artist",
+          "genre": "Genre",
+          "style": "Stil",
+          "year": "År"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Andel för återupptäckt"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Tid för dagens slumpval"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Synkronisera nu",
+      "description": "Uppdatera samlingen från Discogs direkt.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Bara det här kontot. Standard: alla."
+        }
+      }
+    },
+    "pick": {
+      "name": "Slumpa en skiva",
+      "description": "Slumpa fram en skiva. Ingen lyssning loggas.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Kontot eller gruppen att slumpa från."
+        },
+        "genre": {
+          "name": "Genre",
+          "description": "Bara den här genren."
+        },
+        "style": {
+          "name": "Stil",
+          "description": "Bara den här stilen."
+        },
+        "owner": {
+          "name": "Ägare",
+          "description": "Bara skivor som ägs av det här Discogs-kontot (namn eller id)."
+        },
+        "decade": {
+          "name": "Årtionde",
+          "description": "Bara det här årtiondet, till exempel 1970."
+        },
+        "not_played_days": {
+          "name": "Inte spelad på (dagar)",
+          "description": "Bara skivor som inte har spelats på minst så många dagar."
+        },
+        "rediscovery": {
+          "name": "Återupptäckt",
+          "description": "Slumpa bland skivor som aldrig har spelats eller som spelades för längst tid sedan."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Logga en lyssning",
+      "description": "Registrera att en skiva har spelats.",
+      "fields": {
+        "record": {
+          "name": "Skiva",
+          "description": "Skivans nyckel, som den visas i slumpvalet."
+        },
+        "timestamp": {
+          "name": "När",
+          "description": "När den spelades. Standard: nu."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Ta bort en lyssning",
+      "description": "Ta bort en lyssning som loggades av misstag.",
+      "fields": {
+        "play_id": {
+          "name": "Lyssning",
+          "description": "Lyssningens id."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Hämta hyllordning",
+      "description": "Returnera samlingen ordnad i avsnitt enligt det aktiva läget för hyllordning.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Kontot eller gruppen."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Uppdatera en skiva",
+      "description": "Ändra skick och anteckningar för en skiva. Skrivs till Discogs. Endast för administratörer.",
+      "fields": {
+        "record": {
+          "name": "Skiva",
+          "description": "Skivans nyckel."
+        },
+        "media_condition": {
+          "name": "Skivans skick",
+          "description": "Discogs-betyget för vinylen."
+        },
+        "sleeve_condition": {
+          "name": "Omslagets skick",
+          "description": "Discogs-betyget för omslaget."
+        },
+        "notes": {
+          "name": "Anteckningar",
+          "description": "Fria anteckningar."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Ta bort en skiva",
+      "description": "Ta bort en skiva från Discogs. Lyssningarna behålls. Endast för administratörer.",
+      "fields": {
+        "record": {
+          "name": "Skiva",
+          "description": "Skivans nyckel."
+        },
+        "confirm": {
+          "name": "Bekräfta",
+          "description": "Måste vara på, annars tas ingenting bort."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Grupp och format",
+        "description": "Konton med samma gruppnamn får sina samlingar sammanslagna. Lämna fältet tomt för att behålla det här kontot för sig. Avmarkera ett format för att utesluta det överallt (samling, slumpval, kort, statistik och hyllor): ingenting ändras på Discogs.",
+        "data": {
+          "group": "Gruppnamn",
+          "formats": "Format som används"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Ingen skiva matchar."
+    },
+    "unknown_record": {
+      "message": "Den här skivan finns inte i samlingen."
+    },
+    "future_play": {
+      "message": "En lyssning kan inte ligga i framtiden."
+    },
+    "no_pick_yet": {
+      "message": "Inget slumpval har gjorts ännu."
+    },
+    "unknown_play": {
+      "message": "Den här lyssningen finns inte."
+    },
+    "scope_required": {
+      "message": "Det finns flera samlingar: välj ett konto."
+    },
+    "unknown_scope": {
+      "message": "Det här kontot ingår inte i Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Det här betyget är inte ett av Discogs betyg."
+    },
+    "confirm_required": {
+      "message": "Sätt confirm till sant för att ta bort en skiva från Discogs."
+    },
+    "account_unavailable": {
+      "message": "Kontot som äger den här skivan är inte tillgängligt just nu."
+    },
+    "invalid_setting": {
+      "message": "Det här värdet är inte giltigt för den här inställningen."
+    },
+    "invalid_timestamp": {
+      "message": "Det här är inte ett giltigt datum och en giltig tid."
+    },
+    "invalid_families": {
+      "message": "Hyllorna är inte giltiga: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Den här ägaren ingår inte i samlingen."
+    },
+    "not_found": {
+      "message": "Den här artisten finns inte i samlingen."
+    },
+    "invalid_format": {
+      "message": "Ett trigram består av en till tre bokstäver eller siffror."
+    }
+  }
+}

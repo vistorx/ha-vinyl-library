@@ -1,0 +1,35 @@
+{
+  "language": "日本語",
+  "other": "その他",
+  "compilations": {
+    "name": "コンピレーション／オムニバス",
+    "trigram": "VAR"
+  },
+  "soundtracks": {
+    "name": "サウンドトラック",
+    "trigram": "OST"
+  },
+  "preset": "Discogsのジャンル（オプション棚つき）",
+  "genres": {},
+  "shelves": {
+    "blues": "トラディショナル・ブルース",
+    "dance": "ハウス、テクノ＆ダンス",
+    "ambient": "アンビエント＆実験音楽",
+    "world": "アフリカ＆ワールド",
+    "soul": "ソウル＆スムースジャズ",
+    "funk_disco": "ファンク＆ディスコ",
+    "jazz_swing": "ジャズ：スウィング＆クラシック",
+    "jazz_bop": "ジャズ：バップ、ハードバップ＆ポストバップ",
+    "jazz_fusion": "ジャズ：フュージョン＆ジャズロック",
+    "jazz_free": "ジャズ：フリー＆即興",
+    "jazz_latin": "ジャズ：ラテン＆ボサノヴァ",
+    "chanson": "フランスのシャンソン",
+    "reggae": "レゲエ、スカ＆ダブ",
+    "metal": "メタル",
+    "alternative": "オルタナティブ、インディー、ニューウェーブ＆パンク",
+    "classic": "ブルース、フォーク、ハード＆プログレッシブ・ロック",
+    "pop_rock": "ポップ・ロック",
+    "screen": "サウンドトラック＆ゲーム音楽",
+    "spoken": "コメディ＆朗読"
+  }
+}

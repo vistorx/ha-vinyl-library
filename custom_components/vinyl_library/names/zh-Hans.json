@@ -1,0 +1,35 @@
+{
+  "language": "简体中文",
+  "other": "其他",
+  "compilations": {
+    "name": "合辑 / 群星",
+    "trigram": "VAR"
+  },
+  "soundtracks": {
+    "name": "原声带",
+    "trigram": "OST"
+  },
+  "preset": "Discogs 流派，附可选架位",
+  "genres": {},
+  "shelves": {
+    "blues": "传统布鲁斯",
+    "dance": "House、Techno 与舞曲",
+    "ambient": "氛围与实验",
+    "world": "非洲与世界音乐",
+    "soul": "灵魂乐与轻爵士",
+    "funk_disco": "Funk 与迪斯科",
+    "jazz_swing": "爵士：摇摆与经典",
+    "jazz_bop": "爵士：Bop、Hard Bop 与 Post Bop",
+    "jazz_fusion": "爵士：融合与爵士摇滚",
+    "jazz_free": "爵士：自由与即兴",
+    "jazz_latin": "爵士：拉丁与 Bossa",
+    "chanson": "法国香颂",
+    "reggae": "Reggae、Ska 与 Dub",
+    "metal": "Metal",
+    "alternative": "另类、独立、新浪潮与朋克",
+    "classic": "布鲁斯、民谣、硬摇滚与前卫摇滚",
+    "pop_rock": "流行摇滚",
+    "screen": "原声带与电子游戏",
+    "spoken": "喜剧与口述"
+  }
+}

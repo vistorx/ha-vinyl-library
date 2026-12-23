@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dodaj konto Discogs",
+        "description": "Wprowadź osobisty token dostępu Discogs (Discogs > Settings > Developers).",
+        "data": {
+          "api_token": "Osobisty token dostępu",
+          "group": "Nazwa grupy (opcjonalnie)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Uwierzytelnij ponownie",
+        "description": "Discogs odrzucił zapisany token. Wprowadź nowy osobisty token dostępu.",
+        "data": {
+          "api_token": "Osobisty token dostępu"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Discogs odrzucił ten token.",
+      "cannot_connect": "Nie udało się połączyć z Discogs."
+    },
+    "abort": {
+      "already_configured": "To konto Discogs zostało już dodane.",
+      "reauth_successful": "Ponowne uwierzytelnienie powiodło się.",
+      "wrong_account": "Ten token należy do innego konta Discogs."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "record_count": {
+        "name": "Płyty"
+      },
+      "never_played_share": {
+        "name": "Nigdy nie odtwarzane"
+      },
+      "plays_week": {
+        "name": "Odtworzenia w tym tygodniu"
+      },
+      "plays_month": {
+        "name": "Odtworzenia w tym miesiącu"
+      },
+      "plays_year": {
+        "name": "Odtworzenia w tym roku"
+      },
+      "plays_total": {
+        "name": "Odtworzenia łącznie"
+      },
+      "latest_pick": {
+        "name": "Ostatnie losowanie"
+      }
+    },
+    "image": {
+      "pick_cover": {
+        "name": "Okładka wylosowanej płyty"
+      }
+    },
+    "button": {
+      "pick": {
+        "name": "Wylosuj płytę"
+      },
+      "pick_rediscovery": {
+        "name": "Wylosuj płytę do odkrycia na nowo"
+      },
+      "was_played": {
+        "name": "Odtworzona"
+      }
+    },
+    "select": {
+      "shelving_mode": {
+        "name": "Tryb ułożenia",
+        "state": {
+          "artist": "Wykonawca",
+          "genre": "Gatunek",
+          "style": "Styl",
+          "year": "Rok"
+        }
+      }
+    },
+    "number": {
+      "rediscovery_share": {
+        "name": "Udział płyt do odkrycia na nowo"
+      }
+    },
+    "time": {
+      "daily_pick_time": {
+        "name": "Pora codziennego losowania"
+      }
+    }
+  },
+  "services": {
+    "sync_now": {
+      "name": "Synchronizuj teraz",
+      "description": "Natychmiast odśwież kolekcję z Discogs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Tylko to konto. Domyślnie: wszystkie."
+        }
+      }
+    },
+    "pick": {
+      "name": "Wylosuj płytę",
+      "description": "Losuje płytę. Nie zapisuje odtworzenia.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Konto lub grupa, z której losować."
+        },
+        "genre": {
+          "name": "Gatunek",
+          "description": "Tylko ten gatunek."
+        },
+        "style": {
+          "name": "Styl",
+          "description": "Tylko ten styl."
+        },
+        "owner": {
+          "name": "Właściciel",
+          "description": "Tylko płyty należące do tego konta Discogs (nazwa lub identyfikator)."
+        },
+        "decade": {
+          "name": "Dekada",
+          "description": "Tylko ta dekada, na przykład 1970."
+        },
+        "not_played_days": {
+          "name": "Nie odtwarzana od (dni)",
+          "description": "Tylko płyty nieodtwarzane od co najmniej tylu dni."
+        },
+        "rediscovery": {
+          "name": "Odkrywanie na nowo",
+          "description": "Losuje spośród płyt nigdy nieodtwarzanych lub odtwarzanych najdawniej."
+        }
+      }
+    },
+    "log_play": {
+      "name": "Zapisz odtworzenie",
+      "description": "Zapisz, że płyta została odtworzona.",
+      "fields": {
+        "record": {
+          "name": "Płyta",
+          "description": "Klucz płyty, jak w wylosowanej propozycji."
+        },
+        "timestamp": {
+          "name": "Kiedy",
+          "description": "Kiedy płytę odtworzono. Domyślnie: teraz."
+        }
+      }
+    },
+    "delete_play": {
+      "name": "Usuń odtworzenie",
+      "description": "Usuń odtworzenie zapisane przez pomyłkę.",
+      "fields": {
+        "play_id": {
+          "name": "Odtworzenie",
+          "description": "Identyfikator odtworzenia."
+        }
+      }
+    },
+    "get_shelving": {
+      "name": "Pobierz ułożenie",
+      "description": "Zwraca kolekcję uporządkowaną w sekcje według aktywnego trybu ułożenia.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Konto lub grupa."
+        }
+      }
+    },
+    "update_record": {
+      "name": "Zaktualizuj płytę",
+      "description": "Zmienia oceny i notatki płyty. Zapisywane w Discogs. Tylko dla administratorów.",
+      "fields": {
+        "record": {
+          "name": "Płyta",
+          "description": "Klucz płyty."
+        },
+        "media_condition": {
+          "name": "Stan nośnika",
+          "description": "Ocena Discogs dla samego winylu."
+        },
+        "sleeve_condition": {
+          "name": "Stan okładki",
+          "description": "Ocena Discogs dla okładki."
+        },
+        "notes": {
+          "name": "Notatki",
+          "description": "Dowolne notatki."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Usuń płytę",
+      "description": "Usuwa płytę z Discogs. Jej odtworzenia zostają zachowane. Tylko dla administratorów.",
+      "fields": {
+        "record": {
+          "name": "Płyta",
+          "description": "Klucz płyty."
+        },
+        "confirm": {
+          "name": "Potwierdź",
+          "description": "Musi być włączone, inaczej nic nie zostanie usunięte."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Grupa i formaty",
+        "description": "Konta o tej samej nazwie grupy mają połączone kolekcje. Zostaw pole puste, aby to konto pozostało osobno. Odznacz format, aby pominąć go wszędzie (kolekcja, losowania, karty, statystyki i półki): na Discogs nic się nie zmieni.",
+        "data": {
+          "group": "Nazwa grupy",
+          "formats": "Używane formaty"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_match": {
+      "message": "Żadna płyta nie pasuje."
+    },
+    "unknown_record": {
+      "message": "Tej płyty nie ma w kolekcji."
+    },
+    "future_play": {
+      "message": "Odtworzenie nie może być w przyszłości."
+    },
+    "no_pick_yet": {
+      "message": "Nic jeszcze nie wylosowano."
+    },
+    "unknown_play": {
+      "message": "To odtworzenie nie istnieje."
+    },
+    "scope_required": {
+      "message": "Istnieje kilka kolekcji: wybierz konto."
+    },
+    "unknown_scope": {
+      "message": "To konto nie należy do Vinyl Library."
+    },
+    "invalid_grade": {
+      "message": "Ta ocena nie jest jedną z ocen Discogs."
+    },
+    "confirm_required": {
+      "message": "Ustaw confirm na true, aby usunąć płytę z Discogs."
+    },
+    "account_unavailable": {
+      "message": "Konto, do którego to należy, jest teraz niedostępne."
+    },
+    "invalid_setting": {
+      "message": "Ta wartość jest nieprawidłowa dla tego ustawienia."
+    },
+    "invalid_timestamp": {
+      "message": "To nie jest prawidłowa data i godzina."
+    },
+    "invalid_families": {
+      "message": "Półki są nieprawidłowe: {reason}"
+    },
+    "unknown_owner": {
+      "message": "Ten właściciel nie należy do tej kolekcji."
+    },
+    "not_found": {
+      "message": "Tego wykonawcy nie ma w kolekcji."
+    },
+    "invalid_format": {
+      "message": "Trygram to od jednej do trzech liter lub cyfr."
+    }
+  }
+}

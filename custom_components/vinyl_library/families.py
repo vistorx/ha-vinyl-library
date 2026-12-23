@@ -23,6 +23,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from .models import Record
+from .names import DEFAULT, NAMES, Names, resolve_language
 from .taxonomy import primary_genre
 
 CUSTOM = "custom"
@@ -54,7 +55,7 @@ class Family:
     optional: bool = False  # an optional shelf is off until switched on
 
     def label(self, language: str) -> str:
-        return self.names.get(language.split("-")[0]) or self.name
+        return self.names.get(resolve_language(language)) or self.name
 
     def as_dict(self, enabled: bool | None = None) -> dict[str, Any]:
         return {
@@ -110,64 +111,58 @@ _GENRE_RANK = {
     "Reggae": 1, "Rock": 2, "Jazz": 3, "Funk / Soul": 4, "Pop": 5, "Classical": 6,
     "Electronic": 7, "Hip Hop": 8,
 }  # fmt: skip
-_GENRE_FR = {"Classical": "Classique", "Electronic": "Électronique"}
 _OTHER_GENRES = ("Non-Music", "Children's", "Brass & Military")
 
-# (shelf of genre, id, English name, French name, priority, styles). Optional shelves, in the
-# order they sit on the shelf: next to their genre. Priority: the more specific, the lower.
-_RAYONS: tuple[tuple[str, str, str, str, int, set[str]], ...] = (
-    ("Blues", "blues", "Traditional blues", "Blues traditionnel", 17,
+# (shelf of genre, id, priority, styles). Optional shelves, in the order they sit on the shelf:
+# next to their genre. Priority: the more specific, the lower. Their names, in every language, are
+# in names/<code>.json.
+_RAYONS: tuple[tuple[str, str, int, set[str]], ...] = (
+    ("Blues", "blues", 17,
      {"Delta Blues", "Country Blues", "Electric Blues", "Chicago Blues", "Texas Blues"}),
-    ("Electronic", "dance", "House, techno & dance", "House, techno & dance", 10,
+    ("Electronic", "dance", 10,
      {"House", "Techno", "Electro House", "Progressive House", "Trance", "Deep House",
       "Tech House", "Jungle", "Drum n Bass", "Breakbeat", "New Beat"}),
-    ("Electronic", "ambient", "Ambient & experimental", "Ambient & expérimental", 11,
+    ("Electronic", "ambient", 11,
      {"Ambient", "Drone", "Experimental", "Noise", "IDM", "Abstract", "Chiptune"}),
-    ("Folk, World, & Country", "world", "Africa & world", "Afrique & monde", 18,
+    ("Folk, World, & Country", "world", 18,
      {"Afrobeat", "African", "Highlife", "Raï", "Soukous"}),
-    ("Funk / Soul", "soul", "Soul & smooth jazz", "Soul & smooth jazz", 6,
+    ("Funk / Soul", "soul", 6,
      {"Soul", "Smooth Jazz", "Jazzdance", "Gospel"}),
-    ("Funk / Soul", "funk_disco", "Funk & disco", "Funk & disco", 7,
+    ("Funk / Soul", "funk_disco", 7,
      {"Funk", "Disco", "Boogie", "P.Funk"}),
-    ("Jazz", "jazz_swing", "Jazz: swing & classic", "Jazz swing & classique", 12,
+    ("Jazz", "jazz_swing", 12,
      {"Swing", "Big Band", "Dixieland", "Ragtime"}),
-    ("Jazz", "jazz_bop", "Jazz: bop, hard bop & post bop", "Jazz bop, hard bop & post bop", 14,
+    ("Jazz", "jazz_bop", 14,
      {"Bop", "Hard Bop", "Post Bop", "Cool Jazz", "Modal"}),
-    ("Jazz", "jazz_fusion", "Jazz: fusion & jazz-rock", "Jazz fusion & jazz-rock", 15,
+    ("Jazz", "jazz_fusion", 15,
      {"Fusion", "Jazz-Rock", "Jazz-Funk", "Contemporary Jazz"}),
-    ("Jazz", "jazz_free", "Jazz: free & improvisation", "Free jazz & improvisation", 13,
+    ("Jazz", "jazz_free", 13,
      {"Free Jazz", "Free Improvisation", "Avant-garde Jazz"}),
-    ("Jazz", "jazz_latin", "Jazz: latin & bossa", "Jazz latin & bossa", 16,
+    ("Jazz", "jazz_latin", 16,
      {"Latin Jazz", "Bossa Nova", "Afro-Cuban Jazz"}),
-    ("Pop", "chanson", "French chanson", "Chanson française", 1, {"Chanson"}),
-    ("Reggae", "reggae", "Reggae, ska & dub", "Reggae, ska & dub", 5,
+    ("Pop", "chanson", 1, {"Chanson"}),
+    ("Reggae", "reggae", 5,
      {"Roots Reggae", "Reggae", "Reggae-Pop", "Dub", "Ska", "Rocksteady", "Calypso"}),
-    ("Rock", "metal", "Metal", "Metal", 2,
+    ("Rock", "metal", 2,
      {"Heavy Metal", "Black Metal", "Death Metal", "Doom Metal", "Funk Metal", "Nu Metal",
       "Speed Metal", "Viking Metal", "Thrash", "Grindcore", "Metalcore", "Power Metal",
       "Progressive Metal", "Sludge Metal"}),
-    ("Rock", "alternative", "Alternative, indie, new wave & punk",
-     "Alternatif, indie, new wave & punk", 3,
+    ("Rock", "alternative", 3,
      {"Alternative Rock", "Indie Rock", "Indie Pop", "New Wave", "Post-Punk", "Punk", "Hardcore",
       "Grunge", "Shoegaze"}),
-    ("Rock", "classic", "Blues, folk, hard & prog rock", "Rock blues, folk, hard, psyché & prog", 4,
+    ("Rock", "classic", 4,
      {"Blues Rock", "Hard Rock", "Classic Rock", "Rockabilly", "Rock & Roll", "Mod", "Beat",
       "Folk Rock", "Country Rock", "Psychedelic Rock", "Prog Rock", "Rock Opera",
       "Symphonic Rock", "Arena Rock", "Garage Rock", "Southern Rock", "Rhythm & Blues",
       "Avantgarde"}),
-    ("Rock", "pop_rock", "Pop rock", "Pop rock", 5, {"Pop Rock", "Soft Rock", "Art Rock"}),
-    ("Stage & Screen", "screen", "Soundtracks & video games", "Bandes originales & jeux vidéo", 9,
+    ("Rock", "pop_rock", 5, {"Pop Rock", "Soft Rock", "Art Rock"}),
+    ("Stage & Screen", "screen", 9,
      {"Soundtrack", "Score", "Musical", "Theme", "Anison", "Video Game Music"}),
-    ("Non-Music", "spoken", "Comedy & spoken word", "Humour & parlé", 8,
+    ("Non-Music", "spoken", 8,
      {"Comedy", "Spoken Word", "Audiobook", "Dialogue", "Monolog", "Interview"}),
 )  # fmt: skip
 
-PRESET_NAMES = {
-    GENRE_GROUPS: {
-        "en": "Discogs genres, with optional shelves",
-        "fr": "Genres Discogs, avec rayons en option",
-    },
-}
+PRESET_NAMES = {GENRE_GROUPS: {code: n.preset for code, n in NAMES.items()}}
 
 
 def _slug(genre: str) -> str:
@@ -176,25 +171,34 @@ def _slug(genre: str) -> str:
 
 def _genre_family(genre: str, genres: tuple[str, ...]) -> Family:
     other = genre == "Non-Music"
-    en = "Other" if other else genre
-    fr = "Autre" if other else _GENRE_FR.get(genre, genre)
+
+    def shelf_name(n: Names) -> str:
+        return n.other if other else n.genres.get(genre, genre)
+
     return Family(
         "genre_other" if other else _slug(genre),
-        en,
+        shelf_name(NAMES[DEFAULT]),
         frozenset(),
         frozenset(genres),
         True,
         100 + _GENRE_RANK.get(genre, 20),
-        {"en": en, "fr": fr},
+        {code: shelf_name(n) for code, n in NAMES.items()},
     )
 
 
 def preset_config(preset: str = GENRE_GROUPS) -> FamilyConfig:
     by_genre: dict[str, list[Family]] = {}
-    for home, id_, en, fr, priority, styles in _RAYONS:
+    for home, id_, priority, styles in _RAYONS:
         by_genre.setdefault(home, []).append(
             Family(
-                id_, en, frozenset(styles), frozenset(), False, priority, {"en": en, "fr": fr}, True
+                id_,
+                NAMES[DEFAULT].shelves[id_],
+                frozenset(styles),
+                frozenset(),
+                False,
+                priority,
+                {code: n.shelves[id_] for code, n in NAMES.items()},
+                True,
             )
         )
     # One shelf per Discogs genre, alphabetical; the catch-all "Other" (Non-Music, Children's,

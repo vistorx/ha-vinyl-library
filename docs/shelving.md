@@ -79,6 +79,8 @@ They are offered in genre mode, when you have not replaced the list (see below).
 | Rock | Pop rock | `pop_rock` | 5 | Art Rock, Pop Rock, Soft Rock |
 | Stage & Screen | Soundtracks & video games / Bandes originales & jeux vidéo | `screen` | 9 | Anison, Musical, Score, Soundtrack, Theme, Video Game Music |
 
+The names are shown in the language of Home Assistant; this table gives English and French, the others are in `custom_components/vinyl_library/names/<code>.json` (see [Translating](translating.md)).
+
 The shelves, their styles and priorities are **rebuilt from the code**, not saved: an update that adds a style or a shelf reaches everybody, and only your switches are kept.
 
 ## Advanced: your own list of shelves

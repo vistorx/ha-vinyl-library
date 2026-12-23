@@ -1,0 +1,35 @@
+{
+  "language": "Dansk",
+  "other": "Andet",
+  "compilations": {
+    "name": "Opsamlinger / Diverse kunstnere",
+    "trigram": "DIV"
+  },
+  "soundtracks": {
+    "name": "Filmmusik",
+    "trigram": "OST"
+  },
+  "preset": "Discogs-genrer, med valgfrie hylder",
+  "genres": {},
+  "shelves": {
+    "blues": "Traditionel blues",
+    "dance": "House, techno & dance",
+    "ambient": "Ambient & eksperimentel",
+    "world": "Afrika & verdensmusik",
+    "soul": "Soul & smooth jazz",
+    "funk_disco": "Funk & disco",
+    "jazz_swing": "Jazz: swing & klassisk",
+    "jazz_bop": "Jazz: bop, hard bop & post bop",
+    "jazz_fusion": "Jazz: fusion & jazzrock",
+    "jazz_free": "Jazz: fri & improvisation",
+    "jazz_latin": "Jazz: latin & bossa nova",
+    "chanson": "Fransk chanson",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternativ, indie, new wave & punk",
+    "classic": "Blues-, folk-, hard- & progrock",
+    "pop_rock": "Poprock",
+    "screen": "Filmmusik & computerspil",
+    "spoken": "Comedy & talt ord"
+  }
+}

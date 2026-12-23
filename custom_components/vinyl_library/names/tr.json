@@ -1,0 +1,35 @@
+{
+  "language": "Türkçe",
+  "other": "Diğer",
+  "compilations": {
+    "name": "Derlemeler / Çeşitli sanatçılar",
+    "trigram": "CSD"
+  },
+  "soundtracks": {
+    "name": "Film müzikleri",
+    "trigram": "OST"
+  },
+  "preset": "Discogs türleri, isteğe bağlı raflarla",
+  "genres": {},
+  "shelves": {
+    "blues": "Geleneksel blues",
+    "dance": "House, techno & dans",
+    "ambient": "Ambient & deneysel",
+    "world": "Afrika & dünya",
+    "soul": "Soul & smooth jazz",
+    "funk_disco": "Funk & disko",
+    "jazz_swing": "Jazz: swing & klasik",
+    "jazz_bop": "Jazz: bop, hard bop & post bop",
+    "jazz_fusion": "Jazz: füzyon & jazz-rock",
+    "jazz_free": "Jazz: free & doğaçlama",
+    "jazz_latin": "Jazz: latin & bossa",
+    "chanson": "Fransız şansonu",
+    "reggae": "Reggae, ska & dub",
+    "metal": "Metal",
+    "alternative": "Alternatif, indie, new wave & punk",
+    "classic": "Blues, folk, hard & progresif rock",
+    "pop_rock": "Pop rock",
+    "screen": "Film müzikleri & video oyunları",
+    "spoken": "Komedi & konuşma kayıtları"
+  }
+}

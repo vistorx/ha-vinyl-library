@@ -8,11 +8,11 @@ from typing import Any
 from .families import FamilyConfig, classifier, default_config
 from .genres import display_genre, is_shown_last
 from .models import Record
+from .names import for_language
 from .sortinfo import Sorter, SortInfo
 
 MODES = ("artist", "genre", "style", "year")
 UNKNOWN = "Unknown"
-OTHER_NAMES = {"en": "Other", "fr": "Autre"}
 SEPARATOR = " › "
 
 # A genre holding more than this share of the library is split, so that a huge shelf still gets
@@ -47,7 +47,7 @@ def heavy_genres(records: list[Record], total: int | None = None) -> frozenset[s
 
 
 def _other(language: str) -> str:
-    return OTHER_NAMES.get(language.split("-")[0], OTHER_NAMES["en"])
+    return for_language(language).other
 
 
 def _split_by_styles(genre: str, records: list[Record], language: str) -> Plan:
