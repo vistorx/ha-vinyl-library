@@ -104,5 +104,9 @@
   "topGenres": "En çok dinlenen türler",
   "account": "Hesap",
   "none": "—",
-  "error": "Bir şeyler ters gitti"
+  "error": "Bir şeyler ters gitti",
+  "sync": "Eşitle",
+  "syncing": "Eşitleniyor…",
+  "synced": "Eşitlendi. Eklenen: {added} · Kaldırılan: {removed}",
+  "syncFailed": "Eşitlenemedi:"
 }

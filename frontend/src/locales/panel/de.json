@@ -104,5 +104,9 @@
   "topGenres": "Meistgespielte Genres",
   "account": "Konto",
   "none": "—",
-  "error": "Etwas ist schiefgelaufen"
+  "error": "Etwas ist schiefgelaufen",
+  "sync": "Synchronisieren",
+  "syncing": "Wird synchronisiert…",
+  "synced": "Synchronisiert. Hinzugefügt: {added} · Entfernt: {removed}",
+  "syncFailed": "Synchronisierung fehlgeschlagen:"
 }

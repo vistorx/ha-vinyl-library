@@ -104,5 +104,9 @@
   "topGenres": "Generi più ascoltati",
   "account": "Account",
   "none": "—",
-  "error": "Qualcosa è andato storto"
+  "error": "Qualcosa è andato storto",
+  "sync": "Sincronizza",
+  "syncing": "Sincronizzazione…",
+  "synced": "Sincronizzato. Aggiunti: {added} · Rimossi: {removed}",
+  "syncFailed": "Sincronizzazione non riuscita:"
 }

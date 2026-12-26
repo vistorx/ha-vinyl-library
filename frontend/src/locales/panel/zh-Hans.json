@@ -104,5 +104,9 @@
   "topGenres": "热门流派",
   "account": "账户",
   "none": "—",
-  "error": "出了点问题"
+  "error": "出了点问题",
+  "sync": "同步",
+  "syncing": "同步中…",
+  "synced": "已同步。新增：{added} · 移除：{removed}",
+  "syncFailed": "同步失败："
 }

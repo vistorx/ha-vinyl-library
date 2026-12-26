@@ -249,7 +249,7 @@ actions:
 
 **Where are my plays kept?** In Home Assistant only: Discogs has no place for them.
 
-**I added a record on Discogs and it is not here.** It appears at the next refresh (every 6 hours). To see it now, run `vinyl_library.sync_now`.
+**I added a record on Discogs and it is not here.** It appears at the next refresh (every 6 hours). To see it now, press **Sync** at the top of the panel (or run `vinyl_library.sync_now`).
 
 **Can two people share one library?** Yes: give the same group name to their accounts (see *Accounts and groups*). Each record keeps its owner, and you can filter by owner.
 

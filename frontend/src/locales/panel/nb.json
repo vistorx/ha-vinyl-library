@@ -104,5 +104,9 @@
   "topGenres": "Mest spilte sjangere",
   "account": "Konto",
   "none": "—",
-  "error": "Noe gikk galt"
+  "error": "Noe gikk galt",
+  "sync": "Synkroniser",
+  "syncing": "Synkroniserer…",
+  "synced": "Synkronisert. Lagt til: {added} · Fjernet: {removed}",
+  "syncFailed": "Kunne ikke synkronisere:"
 }

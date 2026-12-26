@@ -104,5 +104,9 @@
   "topGenres": "Nejhranější žánry",
   "account": "Účet",
   "none": "—",
-  "error": "Něco se pokazilo"
+  "error": "Něco se pokazilo",
+  "sync": "Synchronizovat",
+  "syncing": "Synchronizace…",
+  "synced": "Synchronizováno. Přidáno: {added} · Odebráno: {removed}",
+  "syncFailed": "Synchronizace se nezdařila:"
 }

@@ -104,5 +104,9 @@
   "topGenres": "Topgenres",
   "account": "Account",
   "none": "—",
-  "error": "Er ging iets mis"
+  "error": "Er ging iets mis",
+  "sync": "Synchroniseren",
+  "syncing": "Bezig met synchroniseren…",
+  "synced": "Gesynchroniseerd. Toegevoegd: {added} · Verwijderd: {removed}",
+  "syncFailed": "Synchroniseren mislukt:"
 }

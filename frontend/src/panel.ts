@@ -69,6 +69,7 @@ export class VinylLibraryPanel extends LitElement {
     _draft: { state: true },
     _stats: { state: true },
     _message: { state: true },
+    _syncing: { state: true },
     _error: { state: true },
   };
 
@@ -103,6 +104,7 @@ export class VinylLibraryPanel extends LitElement {
   declare _draft: Family[];
   declare _stats: Stats | null;
   declare _message: string;
+  declare _syncing: boolean;
   declare _error: string;
 
   private _api?: Api;
@@ -139,6 +141,7 @@ export class VinylLibraryPanel extends LitElement {
     this._stats = null;
     this._message = "";
     this._error = "";
+    this._syncing = false;
   }
 
   private get api(): Api {
@@ -331,6 +334,20 @@ export class VinylLibraryPanel extends LitElement {
     if (this._tab === "shelving") await this._loadShelving();
     if (this._tab === "stats") this._stats = await this.api.stats(this._scope);
   }
+
+  /** Pull what is new from Discogs now instead of waiting for the next automatic refresh. */
+  private _sync = async () => {
+    this._syncing = true;
+    this._message = "";
+    await this._run(async () => {
+      const { added, removed, failed } = await this.api.sync();
+      await this._loadFacets();
+      await this._refreshCurrentTab();
+      if (failed.length) this._error = `${this.t("syncFailed")} ${failed.join(", ")}`;
+      else this._message = this.t("synced").replace("{added}", `${added}`).replace("{removed}", `${removed}`);
+    });
+    this._syncing = false;
+  };
 
   private _currentMode(): string {
     return this._scopes.find((s) => s.key === this._scope)?.shelving_mode ?? "artist";
@@ -581,6 +598,9 @@ export class VinylLibraryPanel extends LitElement {
                 )}
               </select>`
             : nothing}
+          <button class="sync pill" ?disabled=${this._syncing} @click=${this._sync}>
+            ${t(this._syncing ? "syncing" : "sync")}
+          </button>
         </header>
         <nav>
           ${this._tabButton("collection", "tabCollection")}
@@ -1336,8 +1356,8 @@ export class VinylLibraryPanel extends LitElement {
     .muted { color: var(--secondary-text-color); }
 
     /* header and tabs: text and an underline, no filled buttons */
-    header { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
-    header h1 { margin: 0 0 4px; font-size: 1.4em; font-weight: 500; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; justify-content: space-between; }
+    header h1 { margin: 0 auto 4px 0; font-size: 1.4em; font-weight: 500; }
     nav { display: flex; gap: 22px; margin: 4px 0 16px; border-bottom: 1px solid var(--divider-color, #ddd); overflow-x: auto; scrollbar-width: none; }
     nav::-webkit-scrollbar { display: none; }
     button.tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 0 8px; color: var(--secondary-text-color); white-space: nowrap; flex: none; }

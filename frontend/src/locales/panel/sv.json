@@ -104,5 +104,9 @@
   "topGenres": "Mest spelade genrer",
   "account": "Konto",
   "none": "—",
-  "error": "Något gick fel"
+  "error": "Något gick fel",
+  "sync": "Synkronisera",
+  "syncing": "Synkroniserar…",
+  "synced": "Synkroniserat. Tillagda: {added} · Borttagna: {removed}",
+  "syncFailed": "Kunde inte synkronisera:"
 }

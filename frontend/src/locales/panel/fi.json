@@ -104,5 +104,9 @@
   "topGenres": "Suosituimmat genret",
   "account": "Tili",
   "none": "—",
-  "error": "Jokin meni pieleen"
+  "error": "Jokin meni pieleen",
+  "sync": "Synkronoi",
+  "syncing": "Synkronoidaan…",
+  "synced": "Synkronoitu. Lisätty: {added} · Poistettu: {removed}",
+  "syncFailed": "Synkronointi epäonnistui:"
 }

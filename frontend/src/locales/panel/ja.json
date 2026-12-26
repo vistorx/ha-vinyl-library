@@ -104,5 +104,9 @@
   "topGenres": "よく聴くジャンル",
   "account": "アカウント",
   "none": "—",
-  "error": "問題が発生しました"
+  "error": "問題が発生しました",
+  "sync": "同期",
+  "syncing": "同期中…",
+  "synced": "同期しました。追加：{added} · 削除：{removed}",
+  "syncFailed": "同期できませんでした："
 }
