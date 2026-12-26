@@ -1356,7 +1356,7 @@ export class VinylLibraryPanel extends LitElement {
     .muted { color: var(--secondary-text-color); }
 
     /* header and tabs: text and an underline, no filled buttons */
-    header { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; justify-content: space-between; }
     header h1 { margin: 0 auto 4px 0; font-size: 1.4em; font-weight: 500; }
     nav { display: flex; gap: 22px; margin: 4px 0 16px; border-bottom: 1px solid var(--divider-color, #ddd); overflow-x: auto; scrollbar-width: none; }
     nav::-webkit-scrollbar { display: none; }
