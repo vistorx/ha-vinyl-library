@@ -104,5 +104,9 @@
   "topGenres": "Géneros más escuchados",
   "account": "Cuenta",
   "none": "—",
-  "error": "Algo ha salido mal"
+  "error": "Algo ha salido mal",
+  "sync": "Sincronizar",
+  "syncing": "Sincronizando…",
+  "synced": "Sincronizado. Añadidos: {added} · Quitados: {removed}",
+  "syncFailed": "No se pudo sincronizar:"
 }

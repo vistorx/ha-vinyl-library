@@ -104,5 +104,9 @@
   "topGenres": "Najczęstsze gatunki",
   "account": "Konto",
   "none": "—",
-  "error": "Coś poszło nie tak"
+  "error": "Coś poszło nie tak",
+  "sync": "Synchronizuj",
+  "syncing": "Synchronizowanie…",
+  "synced": "Zsynchronizowano. Dodane: {added} · Usunięte: {removed}",
+  "syncFailed": "Nie udało się zsynchronizować:"
 }

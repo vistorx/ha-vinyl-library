@@ -104,5 +104,9 @@
   "topGenres": "Top genres",
   "account": "Account",
   "none": "—",
-  "error": "Something went wrong"
+  "error": "Something went wrong",
+  "sync": "Sync",
+  "syncing": "Syncing…",
+  "synced": "Synced. Added: {added} · Removed: {removed}",
+  "syncFailed": "Could not sync:"
 }

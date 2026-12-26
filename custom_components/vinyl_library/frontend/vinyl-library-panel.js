@@ -22,58 +22,58 @@ let fe = class {
     return this.cssText;
   }
 };
-const Pe = (n) => new fe(typeof n == "string" ? n : n + "", void 0, Q), X = (n, ...e) => {
-  const t = n.length === 1 ? n[0] : e.reduce((s, o, i) => s + ((a) => {
-    if (a._$cssResult$ === !0) return a.cssText;
-    if (typeof a == "number") return a;
-    throw Error("Value passed to 'css' function must be a 'css' function result: " + a + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(o) + n[i + 1], n[0]);
-  return new fe(t, n, Q);
-}, xe = (n, e) => {
-  if (J) n.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
+const Pe = (a) => new fe(typeof a == "string" ? a : a + "", void 0, Q), X = (a, ...e) => {
+  const t = a.length === 1 ? a[0] : e.reduce((s, o, n) => s + ((i) => {
+    if (i._$cssResult$ === !0) return i.cssText;
+    if (typeof i == "number") return i;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + i + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+  })(o) + a[n + 1], a[0]);
+  return new fe(t, a, Q);
+}, Re = (a, e) => {
+  if (J) a.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
   else for (const t of e) {
     const s = document.createElement("style"), o = H.litNonce;
-    o !== void 0 && s.setAttribute("nonce", o), s.textContent = t.cssText, n.appendChild(s);
+    o !== void 0 && s.setAttribute("nonce", o), s.textContent = t.cssText, a.appendChild(s);
   }
-}, se = J ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((e) => {
+}, se = J ? (a) => a : (a) => a instanceof CSSStyleSheet ? ((e) => {
   let t = "";
   for (const s of e.cssRules) t += s.cssText;
   return Pe(t);
-})(n) : n;
+})(a) : a;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Re, defineProperty: Te, getOwnPropertyDescriptor: Ne, getOwnPropertyNames: De, getOwnPropertySymbols: Ce, getPrototypeOf: Ee } = Object, u = globalThis, oe = u.trustedTypes, ze = oe ? oe.emptyScript : "", O = u.reactiveElementPolyfillSupport, x = (n, e) => n, W = { toAttribute(n, e) {
+const { is: xe, defineProperty: Te, getOwnPropertyDescriptor: Ne, getOwnPropertyNames: De, getOwnPropertySymbols: Ce, getPrototypeOf: ze } = Object, u = globalThis, oe = u.trustedTypes, Ee = oe ? oe.emptyScript : "", O = u.reactiveElementPolyfillSupport, R = (a, e) => a, W = { toAttribute(a, e) {
   switch (e) {
     case Boolean:
-      n = n ? ze : null;
+      a = a ? Ee : null;
       break;
     case Object:
     case Array:
-      n = n == null ? n : JSON.stringify(n);
+      a = a == null ? a : JSON.stringify(a);
   }
-  return n;
-}, fromAttribute(n, e) {
-  let t = n;
+  return a;
+}, fromAttribute(a, e) {
+  let t = a;
   switch (e) {
     case Boolean:
-      t = n !== null;
+      t = a !== null;
       break;
     case Number:
-      t = n === null ? null : Number(n);
+      t = a === null ? null : Number(a);
       break;
     case Object:
     case Array:
       try {
-        t = JSON.parse(n);
+        t = JSON.parse(a);
       } catch {
         t = null;
       }
   }
   return t;
-} }, ue = (n, e) => !Re(n, e), ae = { attribute: !0, type: String, converter: W, reflect: !1, useDefault: !1, hasChanged: ue };
+} }, ue = (a, e) => !xe(a, e), ie = { attribute: !0, type: String, converter: W, reflect: !1, useDefault: !1, hasChanged: ue };
 Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), u.litPropertyMetadata ?? (u.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 let k = class extends HTMLElement {
   static addInitializer(e) {
@@ -82,34 +82,34 @@ let k = class extends HTMLElement {
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, t = ae) {
+  static createProperty(e, t = ie) {
     if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
       const s = Symbol(), o = this.getPropertyDescriptor(e, s, t);
       o !== void 0 && Te(this.prototype, e, o);
     }
   }
   static getPropertyDescriptor(e, t, s) {
-    const { get: o, set: i } = Ne(this.prototype, e) ?? { get() {
+    const { get: o, set: n } = Ne(this.prototype, e) ?? { get() {
       return this[t];
-    }, set(a) {
-      this[t] = a;
+    }, set(i) {
+      this[t] = i;
     } };
-    return { get: o, set(a) {
+    return { get: o, set(i) {
       const d = o == null ? void 0 : o.call(this);
-      i == null || i.call(this, a), this.requestUpdate(e, d, s);
+      n == null || n.call(this, i), this.requestUpdate(e, d, s);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? ae;
+    return this.elementProperties.get(e) ?? ie;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(x("elementProperties"))) return;
-    const e = Ee(this);
+    if (this.hasOwnProperty(R("elementProperties"))) return;
+    const e = ze(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(x("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(x("properties"))) {
+    if (this.hasOwnProperty(R("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(R("properties"))) {
       const t = this.properties, s = [...De(t), ...Ce(t)];
       for (const o of s) this.createProperty(o, t[o]);
     }
@@ -159,7 +159,7 @@ let k = class extends HTMLElement {
   }
   createRenderRoot() {
     const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return xe(e, this.constructor.elementStyles), e;
+    return Re(e, this.constructor.elementStyles), e;
   }
   connectedCallback() {
     var e;
@@ -181,34 +181,34 @@ let k = class extends HTMLElement {
     this._$AK(e, s);
   }
   _$ET(e, t) {
-    var i;
+    var n;
     const s = this.constructor.elementProperties.get(e), o = this.constructor._$Eu(e, s);
     if (o !== void 0 && s.reflect === !0) {
-      const a = (((i = s.converter) == null ? void 0 : i.toAttribute) !== void 0 ? s.converter : W).toAttribute(t, s.type);
-      this._$Em = e, a == null ? this.removeAttribute(o) : this.setAttribute(o, a), this._$Em = null;
+      const i = (((n = s.converter) == null ? void 0 : n.toAttribute) !== void 0 ? s.converter : W).toAttribute(t, s.type);
+      this._$Em = e, i == null ? this.removeAttribute(o) : this.setAttribute(o, i), this._$Em = null;
     }
   }
   _$AK(e, t) {
-    var i, a;
+    var n, i;
     const s = this.constructor, o = s._$Eh.get(e);
     if (o !== void 0 && this._$Em !== o) {
-      const d = s.getPropertyOptions(o), r = typeof d.converter == "function" ? { fromAttribute: d.converter } : ((i = d.converter) == null ? void 0 : i.fromAttribute) !== void 0 ? d.converter : W;
+      const d = s.getPropertyOptions(o), r = typeof d.converter == "function" ? { fromAttribute: d.converter } : ((n = d.converter) == null ? void 0 : n.fromAttribute) !== void 0 ? d.converter : W;
       this._$Em = o;
       const m = r.fromAttribute(t, d.type);
-      this[o] = m ?? ((a = this._$Ej) == null ? void 0 : a.get(o)) ?? m, this._$Em = null;
+      this[o] = m ?? ((i = this._$Ej) == null ? void 0 : i.get(o)) ?? m, this._$Em = null;
     }
   }
-  requestUpdate(e, t, s, o = !1, i) {
-    var a;
+  requestUpdate(e, t, s, o = !1, n) {
+    var i;
     if (e !== void 0) {
       const d = this.constructor;
-      if (o === !1 && (i = this[e]), s ?? (s = d.getPropertyOptions(e)), !((s.hasChanged ?? ue)(i, t) || s.useDefault && s.reflect && i === ((a = this._$Ej) == null ? void 0 : a.get(e)) && !this.hasAttribute(d._$Eu(e, s)))) return;
+      if (o === !1 && (n = this[e]), s ?? (s = d.getPropertyOptions(e)), !((s.hasChanged ?? ue)(n, t) || s.useDefault && s.reflect && n === ((i = this._$Ej) == null ? void 0 : i.get(e)) && !this.hasAttribute(d._$Eu(e, s)))) return;
       this.C(e, t, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(e, t, { useDefault: s, reflect: o, wrapped: i }, a) {
-    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(e) && (this._$Ej.set(e, a ?? t ?? this[e]), i !== !0 || a !== void 0) || (this._$AL.has(e) || (this.hasUpdated || s || (t = void 0), this._$AL.set(e, t)), o === !0 && this._$Em !== e && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(e));
+  C(e, t, { useDefault: s, reflect: o, wrapped: n }, i) {
+    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(e) && (this._$Ej.set(e, i ?? t ?? this[e]), n !== !0 || i !== void 0) || (this._$AL.has(e) || (this.hasUpdated || s || (t = void 0), this._$AL.set(e, t)), o === !0 && this._$Em !== e && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(e));
   }
   async _$EP() {
     this.isUpdatePending = !0;
@@ -228,21 +228,21 @@ let k = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
-        for (const [i, a] of this._$Ep) this[i] = a;
+        for (const [n, i] of this._$Ep) this[n] = i;
         this._$Ep = void 0;
       }
       const o = this.constructor.elementProperties;
-      if (o.size > 0) for (const [i, a] of o) {
-        const { wrapped: d } = a, r = this[i];
-        d !== !0 || this._$AL.has(i) || r === void 0 || this.C(i, void 0, a, r);
+      if (o.size > 0) for (const [n, i] of o) {
+        const { wrapped: d } = i, r = this[n];
+        d !== !0 || this._$AL.has(n) || r === void 0 || this.C(n, void 0, i, r);
       }
     }
     let e = !1;
     const t = this._$AL;
     try {
       e = this.shouldUpdate(t), e ? (this.willUpdate(t), (s = this._$EO) == null || s.forEach((o) => {
-        var i;
-        return (i = o.hostUpdate) == null ? void 0 : i.call(o);
+        var n;
+        return (n = o.hostUpdate) == null ? void 0 : n.call(o);
       }), this.update(t)) : this._$EM();
     } catch (o) {
       throw e = !1, this._$EM(), o;
@@ -278,37 +278,37 @@ let k = class extends HTMLElement {
   firstUpdated(e) {
   }
 };
-k.elementStyles = [], k.shadowRootOptions = { mode: "open" }, k[x("elementProperties")] = /* @__PURE__ */ new Map(), k[x("finalized")] = /* @__PURE__ */ new Map(), O == null || O({ ReactiveElement: k }), (u.reactiveElementVersions ?? (u.reactiveElementVersions = [])).push("2.1.2");
+k.elementStyles = [], k.shadowRootOptions = { mode: "open" }, k[R("elementProperties")] = /* @__PURE__ */ new Map(), k[R("finalized")] = /* @__PURE__ */ new Map(), O == null || O({ ReactiveElement: k }), (u.reactiveElementVersions ?? (u.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const R = globalThis, ie = (n) => n, U = R.trustedTypes, ne = U ? U.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, ge = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, ve = "?" + f, je = `<${ve}>`, _ = document, T = () => _.createComment(""), N = (n) => n === null || typeof n != "object" && typeof n != "function", ee = Array.isArray, He = (n) => ee(n) || typeof (n == null ? void 0 : n[Symbol.iterator]) == "function", Y = `[ 	
+const x = globalThis, ne = (a) => a, M = x.trustedTypes, ae = M ? M.createPolicy("lit-html", { createHTML: (a) => a }) : void 0, ge = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, ve = "?" + f, je = `<${ve}>`, _ = document, T = () => _.createComment(""), N = (a) => a === null || typeof a != "object" && typeof a != "function", ee = Array.isArray, He = (a) => ee(a) || typeof (a == null ? void 0 : a[Symbol.iterator]) == "function", Y = `[ 	
 \f\r]`, P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, re = /-->/g, le = />/g, g = RegExp(`>|${Y}(?:([^\\s"'>=/]+)(${Y}*=${Y}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), ce = /'/g, de = /"/g, be = /^(?:script|style|textarea|title)$/i, Me = (n) => (e, ...t) => ({ _$litType$: n, strings: e, values: t }), l = Me(1), w = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), me = /* @__PURE__ */ new WeakMap(), v = _.createTreeWalker(_, 129);
-function _e(n, e) {
-  if (!ee(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return ne !== void 0 ? ne.createHTML(e) : e;
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ce = /'/g, de = /"/g, be = /^(?:script|style|textarea|title)$/i, Fe = (a) => (e, ...t) => ({ _$litType$: a, strings: e, values: t }), l = Fe(1), w = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), me = /* @__PURE__ */ new WeakMap(), v = _.createTreeWalker(_, 129);
+function _e(a, e) {
+  if (!ee(a) || !a.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return ae !== void 0 ? ae.createHTML(e) : e;
 }
-const Ue = (n, e) => {
-  const t = n.length - 1, s = [];
-  let o, i = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", a = P;
+const Me = (a, e) => {
+  const t = a.length - 1, s = [];
+  let o, n = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", i = P;
   for (let d = 0; d < t; d++) {
-    const r = n[d];
-    let m, p, $ = -1, h = 0;
-    for (; h < r.length && (a.lastIndex = h, p = a.exec(r), p !== null); ) h = a.lastIndex, a === P ? p[1] === "!--" ? a = re : p[1] !== void 0 ? a = le : p[2] !== void 0 ? (be.test(p[2]) && (o = RegExp("</" + p[2], "g")), a = g) : p[3] !== void 0 && (a = g) : a === g ? p[0] === ">" ? (a = o ?? P, $ = -1) : p[1] === void 0 ? $ = -2 : ($ = a.lastIndex - p[2].length, m = p[1], a = p[3] === void 0 ? g : p[3] === '"' ? de : ce) : a === de || a === ce ? a = g : a === re || a === le ? a = P : (a = g, o = void 0);
-    const y = a === g && n[d + 1].startsWith("/>") ? " " : "";
-    i += a === P ? r + je : $ >= 0 ? (s.push(m), r.slice(0, $) + ge + r.slice($) + f + y) : r + f + ($ === -2 ? d : y);
+    const r = a[d];
+    let m, p, $ = -1, y = 0;
+    for (; y < r.length && (i.lastIndex = y, p = i.exec(r), p !== null); ) y = i.lastIndex, i === P ? p[1] === "!--" ? i = re : p[1] !== void 0 ? i = le : p[2] !== void 0 ? (be.test(p[2]) && (o = RegExp("</" + p[2], "g")), i = g) : p[3] !== void 0 && (i = g) : i === g ? p[0] === ">" ? (i = o ?? P, $ = -1) : p[1] === void 0 ? $ = -2 : ($ = i.lastIndex - p[2].length, m = p[1], i = p[3] === void 0 ? g : p[3] === '"' ? de : ce) : i === de || i === ce ? i = g : i === re || i === le ? i = P : (i = g, o = void 0);
+    const h = i === g && a[d + 1].startsWith("/>") ? " " : "";
+    n += i === P ? r + je : $ >= 0 ? (s.push(m), r.slice(0, $) + ge + r.slice($) + f + h) : r + f + ($ === -2 ? d : h);
   }
-  return [_e(n, i + (n[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
+  return [_e(a, n + (a[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
 };
 class D {
   constructor({ strings: e, _$litType$: t }, s) {
     let o;
     this.parts = [];
-    let i = 0, a = 0;
-    const d = e.length - 1, r = this.parts, [m, p] = Ue(e, t);
+    let n = 0, i = 0;
+    const d = e.length - 1, r = this.parts, [m, p] = Me(e, t);
     if (this.el = D.createElement(m, s), v.currentNode = this.el.content, t === 2 || t === 3) {
       const $ = this.el.content.firstChild;
       $.replaceWith(...$.childNodes);
@@ -316,23 +316,23 @@ class D {
     for (; (o = v.nextNode()) !== null && r.length < d; ) {
       if (o.nodeType === 1) {
         if (o.hasAttributes()) for (const $ of o.getAttributeNames()) if ($.endsWith(ge)) {
-          const h = p[a++], y = o.getAttribute($).split(f), E = /([.?@])?(.*)/.exec(h);
-          r.push({ type: 1, index: i, name: E[2], strings: y, ctor: E[1] === "." ? Ge : E[1] === "?" ? Fe : E[1] === "@" ? Oe : F }), o.removeAttribute($);
-        } else $.startsWith(f) && (r.push({ type: 6, index: i }), o.removeAttribute($));
+          const y = p[i++], h = o.getAttribute($).split(f), z = /([.?@])?(.*)/.exec(y);
+          r.push({ type: 1, index: n, name: z[2], strings: h, ctor: z[1] === "." ? Le : z[1] === "?" ? Ge : z[1] === "@" ? Oe : G }), o.removeAttribute($);
+        } else $.startsWith(f) && (r.push({ type: 6, index: n }), o.removeAttribute($));
         if (be.test(o.tagName)) {
-          const $ = o.textContent.split(f), h = $.length - 1;
-          if (h > 0) {
-            o.textContent = U ? U.emptyScript : "";
-            for (let y = 0; y < h; y++) o.append($[y], T()), v.nextNode(), r.push({ type: 2, index: ++i });
-            o.append($[h], T());
+          const $ = o.textContent.split(f), y = $.length - 1;
+          if (y > 0) {
+            o.textContent = M ? M.emptyScript : "";
+            for (let h = 0; h < y; h++) o.append($[h], T()), v.nextNode(), r.push({ type: 2, index: ++n });
+            o.append($[y], T());
           }
         }
-      } else if (o.nodeType === 8) if (o.data === ve) r.push({ type: 2, index: i });
+      } else if (o.nodeType === 8) if (o.data === ve) r.push({ type: 2, index: n });
       else {
         let $ = -1;
-        for (; ($ = o.data.indexOf(f, $ + 1)) !== -1; ) r.push({ type: 7, index: i }), $ += f.length - 1;
+        for (; ($ = o.data.indexOf(f, $ + 1)) !== -1; ) r.push({ type: 7, index: n }), $ += f.length - 1;
       }
-      i++;
+      n++;
     }
   }
   static createElement(e, t) {
@@ -340,14 +340,14 @@ class D {
     return s.innerHTML = e, s;
   }
 }
-function A(n, e, t = n, s) {
-  var a, d;
+function A(a, e, t = a, s) {
+  var i, d;
   if (e === w) return e;
-  let o = s !== void 0 ? (a = t._$Co) == null ? void 0 : a[s] : t._$Cl;
-  const i = N(e) ? void 0 : e._$litDirective$;
-  return (o == null ? void 0 : o.constructor) !== i && ((d = o == null ? void 0 : o._$AO) == null || d.call(o, !1), i === void 0 ? o = void 0 : (o = new i(n), o._$AT(n, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = o : t._$Cl = o), o !== void 0 && (e = A(n, o._$AS(n, e.values), o, s)), e;
+  let o = s !== void 0 ? (i = t._$Co) == null ? void 0 : i[s] : t._$Cl;
+  const n = N(e) ? void 0 : e._$litDirective$;
+  return (o == null ? void 0 : o.constructor) !== n && ((d = o == null ? void 0 : o._$AO) == null || d.call(o, !1), n === void 0 ? o = void 0 : (o = new n(a), o._$AT(a, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = o : t._$Cl = o), o !== void 0 && (e = A(a, o._$AS(a, e.values), o, s)), e;
 }
-class Le {
+class Ue {
   constructor(e, t) {
     this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
   }
@@ -360,13 +360,13 @@ class Le {
   u(e) {
     const { el: { content: t }, parts: s } = this._$AD, o = ((e == null ? void 0 : e.creationScope) ?? _).importNode(t, !0);
     v.currentNode = o;
-    let i = v.nextNode(), a = 0, d = 0, r = s[0];
+    let n = v.nextNode(), i = 0, d = 0, r = s[0];
     for (; r !== void 0; ) {
-      if (a === r.index) {
+      if (i === r.index) {
         let m;
-        r.type === 2 ? m = new C(i, i.nextSibling, this, e) : r.type === 1 ? m = new r.ctor(i, r.name, r.strings, this, e) : r.type === 6 && (m = new Ye(i, this, e)), this._$AV.push(m), r = s[++d];
+        r.type === 2 ? m = new C(n, n.nextSibling, this, e) : r.type === 1 ? m = new r.ctor(n, r.name, r.strings, this, e) : r.type === 6 && (m = new Ye(n, this, e)), this._$AV.push(m), r = s[++d];
       }
-      a !== (r == null ? void 0 : r.index) && (i = v.nextNode(), a++);
+      i !== (r == null ? void 0 : r.index) && (n = v.nextNode(), i++);
     }
     return v.currentNode = _, o;
   }
@@ -407,12 +407,12 @@ class C {
     this._$AH !== c && N(this._$AH) ? this._$AA.nextSibling.data = e : this.T(_.createTextNode(e)), this._$AH = e;
   }
   $(e) {
-    var i;
+    var n;
     const { values: t, _$litType$: s } = e, o = typeof s == "number" ? this._$AC(e) : (s.el === void 0 && (s.el = D.createElement(_e(s.h, s.h[0]), this.options)), s);
-    if (((i = this._$AH) == null ? void 0 : i._$AD) === o) this._$AH.p(t);
+    if (((n = this._$AH) == null ? void 0 : n._$AD) === o) this._$AH.p(t);
     else {
-      const a = new Le(o, this), d = a.u(this.options);
-      a.p(t), this.T(d), this._$AH = a;
+      const i = new Ue(o, this), d = i.u(this.options);
+      i.p(t), this.T(d), this._$AH = i;
     }
   }
   _$AC(e) {
@@ -423,14 +423,14 @@ class C {
     ee(this._$AH) || (this._$AH = [], this._$AR());
     const t = this._$AH;
     let s, o = 0;
-    for (const i of e) o === t.length ? t.push(s = new C(this.O(T()), this.O(T()), this, this.options)) : s = t[o], s._$AI(i), o++;
+    for (const n of e) o === t.length ? t.push(s = new C(this.O(T()), this.O(T()), this, this.options)) : s = t[o], s._$AI(n), o++;
     o < t.length && (this._$AR(s && s._$AB.nextSibling, o), t.length = o);
   }
   _$AR(e = this._$AA.nextSibling, t) {
     var s;
     for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, t); e !== this._$AB; ) {
-      const o = ie(e).nextSibling;
-      ie(e).remove(), e = o;
+      const o = ne(e).nextSibling;
+      ne(e).remove(), e = o;
     }
   }
   setConnected(e) {
@@ -438,32 +438,32 @@ class C {
     this._$AM === void 0 && (this._$Cv = e, (t = this._$AP) == null || t.call(this, e));
   }
 }
-class F {
+class G {
   get tagName() {
     return this.element.tagName;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(e, t, s, o, i) {
-    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = e, this.name = t, this._$AM = o, this.options = i, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = c;
+  constructor(e, t, s, o, n) {
+    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = e, this.name = t, this._$AM = o, this.options = n, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = c;
   }
   _$AI(e, t = this, s, o) {
-    const i = this.strings;
-    let a = !1;
-    if (i === void 0) e = A(this, e, t, 0), a = !N(e) || e !== this._$AH && e !== w, a && (this._$AH = e);
+    const n = this.strings;
+    let i = !1;
+    if (n === void 0) e = A(this, e, t, 0), i = !N(e) || e !== this._$AH && e !== w, i && (this._$AH = e);
     else {
       const d = e;
       let r, m;
-      for (e = i[0], r = 0; r < i.length - 1; r++) m = A(this, d[s + r], t, r), m === w && (m = this._$AH[r]), a || (a = !N(m) || m !== this._$AH[r]), m === c ? e = c : e !== c && (e += (m ?? "") + i[r + 1]), this._$AH[r] = m;
+      for (e = n[0], r = 0; r < n.length - 1; r++) m = A(this, d[s + r], t, r), m === w && (m = this._$AH[r]), i || (i = !N(m) || m !== this._$AH[r]), m === c ? e = c : e !== c && (e += (m ?? "") + n[r + 1]), this._$AH[r] = m;
     }
-    a && !o && this.j(e);
+    i && !o && this.j(e);
   }
   j(e) {
     e === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class Ge extends F {
+class Le extends G {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -471,7 +471,7 @@ class Ge extends F {
     this.element[this.name] = e === c ? void 0 : e;
   }
 }
-class Fe extends F {
+class Ge extends G {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -479,14 +479,14 @@ class Fe extends F {
     this.element.toggleAttribute(this.name, !!e && e !== c);
   }
 }
-class Oe extends F {
-  constructor(e, t, s, o, i) {
-    super(e, t, s, o, i), this.type = 5;
+class Oe extends G {
+  constructor(e, t, s, o, n) {
+    super(e, t, s, o, n), this.type = 5;
   }
   _$AI(e, t = this) {
     if ((e = A(this, e, t, 0) ?? c) === w) return;
-    const s = this._$AH, o = e === c && s !== c || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, i = e !== c && (s === c || o);
-    o && this.element.removeEventListener(this.name, this, s), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
+    const s = this._$AH, o = e === c && s !== c || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, n = e !== c && (s === c || o);
+    o && this.element.removeEventListener(this.name, this, s), n && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
   handleEvent(e) {
     var t;
@@ -504,16 +504,16 @@ class Ye {
     A(this, e);
   }
 }
-const q = R.litHtmlPolyfillSupport;
-q == null || q(D, C), (R.litHtmlVersions ?? (R.litHtmlVersions = [])).push("3.3.3");
-const qe = (n, e, t) => {
+const q = x.litHtmlPolyfillSupport;
+q == null || q(D, C), (x.litHtmlVersions ?? (x.litHtmlVersions = [])).push("3.3.3");
+const qe = (a, e, t) => {
   const s = (t == null ? void 0 : t.renderBefore) ?? e;
   let o = s._$litPart$;
   if (o === void 0) {
-    const i = (t == null ? void 0 : t.renderBefore) ?? null;
-    s._$litPart$ = o = new C(e.insertBefore(T(), i), i, void 0, t ?? {});
+    const n = (t == null ? void 0 : t.renderBefore) ?? null;
+    s._$litPart$ = o = new C(e.insertBefore(T(), n), n, void 0, t ?? {});
   }
-  return o._$AI(n), o;
+  return o._$AI(a), o;
 };
 /**
  * @license
@@ -546,8 +546,8 @@ class S extends k {
     return w;
   }
 }
-var ye;
-S._$litElement$ = !0, S.finalized = !0, (ye = b.litElementHydrateSupport) == null || ye.call(b, { LitElement: S });
+var he;
+S._$litElement$ = !0, S.finalized = !0, (he = b.litElementHydrateSupport) == null || he.call(b, { LitElement: S });
 const B = b.litElementPolyfillSupport;
 B == null || B({ LitElement: S });
 (b.litElementVersions ?? (b.litElementVersions = [])).push("4.2.2");
@@ -563,25 +563,25 @@ const ke = [
 ], Be = ["Generic", "No Cover", ...ke], Ve = ["artist", "genre", "style", "year"];
 class $e {
   constructor(e) {
-    this.hass = e, this.scopes = () => this.call("scopes"), this.records = (t) => this.call("records", t), this.facets = (t) => this.call("facets", { scope: t }), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, s, o) => this.call("pick", { scope: t, rediscovery: o, ...s }), this.logPlay = (t, s) => this.call("log_play", { record: t, ...s && { timestamp: s } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, s) => this.call("shelving", { scope: t, ...s && { mode: s } }), this.setRayon = (t, s) => this.call("set_rayon", { rayon: t, enabled: s }), this.families = () => this.call("families"), this.applyPreset = (t) => this.call("apply_preset", { preset: t }), this.setFamilies = (t) => this.call("set_families", { families: t }), this.setFamilyOverride = (t, s) => this.call("set_family_override", { record: t, family: s }), this.sortArtists = () => this.call("sort_artists"), this.setSortOverride = (t, s, o) => this.call("set_sort_override", { key: t, name: s, trigram: o }), this.setSetting = (t, s, o) => this.call("set_setting", { scope: t, name: s, value: o }), this.updateRecord = (t, s) => this.call("update_record", { record: t, ...s }), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
+    this.hass = e, this.scopes = () => this.call("scopes"), this.sync = () => this.call("sync"), this.records = (t) => this.call("records", t), this.facets = (t) => this.call("facets", { scope: t }), this.record = (t) => this.call("record", { key: t }), this.plays = (t) => this.call("plays", { record: t }), this.pick = (t, s, o) => this.call("pick", { scope: t, rediscovery: o, ...s }), this.logPlay = (t, s) => this.call("log_play", { record: t, ...s && { timestamp: s } }), this.deletePlay = (t) => this.call("delete_play", { play_id: t }), this.stats = (t) => this.call("stats", { scope: t }), this.shelving = (t, s) => this.call("shelving", { scope: t, ...s && { mode: s } }), this.setRayon = (t, s) => this.call("set_rayon", { rayon: t, enabled: s }), this.families = () => this.call("families"), this.applyPreset = (t) => this.call("apply_preset", { preset: t }), this.setFamilies = (t) => this.call("set_families", { families: t }), this.setFamilyOverride = (t, s) => this.call("set_family_override", { record: t, family: s }), this.sortArtists = () => this.call("sort_artists"), this.setSortOverride = (t, s, o) => this.call("set_sort_override", { key: t, name: s, trigram: o }), this.setSetting = (t, s, o) => this.call("set_setting", { scope: t, name: s, value: o }), this.updateRecord = (t, s) => this.call("update_record", { record: t, ...s }), this.remove = (t) => this.call("remove_record", { record: t, confirm: !0 });
   }
   call(e, t = {}) {
     return this.hass.callWS({ type: `vinyl_library/${e}`, ...t });
   }
 }
 const pe = { zh: "zh-Hans", "zh-cn": "zh-Hans", "zh-sg": "zh-Hans", no: "nb", nn: "nb" }, We = /* @__PURE__ */ new Set(["zh-hant", "zh-tw", "zh-hk", "zh-mo"]);
-function Se(n, e) {
-  if (!n) return "en";
-  const t = n.trim().replace(/_/g, "-").toLowerCase();
+function Se(a, e) {
+  if (!a) return "en";
+  const t = a.trim().replace(/_/g, "-").toLowerCase();
   if (We.has(t)) return "en";
-  const s = new Map(e.map((i) => [i.toLowerCase(), i])), o = t.split("-")[0];
-  for (const i of [t, pe[t], o, pe[o]]) {
-    const a = i && s.get(i.toLowerCase());
-    if (a) return a;
+  const s = new Map(e.map((n) => [n.toLowerCase(), n])), o = t.split("-")[0];
+  for (const n of [t, pe[t], o, pe[o]]) {
+    const i = n && s.get(n.toLowerCase());
+    if (i) return i;
   }
   return "en";
 }
-const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe = "Statistiky", Xe = "Hledat název nebo interpreta", et = "Ostatní", tt = "Žánry", st = "Styly", ot = "Vlastníci", at = "Formáty", it = "Desetiletí", nt = "Bez roku", rt = "Zrušit filtry", lt = "Filtry", ct = "Odebrat", dt = "Obaly", mt = "Seznam", $t = "Upravit", pt = "Vydavatel", ht = "Nastavení", yt = "Zavřít", ft = "Zrušit vše", ut = "Vymazat pole", gt = "Hledat…", vt = "Nic k výběru", bt = "Přehráno dne (volitelné)", _t = "Nepřehráno už (dny)", kt = "{count, plural, one {# deska} few {# desky} many {# desky} other {# desek}}", St = "Nebyla nalezena žádná deska.", wt = "Předchozí", At = "Další", Pt = "Vlastník", xt = "Stav desky", Rt = "Stav obalu", Tt = "Poznámky", Nt = "Uložit", Dt = "Přehrání", Ct = "Naposledy přehráno:", Et = "Nikdy", zt = "Smazat", jt = "Odebrat z Discogs", Ht = "Odebrat tuto desku z Discogs? Její přehrání zůstanou zachována.", Mt = "Zpět", Ut = "Pustit něco", Lt = "Pustit něco jiného", Gt = "Znovuobjevit něco", Ft = "Znovuobjevit něco jiného", Ot = "Označit jako přehráno", Yt = "Přehráno ✓", qt = "Nikdy nepřehráno", Bt = "Zobrazit podrobnosti", Vt = "Upřesnit výběr", Wt = "Police", Kt = "Režim řazení", It = "Všechny účty dohromady", Zt = "Police", Jt = "Police sdružuje styly a žánry z Discogs. Deska patří na první polici (s nejnižším číslem priority), která uvádí některý z jejích stylů; pokud žádná, pak na první polici, která uvádí některý z jejích žánrů.", Qt = "Pokročilé: upravit police", Xt = "Volitelné police", es = "Zapněte police, které chcete. Deska pak opustí svůj žánr a přejde na polici, která jí sedí lépe.", ts = "Zpět na výchozí police", ss = "Nahradit vaše police výchozími? Vaše volby pro jednotlivé desky zůstanou zachovány.", os = "Zapnutá", as = "Název", is = "Žánry Discogs (použijí se, když nesedí žádný styl)", ns = "Styly (oddělené čárkami, kontrolují se jako první)", rs = "Priorita", ls = "Posunout nahoru", cs = "Posunout dolů", ds = "Smazat", ms = "Přidat polici", $s = "Nová police", ps = "{count, plural, one {# deska} few {# desky} many {# desky} other {# desek}}", hs = "Uložit police", ys = "Police uloženy.", fs = "Styly mimo police", us = "Přidat do…", gs = "Přesunout na jinou polici", vs = "Zařazeno pod", bs = "Jméno pro zařazení", _s = "Trigram", ks = "Uložit", Ss = "Zpět na automatické", ws = "První tři písmena jména, pod kterým je deska zařazena. Změňte jméno a trigram se změní s ním; nebo zadejte vlastní.", As = "Uloženo.", Ps = "Interpreti", xs = "Všichni interpreti v pořadí polic, s trigramem napsaným na polici. Opravte trigram, chcete-li interpreta zařadit jinam.", Rs = "{count, plural, one {# deska} few {# desky} many {# desky} other {# desek}}", Ts = "Automaticky", Ns = "Interpret", Ds = "Žánr", Cs = "Styl", Es = "Rok", zs = "Desky", js = "Nikdy nepřehrané", Hs = "Přehrání tento týden", Ms = "Přehrání tento měsíc", Us = "Přehrání letos", Ls = "Přehrání celkem", Gs = "Nejhranější desky", Fs = "Nejhranější interpreti", Os = "Nejhranější žánry", Ys = "Účet", qs = "—", Bs = "Něco se pokazilo", Vs = {
+const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe = "Statistiky", Xe = "Hledat název nebo interpreta", et = "Ostatní", tt = "Žánry", st = "Styly", ot = "Vlastníci", it = "Formáty", nt = "Desetiletí", at = "Bez roku", rt = "Zrušit filtry", lt = "Filtry", ct = "Odebrat", dt = "Obaly", mt = "Seznam", $t = "Upravit", pt = "Vydavatel", yt = "Nastavení", ht = "Zavřít", ft = "Zrušit vše", ut = "Vymazat pole", gt = "Hledat…", vt = "Nic k výběru", bt = "Přehráno dne (volitelné)", _t = "Nepřehráno už (dny)", kt = "{count, plural, one {# deska} few {# desky} many {# desky} other {# desek}}", St = "Nebyla nalezena žádná deska.", wt = "Předchozí", At = "Další", Pt = "Vlastník", Rt = "Stav desky", xt = "Stav obalu", Tt = "Poznámky", Nt = "Uložit", Dt = "Přehrání", Ct = "Naposledy přehráno:", zt = "Nikdy", Et = "Smazat", jt = "Odebrat z Discogs", Ht = "Odebrat tuto desku z Discogs? Její přehrání zůstanou zachována.", Ft = "Zpět", Mt = "Pustit něco", Ut = "Pustit něco jiného", Lt = "Znovuobjevit něco", Gt = "Znovuobjevit něco jiného", Ot = "Označit jako přehráno", Yt = "Přehráno ✓", qt = "Nikdy nepřehráno", Bt = "Zobrazit podrobnosti", Vt = "Upřesnit výběr", Wt = "Police", Kt = "Režim řazení", It = "Všechny účty dohromady", Zt = "Police", Jt = "Police sdružuje styly a žánry z Discogs. Deska patří na první polici (s nejnižším číslem priority), která uvádí některý z jejích stylů; pokud žádná, pak na první polici, která uvádí některý z jejích žánrů.", Qt = "Pokročilé: upravit police", Xt = "Volitelné police", es = "Zapněte police, které chcete. Deska pak opustí svůj žánr a přejde na polici, která jí sedí lépe.", ts = "Zpět na výchozí police", ss = "Nahradit vaše police výchozími? Vaše volby pro jednotlivé desky zůstanou zachovány.", os = "Zapnutá", is = "Název", ns = "Žánry Discogs (použijí se, když nesedí žádný styl)", as = "Styly (oddělené čárkami, kontrolují se jako první)", rs = "Priorita", ls = "Posunout nahoru", cs = "Posunout dolů", ds = "Smazat", ms = "Přidat polici", $s = "Nová police", ps = "{count, plural, one {# deska} few {# desky} many {# desky} other {# desek}}", ys = "Uložit police", hs = "Police uloženy.", fs = "Styly mimo police", us = "Přidat do…", gs = "Přesunout na jinou polici", vs = "Zařazeno pod", bs = "Jméno pro zařazení", _s = "Trigram", ks = "Uložit", Ss = "Zpět na automatické", ws = "První tři písmena jména, pod kterým je deska zařazena. Změňte jméno a trigram se změní s ním; nebo zadejte vlastní.", As = "Uloženo.", Ps = "Interpreti", Rs = "Všichni interpreti v pořadí polic, s trigramem napsaným na polici. Opravte trigram, chcete-li interpreta zařadit jinam.", xs = "{count, plural, one {# deska} few {# desky} many {# desky} other {# desek}}", Ts = "Automaticky", Ns = "Interpret", Ds = "Žánr", Cs = "Styl", zs = "Rok", Es = "Desky", js = "Nikdy nepřehrané", Hs = "Přehrání tento týden", Fs = "Přehrání tento měsíc", Ms = "Přehrání letos", Us = "Přehrání celkem", Ls = "Nejhranější desky", Gs = "Nejhranější interpreti", Os = "Nejhranější žánry", Ys = "Účet", qs = "—", Bs = "Něco se pokazilo", Vs = "Synchronizovat", Ws = "Synchronizace…", Ks = "Synchronizováno. Přidáno: {added} · Odebráno: {removed}", Is = "Synchronizace se nezdařila:", Zs = {
   title: Ke,
   tabCollection: Ie,
   tabPick: Ze,
@@ -592,9 +592,9 @@ const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe 
   genres: tt,
   styles: st,
   owners: ot,
-  formats: at,
-  decades: it,
-  noYear: nt,
+  formats: it,
+  decades: nt,
+  noYear: at,
   clearFilters: rt,
   filtersButton: lt,
   removeFilter: ct,
@@ -602,8 +602,8 @@ const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe 
   viewList: mt,
   edit: $t,
   label: pt,
-  settings: ht,
-  close: yt,
+  settings: yt,
+  close: ht,
   clearSelection: ft,
   erase: ut,
   filterSearch: gt,
@@ -615,21 +615,21 @@ const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe 
   previous: wt,
   next: At,
   owner: Pt,
-  mediaCondition: xt,
-  sleeveCondition: Rt,
+  mediaCondition: Rt,
+  sleeveCondition: xt,
   notes: Tt,
   save: Nt,
   plays: Dt,
   lastPlayed: Ct,
-  never: Et,
-  deletePlay: zt,
+  never: zt,
+  deletePlay: Et,
   remove: jt,
   confirmRemove: Ht,
-  back: Mt,
-  pick: Ut,
-  reroll: Lt,
-  rediscover: Gt,
-  rediscoverAgain: Ft,
+  back: Ft,
+  pick: Mt,
+  reroll: Ut,
+  rediscover: Lt,
+  rediscoverAgain: Gt,
   markPlayed: Ot,
   played: Yt,
   neverPlayed: qt,
@@ -646,9 +646,9 @@ const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe 
   resetShelves: ts,
   confirmReset: ss,
   familyEnabled: os,
-  familyName: as,
-  familyGenres: is,
-  familyStyles: ns,
+  familyName: is,
+  familyGenres: ns,
+  familyStyles: as,
   familyPriority: rs,
   familyUp: ls,
   familyDown: cs,
@@ -656,8 +656,8 @@ const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe 
   familyAdd: ms,
   familyNew: $s,
   familyRecords: ps,
-  familiesSave: hs,
-  familiesSaved: ys,
+  familiesSave: ys,
+  familiesSaved: hs,
   familiesUnclassified: fs,
   familiesAddTo: us,
   familyOverride: gs,
@@ -669,1759 +669,1827 @@ const Ke = "Vinyl Library", Ie = "Sbírka", Ze = "Výběr", Je = "Řazení", Qe 
   sortHelp: ws,
   sortSaved: As,
   artistsTitle: Ps,
-  artistsHelp: xs,
-  artistRecords: Rs,
+  artistsHelp: Rs,
+  artistRecords: xs,
   familyAuto: Ts,
   modeArtist: Ns,
   modeGenre: Ds,
   modeStyle: Cs,
-  modeYear: Es,
-  statsRecords: zs,
+  modeYear: zs,
+  statsRecords: Es,
   statsNever: js,
   statsWeek: Hs,
-  statsMonth: Ms,
-  statsYear: Us,
-  statsTotal: Ls,
-  topRecords: Gs,
-  topArtists: Fs,
+  statsMonth: Fs,
+  statsYear: Ms,
+  statsTotal: Us,
+  topRecords: Ls,
+  topArtists: Gs,
   topGenres: Os,
   account: Ys,
   none: qs,
-  error: Bs
-}, Ws = "Vinyl Library", Ks = "Samling", Is = "Valg", Zs = "Opstilling", Js = "Statistik", Qs = "Søg efter titel eller kunstner", Xs = "Andet", eo = "Genrer", to = "Stilarter", so = "Ejere", oo = "Formater", ao = "Årtier", io = "Uden år", no = "Ryd filtre", ro = "Filtre", lo = "Fjern", co = "Covers", mo = "Liste", $o = "Rediger", po = "Label", ho = "Indstillinger", yo = "Luk", fo = "Fravælg alle", uo = "Ryd feltet", go = "Søg…", vo = "Intet at vælge", bo = "Afspillet den (valgfrit)", _o = "Ikke afspillet i (dage)", ko = "{count, plural, one {# plade} other {# plader}}", So = "Ingen plader fundet.", wo = "Forrige", Ao = "Næste", Po = "Ejer", xo = "Pladens stand", Ro = "Omslagets stand", To = "Noter", No = "Gem", Do = "Afspilninger", Co = "Sidst afspillet:", Eo = "Aldrig", zo = "Slet", jo = "Fjern fra Discogs", Ho = "Vil du fjerne denne plade fra Discogs? Dens afspilninger bevares.", Mo = "Tilbage", Uo = "Spil noget", Lo = "Spil noget andet", Go = "Genopdag noget", Fo = "Genopdag noget andet", Oo = "Markér som afspillet", Yo = "Afspillet ✓", qo = "Aldrig afspillet", Bo = "Vis detaljer", Vo = "Præcisér valget", Wo = "Hylde", Ko = "Opstillingsmåde", Io = "Alle konti samlet", Zo = "Hylder", Jo = "En hylde samler Discogs-stilarter og -genrer. En plade kommer på den første hylde (laveste prioritetsnummer), der har en af dens stilarter. Hvis ingen har det, kommer den på den første hylde, der har en af dens genrer.", Qo = "Avanceret: rediger hylderne", Xo = "Valgfrie hylder", ea = "Slå de hylder til, du vil have. En plade forlader så sin genre til fordel for den hylde, der passer bedre til den.", ta = "Tilbage til standardhylderne", sa = "Vil du erstatte dine hylder med standardhylderne? Dine valg for de enkelte plader bevares.", oa = "Aktiv", aa = "Navn", ia = "Discogs-genrer (bruges, når ingen stil passer)", na = "Stilarter (adskilt med komma, tjekkes først)", ra = "Prioritet", la = "Flyt op", ca = "Flyt ned", da = "Slet", ma = "Tilføj en hylde", $a = "Ny hylde", pa = "{count, plural, one {# plade} other {# plader}}", ha = "Gem hylderne", ya = "Hylderne er gemt.", fa = "Stilarter uden hylde", ua = "Føj til…", ga = "Stil på en anden hylde", va = "Sorteret under", ba = "Navn at sortere under", _a = "Trigram", ka = "Gem", Sa = "Tilbage til automatisk", wa = "De første tre bogstaver i det navn, pladen er sorteret under. Ændrer du navnet, følger trigrammet med. Du kan også skrive dit eget.", Aa = "Gemt.", Pa = "Kunstnere", xa = "Alle kunstnere i hyldernes rækkefølge, med det trigram, der står på hylden. Ret et trigram for at sortere en kunstner et andet sted.", Ra = "{count, plural, one {# plade} other {# plader}}", Ta = "Automatisk", Na = "Kunstner", Da = "Genre", Ca = "Stil", Ea = "År", za = "Plader", ja = "Aldrig afspillet", Ha = "Afspilninger denne uge", Ma = "Afspilninger denne måned", Ua = "Afspilninger i år", La = "Afspilninger i alt", Ga = "Mest afspillede plader", Fa = "Mest afspillede kunstnere", Oa = "Mest afspillede genrer", Ya = "Konto", qa = "—", Ba = "Noget gik galt", Va = {
-  title: Ws,
-  tabCollection: Ks,
-  tabPick: Is,
-  tabShelving: Zs,
-  tabStats: Js,
-  search: Qs,
-  genreNonMusic: Xs,
-  genres: eo,
-  styles: to,
-  owners: so,
-  formats: oo,
-  decades: ao,
-  noYear: io,
-  clearFilters: no,
-  filtersButton: ro,
-  removeFilter: lo,
-  viewCovers: co,
-  viewList: mo,
-  edit: $o,
-  label: po,
-  settings: ho,
-  close: yo,
-  clearSelection: fo,
-  erase: uo,
-  filterSearch: go,
-  noChoice: vo,
-  playedAt: bo,
-  notPlayedDays: _o,
-  records: ko,
-  noRecords: So,
-  previous: wo,
-  next: Ao,
-  owner: Po,
-  mediaCondition: xo,
-  sleeveCondition: Ro,
-  notes: To,
-  save: No,
-  plays: Do,
-  lastPlayed: Co,
-  never: Eo,
-  deletePlay: zo,
-  remove: jo,
-  confirmRemove: Ho,
-  back: Mo,
-  pick: Uo,
-  reroll: Lo,
-  rediscover: Go,
-  rediscoverAgain: Fo,
-  markPlayed: Oo,
-  played: Yo,
-  neverPlayed: qo,
-  openDetails: Bo,
-  refine: Vo,
-  shelfPosition: Wo,
-  shelvingMode: Ko,
-  allAccounts: Io,
-  familiesTitle: Zo,
-  familiesHelp: Jo,
-  familiesToggle: Qo,
-  rayonsTitle: Xo,
-  rayonsHelp: ea,
-  resetShelves: ta,
-  confirmReset: sa,
-  familyEnabled: oa,
-  familyName: aa,
-  familyGenres: ia,
-  familyStyles: na,
-  familyPriority: ra,
-  familyUp: la,
-  familyDown: ca,
-  familyDelete: da,
-  familyAdd: ma,
-  familyNew: $a,
-  familyRecords: pa,
-  familiesSave: ha,
-  familiesSaved: ya,
-  familiesUnclassified: fa,
-  familiesAddTo: ua,
-  familyOverride: ga,
-  sortedUnder: va,
-  sortName: ba,
-  sortTrigram: _a,
-  sortSave: ka,
-  sortReset: Sa,
-  sortHelp: wa,
-  sortSaved: Aa,
-  artistsTitle: Pa,
-  artistsHelp: xa,
-  artistRecords: Ra,
-  familyAuto: Ta,
-  modeArtist: Na,
-  modeGenre: Da,
-  modeStyle: Ca,
-  modeYear: Ea,
-  statsRecords: za,
-  statsNever: ja,
-  statsWeek: Ha,
-  statsMonth: Ma,
-  statsYear: Ua,
-  statsTotal: La,
-  topRecords: Ga,
-  topArtists: Fa,
-  topGenres: Oa,
-  account: Ya,
-  none: qa,
-  error: Ba
-}, Wa = "Vinyl Library", Ka = "Sammlung", Ia = "Auswahl", Za = "Regalordnung", Ja = "Statistik", Qa = "Titel oder Künstler suchen", Xa = "Sonstiges", ei = "Genres", ti = "Stile", si = "Besitzer", oi = "Formate", ai = "Jahrzehnte", ii = "Ohne Jahr", ni = "Filter löschen", ri = "Filter", li = "Entfernen", ci = "Cover", di = "Liste", mi = "Bearbeiten", $i = "Label", pi = "Einstellungen", hi = "Schließen", yi = "Auswahl löschen", fi = "Feld leeren", ui = "Suchen…", gi = "Nichts vorhanden", vi = "Gespielt am (optional)", bi = "Nicht gespielt seit (Tagen)", _i = "{count, plural, one {# Platte} other {# Platten}}", ki = "Keine Platte gefunden.", Si = "Zurück", wi = "Weiter", Ai = "Besitzer", Pi = "Zustand der Platte", xi = "Zustand der Hülle", Ri = "Notizen", Ti = "Speichern", Ni = "Wiedergaben", Di = "Zuletzt gespielt:", Ci = "Nie", Ei = "Löschen", zi = "Aus Discogs entfernen", ji = "Diese Platte aus Discogs entfernen? Ihre Wiedergaben bleiben erhalten.", Hi = "Zurück", Mi = "Etwas auflegen", Ui = "Etwas anderes auflegen", Li = "Etwas wiederentdecken", Gi = "Etwas anderes wiederentdecken", Fi = "Als gespielt markieren", Oi = "Gespielt ✓", Yi = "Nie gespielt", qi = "Details anzeigen", Bi = "Auswahl eingrenzen", Vi = "Regal", Wi = "Regalmodus", Ki = "Alle Konten zusammen", Ii = "Regale", Zi = "Ein Regal fasst Discogs-Stile und -Genres zusammen. Eine Platte kommt in das erste Regal (mit der niedrigsten Prioritätsnummer), das einen ihrer Stile enthält. Gibt es keins, kommt sie in das erste Regal, das eines ihrer Genres enthält.", Ji = "Erweitert: Regale bearbeiten", Qi = "Zusatzregale", Xi = "Schalte die Regale ein, die dir gefallen. Eine Platte wechselt dann von ihrem Genre in das Regal, das besser zu ihr passt.", en = "Zurück zu den Standardregalen", tn = "Deine Regale durch die Standardregale ersetzen? Deine Entscheidungen für einzelne Platten bleiben erhalten.", sn = "Aktiv", on = "Name", an = "Discogs-Genres (gelten, wenn kein Stil passt)", nn = "Stile (durch Kommas getrennt, werden zuerst geprüft)", rn = "Priorität", ln = "Nach oben", cn = "Nach unten", dn = "Löschen", mn = "Regal hinzufügen", $n = "Neues Regal", pn = "{count, plural, one {# Platte} other {# Platten}}", hn = "Regale speichern", yn = "Regale gespeichert.", fn = "Stile ohne Regal", un = "Hinzufügen zu…", gn = "In ein anderes Regal stellen", vn = "Einsortiert unter", bn = "Name zum Einsortieren", _n = "Kürzel", kn = "Speichern", Sn = "Zurück zu automatisch", wn = "Die ersten drei Buchstaben des Namens, unter dem die Platte einsortiert ist. Ändere den Namen, dann folgt das Kürzel, oder gib ein eigenes ein.", An = "Gespeichert.", Pn = "Künstler", xn = "Alle Künstler in der Reihenfolge der Regale, mit dem Kürzel, das am Regal steht. Korrigiere ein Kürzel, um einen Künstler woanders einzusortieren.", Rn = "{count, plural, one {# Platte} other {# Platten}}", Tn = "Automatisch", Nn = "Künstler", Dn = "Genre", Cn = "Stil", En = "Jahr", zn = "Platten", jn = "Nie gespielt", Hn = "Wiedergaben diese Woche", Mn = "Wiedergaben diesen Monat", Un = "Wiedergaben dieses Jahr", Ln = "Wiedergaben insgesamt", Gn = "Meistgespielte Platten", Fn = "Meistgespielte Künstler", On = "Meistgespielte Genres", Yn = "Konto", qn = "—", Bn = "Etwas ist schiefgelaufen", Vn = {
-  title: Wa,
-  tabCollection: Ka,
-  tabPick: Ia,
-  tabShelving: Za,
-  tabStats: Ja,
-  search: Qa,
-  genreNonMusic: Xa,
-  genres: ei,
-  styles: ti,
-  owners: si,
-  formats: oi,
-  decades: ai,
-  noYear: ii,
-  clearFilters: ni,
-  filtersButton: ri,
-  removeFilter: li,
-  viewCovers: ci,
-  viewList: di,
-  edit: mi,
-  label: $i,
-  settings: pi,
-  close: hi,
-  clearSelection: yi,
-  erase: fi,
-  filterSearch: ui,
-  noChoice: gi,
-  playedAt: vi,
-  notPlayedDays: bi,
-  records: _i,
-  noRecords: ki,
-  previous: Si,
-  next: wi,
-  owner: Ai,
-  mediaCondition: Pi,
-  sleeveCondition: xi,
-  notes: Ri,
-  save: Ti,
-  plays: Ni,
-  lastPlayed: Di,
-  never: Ci,
-  deletePlay: Ei,
-  remove: zi,
-  confirmRemove: ji,
-  back: Hi,
-  pick: Mi,
-  reroll: Ui,
-  rediscover: Li,
-  rediscoverAgain: Gi,
-  markPlayed: Fi,
-  played: Oi,
-  neverPlayed: Yi,
-  openDetails: qi,
-  refine: Bi,
-  shelfPosition: Vi,
-  shelvingMode: Wi,
-  allAccounts: Ki,
-  familiesTitle: Ii,
-  familiesHelp: Zi,
-  familiesToggle: Ji,
-  rayonsTitle: Qi,
-  rayonsHelp: Xi,
-  resetShelves: en,
-  confirmReset: tn,
-  familyEnabled: sn,
-  familyName: on,
-  familyGenres: an,
-  familyStyles: nn,
-  familyPriority: rn,
-  familyUp: ln,
-  familyDown: cn,
-  familyDelete: dn,
-  familyAdd: mn,
-  familyNew: $n,
-  familyRecords: pn,
-  familiesSave: hn,
-  familiesSaved: yn,
-  familiesUnclassified: fn,
-  familiesAddTo: un,
-  familyOverride: gn,
-  sortedUnder: vn,
-  sortName: bn,
-  sortTrigram: _n,
-  sortSave: kn,
-  sortReset: Sn,
-  sortHelp: wn,
-  sortSaved: An,
-  artistsTitle: Pn,
-  artistsHelp: xn,
-  artistRecords: Rn,
-  familyAuto: Tn,
-  modeArtist: Nn,
-  modeGenre: Dn,
-  modeStyle: Cn,
-  modeYear: En,
-  statsRecords: zn,
-  statsNever: jn,
-  statsWeek: Hn,
-  statsMonth: Mn,
-  statsYear: Un,
-  statsTotal: Ln,
-  topRecords: Gn,
-  topArtists: Fn,
-  topGenres: On,
-  account: Yn,
-  none: qn,
-  error: Bn
-}, Wn = "Vinyl Library", Kn = "Collection", In = "Pick", Zn = "Shelving", Jn = "Stats", Qn = "Search title or artist", Xn = "Other", er = "Genres", tr = "Styles", sr = "Owners", or = "Formats", ar = "Decades", ir = "No year", nr = "Clear filters", rr = "Filters", lr = "Remove", cr = "Covers", dr = "List", mr = "Edit", $r = "Label", pr = "Settings", hr = "Close", yr = "Clear", fr = "Clear the field", ur = "Search…", gr = "Nothing here", vr = "Played on (optional)", br = "Not played for (days)", _r = "{count, plural, one {# record} other {# records}}", kr = "No record found.", Sr = "Previous", wr = "Next", Ar = "Owner", Pr = "Media condition", xr = "Sleeve condition", Rr = "Notes", Tr = "Save", Nr = "Plays", Dr = "Last played", Cr = "Never", Er = "Delete", zr = "Remove from Discogs", jr = "Remove this record from Discogs? Its plays are kept.", Hr = "Back", Mr = "Play something", Ur = "Play something else", Lr = "Rediscover something", Gr = "Rediscover something else", Fr = "Mark as played", Or = "Played ✓", Yr = "Never played", qr = "Show the details", Br = "Refine the pick", Vr = "Shelf", Wr = "Shelving mode", Kr = "All accounts together", Ir = "Shelves", Zr = "A shelf gathers Discogs styles and genres. A record goes on the first shelf (lowest priority number) that lists one of its styles; if none does, on the first shelf that lists one of its genres.", Jr = "Advanced: edit the shelves", Qr = "Optional shelves", Xr = "Switch on the shelves you want. A record then leaves its genre for the shelf that fits it better.", el = "Back to the default shelves", tl = "Replace your shelves by the default ones? Your record-by-record choices are kept.", sl = "Enabled", ol = "Name", al = "Discogs genres (used when no style matches)", il = "Styles (comma-separated, checked first)", nl = "Priority", rl = "Move up", ll = "Move down", cl = "Delete", dl = "Add a shelf", ml = "New shelf", $l = "{count, plural, one {# record} other {# records}}", pl = "Save the shelves", hl = "Shelves saved.", yl = "Styles on no shelf", fl = "Add to…", ul = "Put on another shelf", gl = "Filed under", vl = "Name to file under", bl = "Trigram", _l = "Save", kl = "Back to automatic", Sl = "The first three letters of the name the record is filed under. Change the name and the trigram follows; or type your own.", wl = "Saved.", Al = "Artists", Pl = "Every artist in shelf order, with the trigram written on the shelf. Correct a trigram to file an artist elsewhere.", xl = "{count, plural, one {# record} other {# records}}", Rl = "Automatic", Tl = "Artist", Nl = "Genre", Dl = "Style", Cl = "Year", El = "Records", zl = "Never played", jl = "Plays this week", Hl = "Plays this month", Ml = "Plays this year", Ul = "Plays in total", Ll = "Top records", Gl = "Top artists", Fl = "Top genres", Ol = "Account", Yl = "—", ql = "Something went wrong", we = {
-  title: Wn,
-  tabCollection: Kn,
-  tabPick: In,
-  tabShelving: Zn,
-  tabStats: Jn,
-  search: Qn,
-  genreNonMusic: Xn,
-  genres: er,
-  styles: tr,
-  owners: sr,
-  formats: or,
-  decades: ar,
-  noYear: ir,
-  clearFilters: nr,
-  filtersButton: rr,
-  removeFilter: lr,
-  viewCovers: cr,
-  viewList: dr,
-  edit: mr,
-  label: $r,
-  settings: pr,
-  close: hr,
-  clearSelection: yr,
-  erase: fr,
-  filterSearch: ur,
-  noChoice: gr,
-  playedAt: vr,
-  notPlayedDays: br,
-  records: _r,
-  noRecords: kr,
-  previous: Sr,
-  next: wr,
-  owner: Ar,
-  mediaCondition: Pr,
-  sleeveCondition: xr,
-  notes: Rr,
-  save: Tr,
-  plays: Nr,
-  lastPlayed: Dr,
-  never: Cr,
-  deletePlay: Er,
-  remove: zr,
-  confirmRemove: jr,
-  back: Hr,
-  pick: Mr,
-  reroll: Ur,
-  rediscover: Lr,
-  rediscoverAgain: Gr,
-  markPlayed: Fr,
-  played: Or,
-  neverPlayed: Yr,
-  openDetails: qr,
-  refine: Br,
-  shelfPosition: Vr,
-  shelvingMode: Wr,
-  allAccounts: Kr,
-  familiesTitle: Ir,
-  familiesHelp: Zr,
-  familiesToggle: Jr,
-  rayonsTitle: Qr,
-  rayonsHelp: Xr,
-  resetShelves: el,
-  confirmReset: tl,
-  familyEnabled: sl,
-  familyName: ol,
-  familyGenres: al,
-  familyStyles: il,
-  familyPriority: nl,
-  familyUp: rl,
-  familyDown: ll,
-  familyDelete: cl,
-  familyAdd: dl,
-  familyNew: ml,
-  familyRecords: $l,
-  familiesSave: pl,
-  familiesSaved: hl,
-  familiesUnclassified: yl,
-  familiesAddTo: fl,
-  familyOverride: ul,
-  sortedUnder: gl,
-  sortName: vl,
-  sortTrigram: bl,
-  sortSave: _l,
-  sortReset: kl,
-  sortHelp: Sl,
-  sortSaved: wl,
-  artistsTitle: Al,
-  artistsHelp: Pl,
-  artistRecords: xl,
-  familyAuto: Rl,
-  modeArtist: Tl,
-  modeGenre: Nl,
-  modeStyle: Dl,
-  modeYear: Cl,
-  statsRecords: El,
-  statsNever: zl,
-  statsWeek: jl,
-  statsMonth: Hl,
-  statsYear: Ml,
-  statsTotal: Ul,
-  topRecords: Ll,
-  topArtists: Gl,
-  topGenres: Fl,
-  account: Ol,
-  none: Yl,
-  error: ql
-}, Bl = "Vinyl Library", Vl = "Colección", Wl = "Elegir", Kl = "Estantería", Il = "Estadísticas", Zl = "Buscar título o artista", Jl = "Otros", Ql = "Géneros", Xl = "Estilos", ec = "Propietarios", tc = "Formatos", sc = "Décadas", oc = "Sin año", ac = "Quitar filtros", ic = "Filtros", nc = "Quitar", rc = "Portadas", lc = "Lista", cc = "Editar", dc = "Sello", mc = "Ajustes", $c = "Cerrar", pc = "Borrar", hc = "Vaciar el campo", yc = "Buscar…", fc = "Nada por aquí", uc = "Escuchado el (opcional)", gc = "Sin escuchar desde hace (días)", vc = "{count, plural, one {# disco} other {# discos}}", bc = "No se ha encontrado ningún disco.", _c = "Anterior", kc = "Siguiente", Sc = "Propietario", wc = "Estado del disco", Ac = "Estado de la funda", Pc = "Notas", xc = "Guardar", Rc = "Escuchas", Tc = "Última escucha:", Nc = "Nunca", Dc = "Eliminar", Cc = "Quitar de Discogs", Ec = "¿Quitar este disco de Discogs? Sus escuchas se conservan.", zc = "Volver", jc = "Escuchar algo", Hc = "Escuchar otra cosa", Mc = "Redescubrir algo", Uc = "Redescubrir otra cosa", Lc = "Marcar como escuchado", Gc = "Escuchado ✓", Fc = "Nunca escuchado", Oc = "Ver los detalles", Yc = "Afinar la elección", qc = "Estante", Bc = "Modo de estantería", Vc = "Todas las cuentas juntas", Wc = "Estantes", Kc = "Un estante reúne estilos y géneros de Discogs. Un disco va al primer estante (el de número de prioridad más bajo) que incluye uno de sus estilos; si ninguno lo hace, al primer estante que incluye uno de sus géneros.", Ic = "Avanzado: editar los estantes", Zc = "Estantes opcionales", Jc = "Activa los estantes que quieras. Así, un disco deja su género para ir al estante que mejor le encaje.", Qc = "Volver a los estantes por defecto", Xc = "¿Sustituir tus estantes por los de por defecto? Se conservan las elecciones que hayas hecho disco a disco.", ed = "Activado", td = "Nombre", sd = "Géneros de Discogs (se usan si ningún estilo coincide)", od = "Estilos (separados por comas, se comprueban primero)", ad = "Prioridad", id = "Subir", nd = "Bajar", rd = "Eliminar", ld = "Añadir un estante", cd = "Estante nuevo", dd = "{count, plural, one {# disco} other {# discos}}", md = "Guardar los estantes", $d = "Estantes guardados.", pd = "Estilos sin estante", hd = "Añadir a…", yd = "Poner en otro estante", fd = "Archivado como", ud = "Nombre para archivar", gd = "Trigrama", vd = "Guardar", bd = "Volver a automático", _d = "Las tres primeras letras del nombre con el que se archiva el disco. Cambia el nombre y el trigrama lo sigue; o escribe el tuyo.", kd = "Guardado.", Sd = "Artistas", wd = "Todos los artistas en el orden de los estantes, con el trigrama escrito en el estante. Corrige un trigrama para archivar a un artista en otro sitio.", Ad = "{count, plural, one {# disco} other {# discos}}", Pd = "Automático", xd = "Artista", Rd = "Género", Td = "Estilo", Nd = "Año", Dd = "Discos", Cd = "Nunca escuchados", Ed = "Escuchas esta semana", zd = "Escuchas este mes", jd = "Escuchas este año", Hd = "Escuchas en total", Md = "Discos más escuchados", Ud = "Artistas más escuchados", Ld = "Géneros más escuchados", Gd = "Cuenta", Fd = "—", Od = "Algo ha salido mal", Yd = {
-  title: Bl,
-  tabCollection: Vl,
-  tabPick: Wl,
-  tabShelving: Kl,
-  tabStats: Il,
-  search: Zl,
-  genreNonMusic: Jl,
-  genres: Ql,
-  styles: Xl,
-  owners: ec,
-  formats: tc,
-  decades: sc,
-  noYear: oc,
-  clearFilters: ac,
-  filtersButton: ic,
-  removeFilter: nc,
-  viewCovers: rc,
-  viewList: lc,
-  edit: cc,
-  label: dc,
-  settings: mc,
-  close: $c,
-  clearSelection: pc,
-  erase: hc,
-  filterSearch: yc,
-  noChoice: fc,
-  playedAt: uc,
-  notPlayedDays: gc,
-  records: vc,
-  noRecords: bc,
-  previous: _c,
-  next: kc,
-  owner: Sc,
-  mediaCondition: wc,
-  sleeveCondition: Ac,
-  notes: Pc,
-  save: xc,
-  plays: Rc,
-  lastPlayed: Tc,
-  never: Nc,
-  deletePlay: Dc,
-  remove: Cc,
-  confirmRemove: Ec,
-  back: zc,
-  pick: jc,
-  reroll: Hc,
-  rediscover: Mc,
-  rediscoverAgain: Uc,
-  markPlayed: Lc,
-  played: Gc,
-  neverPlayed: Fc,
-  openDetails: Oc,
-  refine: Yc,
-  shelfPosition: qc,
-  shelvingMode: Bc,
-  allAccounts: Vc,
-  familiesTitle: Wc,
-  familiesHelp: Kc,
-  familiesToggle: Ic,
-  rayonsTitle: Zc,
-  rayonsHelp: Jc,
-  resetShelves: Qc,
-  confirmReset: Xc,
-  familyEnabled: ed,
-  familyName: td,
-  familyGenres: sd,
-  familyStyles: od,
-  familyPriority: ad,
-  familyUp: id,
-  familyDown: nd,
-  familyDelete: rd,
-  familyAdd: ld,
-  familyNew: cd,
-  familyRecords: dd,
-  familiesSave: md,
-  familiesSaved: $d,
-  familiesUnclassified: pd,
-  familiesAddTo: hd,
-  familyOverride: yd,
-  sortedUnder: fd,
-  sortName: ud,
-  sortTrigram: gd,
-  sortSave: vd,
-  sortReset: bd,
-  sortHelp: _d,
-  sortSaved: kd,
-  artistsTitle: Sd,
-  artistsHelp: wd,
-  artistRecords: Ad,
-  familyAuto: Pd,
-  modeArtist: xd,
-  modeGenre: Rd,
-  modeStyle: Td,
-  modeYear: Nd,
-  statsRecords: Dd,
-  statsNever: Cd,
-  statsWeek: Ed,
-  statsMonth: zd,
-  statsYear: jd,
-  statsTotal: Hd,
-  topRecords: Md,
-  topArtists: Ud,
-  topGenres: Ld,
-  account: Gd,
-  none: Fd,
-  error: Od
-}, qd = "Vinyl Library", Bd = "Kokoelma", Vd = "Valinta", Wd = "Hyllytys", Kd = "Tilastot", Id = "Hae nimeä tai esittäjää", Zd = "Muut", Jd = "Genret", Qd = "Tyylit", Xd = "Omistajat", em = "Formaatit", tm = "Vuosikymmenet", sm = "Ei vuotta", om = "Tyhjennä suodattimet", am = "Suodattimet", im = "Poista", nm = "Kannet", rm = "Lista", lm = "Muokkaa", cm = "Levy-yhtiö", dm = "Asetukset", mm = "Sulje", $m = "Tyhjennä", pm = "Tyhjennä kenttä", hm = "Hae…", ym = "Ei vaihtoehtoja", fm = "Soitettu (valinnainen)", um = "Soittamatta (päivää)", gm = "{count, plural, one {# levy} other {# levyä}}", vm = "Levyjä ei löytynyt.", bm = "Edellinen", _m = "Seuraava", km = "Omistaja", Sm = "Levyn kunto", wm = "Kannen kunto", Am = "Muistiinpanot", Pm = "Tallenna", xm = "Soitot", Rm = "Viimeksi soitettu:", Tm = "Ei koskaan", Nm = "Poista", Dm = "Poista Discogsista", Cm = "Poistetaanko tämä levy Discogsista? Sen soitot säilyvät.", Em = "Takaisin", zm = "Soita jotain", jm = "Soita jotain muuta", Hm = "Löydä uudelleen jotain", Mm = "Löydä uudelleen jotain muuta", Um = "Merkitse soitetuksi", Lm = "Soitettu ✓", Gm = "Ei koskaan soitettu", Fm = "Näytä tiedot", Om = "Tarkenna valintaa", Ym = "Hylly", qm = "Hyllytystapa", Bm = "Kaikki tilit yhdessä", Vm = "Hyllyt", Wm = "Hylly kokoaa yhteen Discogsin tyylejä ja genrejä. Levy menee ensimmäiselle hyllylle (pienin tärkeysnumero), joka listaa jonkin sen tyyleistä. Jos mikään ei listaa, levy menee ensimmäiselle hyllylle, joka listaa jonkin sen genreistä.", Km = "Lisäasetus: muokkaa hyllyjä", Im = "Valinnaiset hyllyt", Zm = "Ota käyttöön haluamasi hyllyt. Levy siirtyy silloin genrestään hyllylle, joka sopii sille paremmin.", Jm = "Palauta oletushyllyt", Qm = "Korvataanko hyllysi oletushyllyillä? Levykohtaiset valintasi säilyvät.", Xm = "Käytössä", e$ = "Nimi", t$ = "Discogs-genret (käytetään, kun tyyli ei täsmää)", s$ = "Tyylit (pilkulla erotettuina, tarkistetaan ensin)", o$ = "Tärkeys", a$ = "Siirrä ylös", i$ = "Siirrä alas", n$ = "Poista", r$ = "Lisää hylly", l$ = "Uusi hylly", c$ = "{count, plural, one {# levy} other {# levyä}}", d$ = "Tallenna hyllyt", m$ = "Hyllyt tallennettu.", $$ = "Tyylit ilman hyllyä", p$ = "Lisää hyllylle…", h$ = "Siirrä toiselle hyllylle", y$ = "Hyllytetty nimellä", f$ = "Hyllytysnimi", u$ = "Kolmikirjain", g$ = "Tallenna", v$ = "Takaisin automaattiseen", b$ = "Kolme ensimmäistä kirjainta nimestä, jolla levy hyllytetään. Kun muutat nimeä, kolmikirjain seuraa mukana, tai voit kirjoittaa oman.", _$ = "Tallennettu.", k$ = "Esittäjät", S$ = "Kaikki esittäjät hyllyjärjestyksessä sekä hyllyyn merkitty kolmikirjain. Korjaa kolmikirjain, jos haluat hyllyttää esittäjän muualle.", w$ = "{count, plural, one {# levy} other {# levyä}}", A$ = "Automaattinen", P$ = "Esittäjä", x$ = "Genre", R$ = "Tyyli", T$ = "Vuosi", N$ = "Levyt", D$ = "Ei koskaan soitettu", C$ = "Soitot tällä viikolla", E$ = "Soitot tässä kuussa", z$ = "Soitot tänä vuonna", j$ = "Soitot yhteensä", H$ = "Suosituimmat levyt", M$ = "Suosituimmat esittäjät", U$ = "Suosituimmat genret", L$ = "Tili", G$ = "—", F$ = "Jokin meni pieleen", O$ = {
-  title: qd,
-  tabCollection: Bd,
-  tabPick: Vd,
-  tabShelving: Wd,
-  tabStats: Kd,
-  search: Id,
-  genreNonMusic: Zd,
-  genres: Jd,
-  styles: Qd,
-  owners: Xd,
-  formats: em,
-  decades: tm,
-  noYear: sm,
-  clearFilters: om,
-  filtersButton: am,
-  removeFilter: im,
-  viewCovers: nm,
-  viewList: rm,
-  edit: lm,
-  label: cm,
-  settings: dm,
-  close: mm,
-  clearSelection: $m,
-  erase: pm,
-  filterSearch: hm,
-  noChoice: ym,
-  playedAt: fm,
-  notPlayedDays: um,
-  records: gm,
-  noRecords: vm,
-  previous: bm,
-  next: _m,
-  owner: km,
-  mediaCondition: Sm,
-  sleeveCondition: wm,
-  notes: Am,
-  save: Pm,
-  plays: xm,
-  lastPlayed: Rm,
-  never: Tm,
-  deletePlay: Nm,
-  remove: Dm,
-  confirmRemove: Cm,
-  back: Em,
-  pick: zm,
-  reroll: jm,
-  rediscover: Hm,
-  rediscoverAgain: Mm,
-  markPlayed: Um,
-  played: Lm,
-  neverPlayed: Gm,
-  openDetails: Fm,
-  refine: Om,
-  shelfPosition: Ym,
-  shelvingMode: qm,
-  allAccounts: Bm,
-  familiesTitle: Vm,
-  familiesHelp: Wm,
-  familiesToggle: Km,
-  rayonsTitle: Im,
-  rayonsHelp: Zm,
-  resetShelves: Jm,
-  confirmReset: Qm,
-  familyEnabled: Xm,
-  familyName: e$,
-  familyGenres: t$,
-  familyStyles: s$,
-  familyPriority: o$,
-  familyUp: a$,
-  familyDown: i$,
-  familyDelete: n$,
-  familyAdd: r$,
-  familyNew: l$,
-  familyRecords: c$,
-  familiesSave: d$,
-  familiesSaved: m$,
-  familiesUnclassified: $$,
-  familiesAddTo: p$,
-  familyOverride: h$,
-  sortedUnder: y$,
-  sortName: f$,
-  sortTrigram: u$,
-  sortSave: g$,
-  sortReset: v$,
-  sortHelp: b$,
-  sortSaved: _$,
-  artistsTitle: k$,
-  artistsHelp: S$,
-  artistRecords: w$,
-  familyAuto: A$,
-  modeArtist: P$,
-  modeGenre: x$,
-  modeStyle: R$,
-  modeYear: T$,
-  statsRecords: N$,
-  statsNever: D$,
-  statsWeek: C$,
-  statsMonth: E$,
-  statsYear: z$,
-  statsTotal: j$,
-  topRecords: H$,
-  topArtists: M$,
-  topGenres: U$,
-  account: L$,
-  none: G$,
-  error: F$
-}, Y$ = "Vinyl Library", q$ = "Collection", B$ = "Tirage", V$ = "Rangement", W$ = "Stats", K$ = "Rechercher un titre ou un artiste", I$ = "Autre", Z$ = "Genres", J$ = "Styles", Q$ = "Propriétaires", X$ = "Formats", ep = "Décennies", tp = "Sans année", sp = "Effacer les filtres", op = "Filtres", ap = "Retirer", ip = "Pochettes", np = "Liste", rp = "Modifier", lp = "Label", cp = "Réglages", dp = "Fermer", mp = "Tout décocher", $p = "Vider le champ", pp = "Rechercher…", hp = "Rien à choisir", yp = "Écouté le (facultatif)", fp = "Non écouté depuis (jours)", up = "{count, plural, one {# disque} other {# disques}}", gp = "Aucun disque trouvé.", vp = "Précédent", bp = "Suivant", _p = "Propriétaire", kp = "État du disque", Sp = "État de la pochette", wp = "Notes", Ap = "Enregistrer", Pp = "Écoutes", xp = "Dernière écoute :", Rp = "Jamais", Tp = "Supprimer", Np = "Retirer de Discogs", Dp = "Retirer ce disque de Discogs ? Ses écoutes sont conservées.", Cp = "Retour", Ep = "Écouter quelque chose", zp = "Écouter autre chose", jp = "Redécouvrir quelque chose", Hp = "Redécouvrir autre chose", Mp = "Indiquer comme écouté", Up = "Écouté ✓", Lp = "Jamais écouté", Gp = "Voir le détail", Fp = "Affiner le tirage", Op = "Étagère", Yp = "Mode de rangement", qp = "Tous les comptes ensemble", Bp = "Étagères", Vp = "Une étagère réunit des styles et des genres Discogs. Un disque va sur la première étagère (numéro de priorité le plus bas) qui contient l'un de ses styles ; sinon, sur la première qui contient l'un de ses genres.", Wp = "Avancé : modifier les étagères", Kp = "Rayons en option", Ip = "Activez les rayons qui vous conviennent. Un disque quitte alors son genre pour le rayon qui lui va mieux.", Zp = "Revenir aux étagères d'origine", Jp = "Remplacer vos étagères par celles d'origine ? Vos choix disque par disque sont conservés.", Qp = "Activée", Xp = "Nom", eh = "Genres Discogs (utilisés si aucun style ne correspond)", th = "Styles (séparés par des virgules, vérifiés en premier)", sh = "Priorité", oh = "Monter", ah = "Descendre", ih = "Supprimer", nh = "Ajouter une étagère", rh = "Nouvelle étagère", lh = "{count, plural, one {# disque} other {# disques}}", ch = "Enregistrer les étagères", dh = "Étagères enregistrées.", mh = "Styles sur aucune étagère", $h = "Ajouter à…", ph = "Ranger sur une autre étagère", hh = "Rangé sous", yh = "Nom de rangement", fh = "Trigramme", uh = "Enregistrer", gh = "Revenir au calcul automatique", vh = "Les trois premières lettres du nom sous lequel le disque est rangé. Changez le nom et le trigramme suit ; ou saisissez le vôtre.", bh = "Enregistré.", _h = "Artistes", kh = "Tous les artistes dans l'ordre des étagères, avec le trigramme écrit sur l'étagère. Corrigez un trigramme pour ranger un artiste ailleurs.", Sh = "{count, plural, one {# disque} other {# disques}}", wh = "Automatique", Ah = "Artiste", Ph = "Genre", xh = "Style", Rh = "Année", Th = "Disques", Nh = "Jamais écoutés", Dh = "Écoutes cette semaine", Ch = "Écoutes ce mois-ci", Eh = "Écoutes cette année", zh = "Écoutes au total", jh = "Disques les plus écoutés", Hh = "Artistes les plus écoutés", Mh = "Genres les plus écoutés", Uh = "Compte", Lh = "—", Gh = "Une erreur est survenue", Fh = {
-  title: Y$,
-  tabCollection: q$,
-  tabPick: B$,
-  tabShelving: V$,
-  tabStats: W$,
-  search: K$,
-  genreNonMusic: I$,
-  genres: Z$,
-  styles: J$,
-  owners: Q$,
-  formats: X$,
-  decades: ep,
-  noYear: tp,
-  clearFilters: sp,
-  filtersButton: op,
-  removeFilter: ap,
-  viewCovers: ip,
-  viewList: np,
-  edit: rp,
-  label: lp,
-  settings: cp,
-  close: dp,
-  clearSelection: mp,
-  erase: $p,
-  filterSearch: pp,
-  noChoice: hp,
-  playedAt: yp,
-  notPlayedDays: fp,
-  records: up,
-  noRecords: gp,
-  previous: vp,
-  next: bp,
-  owner: _p,
-  mediaCondition: kp,
-  sleeveCondition: Sp,
-  notes: wp,
-  save: Ap,
-  plays: Pp,
-  lastPlayed: xp,
-  never: Rp,
-  deletePlay: Tp,
-  remove: Np,
-  confirmRemove: Dp,
-  back: Cp,
-  pick: Ep,
-  reroll: zp,
-  rediscover: jp,
-  rediscoverAgain: Hp,
-  markPlayed: Mp,
-  played: Up,
-  neverPlayed: Lp,
-  openDetails: Gp,
-  refine: Fp,
-  shelfPosition: Op,
-  shelvingMode: Yp,
-  allAccounts: qp,
-  familiesTitle: Bp,
-  familiesHelp: Vp,
-  familiesToggle: Wp,
-  rayonsTitle: Kp,
-  rayonsHelp: Ip,
-  resetShelves: Zp,
-  confirmReset: Jp,
-  familyEnabled: Qp,
-  familyName: Xp,
-  familyGenres: eh,
-  familyStyles: th,
-  familyPriority: sh,
-  familyUp: oh,
-  familyDown: ah,
-  familyDelete: ih,
-  familyAdd: nh,
-  familyNew: rh,
-  familyRecords: lh,
-  familiesSave: ch,
-  familiesSaved: dh,
-  familiesUnclassified: mh,
-  familiesAddTo: $h,
-  familyOverride: ph,
-  sortedUnder: hh,
-  sortName: yh,
-  sortTrigram: fh,
-  sortSave: uh,
-  sortReset: gh,
-  sortHelp: vh,
-  sortSaved: bh,
-  artistsTitle: _h,
-  artistsHelp: kh,
-  artistRecords: Sh,
-  familyAuto: wh,
-  modeArtist: Ah,
-  modeGenre: Ph,
-  modeStyle: xh,
-  modeYear: Rh,
-  statsRecords: Th,
-  statsNever: Nh,
-  statsWeek: Dh,
-  statsMonth: Ch,
-  statsYear: Eh,
-  statsTotal: zh,
-  topRecords: jh,
-  topArtists: Hh,
-  topGenres: Mh,
-  account: Uh,
-  none: Lh,
-  error: Gh
-}, Oh = "Vinyl Library", Yh = "Collezione", qh = "Scelta", Bh = "Scaffali", Vh = "Statistiche", Wh = "Cerca titolo o artista", Kh = "Altro", Ih = "Generi", Zh = "Stili", Jh = "Proprietari", Qh = "Formati", Xh = "Decenni", ey = "Senza anno", ty = "Cancella filtri", sy = "Filtri", oy = "Rimuovi", ay = "Copertine", iy = "Elenco", ny = "Modifica", ry = "Etichetta", ly = "Impostazioni", cy = "Chiudi", dy = "Azzera", my = "Svuota il campo", $y = "Cerca…", py = "Niente da scegliere", hy = "Ascoltato il (opzionale)", yy = "Non ascoltato da (giorni)", fy = "{count, plural, one {# disco} other {# dischi}}", uy = "Nessun disco trovato.", gy = "Precedente", vy = "Successivo", by = "Proprietario", _y = "Condizione del disco", ky = "Condizione della copertina", Sy = "Note", wy = "Salva", Ay = "Ascolti", Py = "Ultimo ascolto:", xy = "Mai", Ry = "Elimina", Ty = "Rimuovi da Discogs", Ny = "Rimuovere questo disco da Discogs? I suoi ascolti vengono conservati.", Dy = "Indietro", Cy = "Ascolta qualcosa", Ey = "Ascolta altro", zy = "Riscopri qualcosa", jy = "Riscopri altro", Hy = "Segna come ascoltato", My = "Ascoltato ✓", Uy = "Mai ascoltato", Ly = "Mostra i dettagli", Gy = "Affina la scelta", Fy = "Scaffale", Oy = "Modalità di disposizione", Yy = "Tutti gli account insieme", qy = "Scaffali", By = "Uno scaffale raccoglie stili e generi Discogs. Un disco va sul primo scaffale (numero di priorità più basso) che elenca uno dei suoi stili; se nessuno lo fa, sul primo scaffale che elenca uno dei suoi generi.", Vy = "Avanzate: modifica gli scaffali", Wy = "Scaffali opzionali", Ky = "Attiva gli scaffali che vuoi. Un disco lascia così il suo genere per lo scaffale che gli si addice di più.", Iy = "Torna agli scaffali predefiniti", Zy = "Sostituire i tuoi scaffali con quelli predefiniti? Le scelte fatte disco per disco vengono conservate.", Jy = "Attivo", Qy = "Nome", Xy = "Generi Discogs (usati se nessuno stile corrisponde)", ef = "Stili (separati da virgole, controllati per primi)", tf = "Priorità", sf = "Sposta su", of = "Sposta giù", af = "Elimina", nf = "Aggiungi uno scaffale", rf = "Nuovo scaffale", lf = "{count, plural, one {# disco} other {# dischi}}", cf = "Salva gli scaffali", df = "Scaffali salvati.", mf = "Stili senza scaffale", $f = "Aggiungi a…", pf = "Metti su un altro scaffale", hf = "Archiviato sotto", yf = "Nome di archiviazione", ff = "Trigramma", uf = "Salva", gf = "Torna all'automatico", vf = "Le prime tre lettere del nome sotto cui il disco è archiviato. Cambia il nome e il trigramma si adegua; oppure scrivi il tuo.", bf = "Salvato.", _f = "Artisti", kf = "Tutti gli artisti nell'ordine degli scaffali, con il trigramma scritto sullo scaffale. Correggi un trigramma per archiviare un artista altrove.", Sf = "{count, plural, one {# disco} other {# dischi}}", wf = "Automatico", Af = "Artista", Pf = "Genere", xf = "Stile", Rf = "Anno", Tf = "Dischi", Nf = "Mai ascoltati", Df = "Ascolti questa settimana", Cf = "Ascolti questo mese", Ef = "Ascolti quest'anno", zf = "Ascolti in totale", jf = "Dischi più ascoltati", Hf = "Artisti più ascoltati", Mf = "Generi più ascoltati", Uf = "Account", Lf = "—", Gf = "Qualcosa è andato storto", Ff = {
-  title: Oh,
-  tabCollection: Yh,
-  tabPick: qh,
-  tabShelving: Bh,
-  tabStats: Vh,
-  search: Wh,
-  genreNonMusic: Kh,
-  genres: Ih,
-  styles: Zh,
-  owners: Jh,
-  formats: Qh,
-  decades: Xh,
-  noYear: ey,
-  clearFilters: ty,
-  filtersButton: sy,
-  removeFilter: oy,
-  viewCovers: ay,
-  viewList: iy,
-  edit: ny,
-  label: ry,
-  settings: ly,
-  close: cy,
-  clearSelection: dy,
-  erase: my,
-  filterSearch: $y,
-  noChoice: py,
-  playedAt: hy,
-  notPlayedDays: yy,
-  records: fy,
-  noRecords: uy,
-  previous: gy,
-  next: vy,
-  owner: by,
-  mediaCondition: _y,
-  sleeveCondition: ky,
-  notes: Sy,
-  save: wy,
-  plays: Ay,
-  lastPlayed: Py,
-  never: xy,
-  deletePlay: Ry,
-  remove: Ty,
-  confirmRemove: Ny,
-  back: Dy,
-  pick: Cy,
-  reroll: Ey,
-  rediscover: zy,
-  rediscoverAgain: jy,
-  markPlayed: Hy,
-  played: My,
-  neverPlayed: Uy,
-  openDetails: Ly,
-  refine: Gy,
-  shelfPosition: Fy,
-  shelvingMode: Oy,
-  allAccounts: Yy,
-  familiesTitle: qy,
-  familiesHelp: By,
-  familiesToggle: Vy,
-  rayonsTitle: Wy,
-  rayonsHelp: Ky,
-  resetShelves: Iy,
-  confirmReset: Zy,
-  familyEnabled: Jy,
-  familyName: Qy,
-  familyGenres: Xy,
-  familyStyles: ef,
-  familyPriority: tf,
-  familyUp: sf,
-  familyDown: of,
-  familyDelete: af,
-  familyAdd: nf,
-  familyNew: rf,
-  familyRecords: lf,
-  familiesSave: cf,
-  familiesSaved: df,
-  familiesUnclassified: mf,
-  familiesAddTo: $f,
-  familyOverride: pf,
-  sortedUnder: hf,
-  sortName: yf,
-  sortTrigram: ff,
-  sortSave: uf,
-  sortReset: gf,
-  sortHelp: vf,
-  sortSaved: bf,
-  artistsTitle: _f,
-  artistsHelp: kf,
-  artistRecords: Sf,
-  familyAuto: wf,
-  modeArtist: Af,
-  modeGenre: Pf,
-  modeStyle: xf,
-  modeYear: Rf,
-  statsRecords: Tf,
-  statsNever: Nf,
-  statsWeek: Df,
-  statsMonth: Cf,
-  statsYear: Ef,
-  statsTotal: zf,
-  topRecords: jf,
-  topArtists: Hf,
-  topGenres: Mf,
-  account: Uf,
-  none: Lf,
-  error: Gf
-}, Of = "Vinyl Library", Yf = "コレクション", qf = "おまかせ", Bf = "棚割り", Vf = "統計", Wf = "タイトルまたはアーティストを検索", Kf = "その他", If = "ジャンル", Zf = "スタイル", Jf = "所有者", Qf = "フォーマット", Xf = "年代", eu = "年なし", tu = "フィルターをクリア", su = "フィルター", ou = "外す", au = "ジャケット", iu = "リスト", nu = "編集", ru = "レーベル", lu = "設定", cu = "閉じる", du = "選択を解除", mu = "入力を消去", $u = "検索…", pu = "選択肢がありません", hu = "再生日（任意）", yu = "未再生の日数", fu = "{count, plural, other {#枚}}", uu = "レコードが見つかりません。", gu = "前へ", vu = "次へ", bu = "所有者", _u = "盤のコンディション", ku = "ジャケットのコンディション", Su = "メモ", wu = "保存", Au = "再生", Pu = "最終再生：", xu = "なし", Ru = "削除", Tu = "Discogsから削除", Nu = "このレコードをDiscogsから削除しますか？再生の記録は残ります。", Du = "戻る", Cu = "何か聴く", Eu = "別のを聴く", zu = "何か再発見", ju = "別のを再発見", Hu = "再生済みにする", Mu = "再生済み ✓", Uu = "未再生", Lu = "詳細を表示", Gu = "おまかせを絞り込む", Fu = "棚", Ou = "棚割りモード", Yu = "すべてのアカウントをまとめる", qu = "棚", Bu = "棚はDiscogsのスタイルとジャンルをまとめたものです。レコードは、スタイルのどれかを含む最初の棚（優先度の番号が最も小さい棚）に入ります。該当する棚がなければ、ジャンルのどれかを含む最初の棚に入ります。", Vu = "詳細設定：棚を編集", Wu = "オプション棚", Ku = "使いたい棚をオンにしてください。レコードはジャンルの棚から、より合う棚に移ります。", Iu = "デフォルトの棚に戻す", Zu = "棚をデフォルトのものに置き換えますか？レコードごとの設定は残ります。", Ju = "有効", Qu = "名前", Xu = "Discogsのジャンル（合うスタイルがないときに使用）", eg = "スタイル（カンマ区切り、最優先で判定）", tg = "優先度", sg = "上へ", og = "下へ", ag = "削除", ig = "棚を追加", ng = "新しい棚", rg = "{count, plural, other {#枚}}", lg = "棚を保存", cg = "棚を保存しました。", dg = "どの棚にもないスタイル", mg = "追加先…", $g = "別の棚に入れる", pg = "分類名", hg = "分類に使う名前", yg = "3文字コード", fg = "保存", ug = "自動に戻す", gg = "レコードを分類する名前の最初の3文字です。名前を変えると3文字コードも変わります。自分で入力することもできます。", vg = "保存しました。", bg = "アーティスト", _g = "すべてのアーティストを棚の順に表示します。棚に書かれている3文字コードも一緒に表示されます。3文字コードを直すと、アーティストを別の場所に分類できます。", kg = "{count, plural, other {#枚}}", Sg = "自動", wg = "アーティスト", Ag = "ジャンル", Pg = "スタイル", xg = "年", Rg = "レコード", Tg = "未再生", Ng = "今週の再生", Dg = "今月の再生", Cg = "今年の再生", Eg = "再生の合計", zg = "よく聴くレコード", jg = "よく聴くアーティスト", Hg = "よく聴くジャンル", Mg = "アカウント", Ug = "—", Lg = "問題が発生しました", Gg = {
-  title: Of,
-  tabCollection: Yf,
-  tabPick: qf,
-  tabShelving: Bf,
-  tabStats: Vf,
-  search: Wf,
-  genreNonMusic: Kf,
-  genres: If,
-  styles: Zf,
-  owners: Jf,
-  formats: Qf,
-  decades: Xf,
-  noYear: eu,
-  clearFilters: tu,
-  filtersButton: su,
-  removeFilter: ou,
-  viewCovers: au,
-  viewList: iu,
-  edit: nu,
-  label: ru,
-  settings: lu,
-  close: cu,
-  clearSelection: du,
-  erase: mu,
-  filterSearch: $u,
-  noChoice: pu,
-  playedAt: hu,
-  notPlayedDays: yu,
-  records: fu,
-  noRecords: uu,
-  previous: gu,
-  next: vu,
-  owner: bu,
-  mediaCondition: _u,
-  sleeveCondition: ku,
-  notes: Su,
-  save: wu,
-  plays: Au,
-  lastPlayed: Pu,
-  never: xu,
-  deletePlay: Ru,
-  remove: Tu,
-  confirmRemove: Nu,
-  back: Du,
-  pick: Cu,
-  reroll: Eu,
-  rediscover: zu,
-  rediscoverAgain: ju,
-  markPlayed: Hu,
-  played: Mu,
-  neverPlayed: Uu,
-  openDetails: Lu,
-  refine: Gu,
-  shelfPosition: Fu,
-  shelvingMode: Ou,
-  allAccounts: Yu,
-  familiesTitle: qu,
-  familiesHelp: Bu,
-  familiesToggle: Vu,
-  rayonsTitle: Wu,
-  rayonsHelp: Ku,
-  resetShelves: Iu,
-  confirmReset: Zu,
-  familyEnabled: Ju,
-  familyName: Qu,
-  familyGenres: Xu,
-  familyStyles: eg,
-  familyPriority: tg,
-  familyUp: sg,
-  familyDown: og,
-  familyDelete: ag,
-  familyAdd: ig,
-  familyNew: ng,
-  familyRecords: rg,
-  familiesSave: lg,
-  familiesSaved: cg,
-  familiesUnclassified: dg,
-  familiesAddTo: mg,
-  familyOverride: $g,
-  sortedUnder: pg,
-  sortName: hg,
-  sortTrigram: yg,
-  sortSave: fg,
-  sortReset: ug,
-  sortHelp: gg,
-  sortSaved: vg,
-  artistsTitle: bg,
-  artistsHelp: _g,
-  artistRecords: kg,
-  familyAuto: Sg,
-  modeArtist: wg,
-  modeGenre: Ag,
-  modeStyle: Pg,
-  modeYear: xg,
-  statsRecords: Rg,
-  statsNever: Tg,
-  statsWeek: Ng,
-  statsMonth: Dg,
-  statsYear: Cg,
-  statsTotal: Eg,
-  topRecords: zg,
-  topArtists: jg,
-  topGenres: Hg,
-  account: Mg,
-  none: Ug,
-  error: Lg
-}, Fg = "Vinyl Library", Og = "Samling", Yg = "Velg", qg = "Hyller", Bg = "Statistikk", Vg = "Søk etter tittel eller artist", Wg = "Annet", Kg = "Sjangere", Ig = "Stiler", Zg = "Eiere", Jg = "Formater", Qg = "Tiår", Xg = "Uten år", ev = "Fjern filtre", tv = "Filtre", sv = "Fjern", ov = "Omslag", av = "Liste", iv = "Rediger", nv = "Plateselskap", rv = "Innstillinger", lv = "Lukk", cv = "Tøm", dv = "Tøm feltet", mv = "Søk…", $v = "Ingenting her", pv = "Spilt den (valgfritt)", hv = "Ikke spilt på (dager)", yv = "{count, plural, one {# plate} other {# plater}}", fv = "Ingen plater funnet.", uv = "Forrige", gv = "Neste", vv = "Eier", bv = "Tilstand, plate", _v = "Tilstand, omslag", kv = "Notater", Sv = "Lagre", wv = "Avspillinger", Av = "Sist spilt:", Pv = "Aldri", xv = "Slett", Rv = "Fjern fra Discogs", Tv = "Fjerne denne platen fra Discogs? Avspillingene beholdes.", Nv = "Tilbake", Dv = "Spill noe", Cv = "Spill noe annet", Ev = "Gjenoppdag noe", zv = "Gjenoppdag noe annet", jv = "Merk som spilt", Hv = "Spilt ✓", Mv = "Aldri spilt", Uv = "Vis detaljer", Lv = "Begrens valget", Gv = "Hylle", Fv = "Hyllemodus", Ov = "Alle kontoer samlet", Yv = "Hyller", qv = "En hylle samler Discogs-stiler og -sjangere. En plate havner på den første hyllen (laveste prioritetsnummer) som har en av stilene dens. Hvis ingen har det, havner den på den første hyllen som har en av sjangrene dens.", Bv = "Avansert: rediger hyllene", Vv = "Valgfrie hyller", Wv = "Slå på hyllene du vil ha. En plate forlater da sjangeren sin for hyllen som passer bedre.", Kv = "Tilbake til standardhyllene", Iv = "Erstatte hyllene dine med standardhyllene? Valgene dine for enkeltplater beholdes.", Zv = "På", Jv = "Navn", Qv = "Discogs-sjangere (brukes når ingen stil passer)", Xv = "Stiler (kommaseparert, sjekkes først)", eb = "Prioritet", tb = "Flytt opp", sb = "Flytt ned", ob = "Slett", ab = "Legg til en hylle", ib = "Ny hylle", nb = "{count, plural, one {# plate} other {# plater}}", rb = "Lagre hyllene", lb = "Hyllene er lagret.", cb = "Stiler uten hylle", db = "Legg til i…", mb = "Legg på en annen hylle", $b = "Sortert under", pb = "Navn å sortere under", hb = "Trigram", yb = "Lagre", fb = "Tilbake til automatisk", ub = "De tre første bokstavene i navnet platen er sortert under. Endre navnet, så følger trigrammet med, eller skriv inn ditt eget.", gb = "Lagret.", vb = "Artister", bb = "Alle artister i hyllerekkefølge, med trigrammet som står på hyllen. Rett et trigram for å sortere en artist et annet sted.", _b = "{count, plural, one {# plate} other {# plater}}", kb = "Automatisk", Sb = "Artist", wb = "Sjanger", Ab = "Stil", Pb = "År", xb = "Plater", Rb = "Aldri spilt", Tb = "Avspillinger denne uken", Nb = "Avspillinger denne måneden", Db = "Avspillinger i år", Cb = "Avspillinger totalt", Eb = "Mest spilte plater", zb = "Mest spilte artister", jb = "Mest spilte sjangere", Hb = "Konto", Mb = "—", Ub = "Noe gikk galt", Lb = {
-  title: Fg,
-  tabCollection: Og,
-  tabPick: Yg,
-  tabShelving: qg,
-  tabStats: Bg,
-  search: Vg,
-  genreNonMusic: Wg,
-  genres: Kg,
-  styles: Ig,
-  owners: Zg,
-  formats: Jg,
-  decades: Qg,
-  noYear: Xg,
-  clearFilters: ev,
-  filtersButton: tv,
-  removeFilter: sv,
-  viewCovers: ov,
-  viewList: av,
-  edit: iv,
-  label: nv,
-  settings: rv,
-  close: lv,
-  clearSelection: cv,
-  erase: dv,
-  filterSearch: mv,
-  noChoice: $v,
-  playedAt: pv,
-  notPlayedDays: hv,
-  records: yv,
-  noRecords: fv,
-  previous: uv,
-  next: gv,
-  owner: vv,
-  mediaCondition: bv,
-  sleeveCondition: _v,
-  notes: kv,
-  save: Sv,
-  plays: wv,
-  lastPlayed: Av,
-  never: Pv,
-  deletePlay: xv,
-  remove: Rv,
-  confirmRemove: Tv,
-  back: Nv,
-  pick: Dv,
-  reroll: Cv,
-  rediscover: Ev,
-  rediscoverAgain: zv,
-  markPlayed: jv,
-  played: Hv,
-  neverPlayed: Mv,
-  openDetails: Uv,
-  refine: Lv,
-  shelfPosition: Gv,
-  shelvingMode: Fv,
-  allAccounts: Ov,
-  familiesTitle: Yv,
-  familiesHelp: qv,
-  familiesToggle: Bv,
-  rayonsTitle: Vv,
-  rayonsHelp: Wv,
-  resetShelves: Kv,
-  confirmReset: Iv,
-  familyEnabled: Zv,
-  familyName: Jv,
-  familyGenres: Qv,
-  familyStyles: Xv,
-  familyPriority: eb,
-  familyUp: tb,
-  familyDown: sb,
-  familyDelete: ob,
-  familyAdd: ab,
-  familyNew: ib,
-  familyRecords: nb,
-  familiesSave: rb,
-  familiesSaved: lb,
-  familiesUnclassified: cb,
-  familiesAddTo: db,
-  familyOverride: mb,
-  sortedUnder: $b,
-  sortName: pb,
-  sortTrigram: hb,
-  sortSave: yb,
-  sortReset: fb,
-  sortHelp: ub,
-  sortSaved: gb,
-  artistsTitle: vb,
-  artistsHelp: bb,
-  artistRecords: _b,
-  familyAuto: kb,
-  modeArtist: Sb,
-  modeGenre: wb,
-  modeStyle: Ab,
-  modeYear: Pb,
-  statsRecords: xb,
-  statsNever: Rb,
-  statsWeek: Tb,
-  statsMonth: Nb,
-  statsYear: Db,
-  statsTotal: Cb,
-  topRecords: Eb,
-  topArtists: zb,
-  topGenres: jb,
-  account: Hb,
-  none: Mb,
-  error: Ub
-}, Gb = "Vinyl Library", Fb = "Collectie", Ob = "Keuze", Yb = "Indeling", qb = "Statistieken", Bb = "Zoek op titel of artiest", Vb = "Overig", Wb = "Genres", Kb = "Stijlen", Ib = "Eigenaren", Zb = "Formaten", Jb = "Decennia", Qb = "Geen jaar", Xb = "Filters wissen", e_ = "Filters", t_ = "Verwijderen", s_ = "Hoezen", o_ = "Lijst", a_ = "Bewerken", i_ = "Label", n_ = "Instellingen", r_ = "Sluiten", l_ = "Wissen", c_ = "Veld leegmaken", d_ = "Zoeken…", m_ = "Niets te kiezen", $_ = "Gedraaid op (optioneel)", p_ = "Niet gedraaid sinds (dagen)", h_ = "{count, plural, one {# plaat} other {# platen}}", y_ = "Geen platen gevonden.", f_ = "Vorige", u_ = "Volgende", g_ = "Eigenaar", v_ = "Conditie van de plaat", b_ = "Conditie van de hoes", __ = "Notities", k_ = "Opslaan", S_ = "Draaibeurten", w_ = "Laatst gedraaid:", A_ = "Nooit", P_ = "Verwijderen", x_ = "Verwijderen uit Discogs", R_ = "Deze plaat uit Discogs verwijderen? De draaibeurten blijven bewaard.", T_ = "Terug", N_ = "Draai iets", D_ = "Draai iets anders", C_ = "Herontdek iets", E_ = "Herontdek iets anders", z_ = "Markeer als gedraaid", j_ = "Gedraaid ✓", H_ = "Nooit gedraaid", M_ = "Toon de details", U_ = "Keuze verfijnen", L_ = "Plank", G_ = "Indelingsmodus", F_ = "Alle accounts samen", O_ = "Planken", Y_ = "Een plank bundelt Discogs-stijlen en -genres. Een plaat komt op de eerste plank (laagste prioriteitsnummer) die een van haar stijlen bevat; is er geen, dan op de eerste plank die een van haar genres bevat.", q_ = "Geavanceerd: planken bewerken", B_ = "Optionele planken", V_ = "Zet de planken aan die je wilt. Een plaat verlaat dan haar genre voor de plank die beter bij haar past.", W_ = "Terug naar de standaardplanken", K_ = "Je planken vervangen door de standaardplanken? Je keuzes per plaat blijven bewaard.", I_ = "Ingeschakeld", Z_ = "Naam", J_ = "Discogs-genres (gebruikt als geen stijl past)", Q_ = "Stijlen (gescheiden door komma's, eerst gecontroleerd)", X_ = "Prioriteit", ek = "Omhoog", tk = "Omlaag", sk = "Verwijderen", ok = "Plank toevoegen", ak = "Nieuwe plank", ik = "{count, plural, one {# plaat} other {# platen}}", nk = "Planken opslaan", rk = "Planken opgeslagen.", lk = "Stijlen zonder plank", ck = "Toevoegen aan…", dk = "Op een andere plank zetten", mk = "Gesorteerd onder", $k = "Sorteernaam", pk = "Lettercode", hk = "Opslaan", yk = "Terug naar automatisch", fk = "De eerste drie letters van de naam waaronder de plaat is gesorteerd. Pas de naam aan en de lettercode volgt vanzelf; of typ er zelf een.", uk = "Opgeslagen.", gk = "Artiesten", vk = "Alle artiesten in plankvolgorde, met de lettercode die op de plank staat. Corrigeer een lettercode om een artiest elders te sorteren.", bk = "{count, plural, one {# plaat} other {# platen}}", _k = "Automatisch", kk = "Artiest", Sk = "Genre", wk = "Stijl", Ak = "Jaar", Pk = "Platen", xk = "Nooit gedraaid", Rk = "Draaibeurten deze week", Tk = "Draaibeurten deze maand", Nk = "Draaibeurten dit jaar", Dk = "Draaibeurten in totaal", Ck = "Topplaten", Ek = "Topartiesten", zk = "Topgenres", jk = "Account", Hk = "—", Mk = "Er ging iets mis", Uk = {
-  title: Gb,
-  tabCollection: Fb,
-  tabPick: Ob,
-  tabShelving: Yb,
-  tabStats: qb,
-  search: Bb,
-  genreNonMusic: Vb,
-  genres: Wb,
-  styles: Kb,
-  owners: Ib,
-  formats: Zb,
-  decades: Jb,
-  noYear: Qb,
-  clearFilters: Xb,
-  filtersButton: e_,
-  removeFilter: t_,
-  viewCovers: s_,
-  viewList: o_,
-  edit: a_,
-  label: i_,
-  settings: n_,
-  close: r_,
-  clearSelection: l_,
-  erase: c_,
-  filterSearch: d_,
-  noChoice: m_,
-  playedAt: $_,
-  notPlayedDays: p_,
-  records: h_,
-  noRecords: y_,
-  previous: f_,
-  next: u_,
-  owner: g_,
-  mediaCondition: v_,
-  sleeveCondition: b_,
-  notes: __,
-  save: k_,
-  plays: S_,
-  lastPlayed: w_,
-  never: A_,
-  deletePlay: P_,
-  remove: x_,
-  confirmRemove: R_,
-  back: T_,
-  pick: N_,
-  reroll: D_,
-  rediscover: C_,
-  rediscoverAgain: E_,
-  markPlayed: z_,
-  played: j_,
-  neverPlayed: H_,
-  openDetails: M_,
-  refine: U_,
-  shelfPosition: L_,
-  shelvingMode: G_,
-  allAccounts: F_,
-  familiesTitle: O_,
-  familiesHelp: Y_,
-  familiesToggle: q_,
-  rayonsTitle: B_,
-  rayonsHelp: V_,
-  resetShelves: W_,
-  confirmReset: K_,
-  familyEnabled: I_,
-  familyName: Z_,
-  familyGenres: J_,
-  familyStyles: Q_,
-  familyPriority: X_,
-  familyUp: ek,
-  familyDown: tk,
-  familyDelete: sk,
-  familyAdd: ok,
-  familyNew: ak,
-  familyRecords: ik,
-  familiesSave: nk,
-  familiesSaved: rk,
-  familiesUnclassified: lk,
-  familiesAddTo: ck,
-  familyOverride: dk,
-  sortedUnder: mk,
-  sortName: $k,
-  sortTrigram: pk,
-  sortSave: hk,
-  sortReset: yk,
-  sortHelp: fk,
-  sortSaved: uk,
-  artistsTitle: gk,
-  artistsHelp: vk,
-  artistRecords: bk,
-  familyAuto: _k,
-  modeArtist: kk,
-  modeGenre: Sk,
-  modeStyle: wk,
-  modeYear: Ak,
-  statsRecords: Pk,
-  statsNever: xk,
-  statsWeek: Rk,
-  statsMonth: Tk,
-  statsYear: Nk,
-  statsTotal: Dk,
-  topRecords: Ck,
-  topArtists: Ek,
-  topGenres: zk,
-  account: jk,
-  none: Hk,
-  error: Mk
-}, Lk = "Vinyl Library", Gk = "Kolekcja", Fk = "Losowanie", Ok = "Ułożenie", Yk = "Statystyki", qk = "Szukaj tytułu lub wykonawcy", Bk = "Inne", Vk = "Gatunki", Wk = "Style", Kk = "Właściciele", Ik = "Formaty", Zk = "Dekady", Jk = "Bez roku", Qk = "Wyczyść filtry", Xk = "Filtry", eS = "Usuń", tS = "Okładki", sS = "Lista", oS = "Edytuj", aS = "Wytwórnia", iS = "Ustawienia", nS = "Zamknij", rS = "Wyczyść", lS = "Wyczyść pole", cS = "Szukaj…", dS = "Nic tu nie ma", mS = "Odtworzona dnia (opcjonalnie)", $S = "Nie odtwarzana od (dni)", pS = "{count, plural, one {# płyta} few {# płyty} many {# płyt} other {# płyty}}", hS = "Nie znaleziono żadnej płyty.", yS = "Poprzednia", fS = "Następna", uS = "Właściciel", gS = "Stan nośnika", vS = "Stan okładki", bS = "Notatki", _S = "Zapisz", kS = "Odtworzenia", SS = "Ostatnie odtworzenie:", wS = "Nigdy", AS = "Usuń", PS = "Usuń z Discogs", xS = "Usunąć tę płytę z Discogs? Jej odtworzenia zostaną zachowane.", RS = "Wstecz", TS = "Zagraj coś", NS = "Zagraj coś innego", DS = "Odkryj coś na nowo", CS = "Odkryj coś innego na nowo", ES = "Oznacz jako odtworzoną", zS = "Odtworzona ✓", jS = "Nigdy nie odtwarzana", HS = "Pokaż szczegóły", MS = "Doprecyzuj losowanie", US = "Półka", LS = "Tryb ułożenia", GS = "Wszystkie konta razem", FS = "Półki", OS = "Półka zbiera style i gatunki Discogs. Płyta trafia na pierwszą półkę (o najniższym numerze priorytetu), która wymienia jeden z jej stylów; jeśli żadna nie wymienia, na pierwszą półkę, która wymienia jeden z jej gatunków.", YS = "Zaawansowane: edytuj półki", qS = "Półki opcjonalne", BS = "Włącz półki, które chcesz mieć. Płyta opuści wtedy swój gatunek i trafi na półkę, która pasuje do niej lepiej.", VS = "Wróć do domyślnych półek", WS = "Zastąpić Twoje półki domyślnymi? Twoje wybory dla poszczególnych płyt zostaną zachowane.", KS = "Włączona", IS = "Nazwa", ZS = "Gatunki Discogs (gdy żaden styl nie pasuje)", JS = "Style (oddzielone przecinkami, sprawdzane najpierw)", QS = "Priorytet", XS = "Przesuń w górę", ew = "Przesuń w dół", tw = "Usuń", sw = "Dodaj półkę", ow = "Nowa półka", aw = "{count, plural, one {# płyta} few {# płyty} many {# płyt} other {# płyty}}", iw = "Zapisz półki", nw = "Zapisano półki.", rw = "Style bez półki", lw = "Dodaj do…", cw = "Przenieś na inną półkę", dw = "Ułożona pod", mw = "Nazwa do ułożenia", $w = "Trygram", pw = "Zapisz", hw = "Wróć do automatycznego", yw = "Pierwsze trzy litery nazwy, pod którą ułożona jest płyta. Zmień nazwę, a trygram zmieni się razem z nią; albo wpisz własny.", fw = "Zapisano.", uw = "Wykonawcy", gw = "Wszyscy wykonawcy w kolejności na półkach, z trygramem zapisanym na półce. Popraw trygram, aby ułożyć wykonawcę gdzie indziej.", vw = "{count, plural, one {# płyta} few {# płyty} many {# płyt} other {# płyty}}", bw = "Automatycznie", _w = "Wykonawca", kw = "Gatunek", Sw = "Styl", ww = "Rok", Aw = "Płyty", Pw = "Nigdy nie odtwarzane", xw = "Odtworzenia w tym tygodniu", Rw = "Odtworzenia w tym miesiącu", Tw = "Odtworzenia w tym roku", Nw = "Odtworzenia łącznie", Dw = "Najczęściej odtwarzane płyty", Cw = "Najczęstsi wykonawcy", Ew = "Najczęstsze gatunki", zw = "Konto", jw = "—", Hw = "Coś poszło nie tak", Mw = {
-  title: Lk,
-  tabCollection: Gk,
-  tabPick: Fk,
-  tabShelving: Ok,
-  tabStats: Yk,
-  search: qk,
-  genreNonMusic: Bk,
-  genres: Vk,
-  styles: Wk,
-  owners: Kk,
-  formats: Ik,
-  decades: Zk,
-  noYear: Jk,
-  clearFilters: Qk,
-  filtersButton: Xk,
-  removeFilter: eS,
-  viewCovers: tS,
-  viewList: sS,
-  edit: oS,
-  label: aS,
-  settings: iS,
-  close: nS,
-  clearSelection: rS,
-  erase: lS,
-  filterSearch: cS,
-  noChoice: dS,
-  playedAt: mS,
-  notPlayedDays: $S,
-  records: pS,
-  noRecords: hS,
-  previous: yS,
-  next: fS,
-  owner: uS,
-  mediaCondition: gS,
-  sleeveCondition: vS,
-  notes: bS,
-  save: _S,
-  plays: kS,
-  lastPlayed: SS,
-  never: wS,
-  deletePlay: AS,
-  remove: PS,
-  confirmRemove: xS,
-  back: RS,
-  pick: TS,
-  reroll: NS,
-  rediscover: DS,
-  rediscoverAgain: CS,
-  markPlayed: ES,
-  played: zS,
-  neverPlayed: jS,
-  openDetails: HS,
-  refine: MS,
-  shelfPosition: US,
-  shelvingMode: LS,
-  allAccounts: GS,
-  familiesTitle: FS,
-  familiesHelp: OS,
-  familiesToggle: YS,
-  rayonsTitle: qS,
-  rayonsHelp: BS,
-  resetShelves: VS,
-  confirmReset: WS,
-  familyEnabled: KS,
-  familyName: IS,
-  familyGenres: ZS,
-  familyStyles: JS,
-  familyPriority: QS,
-  familyUp: XS,
-  familyDown: ew,
-  familyDelete: tw,
-  familyAdd: sw,
-  familyNew: ow,
-  familyRecords: aw,
-  familiesSave: iw,
-  familiesSaved: nw,
-  familiesUnclassified: rw,
-  familiesAddTo: lw,
-  familyOverride: cw,
-  sortedUnder: dw,
-  sortName: mw,
-  sortTrigram: $w,
-  sortSave: pw,
-  sortReset: hw,
-  sortHelp: yw,
-  sortSaved: fw,
-  artistsTitle: uw,
-  artistsHelp: gw,
-  artistRecords: vw,
-  familyAuto: bw,
-  modeArtist: _w,
-  modeGenre: kw,
-  modeStyle: Sw,
-  modeYear: ww,
-  statsRecords: Aw,
-  statsNever: Pw,
-  statsWeek: xw,
-  statsMonth: Rw,
-  statsYear: Tw,
-  statsTotal: Nw,
-  topRecords: Dw,
-  topArtists: Cw,
-  topGenres: Ew,
-  account: zw,
-  none: jw,
-  error: Hw
-}, Uw = "Vinyl Library", Lw = "Coleção", Gw = "Sorteio", Fw = "Organização", Ow = "Estatísticas", Yw = "Pesquisar título ou artista", qw = "Outros", Bw = "Gêneros", Vw = "Estilos", Ww = "Proprietários", Kw = "Formatos", Iw = "Décadas", Zw = "Sem ano", Jw = "Limpar filtros", Qw = "Filtros", Xw = "Remover", eA = "Capas", tA = "Lista", sA = "Editar", oA = "Selo", aA = "Configurações", iA = "Fechar", nA = "Limpar", rA = "Limpar o campo", lA = "Pesquisar…", cA = "Nada para escolher", dA = "Ouvido em (opcional)", mA = "Não ouvido há (dias)", $A = "{count, plural, one {# disco} other {# discos}}", pA = "Nenhum disco encontrado.", hA = "Anterior", yA = "Próximo", fA = "Proprietário", uA = "Condição do disco", gA = "Condição da capa", vA = "Notas", bA = "Salvar", _A = "Audições", kA = "Última audição:", SA = "Nunca", wA = "Excluir", AA = "Remover do Discogs", PA = "Remover este disco do Discogs? As audições dele são mantidas.", xA = "Voltar", RA = "Ouvir algo", TA = "Ouvir outra coisa", NA = "Redescobrir algo", DA = "Redescobrir outra coisa", CA = "Marcar como ouvido", EA = "Ouvido ✓", zA = "Nunca ouvido", jA = "Ver detalhes", HA = "Refinar o sorteio", MA = "Prateleira", UA = "Modo de organização", LA = "Todas as contas juntas", GA = "Prateleiras", FA = "Uma prateleira reúne estilos e gêneros do Discogs. Um disco vai para a primeira prateleira (menor número de prioridade) que lista um dos seus estilos; se nenhuma listar, vai para a primeira que listar um dos seus gêneros.", OA = "Avançado: editar as prateleiras", YA = "Prateleiras opcionais", qA = "Ative as prateleiras que quiser. Um disco então sai do seu gênero e vai para a prateleira que combina melhor com ele.", BA = "Voltar às prateleiras padrão", VA = "Substituir suas prateleiras pelas padrão? Suas escolhas disco a disco são mantidas.", WA = "Ativada", KA = "Nome", IA = "Gêneros do Discogs (usados quando nenhum estilo corresponde)", ZA = "Estilos (separados por vírgulas, verificados primeiro)", JA = "Prioridade", QA = "Subir", XA = "Descer", eP = "Excluir", tP = "Adicionar uma prateleira", sP = "Nova prateleira", oP = "{count, plural, one {# disco} other {# discos}}", aP = "Salvar as prateleiras", iP = "Prateleiras salvas.", nP = "Estilos sem prateleira", rP = "Adicionar a…", lP = "Colocar em outra prateleira", cP = "Arquivado em", dP = "Nome para arquivar", mP = "Trigrama", $P = "Salvar", pP = "Voltar ao automático", hP = "As três primeiras letras do nome sob o qual o disco é arquivado. Mude o nome e o trigrama acompanha; ou digite o seu.", yP = "Salvo.", fP = "Artistas", uP = "Todos os artistas na ordem das prateleiras, com o trigrama escrito na prateleira. Corrija um trigrama para arquivar um artista em outro lugar.", gP = "{count, plural, one {# disco} other {# discos}}", vP = "Automática", bP = "Artista", _P = "Gênero", kP = "Estilo", SP = "Ano", wP = "Discos", AP = "Nunca ouvidos", PP = "Audições esta semana", xP = "Audições este mês", RP = "Audições este ano", TP = "Audições no total", NP = "Discos mais ouvidos", DP = "Artistas mais ouvidos", CP = "Gêneros mais ouvidos", EP = "Conta", zP = "—", jP = "Algo deu errado", HP = {
-  title: Uw,
-  tabCollection: Lw,
-  tabPick: Gw,
-  tabShelving: Fw,
-  tabStats: Ow,
-  search: Yw,
-  genreNonMusic: qw,
-  genres: Bw,
-  styles: Vw,
-  owners: Ww,
-  formats: Kw,
-  decades: Iw,
-  noYear: Zw,
-  clearFilters: Jw,
-  filtersButton: Qw,
-  removeFilter: Xw,
-  viewCovers: eA,
-  viewList: tA,
-  edit: sA,
-  label: oA,
-  settings: aA,
-  close: iA,
-  clearSelection: nA,
-  erase: rA,
-  filterSearch: lA,
-  noChoice: cA,
-  playedAt: dA,
-  notPlayedDays: mA,
-  records: $A,
-  noRecords: pA,
-  previous: hA,
-  next: yA,
-  owner: fA,
-  mediaCondition: uA,
-  sleeveCondition: gA,
-  notes: vA,
-  save: bA,
-  plays: _A,
-  lastPlayed: kA,
-  never: SA,
-  deletePlay: wA,
-  remove: AA,
-  confirmRemove: PA,
-  back: xA,
-  pick: RA,
-  reroll: TA,
-  rediscover: NA,
-  rediscoverAgain: DA,
-  markPlayed: CA,
-  played: EA,
-  neverPlayed: zA,
-  openDetails: jA,
-  refine: HA,
-  shelfPosition: MA,
-  shelvingMode: UA,
-  allAccounts: LA,
-  familiesTitle: GA,
-  familiesHelp: FA,
-  familiesToggle: OA,
-  rayonsTitle: YA,
-  rayonsHelp: qA,
-  resetShelves: BA,
-  confirmReset: VA,
-  familyEnabled: WA,
-  familyName: KA,
-  familyGenres: IA,
-  familyStyles: ZA,
-  familyPriority: JA,
-  familyUp: QA,
-  familyDown: XA,
-  familyDelete: eP,
-  familyAdd: tP,
-  familyNew: sP,
-  familyRecords: oP,
-  familiesSave: aP,
-  familiesSaved: iP,
-  familiesUnclassified: nP,
-  familiesAddTo: rP,
-  familyOverride: lP,
-  sortedUnder: cP,
-  sortName: dP,
-  sortTrigram: mP,
-  sortSave: $P,
-  sortReset: pP,
-  sortHelp: hP,
-  sortSaved: yP,
-  artistsTitle: fP,
-  artistsHelp: uP,
-  artistRecords: gP,
-  familyAuto: vP,
-  modeArtist: bP,
-  modeGenre: _P,
-  modeStyle: kP,
-  modeYear: SP,
-  statsRecords: wP,
-  statsNever: AP,
-  statsWeek: PP,
-  statsMonth: xP,
-  statsYear: RP,
-  statsTotal: TP,
-  topRecords: NP,
-  topArtists: DP,
-  topGenres: CP,
-  account: EP,
-  none: zP,
-  error: jP
-}, MP = "Vinyl Library", UP = "Коллекция", LP = "Выбор", GP = "Расстановка", FP = "Статистика", OP = "Поиск по названию или исполнителю", YP = "Другое", qP = "Жанры", BP = "Стили", VP = "Владельцы", WP = "Форматы", KP = "Десятилетия", IP = "Без года", ZP = "Сбросить фильтры", JP = "Фильтры", QP = "Убрать", XP = "Обложки", ex = "Список", tx = "Изменить", sx = "Лейбл", ox = "Настройки", ax = "Закрыть", ix = "Снять все", nx = "Очистить поле", rx = "Поиск…", lx = "Выбирать не из чего", cx = "Дата прослушивания (необязательно)", dx = "Не прослушана (дней)", mx = "{count, plural, one {# пластинка} few {# пластинки} many {# пластинок} other {# пластинки}}", $x = "Пластинки не найдены.", px = "Назад", hx = "Далее", yx = "Владелец", fx = "Состояние диска", ux = "Состояние конверта", gx = "Заметки", vx = "Сохранить", bx = "Прослушивания", _x = "Последнее прослушивание:", kx = "Никогда", Sx = "Удалить", wx = "Удалить из Discogs", Ax = "Удалить эту пластинку из Discogs? Её прослушивания сохранятся.", Px = "Назад", xx = "Поставить что-нибудь", Rx = "Поставить что-то другое", Tx = "Переоткрыть что-нибудь", Nx = "Переоткрыть что-то другое", Dx = "Отметить как прослушанную", Cx = "Прослушана ✓", Ex = "Не прослушивалась", zx = "Показать подробности", jx = "Уточнить выбор", Hx = "Полка", Mx = "Режим расстановки", Ux = "Все аккаунты вместе", Lx = "Полки", Gx = "Полка объединяет стили и жанры Discogs. Пластинка попадает на первую полку (с наименьшим номером приоритета), в которой указан один из её стилей; если такой нет, то на первую полку, в которой указан один из её жанров.", Fx = "Дополнительно: изменить полки", Ox = "Дополнительные полки", Yx = "Включите нужные вам полки. Тогда пластинка уйдёт из своего жанра на полку, которая подходит ей лучше.", qx = "Вернуть стандартные полки", Bx = "Заменить ваши полки стандартными? Ваш выбор для отдельных пластинок сохранится.", Vx = "Включена", Wx = "Название", Kx = "Жанры Discogs (если ни один стиль не подходит)", Ix = "Стили (через запятую, проверяются первыми)", Zx = "Приоритет", Jx = "Выше", Qx = "Ниже", Xx = "Удалить", eR = "Добавить полку", tR = "Новая полка", sR = "{count, plural, one {# пластинка} few {# пластинки} many {# пластинок} other {# пластинки}}", oR = "Сохранить полки", aR = "Полки сохранены.", iR = "Стили без полки", nR = "Добавить на…", rR = "Поставить на другую полку", lR = "Расставлено как", cR = "Имя для расстановки", dR = "Триграмма", mR = "Сохранить", $R = "Вернуть автоматически", pR = "Первые три буквы имени, под которым расставлена пластинка. Измените имя, и триграмма изменится вслед за ним, или введите свою.", hR = "Сохранено.", yR = "Исполнители", fR = "Все исполнители в порядке расстановки, с триграммой, указанной на полке. Измените триграмму, чтобы поставить исполнителя в другое место.", uR = "{count, plural, one {# пластинка} few {# пластинки} many {# пластинок} other {# пластинки}}", gR = "Автоматически", vR = "Исполнитель", bR = "Жанр", _R = "Стиль", kR = "Год", SR = "Пластинки", wR = "Не прослушаны", AR = "Прослушиваний за неделю", PR = "Прослушиваний за месяц", xR = "Прослушиваний за год", RR = "Прослушиваний всего", TR = "Лучшие пластинки", NR = "Лучшие исполнители", DR = "Лучшие жанры", CR = "Аккаунт", ER = "—", zR = "Что-то пошло не так", jR = {
-  title: MP,
-  tabCollection: UP,
-  tabPick: LP,
-  tabShelving: GP,
-  tabStats: FP,
-  search: OP,
-  genreNonMusic: YP,
-  genres: qP,
-  styles: BP,
-  owners: VP,
-  formats: WP,
-  decades: KP,
-  noYear: IP,
-  clearFilters: ZP,
-  filtersButton: JP,
-  removeFilter: QP,
-  viewCovers: XP,
-  viewList: ex,
-  edit: tx,
-  label: sx,
-  settings: ox,
-  close: ax,
-  clearSelection: ix,
-  erase: nx,
-  filterSearch: rx,
-  noChoice: lx,
-  playedAt: cx,
-  notPlayedDays: dx,
-  records: mx,
-  noRecords: $x,
-  previous: px,
-  next: hx,
-  owner: yx,
-  mediaCondition: fx,
-  sleeveCondition: ux,
-  notes: gx,
-  save: vx,
-  plays: bx,
-  lastPlayed: _x,
-  never: kx,
-  deletePlay: Sx,
-  remove: wx,
-  confirmRemove: Ax,
-  back: Px,
-  pick: xx,
-  reroll: Rx,
-  rediscover: Tx,
-  rediscoverAgain: Nx,
-  markPlayed: Dx,
-  played: Cx,
-  neverPlayed: Ex,
-  openDetails: zx,
-  refine: jx,
-  shelfPosition: Hx,
-  shelvingMode: Mx,
-  allAccounts: Ux,
-  familiesTitle: Lx,
-  familiesHelp: Gx,
-  familiesToggle: Fx,
-  rayonsTitle: Ox,
-  rayonsHelp: Yx,
-  resetShelves: qx,
-  confirmReset: Bx,
-  familyEnabled: Vx,
-  familyName: Wx,
-  familyGenres: Kx,
-  familyStyles: Ix,
-  familyPriority: Zx,
-  familyUp: Jx,
-  familyDown: Qx,
-  familyDelete: Xx,
-  familyAdd: eR,
-  familyNew: tR,
-  familyRecords: sR,
-  familiesSave: oR,
-  familiesSaved: aR,
-  familiesUnclassified: iR,
-  familiesAddTo: nR,
-  familyOverride: rR,
-  sortedUnder: lR,
-  sortName: cR,
-  sortTrigram: dR,
-  sortSave: mR,
-  sortReset: $R,
-  sortHelp: pR,
-  sortSaved: hR,
-  artistsTitle: yR,
-  artistsHelp: fR,
-  artistRecords: uR,
-  familyAuto: gR,
-  modeArtist: vR,
-  modeGenre: bR,
-  modeStyle: _R,
-  modeYear: kR,
-  statsRecords: SR,
-  statsNever: wR,
-  statsWeek: AR,
-  statsMonth: PR,
-  statsYear: xR,
-  statsTotal: RR,
-  topRecords: TR,
-  topArtists: NR,
-  topGenres: DR,
-  account: CR,
-  none: ER,
-  error: zR
-}, HR = "Vinyl Library", MR = "Samling", UR = "Slumpa", LR = "Hyllordning", GR = "Statistik", FR = "Sök titel eller artist", OR = "Övrigt", YR = "Genrer", qR = "Stilar", BR = "Ägare", VR = "Format", WR = "Årtionden", KR = "Inget år", IR = "Rensa filter", ZR = "Filter", JR = "Ta bort", QR = "Omslag", XR = "Lista", e0 = "Redigera", t0 = "Skivbolag", s0 = "Inställningar", o0 = "Stäng", a0 = "Avmarkera allt", i0 = "Töm fältet", n0 = "Sök…", r0 = "Inget att välja", l0 = "Spelad den (valfritt)", c0 = "Inte spelad på (dagar)", d0 = "{count, plural, one {# skiva} other {# skivor}}", m0 = "Ingen skiva hittades.", $0 = "Föregående", p0 = "Nästa", h0 = "Ägare", y0 = "Skivans skick", f0 = "Omslagets skick", u0 = "Anteckningar", g0 = "Spara", v0 = "Lyssningar", b0 = "Senast spelad:", _0 = "Aldrig", k0 = "Ta bort", S0 = "Ta bort från Discogs", w0 = "Ta bort den här skivan från Discogs? Lyssningarna behålls.", A0 = "Tillbaka", P0 = "Spela något", x0 = "Spela något annat", R0 = "Återupptäck något", T0 = "Återupptäck något annat", N0 = "Markera som spelad", D0 = "Spelad ✓", C0 = "Aldrig spelad", E0 = "Visa detaljer", z0 = "Förfina slumpvalet", j0 = "Hylla", H0 = "Läge för hyllordning", M0 = "Alla konton tillsammans", U0 = "Hyllor", L0 = "En hylla samlar Discogs-stilar och -genrer. En skiva hamnar på den första hyllan (lägst prioritetsnummer) som listar någon av dess stilar. Om ingen gör det hamnar den på den första hyllan som listar någon av dess genrer.", G0 = "Avancerat: redigera hyllorna", F0 = "Valfria hyllor", O0 = "Slå på de hyllor du vill ha. En skiva lämnar då sin genre för den hylla som passar den bättre.", Y0 = "Tillbaka till standardhyllorna", q0 = "Ersätta dina hyllor med standardhyllorna? Dina val skiva för skiva behålls.", B0 = "Aktiv", V0 = "Namn", W0 = "Discogs-genrer (används när ingen stil matchar)", K0 = "Stilar (kommaseparerade, kontrolleras först)", I0 = "Prioritet", Z0 = "Flytta upp", J0 = "Flytta ned", Q0 = "Ta bort", X0 = "Lägg till en hylla", eT = "Ny hylla", tT = "{count, plural, one {# skiva} other {# skivor}}", sT = "Spara hyllorna", oT = "Hyllorna är sparade.", aT = "Stilar utan hylla", iT = "Lägg till i…", nT = "Ställ på en annan hylla", rT = "Sorterad under", lT = "Namn att sortera under", cT = "Trigram", dT = "Spara", mT = "Tillbaka till automatiskt", $T = "De tre första bokstäverna i namnet som skivan sorteras under. Ändra namnet så följer trigrammet med, eller skriv ett eget.", pT = "Sparat.", hT = "Artister", yT = "Alla artister i hyllordning, med trigrammet som står på hyllan. Rätta ett trigram för att sortera in en artist någon annanstans.", fT = "{count, plural, one {# skiva} other {# skivor}}", uT = "Automatisk", gT = "Artist", vT = "Genre", bT = "Stil", _T = "År", kT = "Skivor", ST = "Aldrig spelade", wT = "Lyssningar den här veckan", AT = "Lyssningar den här månaden", PT = "Lyssningar i år", xT = "Lyssningar totalt", RT = "Mest spelade skivor", TT = "Mest spelade artister", NT = "Mest spelade genrer", DT = "Konto", CT = "—", ET = "Något gick fel", zT = {
-  title: HR,
-  tabCollection: MR,
-  tabPick: UR,
-  tabShelving: LR,
-  tabStats: GR,
-  search: FR,
-  genreNonMusic: OR,
-  genres: YR,
-  styles: qR,
-  owners: BR,
-  formats: VR,
-  decades: WR,
-  noYear: KR,
-  clearFilters: IR,
-  filtersButton: ZR,
-  removeFilter: JR,
-  viewCovers: QR,
-  viewList: XR,
-  edit: e0,
-  label: t0,
-  settings: s0,
-  close: o0,
-  clearSelection: a0,
-  erase: i0,
-  filterSearch: n0,
-  noChoice: r0,
-  playedAt: l0,
-  notPlayedDays: c0,
-  records: d0,
-  noRecords: m0,
-  previous: $0,
-  next: p0,
-  owner: h0,
-  mediaCondition: y0,
-  sleeveCondition: f0,
-  notes: u0,
-  save: g0,
-  plays: v0,
-  lastPlayed: b0,
-  never: _0,
-  deletePlay: k0,
-  remove: S0,
-  confirmRemove: w0,
-  back: A0,
-  pick: P0,
-  reroll: x0,
-  rediscover: R0,
-  rediscoverAgain: T0,
-  markPlayed: N0,
-  played: D0,
-  neverPlayed: C0,
-  openDetails: E0,
-  refine: z0,
-  shelfPosition: j0,
-  shelvingMode: H0,
-  allAccounts: M0,
-  familiesTitle: U0,
-  familiesHelp: L0,
-  familiesToggle: G0,
-  rayonsTitle: F0,
-  rayonsHelp: O0,
-  resetShelves: Y0,
-  confirmReset: q0,
-  familyEnabled: B0,
-  familyName: V0,
-  familyGenres: W0,
-  familyStyles: K0,
-  familyPriority: I0,
-  familyUp: Z0,
-  familyDown: J0,
-  familyDelete: Q0,
-  familyAdd: X0,
-  familyNew: eT,
-  familyRecords: tT,
-  familiesSave: sT,
-  familiesSaved: oT,
-  familiesUnclassified: aT,
+  error: Bs,
+  sync: Vs,
+  syncing: Ws,
+  synced: Ks,
+  syncFailed: Is
+}, Js = "Vinyl Library", Qs = "Samling", Xs = "Valg", eo = "Opstilling", to = "Statistik", so = "Søg efter titel eller kunstner", oo = "Andet", io = "Genrer", no = "Stilarter", ao = "Ejere", ro = "Formater", lo = "Årtier", co = "Uden år", mo = "Ryd filtre", $o = "Filtre", po = "Fjern", yo = "Covers", ho = "Liste", fo = "Rediger", uo = "Label", go = "Indstillinger", vo = "Luk", bo = "Fravælg alle", _o = "Ryd feltet", ko = "Søg…", So = "Intet at vælge", wo = "Afspillet den (valgfrit)", Ao = "Ikke afspillet i (dage)", Po = "{count, plural, one {# plade} other {# plader}}", Ro = "Ingen plader fundet.", xo = "Forrige", To = "Næste", No = "Ejer", Do = "Pladens stand", Co = "Omslagets stand", zo = "Noter", Eo = "Gem", jo = "Afspilninger", Ho = "Sidst afspillet:", Fo = "Aldrig", Mo = "Slet", Uo = "Fjern fra Discogs", Lo = "Vil du fjerne denne plade fra Discogs? Dens afspilninger bevares.", Go = "Tilbage", Oo = "Spil noget", Yo = "Spil noget andet", qo = "Genopdag noget", Bo = "Genopdag noget andet", Vo = "Markér som afspillet", Wo = "Afspillet ✓", Ko = "Aldrig afspillet", Io = "Vis detaljer", Zo = "Præcisér valget", Jo = "Hylde", Qo = "Opstillingsmåde", Xo = "Alle konti samlet", ei = "Hylder", ti = "En hylde samler Discogs-stilarter og -genrer. En plade kommer på den første hylde (laveste prioritetsnummer), der har en af dens stilarter. Hvis ingen har det, kommer den på den første hylde, der har en af dens genrer.", si = "Avanceret: rediger hylderne", oi = "Valgfrie hylder", ii = "Slå de hylder til, du vil have. En plade forlader så sin genre til fordel for den hylde, der passer bedre til den.", ni = "Tilbage til standardhylderne", ai = "Vil du erstatte dine hylder med standardhylderne? Dine valg for de enkelte plader bevares.", ri = "Aktiv", li = "Navn", ci = "Discogs-genrer (bruges, når ingen stil passer)", di = "Stilarter (adskilt med komma, tjekkes først)", mi = "Prioritet", $i = "Flyt op", pi = "Flyt ned", yi = "Slet", hi = "Tilføj en hylde", fi = "Ny hylde", ui = "{count, plural, one {# plade} other {# plader}}", gi = "Gem hylderne", vi = "Hylderne er gemt.", bi = "Stilarter uden hylde", _i = "Føj til…", ki = "Stil på en anden hylde", Si = "Sorteret under", wi = "Navn at sortere under", Ai = "Trigram", Pi = "Gem", Ri = "Tilbage til automatisk", xi = "De første tre bogstaver i det navn, pladen er sorteret under. Ændrer du navnet, følger trigrammet med. Du kan også skrive dit eget.", Ti = "Gemt.", Ni = "Kunstnere", Di = "Alle kunstnere i hyldernes rækkefølge, med det trigram, der står på hylden. Ret et trigram for at sortere en kunstner et andet sted.", Ci = "{count, plural, one {# plade} other {# plader}}", zi = "Automatisk", Ei = "Kunstner", ji = "Genre", Hi = "Stil", Fi = "År", Mi = "Plader", Ui = "Aldrig afspillet", Li = "Afspilninger denne uge", Gi = "Afspilninger denne måned", Oi = "Afspilninger i år", Yi = "Afspilninger i alt", qi = "Mest afspillede plader", Bi = "Mest afspillede kunstnere", Vi = "Mest afspillede genrer", Wi = "Konto", Ki = "—", Ii = "Noget gik galt", Zi = "Synkroniser", Ji = "Synkroniserer…", Qi = "Synkroniseret. Tilføjet: {added} · Fjernet: {removed}", Xi = "Kunne ikke synkronisere:", en = {
+  title: Js,
+  tabCollection: Qs,
+  tabPick: Xs,
+  tabShelving: eo,
+  tabStats: to,
+  search: so,
+  genreNonMusic: oo,
+  genres: io,
+  styles: no,
+  owners: ao,
+  formats: ro,
+  decades: lo,
+  noYear: co,
+  clearFilters: mo,
+  filtersButton: $o,
+  removeFilter: po,
+  viewCovers: yo,
+  viewList: ho,
+  edit: fo,
+  label: uo,
+  settings: go,
+  close: vo,
+  clearSelection: bo,
+  erase: _o,
+  filterSearch: ko,
+  noChoice: So,
+  playedAt: wo,
+  notPlayedDays: Ao,
+  records: Po,
+  noRecords: Ro,
+  previous: xo,
+  next: To,
+  owner: No,
+  mediaCondition: Do,
+  sleeveCondition: Co,
+  notes: zo,
+  save: Eo,
+  plays: jo,
+  lastPlayed: Ho,
+  never: Fo,
+  deletePlay: Mo,
+  remove: Uo,
+  confirmRemove: Lo,
+  back: Go,
+  pick: Oo,
+  reroll: Yo,
+  rediscover: qo,
+  rediscoverAgain: Bo,
+  markPlayed: Vo,
+  played: Wo,
+  neverPlayed: Ko,
+  openDetails: Io,
+  refine: Zo,
+  shelfPosition: Jo,
+  shelvingMode: Qo,
+  allAccounts: Xo,
+  familiesTitle: ei,
+  familiesHelp: ti,
+  familiesToggle: si,
+  rayonsTitle: oi,
+  rayonsHelp: ii,
+  resetShelves: ni,
+  confirmReset: ai,
+  familyEnabled: ri,
+  familyName: li,
+  familyGenres: ci,
+  familyStyles: di,
+  familyPriority: mi,
+  familyUp: $i,
+  familyDown: pi,
+  familyDelete: yi,
+  familyAdd: hi,
+  familyNew: fi,
+  familyRecords: ui,
+  familiesSave: gi,
+  familiesSaved: vi,
+  familiesUnclassified: bi,
+  familiesAddTo: _i,
+  familyOverride: ki,
+  sortedUnder: Si,
+  sortName: wi,
+  sortTrigram: Ai,
+  sortSave: Pi,
+  sortReset: Ri,
+  sortHelp: xi,
+  sortSaved: Ti,
+  artistsTitle: Ni,
+  artistsHelp: Di,
+  artistRecords: Ci,
+  familyAuto: zi,
+  modeArtist: Ei,
+  modeGenre: ji,
+  modeStyle: Hi,
+  modeYear: Fi,
+  statsRecords: Mi,
+  statsNever: Ui,
+  statsWeek: Li,
+  statsMonth: Gi,
+  statsYear: Oi,
+  statsTotal: Yi,
+  topRecords: qi,
+  topArtists: Bi,
+  topGenres: Vi,
+  account: Wi,
+  none: Ki,
+  error: Ii,
+  sync: Zi,
+  syncing: Ji,
+  synced: Qi,
+  syncFailed: Xi
+}, tn = "Vinyl Library", sn = "Sammlung", on = "Auswahl", nn = "Regalordnung", an = "Statistik", rn = "Titel oder Künstler suchen", ln = "Sonstiges", cn = "Genres", dn = "Stile", mn = "Besitzer", $n = "Formate", pn = "Jahrzehnte", yn = "Ohne Jahr", hn = "Filter löschen", fn = "Filter", un = "Entfernen", gn = "Cover", vn = "Liste", bn = "Bearbeiten", _n = "Label", kn = "Einstellungen", Sn = "Schließen", wn = "Auswahl löschen", An = "Feld leeren", Pn = "Suchen…", Rn = "Nichts vorhanden", xn = "Gespielt am (optional)", Tn = "Nicht gespielt seit (Tagen)", Nn = "{count, plural, one {# Platte} other {# Platten}}", Dn = "Keine Platte gefunden.", Cn = "Zurück", zn = "Weiter", En = "Besitzer", jn = "Zustand der Platte", Hn = "Zustand der Hülle", Fn = "Notizen", Mn = "Speichern", Un = "Wiedergaben", Ln = "Zuletzt gespielt:", Gn = "Nie", On = "Löschen", Yn = "Aus Discogs entfernen", qn = "Diese Platte aus Discogs entfernen? Ihre Wiedergaben bleiben erhalten.", Bn = "Zurück", Vn = "Etwas auflegen", Wn = "Etwas anderes auflegen", Kn = "Etwas wiederentdecken", In = "Etwas anderes wiederentdecken", Zn = "Als gespielt markieren", Jn = "Gespielt ✓", Qn = "Nie gespielt", Xn = "Details anzeigen", ea = "Auswahl eingrenzen", ta = "Regal", sa = "Regalmodus", oa = "Alle Konten zusammen", ia = "Regale", na = "Ein Regal fasst Discogs-Stile und -Genres zusammen. Eine Platte kommt in das erste Regal (mit der niedrigsten Prioritätsnummer), das einen ihrer Stile enthält. Gibt es keins, kommt sie in das erste Regal, das eines ihrer Genres enthält.", aa = "Erweitert: Regale bearbeiten", ra = "Zusatzregale", la = "Schalte die Regale ein, die dir gefallen. Eine Platte wechselt dann von ihrem Genre in das Regal, das besser zu ihr passt.", ca = "Zurück zu den Standardregalen", da = "Deine Regale durch die Standardregale ersetzen? Deine Entscheidungen für einzelne Platten bleiben erhalten.", ma = "Aktiv", $a = "Name", pa = "Discogs-Genres (gelten, wenn kein Stil passt)", ya = "Stile (durch Kommas getrennt, werden zuerst geprüft)", ha = "Priorität", fa = "Nach oben", ua = "Nach unten", ga = "Löschen", va = "Regal hinzufügen", ba = "Neues Regal", _a = "{count, plural, one {# Platte} other {# Platten}}", ka = "Regale speichern", Sa = "Regale gespeichert.", wa = "Stile ohne Regal", Aa = "Hinzufügen zu…", Pa = "In ein anderes Regal stellen", Ra = "Einsortiert unter", xa = "Name zum Einsortieren", Ta = "Kürzel", Na = "Speichern", Da = "Zurück zu automatisch", Ca = "Die ersten drei Buchstaben des Namens, unter dem die Platte einsortiert ist. Ändere den Namen, dann folgt das Kürzel, oder gib ein eigenes ein.", za = "Gespeichert.", Ea = "Künstler", ja = "Alle Künstler in der Reihenfolge der Regale, mit dem Kürzel, das am Regal steht. Korrigiere ein Kürzel, um einen Künstler woanders einzusortieren.", Ha = "{count, plural, one {# Platte} other {# Platten}}", Fa = "Automatisch", Ma = "Künstler", Ua = "Genre", La = "Stil", Ga = "Jahr", Oa = "Platten", Ya = "Nie gespielt", qa = "Wiedergaben diese Woche", Ba = "Wiedergaben diesen Monat", Va = "Wiedergaben dieses Jahr", Wa = "Wiedergaben insgesamt", Ka = "Meistgespielte Platten", Ia = "Meistgespielte Künstler", Za = "Meistgespielte Genres", Ja = "Konto", Qa = "—", Xa = "Etwas ist schiefgelaufen", er = "Synchronisieren", tr = "Wird synchronisiert…", sr = "Synchronisiert. Hinzugefügt: {added} · Entfernt: {removed}", or = "Synchronisierung fehlgeschlagen:", ir = {
+  title: tn,
+  tabCollection: sn,
+  tabPick: on,
+  tabShelving: nn,
+  tabStats: an,
+  search: rn,
+  genreNonMusic: ln,
+  genres: cn,
+  styles: dn,
+  owners: mn,
+  formats: $n,
+  decades: pn,
+  noYear: yn,
+  clearFilters: hn,
+  filtersButton: fn,
+  removeFilter: un,
+  viewCovers: gn,
+  viewList: vn,
+  edit: bn,
+  label: _n,
+  settings: kn,
+  close: Sn,
+  clearSelection: wn,
+  erase: An,
+  filterSearch: Pn,
+  noChoice: Rn,
+  playedAt: xn,
+  notPlayedDays: Tn,
+  records: Nn,
+  noRecords: Dn,
+  previous: Cn,
+  next: zn,
+  owner: En,
+  mediaCondition: jn,
+  sleeveCondition: Hn,
+  notes: Fn,
+  save: Mn,
+  plays: Un,
+  lastPlayed: Ln,
+  never: Gn,
+  deletePlay: On,
+  remove: Yn,
+  confirmRemove: qn,
+  back: Bn,
+  pick: Vn,
+  reroll: Wn,
+  rediscover: Kn,
+  rediscoverAgain: In,
+  markPlayed: Zn,
+  played: Jn,
+  neverPlayed: Qn,
+  openDetails: Xn,
+  refine: ea,
+  shelfPosition: ta,
+  shelvingMode: sa,
+  allAccounts: oa,
+  familiesTitle: ia,
+  familiesHelp: na,
+  familiesToggle: aa,
+  rayonsTitle: ra,
+  rayonsHelp: la,
+  resetShelves: ca,
+  confirmReset: da,
+  familyEnabled: ma,
+  familyName: $a,
+  familyGenres: pa,
+  familyStyles: ya,
+  familyPriority: ha,
+  familyUp: fa,
+  familyDown: ua,
+  familyDelete: ga,
+  familyAdd: va,
+  familyNew: ba,
+  familyRecords: _a,
+  familiesSave: ka,
+  familiesSaved: Sa,
+  familiesUnclassified: wa,
+  familiesAddTo: Aa,
+  familyOverride: Pa,
+  sortedUnder: Ra,
+  sortName: xa,
+  sortTrigram: Ta,
+  sortSave: Na,
+  sortReset: Da,
+  sortHelp: Ca,
+  sortSaved: za,
+  artistsTitle: Ea,
+  artistsHelp: ja,
+  artistRecords: Ha,
+  familyAuto: Fa,
+  modeArtist: Ma,
+  modeGenre: Ua,
+  modeStyle: La,
+  modeYear: Ga,
+  statsRecords: Oa,
+  statsNever: Ya,
+  statsWeek: qa,
+  statsMonth: Ba,
+  statsYear: Va,
+  statsTotal: Wa,
+  topRecords: Ka,
+  topArtists: Ia,
+  topGenres: Za,
+  account: Ja,
+  none: Qa,
+  error: Xa,
+  sync: er,
+  syncing: tr,
+  synced: sr,
+  syncFailed: or
+}, nr = "Vinyl Library", ar = "Collection", rr = "Pick", lr = "Shelving", cr = "Stats", dr = "Search title or artist", mr = "Other", $r = "Genres", pr = "Styles", yr = "Owners", hr = "Formats", fr = "Decades", ur = "No year", gr = "Clear filters", vr = "Filters", br = "Remove", _r = "Covers", kr = "List", Sr = "Edit", wr = "Label", Ar = "Settings", Pr = "Close", Rr = "Clear", xr = "Clear the field", Tr = "Search…", Nr = "Nothing here", Dr = "Played on (optional)", Cr = "Not played for (days)", zr = "{count, plural, one {# record} other {# records}}", Er = "No record found.", jr = "Previous", Hr = "Next", Fr = "Owner", Mr = "Media condition", Ur = "Sleeve condition", Lr = "Notes", Gr = "Save", Or = "Plays", Yr = "Last played", qr = "Never", Br = "Delete", Vr = "Remove from Discogs", Wr = "Remove this record from Discogs? Its plays are kept.", Kr = "Back", Ir = "Play something", Zr = "Play something else", Jr = "Rediscover something", Qr = "Rediscover something else", Xr = "Mark as played", el = "Played ✓", tl = "Never played", sl = "Show the details", ol = "Refine the pick", il = "Shelf", nl = "Shelving mode", al = "All accounts together", rl = "Shelves", ll = "A shelf gathers Discogs styles and genres. A record goes on the first shelf (lowest priority number) that lists one of its styles; if none does, on the first shelf that lists one of its genres.", cl = "Advanced: edit the shelves", dl = "Optional shelves", ml = "Switch on the shelves you want. A record then leaves its genre for the shelf that fits it better.", $l = "Back to the default shelves", pl = "Replace your shelves by the default ones? Your record-by-record choices are kept.", yl = "Enabled", hl = "Name", fl = "Discogs genres (used when no style matches)", ul = "Styles (comma-separated, checked first)", gl = "Priority", vl = "Move up", bl = "Move down", _l = "Delete", kl = "Add a shelf", Sl = "New shelf", wl = "{count, plural, one {# record} other {# records}}", Al = "Save the shelves", Pl = "Shelves saved.", Rl = "Styles on no shelf", xl = "Add to…", Tl = "Put on another shelf", Nl = "Filed under", Dl = "Name to file under", Cl = "Trigram", zl = "Save", El = "Back to automatic", jl = "The first three letters of the name the record is filed under. Change the name and the trigram follows; or type your own.", Hl = "Saved.", Fl = "Artists", Ml = "Every artist in shelf order, with the trigram written on the shelf. Correct a trigram to file an artist elsewhere.", Ul = "{count, plural, one {# record} other {# records}}", Ll = "Automatic", Gl = "Artist", Ol = "Genre", Yl = "Style", ql = "Year", Bl = "Records", Vl = "Never played", Wl = "Plays this week", Kl = "Plays this month", Il = "Plays this year", Zl = "Plays in total", Jl = "Top records", Ql = "Top artists", Xl = "Top genres", ec = "Account", tc = "—", sc = "Something went wrong", oc = "Sync", ic = "Syncing…", nc = "Synced. Added: {added} · Removed: {removed}", ac = "Could not sync:", we = {
+  title: nr,
+  tabCollection: ar,
+  tabPick: rr,
+  tabShelving: lr,
+  tabStats: cr,
+  search: dr,
+  genreNonMusic: mr,
+  genres: $r,
+  styles: pr,
+  owners: yr,
+  formats: hr,
+  decades: fr,
+  noYear: ur,
+  clearFilters: gr,
+  filtersButton: vr,
+  removeFilter: br,
+  viewCovers: _r,
+  viewList: kr,
+  edit: Sr,
+  label: wr,
+  settings: Ar,
+  close: Pr,
+  clearSelection: Rr,
+  erase: xr,
+  filterSearch: Tr,
+  noChoice: Nr,
+  playedAt: Dr,
+  notPlayedDays: Cr,
+  records: zr,
+  noRecords: Er,
+  previous: jr,
+  next: Hr,
+  owner: Fr,
+  mediaCondition: Mr,
+  sleeveCondition: Ur,
+  notes: Lr,
+  save: Gr,
+  plays: Or,
+  lastPlayed: Yr,
+  never: qr,
+  deletePlay: Br,
+  remove: Vr,
+  confirmRemove: Wr,
+  back: Kr,
+  pick: Ir,
+  reroll: Zr,
+  rediscover: Jr,
+  rediscoverAgain: Qr,
+  markPlayed: Xr,
+  played: el,
+  neverPlayed: tl,
+  openDetails: sl,
+  refine: ol,
+  shelfPosition: il,
+  shelvingMode: nl,
+  allAccounts: al,
+  familiesTitle: rl,
+  familiesHelp: ll,
+  familiesToggle: cl,
+  rayonsTitle: dl,
+  rayonsHelp: ml,
+  resetShelves: $l,
+  confirmReset: pl,
+  familyEnabled: yl,
+  familyName: hl,
+  familyGenres: fl,
+  familyStyles: ul,
+  familyPriority: gl,
+  familyUp: vl,
+  familyDown: bl,
+  familyDelete: _l,
+  familyAdd: kl,
+  familyNew: Sl,
+  familyRecords: wl,
+  familiesSave: Al,
+  familiesSaved: Pl,
+  familiesUnclassified: Rl,
+  familiesAddTo: xl,
+  familyOverride: Tl,
+  sortedUnder: Nl,
+  sortName: Dl,
+  sortTrigram: Cl,
+  sortSave: zl,
+  sortReset: El,
+  sortHelp: jl,
+  sortSaved: Hl,
+  artistsTitle: Fl,
+  artistsHelp: Ml,
+  artistRecords: Ul,
+  familyAuto: Ll,
+  modeArtist: Gl,
+  modeGenre: Ol,
+  modeStyle: Yl,
+  modeYear: ql,
+  statsRecords: Bl,
+  statsNever: Vl,
+  statsWeek: Wl,
+  statsMonth: Kl,
+  statsYear: Il,
+  statsTotal: Zl,
+  topRecords: Jl,
+  topArtists: Ql,
+  topGenres: Xl,
+  account: ec,
+  none: tc,
+  error: sc,
+  sync: oc,
+  syncing: ic,
+  synced: nc,
+  syncFailed: ac
+}, rc = "Vinyl Library", lc = "Colección", cc = "Elegir", dc = "Estantería", mc = "Estadísticas", $c = "Buscar título o artista", pc = "Otros", yc = "Géneros", hc = "Estilos", fc = "Propietarios", uc = "Formatos", gc = "Décadas", vc = "Sin año", bc = "Quitar filtros", _c = "Filtros", kc = "Quitar", Sc = "Portadas", wc = "Lista", Ac = "Editar", Pc = "Sello", Rc = "Ajustes", xc = "Cerrar", Tc = "Borrar", Nc = "Vaciar el campo", Dc = "Buscar…", Cc = "Nada por aquí", zc = "Escuchado el (opcional)", Ec = "Sin escuchar desde hace (días)", jc = "{count, plural, one {# disco} other {# discos}}", Hc = "No se ha encontrado ningún disco.", Fc = "Anterior", Mc = "Siguiente", Uc = "Propietario", Lc = "Estado del disco", Gc = "Estado de la funda", Oc = "Notas", Yc = "Guardar", qc = "Escuchas", Bc = "Última escucha:", Vc = "Nunca", Wc = "Eliminar", Kc = "Quitar de Discogs", Ic = "¿Quitar este disco de Discogs? Sus escuchas se conservan.", Zc = "Volver", Jc = "Escuchar algo", Qc = "Escuchar otra cosa", Xc = "Redescubrir algo", ed = "Redescubrir otra cosa", td = "Marcar como escuchado", sd = "Escuchado ✓", od = "Nunca escuchado", id = "Ver los detalles", nd = "Afinar la elección", ad = "Estante", rd = "Modo de estantería", ld = "Todas las cuentas juntas", cd = "Estantes", dd = "Un estante reúne estilos y géneros de Discogs. Un disco va al primer estante (el de número de prioridad más bajo) que incluye uno de sus estilos; si ninguno lo hace, al primer estante que incluye uno de sus géneros.", md = "Avanzado: editar los estantes", $d = "Estantes opcionales", pd = "Activa los estantes que quieras. Así, un disco deja su género para ir al estante que mejor le encaje.", yd = "Volver a los estantes por defecto", hd = "¿Sustituir tus estantes por los de por defecto? Se conservan las elecciones que hayas hecho disco a disco.", fd = "Activado", ud = "Nombre", gd = "Géneros de Discogs (se usan si ningún estilo coincide)", vd = "Estilos (separados por comas, se comprueban primero)", bd = "Prioridad", _d = "Subir", kd = "Bajar", Sd = "Eliminar", wd = "Añadir un estante", Ad = "Estante nuevo", Pd = "{count, plural, one {# disco} other {# discos}}", Rd = "Guardar los estantes", xd = "Estantes guardados.", Td = "Estilos sin estante", Nd = "Añadir a…", Dd = "Poner en otro estante", Cd = "Archivado como", zd = "Nombre para archivar", Ed = "Trigrama", jd = "Guardar", Hd = "Volver a automático", Fd = "Las tres primeras letras del nombre con el que se archiva el disco. Cambia el nombre y el trigrama lo sigue; o escribe el tuyo.", Md = "Guardado.", Ud = "Artistas", Ld = "Todos los artistas en el orden de los estantes, con el trigrama escrito en el estante. Corrige un trigrama para archivar a un artista en otro sitio.", Gd = "{count, plural, one {# disco} other {# discos}}", Od = "Automático", Yd = "Artista", qd = "Género", Bd = "Estilo", Vd = "Año", Wd = "Discos", Kd = "Nunca escuchados", Id = "Escuchas esta semana", Zd = "Escuchas este mes", Jd = "Escuchas este año", Qd = "Escuchas en total", Xd = "Discos más escuchados", em = "Artistas más escuchados", tm = "Géneros más escuchados", sm = "Cuenta", om = "—", im = "Algo ha salido mal", nm = "Sincronizar", am = "Sincronizando…", rm = "Sincronizado. Añadidos: {added} · Quitados: {removed}", lm = "No se pudo sincronizar:", cm = {
+  title: rc,
+  tabCollection: lc,
+  tabPick: cc,
+  tabShelving: dc,
+  tabStats: mc,
+  search: $c,
+  genreNonMusic: pc,
+  genres: yc,
+  styles: hc,
+  owners: fc,
+  formats: uc,
+  decades: gc,
+  noYear: vc,
+  clearFilters: bc,
+  filtersButton: _c,
+  removeFilter: kc,
+  viewCovers: Sc,
+  viewList: wc,
+  edit: Ac,
+  label: Pc,
+  settings: Rc,
+  close: xc,
+  clearSelection: Tc,
+  erase: Nc,
+  filterSearch: Dc,
+  noChoice: Cc,
+  playedAt: zc,
+  notPlayedDays: Ec,
+  records: jc,
+  noRecords: Hc,
+  previous: Fc,
+  next: Mc,
+  owner: Uc,
+  mediaCondition: Lc,
+  sleeveCondition: Gc,
+  notes: Oc,
+  save: Yc,
+  plays: qc,
+  lastPlayed: Bc,
+  never: Vc,
+  deletePlay: Wc,
+  remove: Kc,
+  confirmRemove: Ic,
+  back: Zc,
+  pick: Jc,
+  reroll: Qc,
+  rediscover: Xc,
+  rediscoverAgain: ed,
+  markPlayed: td,
+  played: sd,
+  neverPlayed: od,
+  openDetails: id,
+  refine: nd,
+  shelfPosition: ad,
+  shelvingMode: rd,
+  allAccounts: ld,
+  familiesTitle: cd,
+  familiesHelp: dd,
+  familiesToggle: md,
+  rayonsTitle: $d,
+  rayonsHelp: pd,
+  resetShelves: yd,
+  confirmReset: hd,
+  familyEnabled: fd,
+  familyName: ud,
+  familyGenres: gd,
+  familyStyles: vd,
+  familyPriority: bd,
+  familyUp: _d,
+  familyDown: kd,
+  familyDelete: Sd,
+  familyAdd: wd,
+  familyNew: Ad,
+  familyRecords: Pd,
+  familiesSave: Rd,
+  familiesSaved: xd,
+  familiesUnclassified: Td,
+  familiesAddTo: Nd,
+  familyOverride: Dd,
+  sortedUnder: Cd,
+  sortName: zd,
+  sortTrigram: Ed,
+  sortSave: jd,
+  sortReset: Hd,
+  sortHelp: Fd,
+  sortSaved: Md,
+  artistsTitle: Ud,
+  artistsHelp: Ld,
+  artistRecords: Gd,
+  familyAuto: Od,
+  modeArtist: Yd,
+  modeGenre: qd,
+  modeStyle: Bd,
+  modeYear: Vd,
+  statsRecords: Wd,
+  statsNever: Kd,
+  statsWeek: Id,
+  statsMonth: Zd,
+  statsYear: Jd,
+  statsTotal: Qd,
+  topRecords: Xd,
+  topArtists: em,
+  topGenres: tm,
+  account: sm,
+  none: om,
+  error: im,
+  sync: nm,
+  syncing: am,
+  synced: rm,
+  syncFailed: lm
+}, dm = "Vinyl Library", mm = "Kokoelma", $m = "Valinta", pm = "Hyllytys", ym = "Tilastot", hm = "Hae nimeä tai esittäjää", fm = "Muut", um = "Genret", gm = "Tyylit", vm = "Omistajat", bm = "Formaatit", _m = "Vuosikymmenet", km = "Ei vuotta", Sm = "Tyhjennä suodattimet", wm = "Suodattimet", Am = "Poista", Pm = "Kannet", Rm = "Lista", xm = "Muokkaa", Tm = "Levy-yhtiö", Nm = "Asetukset", Dm = "Sulje", Cm = "Tyhjennä", zm = "Tyhjennä kenttä", Em = "Hae…", jm = "Ei vaihtoehtoja", Hm = "Soitettu (valinnainen)", Fm = "Soittamatta (päivää)", Mm = "{count, plural, one {# levy} other {# levyä}}", Um = "Levyjä ei löytynyt.", Lm = "Edellinen", Gm = "Seuraava", Om = "Omistaja", Ym = "Levyn kunto", qm = "Kannen kunto", Bm = "Muistiinpanot", Vm = "Tallenna", Wm = "Soitot", Km = "Viimeksi soitettu:", Im = "Ei koskaan", Zm = "Poista", Jm = "Poista Discogsista", Qm = "Poistetaanko tämä levy Discogsista? Sen soitot säilyvät.", Xm = "Takaisin", e$ = "Soita jotain", t$ = "Soita jotain muuta", s$ = "Löydä uudelleen jotain", o$ = "Löydä uudelleen jotain muuta", i$ = "Merkitse soitetuksi", n$ = "Soitettu ✓", a$ = "Ei koskaan soitettu", r$ = "Näytä tiedot", l$ = "Tarkenna valintaa", c$ = "Hylly", d$ = "Hyllytystapa", m$ = "Kaikki tilit yhdessä", $$ = "Hyllyt", p$ = "Hylly kokoaa yhteen Discogsin tyylejä ja genrejä. Levy menee ensimmäiselle hyllylle (pienin tärkeysnumero), joka listaa jonkin sen tyyleistä. Jos mikään ei listaa, levy menee ensimmäiselle hyllylle, joka listaa jonkin sen genreistä.", y$ = "Lisäasetus: muokkaa hyllyjä", h$ = "Valinnaiset hyllyt", f$ = "Ota käyttöön haluamasi hyllyt. Levy siirtyy silloin genrestään hyllylle, joka sopii sille paremmin.", u$ = "Palauta oletushyllyt", g$ = "Korvataanko hyllysi oletushyllyillä? Levykohtaiset valintasi säilyvät.", v$ = "Käytössä", b$ = "Nimi", _$ = "Discogs-genret (käytetään, kun tyyli ei täsmää)", k$ = "Tyylit (pilkulla erotettuina, tarkistetaan ensin)", S$ = "Tärkeys", w$ = "Siirrä ylös", A$ = "Siirrä alas", P$ = "Poista", R$ = "Lisää hylly", x$ = "Uusi hylly", T$ = "{count, plural, one {# levy} other {# levyä}}", N$ = "Tallenna hyllyt", D$ = "Hyllyt tallennettu.", C$ = "Tyylit ilman hyllyä", z$ = "Lisää hyllylle…", E$ = "Siirrä toiselle hyllylle", j$ = "Hyllytetty nimellä", H$ = "Hyllytysnimi", F$ = "Kolmikirjain", M$ = "Tallenna", U$ = "Takaisin automaattiseen", L$ = "Kolme ensimmäistä kirjainta nimestä, jolla levy hyllytetään. Kun muutat nimeä, kolmikirjain seuraa mukana, tai voit kirjoittaa oman.", G$ = "Tallennettu.", O$ = "Esittäjät", Y$ = "Kaikki esittäjät hyllyjärjestyksessä sekä hyllyyn merkitty kolmikirjain. Korjaa kolmikirjain, jos haluat hyllyttää esittäjän muualle.", q$ = "{count, plural, one {# levy} other {# levyä}}", B$ = "Automaattinen", V$ = "Esittäjä", W$ = "Genre", K$ = "Tyyli", I$ = "Vuosi", Z$ = "Levyt", J$ = "Ei koskaan soitettu", Q$ = "Soitot tällä viikolla", X$ = "Soitot tässä kuussa", ep = "Soitot tänä vuonna", tp = "Soitot yhteensä", sp = "Suosituimmat levyt", op = "Suosituimmat esittäjät", ip = "Suosituimmat genret", np = "Tili", ap = "—", rp = "Jokin meni pieleen", lp = "Synkronoi", cp = "Synkronoidaan…", dp = "Synkronoitu. Lisätty: {added} · Poistettu: {removed}", mp = "Synkronointi epäonnistui:", $p = {
+  title: dm,
+  tabCollection: mm,
+  tabPick: $m,
+  tabShelving: pm,
+  tabStats: ym,
+  search: hm,
+  genreNonMusic: fm,
+  genres: um,
+  styles: gm,
+  owners: vm,
+  formats: bm,
+  decades: _m,
+  noYear: km,
+  clearFilters: Sm,
+  filtersButton: wm,
+  removeFilter: Am,
+  viewCovers: Pm,
+  viewList: Rm,
+  edit: xm,
+  label: Tm,
+  settings: Nm,
+  close: Dm,
+  clearSelection: Cm,
+  erase: zm,
+  filterSearch: Em,
+  noChoice: jm,
+  playedAt: Hm,
+  notPlayedDays: Fm,
+  records: Mm,
+  noRecords: Um,
+  previous: Lm,
+  next: Gm,
+  owner: Om,
+  mediaCondition: Ym,
+  sleeveCondition: qm,
+  notes: Bm,
+  save: Vm,
+  plays: Wm,
+  lastPlayed: Km,
+  never: Im,
+  deletePlay: Zm,
+  remove: Jm,
+  confirmRemove: Qm,
+  back: Xm,
+  pick: e$,
+  reroll: t$,
+  rediscover: s$,
+  rediscoverAgain: o$,
+  markPlayed: i$,
+  played: n$,
+  neverPlayed: a$,
+  openDetails: r$,
+  refine: l$,
+  shelfPosition: c$,
+  shelvingMode: d$,
+  allAccounts: m$,
+  familiesTitle: $$,
+  familiesHelp: p$,
+  familiesToggle: y$,
+  rayonsTitle: h$,
+  rayonsHelp: f$,
+  resetShelves: u$,
+  confirmReset: g$,
+  familyEnabled: v$,
+  familyName: b$,
+  familyGenres: _$,
+  familyStyles: k$,
+  familyPriority: S$,
+  familyUp: w$,
+  familyDown: A$,
+  familyDelete: P$,
+  familyAdd: R$,
+  familyNew: x$,
+  familyRecords: T$,
+  familiesSave: N$,
+  familiesSaved: D$,
+  familiesUnclassified: C$,
+  familiesAddTo: z$,
+  familyOverride: E$,
+  sortedUnder: j$,
+  sortName: H$,
+  sortTrigram: F$,
+  sortSave: M$,
+  sortReset: U$,
+  sortHelp: L$,
+  sortSaved: G$,
+  artistsTitle: O$,
+  artistsHelp: Y$,
+  artistRecords: q$,
+  familyAuto: B$,
+  modeArtist: V$,
+  modeGenre: W$,
+  modeStyle: K$,
+  modeYear: I$,
+  statsRecords: Z$,
+  statsNever: J$,
+  statsWeek: Q$,
+  statsMonth: X$,
+  statsYear: ep,
+  statsTotal: tp,
+  topRecords: sp,
+  topArtists: op,
+  topGenres: ip,
+  account: np,
+  none: ap,
+  error: rp,
+  sync: lp,
+  syncing: cp,
+  synced: dp,
+  syncFailed: mp
+}, pp = "Vinyl Library", yp = "Collection", hp = "Tirage", fp = "Rangement", up = "Stats", gp = "Rechercher un titre ou un artiste", vp = "Autre", bp = "Genres", _p = "Styles", kp = "Propriétaires", Sp = "Formats", wp = "Décennies", Ap = "Sans année", Pp = "Effacer les filtres", Rp = "Filtres", xp = "Retirer", Tp = "Pochettes", Np = "Liste", Dp = "Modifier", Cp = "Label", zp = "Réglages", Ep = "Fermer", jp = "Tout décocher", Hp = "Vider le champ", Fp = "Rechercher…", Mp = "Rien à choisir", Up = "Écouté le (facultatif)", Lp = "Non écouté depuis (jours)", Gp = "{count, plural, one {# disque} other {# disques}}", Op = "Aucun disque trouvé.", Yp = "Précédent", qp = "Suivant", Bp = "Propriétaire", Vp = "État du disque", Wp = "État de la pochette", Kp = "Notes", Ip = "Enregistrer", Zp = "Écoutes", Jp = "Dernière écoute :", Qp = "Jamais", Xp = "Supprimer", ey = "Retirer de Discogs", ty = "Retirer ce disque de Discogs ? Ses écoutes sont conservées.", sy = "Retour", oy = "Écouter quelque chose", iy = "Écouter autre chose", ny = "Redécouvrir quelque chose", ay = "Redécouvrir autre chose", ry = "Indiquer comme écouté", ly = "Écouté ✓", cy = "Jamais écouté", dy = "Voir le détail", my = "Affiner le tirage", $y = "Étagère", py = "Mode de rangement", yy = "Tous les comptes ensemble", hy = "Étagères", fy = "Une étagère réunit des styles et des genres Discogs. Un disque va sur la première étagère (numéro de priorité le plus bas) qui contient l'un de ses styles ; sinon, sur la première qui contient l'un de ses genres.", uy = "Avancé : modifier les étagères", gy = "Rayons en option", vy = "Activez les rayons qui vous conviennent. Un disque quitte alors son genre pour le rayon qui lui va mieux.", by = "Revenir aux étagères d'origine", _y = "Remplacer vos étagères par celles d'origine ? Vos choix disque par disque sont conservés.", ky = "Activée", Sy = "Nom", wy = "Genres Discogs (utilisés si aucun style ne correspond)", Ay = "Styles (séparés par des virgules, vérifiés en premier)", Py = "Priorité", Ry = "Monter", xy = "Descendre", Ty = "Supprimer", Ny = "Ajouter une étagère", Dy = "Nouvelle étagère", Cy = "{count, plural, one {# disque} other {# disques}}", zy = "Enregistrer les étagères", Ey = "Étagères enregistrées.", jy = "Styles sur aucune étagère", Hy = "Ajouter à…", Fy = "Ranger sur une autre étagère", My = "Rangé sous", Uy = "Nom de rangement", Ly = "Trigramme", Gy = "Enregistrer", Oy = "Revenir au calcul automatique", Yy = "Les trois premières lettres du nom sous lequel le disque est rangé. Changez le nom et le trigramme suit ; ou saisissez le vôtre.", qy = "Enregistré.", By = "Artistes", Vy = "Tous les artistes dans l'ordre des étagères, avec le trigramme écrit sur l'étagère. Corrigez un trigramme pour ranger un artiste ailleurs.", Wy = "{count, plural, one {# disque} other {# disques}}", Ky = "Automatique", Iy = "Artiste", Zy = "Genre", Jy = "Style", Qy = "Année", Xy = "Disques", eh = "Jamais écoutés", th = "Écoutes cette semaine", sh = "Écoutes ce mois-ci", oh = "Écoutes cette année", ih = "Écoutes au total", nh = "Disques les plus écoutés", ah = "Artistes les plus écoutés", rh = "Genres les plus écoutés", lh = "Compte", ch = "—", dh = "Une erreur est survenue", mh = "Synchroniser", $h = "Synchronisation…", ph = "Collection synchronisée. Ajoutés : {added} · Retirés : {removed}", yh = "Échec de la synchronisation :", hh = {
+  title: pp,
+  tabCollection: yp,
+  tabPick: hp,
+  tabShelving: fp,
+  tabStats: up,
+  search: gp,
+  genreNonMusic: vp,
+  genres: bp,
+  styles: _p,
+  owners: kp,
+  formats: Sp,
+  decades: wp,
+  noYear: Ap,
+  clearFilters: Pp,
+  filtersButton: Rp,
+  removeFilter: xp,
+  viewCovers: Tp,
+  viewList: Np,
+  edit: Dp,
+  label: Cp,
+  settings: zp,
+  close: Ep,
+  clearSelection: jp,
+  erase: Hp,
+  filterSearch: Fp,
+  noChoice: Mp,
+  playedAt: Up,
+  notPlayedDays: Lp,
+  records: Gp,
+  noRecords: Op,
+  previous: Yp,
+  next: qp,
+  owner: Bp,
+  mediaCondition: Vp,
+  sleeveCondition: Wp,
+  notes: Kp,
+  save: Ip,
+  plays: Zp,
+  lastPlayed: Jp,
+  never: Qp,
+  deletePlay: Xp,
+  remove: ey,
+  confirmRemove: ty,
+  back: sy,
+  pick: oy,
+  reroll: iy,
+  rediscover: ny,
+  rediscoverAgain: ay,
+  markPlayed: ry,
+  played: ly,
+  neverPlayed: cy,
+  openDetails: dy,
+  refine: my,
+  shelfPosition: $y,
+  shelvingMode: py,
+  allAccounts: yy,
+  familiesTitle: hy,
+  familiesHelp: fy,
+  familiesToggle: uy,
+  rayonsTitle: gy,
+  rayonsHelp: vy,
+  resetShelves: by,
+  confirmReset: _y,
+  familyEnabled: ky,
+  familyName: Sy,
+  familyGenres: wy,
+  familyStyles: Ay,
+  familyPriority: Py,
+  familyUp: Ry,
+  familyDown: xy,
+  familyDelete: Ty,
+  familyAdd: Ny,
+  familyNew: Dy,
+  familyRecords: Cy,
+  familiesSave: zy,
+  familiesSaved: Ey,
+  familiesUnclassified: jy,
+  familiesAddTo: Hy,
+  familyOverride: Fy,
+  sortedUnder: My,
+  sortName: Uy,
+  sortTrigram: Ly,
+  sortSave: Gy,
+  sortReset: Oy,
+  sortHelp: Yy,
+  sortSaved: qy,
+  artistsTitle: By,
+  artistsHelp: Vy,
+  artistRecords: Wy,
+  familyAuto: Ky,
+  modeArtist: Iy,
+  modeGenre: Zy,
+  modeStyle: Jy,
+  modeYear: Qy,
+  statsRecords: Xy,
+  statsNever: eh,
+  statsWeek: th,
+  statsMonth: sh,
+  statsYear: oh,
+  statsTotal: ih,
+  topRecords: nh,
+  topArtists: ah,
+  topGenres: rh,
+  account: lh,
+  none: ch,
+  error: dh,
+  sync: mh,
+  syncing: $h,
+  synced: ph,
+  syncFailed: yh
+}, fh = "Vinyl Library", uh = "Collezione", gh = "Scelta", vh = "Scaffali", bh = "Statistiche", _h = "Cerca titolo o artista", kh = "Altro", Sh = "Generi", wh = "Stili", Ah = "Proprietari", Ph = "Formati", Rh = "Decenni", xh = "Senza anno", Th = "Cancella filtri", Nh = "Filtri", Dh = "Rimuovi", Ch = "Copertine", zh = "Elenco", Eh = "Modifica", jh = "Etichetta", Hh = "Impostazioni", Fh = "Chiudi", Mh = "Azzera", Uh = "Svuota il campo", Lh = "Cerca…", Gh = "Niente da scegliere", Oh = "Ascoltato il (opzionale)", Yh = "Non ascoltato da (giorni)", qh = "{count, plural, one {# disco} other {# dischi}}", Bh = "Nessun disco trovato.", Vh = "Precedente", Wh = "Successivo", Kh = "Proprietario", Ih = "Condizione del disco", Zh = "Condizione della copertina", Jh = "Note", Qh = "Salva", Xh = "Ascolti", ef = "Ultimo ascolto:", tf = "Mai", sf = "Elimina", of = "Rimuovi da Discogs", nf = "Rimuovere questo disco da Discogs? I suoi ascolti vengono conservati.", af = "Indietro", rf = "Ascolta qualcosa", lf = "Ascolta altro", cf = "Riscopri qualcosa", df = "Riscopri altro", mf = "Segna come ascoltato", $f = "Ascoltato ✓", pf = "Mai ascoltato", yf = "Mostra i dettagli", hf = "Affina la scelta", ff = "Scaffale", uf = "Modalità di disposizione", gf = "Tutti gli account insieme", vf = "Scaffali", bf = "Uno scaffale raccoglie stili e generi Discogs. Un disco va sul primo scaffale (numero di priorità più basso) che elenca uno dei suoi stili; se nessuno lo fa, sul primo scaffale che elenca uno dei suoi generi.", _f = "Avanzate: modifica gli scaffali", kf = "Scaffali opzionali", Sf = "Attiva gli scaffali che vuoi. Un disco lascia così il suo genere per lo scaffale che gli si addice di più.", wf = "Torna agli scaffali predefiniti", Af = "Sostituire i tuoi scaffali con quelli predefiniti? Le scelte fatte disco per disco vengono conservate.", Pf = "Attivo", Rf = "Nome", xf = "Generi Discogs (usati se nessuno stile corrisponde)", Tf = "Stili (separati da virgole, controllati per primi)", Nf = "Priorità", Df = "Sposta su", Cf = "Sposta giù", zf = "Elimina", Ef = "Aggiungi uno scaffale", jf = "Nuovo scaffale", Hf = "{count, plural, one {# disco} other {# dischi}}", Ff = "Salva gli scaffali", Mf = "Scaffali salvati.", Uf = "Stili senza scaffale", Lf = "Aggiungi a…", Gf = "Metti su un altro scaffale", Of = "Archiviato sotto", Yf = "Nome di archiviazione", qf = "Trigramma", Bf = "Salva", Vf = "Torna all'automatico", Wf = "Le prime tre lettere del nome sotto cui il disco è archiviato. Cambia il nome e il trigramma si adegua; oppure scrivi il tuo.", Kf = "Salvato.", If = "Artisti", Zf = "Tutti gli artisti nell'ordine degli scaffali, con il trigramma scritto sullo scaffale. Correggi un trigramma per archiviare un artista altrove.", Jf = "{count, plural, one {# disco} other {# dischi}}", Qf = "Automatico", Xf = "Artista", eu = "Genere", tu = "Stile", su = "Anno", ou = "Dischi", iu = "Mai ascoltati", nu = "Ascolti questa settimana", au = "Ascolti questo mese", ru = "Ascolti quest'anno", lu = "Ascolti in totale", cu = "Dischi più ascoltati", du = "Artisti più ascoltati", mu = "Generi più ascoltati", $u = "Account", pu = "—", yu = "Qualcosa è andato storto", hu = "Sincronizza", fu = "Sincronizzazione…", uu = "Sincronizzato. Aggiunti: {added} · Rimossi: {removed}", gu = "Sincronizzazione non riuscita:", vu = {
+  title: fh,
+  tabCollection: uh,
+  tabPick: gh,
+  tabShelving: vh,
+  tabStats: bh,
+  search: _h,
+  genreNonMusic: kh,
+  genres: Sh,
+  styles: wh,
+  owners: Ah,
+  formats: Ph,
+  decades: Rh,
+  noYear: xh,
+  clearFilters: Th,
+  filtersButton: Nh,
+  removeFilter: Dh,
+  viewCovers: Ch,
+  viewList: zh,
+  edit: Eh,
+  label: jh,
+  settings: Hh,
+  close: Fh,
+  clearSelection: Mh,
+  erase: Uh,
+  filterSearch: Lh,
+  noChoice: Gh,
+  playedAt: Oh,
+  notPlayedDays: Yh,
+  records: qh,
+  noRecords: Bh,
+  previous: Vh,
+  next: Wh,
+  owner: Kh,
+  mediaCondition: Ih,
+  sleeveCondition: Zh,
+  notes: Jh,
+  save: Qh,
+  plays: Xh,
+  lastPlayed: ef,
+  never: tf,
+  deletePlay: sf,
+  remove: of,
+  confirmRemove: nf,
+  back: af,
+  pick: rf,
+  reroll: lf,
+  rediscover: cf,
+  rediscoverAgain: df,
+  markPlayed: mf,
+  played: $f,
+  neverPlayed: pf,
+  openDetails: yf,
+  refine: hf,
+  shelfPosition: ff,
+  shelvingMode: uf,
+  allAccounts: gf,
+  familiesTitle: vf,
+  familiesHelp: bf,
+  familiesToggle: _f,
+  rayonsTitle: kf,
+  rayonsHelp: Sf,
+  resetShelves: wf,
+  confirmReset: Af,
+  familyEnabled: Pf,
+  familyName: Rf,
+  familyGenres: xf,
+  familyStyles: Tf,
+  familyPriority: Nf,
+  familyUp: Df,
+  familyDown: Cf,
+  familyDelete: zf,
+  familyAdd: Ef,
+  familyNew: jf,
+  familyRecords: Hf,
+  familiesSave: Ff,
+  familiesSaved: Mf,
+  familiesUnclassified: Uf,
+  familiesAddTo: Lf,
+  familyOverride: Gf,
+  sortedUnder: Of,
+  sortName: Yf,
+  sortTrigram: qf,
+  sortSave: Bf,
+  sortReset: Vf,
+  sortHelp: Wf,
+  sortSaved: Kf,
+  artistsTitle: If,
+  artistsHelp: Zf,
+  artistRecords: Jf,
+  familyAuto: Qf,
+  modeArtist: Xf,
+  modeGenre: eu,
+  modeStyle: tu,
+  modeYear: su,
+  statsRecords: ou,
+  statsNever: iu,
+  statsWeek: nu,
+  statsMonth: au,
+  statsYear: ru,
+  statsTotal: lu,
+  topRecords: cu,
+  topArtists: du,
+  topGenres: mu,
+  account: $u,
+  none: pu,
+  error: yu,
+  sync: hu,
+  syncing: fu,
+  synced: uu,
+  syncFailed: gu
+}, bu = "Vinyl Library", _u = "コレクション", ku = "おまかせ", Su = "棚割り", wu = "統計", Au = "タイトルまたはアーティストを検索", Pu = "その他", Ru = "ジャンル", xu = "スタイル", Tu = "所有者", Nu = "フォーマット", Du = "年代", Cu = "年なし", zu = "フィルターをクリア", Eu = "フィルター", ju = "外す", Hu = "ジャケット", Fu = "リスト", Mu = "編集", Uu = "レーベル", Lu = "設定", Gu = "閉じる", Ou = "選択を解除", Yu = "入力を消去", qu = "検索…", Bu = "選択肢がありません", Vu = "再生日（任意）", Wu = "未再生の日数", Ku = "{count, plural, other {#枚}}", Iu = "レコードが見つかりません。", Zu = "前へ", Ju = "次へ", Qu = "所有者", Xu = "盤のコンディション", eg = "ジャケットのコンディション", tg = "メモ", sg = "保存", og = "再生", ig = "最終再生：", ng = "なし", ag = "削除", rg = "Discogsから削除", lg = "このレコードをDiscogsから削除しますか？再生の記録は残ります。", cg = "戻る", dg = "何か聴く", mg = "別のを聴く", $g = "何か再発見", pg = "別のを再発見", yg = "再生済みにする", hg = "再生済み ✓", fg = "未再生", ug = "詳細を表示", gg = "おまかせを絞り込む", vg = "棚", bg = "棚割りモード", _g = "すべてのアカウントをまとめる", kg = "棚", Sg = "棚はDiscogsのスタイルとジャンルをまとめたものです。レコードは、スタイルのどれかを含む最初の棚（優先度の番号が最も小さい棚）に入ります。該当する棚がなければ、ジャンルのどれかを含む最初の棚に入ります。", wg = "詳細設定：棚を編集", Ag = "オプション棚", Pg = "使いたい棚をオンにしてください。レコードはジャンルの棚から、より合う棚に移ります。", Rg = "デフォルトの棚に戻す", xg = "棚をデフォルトのものに置き換えますか？レコードごとの設定は残ります。", Tg = "有効", Ng = "名前", Dg = "Discogsのジャンル（合うスタイルがないときに使用）", Cg = "スタイル（カンマ区切り、最優先で判定）", zg = "優先度", Eg = "上へ", jg = "下へ", Hg = "削除", Fg = "棚を追加", Mg = "新しい棚", Ug = "{count, plural, other {#枚}}", Lg = "棚を保存", Gg = "棚を保存しました。", Og = "どの棚にもないスタイル", Yg = "追加先…", qg = "別の棚に入れる", Bg = "分類名", Vg = "分類に使う名前", Wg = "3文字コード", Kg = "保存", Ig = "自動に戻す", Zg = "レコードを分類する名前の最初の3文字です。名前を変えると3文字コードも変わります。自分で入力することもできます。", Jg = "保存しました。", Qg = "アーティスト", Xg = "すべてのアーティストを棚の順に表示します。棚に書かれている3文字コードも一緒に表示されます。3文字コードを直すと、アーティストを別の場所に分類できます。", ev = "{count, plural, other {#枚}}", tv = "自動", sv = "アーティスト", ov = "ジャンル", iv = "スタイル", nv = "年", av = "レコード", rv = "未再生", lv = "今週の再生", cv = "今月の再生", dv = "今年の再生", mv = "再生の合計", $v = "よく聴くレコード", pv = "よく聴くアーティスト", yv = "よく聴くジャンル", hv = "アカウント", fv = "—", uv = "問題が発生しました", gv = "同期", vv = "同期中…", bv = "同期しました。追加：{added} · 削除：{removed}", _v = "同期できませんでした：", kv = {
+  title: bu,
+  tabCollection: _u,
+  tabPick: ku,
+  tabShelving: Su,
+  tabStats: wu,
+  search: Au,
+  genreNonMusic: Pu,
+  genres: Ru,
+  styles: xu,
+  owners: Tu,
+  formats: Nu,
+  decades: Du,
+  noYear: Cu,
+  clearFilters: zu,
+  filtersButton: Eu,
+  removeFilter: ju,
+  viewCovers: Hu,
+  viewList: Fu,
+  edit: Mu,
+  label: Uu,
+  settings: Lu,
+  close: Gu,
+  clearSelection: Ou,
+  erase: Yu,
+  filterSearch: qu,
+  noChoice: Bu,
+  playedAt: Vu,
+  notPlayedDays: Wu,
+  records: Ku,
+  noRecords: Iu,
+  previous: Zu,
+  next: Ju,
+  owner: Qu,
+  mediaCondition: Xu,
+  sleeveCondition: eg,
+  notes: tg,
+  save: sg,
+  plays: og,
+  lastPlayed: ig,
+  never: ng,
+  deletePlay: ag,
+  remove: rg,
+  confirmRemove: lg,
+  back: cg,
+  pick: dg,
+  reroll: mg,
+  rediscover: $g,
+  rediscoverAgain: pg,
+  markPlayed: yg,
+  played: hg,
+  neverPlayed: fg,
+  openDetails: ug,
+  refine: gg,
+  shelfPosition: vg,
+  shelvingMode: bg,
+  allAccounts: _g,
+  familiesTitle: kg,
+  familiesHelp: Sg,
+  familiesToggle: wg,
+  rayonsTitle: Ag,
+  rayonsHelp: Pg,
+  resetShelves: Rg,
+  confirmReset: xg,
+  familyEnabled: Tg,
+  familyName: Ng,
+  familyGenres: Dg,
+  familyStyles: Cg,
+  familyPriority: zg,
+  familyUp: Eg,
+  familyDown: jg,
+  familyDelete: Hg,
+  familyAdd: Fg,
+  familyNew: Mg,
+  familyRecords: Ug,
+  familiesSave: Lg,
+  familiesSaved: Gg,
+  familiesUnclassified: Og,
+  familiesAddTo: Yg,
+  familyOverride: qg,
+  sortedUnder: Bg,
+  sortName: Vg,
+  sortTrigram: Wg,
+  sortSave: Kg,
+  sortReset: Ig,
+  sortHelp: Zg,
+  sortSaved: Jg,
+  artistsTitle: Qg,
+  artistsHelp: Xg,
+  artistRecords: ev,
+  familyAuto: tv,
+  modeArtist: sv,
+  modeGenre: ov,
+  modeStyle: iv,
+  modeYear: nv,
+  statsRecords: av,
+  statsNever: rv,
+  statsWeek: lv,
+  statsMonth: cv,
+  statsYear: dv,
+  statsTotal: mv,
+  topRecords: $v,
+  topArtists: pv,
+  topGenres: yv,
+  account: hv,
+  none: fv,
+  error: uv,
+  sync: gv,
+  syncing: vv,
+  synced: bv,
+  syncFailed: _v
+}, Sv = "Vinyl Library", wv = "Samling", Av = "Velg", Pv = "Hyller", Rv = "Statistikk", xv = "Søk etter tittel eller artist", Tv = "Annet", Nv = "Sjangere", Dv = "Stiler", Cv = "Eiere", zv = "Formater", Ev = "Tiår", jv = "Uten år", Hv = "Fjern filtre", Fv = "Filtre", Mv = "Fjern", Uv = "Omslag", Lv = "Liste", Gv = "Rediger", Ov = "Plateselskap", Yv = "Innstillinger", qv = "Lukk", Bv = "Tøm", Vv = "Tøm feltet", Wv = "Søk…", Kv = "Ingenting her", Iv = "Spilt den (valgfritt)", Zv = "Ikke spilt på (dager)", Jv = "{count, plural, one {# plate} other {# plater}}", Qv = "Ingen plater funnet.", Xv = "Forrige", eb = "Neste", tb = "Eier", sb = "Tilstand, plate", ob = "Tilstand, omslag", ib = "Notater", nb = "Lagre", ab = "Avspillinger", rb = "Sist spilt:", lb = "Aldri", cb = "Slett", db = "Fjern fra Discogs", mb = "Fjerne denne platen fra Discogs? Avspillingene beholdes.", $b = "Tilbake", pb = "Spill noe", yb = "Spill noe annet", hb = "Gjenoppdag noe", fb = "Gjenoppdag noe annet", ub = "Merk som spilt", gb = "Spilt ✓", vb = "Aldri spilt", bb = "Vis detaljer", _b = "Begrens valget", kb = "Hylle", Sb = "Hyllemodus", wb = "Alle kontoer samlet", Ab = "Hyller", Pb = "En hylle samler Discogs-stiler og -sjangere. En plate havner på den første hyllen (laveste prioritetsnummer) som har en av stilene dens. Hvis ingen har det, havner den på den første hyllen som har en av sjangrene dens.", Rb = "Avansert: rediger hyllene", xb = "Valgfrie hyller", Tb = "Slå på hyllene du vil ha. En plate forlater da sjangeren sin for hyllen som passer bedre.", Nb = "Tilbake til standardhyllene", Db = "Erstatte hyllene dine med standardhyllene? Valgene dine for enkeltplater beholdes.", Cb = "På", zb = "Navn", Eb = "Discogs-sjangere (brukes når ingen stil passer)", jb = "Stiler (kommaseparert, sjekkes først)", Hb = "Prioritet", Fb = "Flytt opp", Mb = "Flytt ned", Ub = "Slett", Lb = "Legg til en hylle", Gb = "Ny hylle", Ob = "{count, plural, one {# plate} other {# plater}}", Yb = "Lagre hyllene", qb = "Hyllene er lagret.", Bb = "Stiler uten hylle", Vb = "Legg til i…", Wb = "Legg på en annen hylle", Kb = "Sortert under", Ib = "Navn å sortere under", Zb = "Trigram", Jb = "Lagre", Qb = "Tilbake til automatisk", Xb = "De tre første bokstavene i navnet platen er sortert under. Endre navnet, så følger trigrammet med, eller skriv inn ditt eget.", e_ = "Lagret.", t_ = "Artister", s_ = "Alle artister i hyllerekkefølge, med trigrammet som står på hyllen. Rett et trigram for å sortere en artist et annet sted.", o_ = "{count, plural, one {# plate} other {# plater}}", i_ = "Automatisk", n_ = "Artist", a_ = "Sjanger", r_ = "Stil", l_ = "År", c_ = "Plater", d_ = "Aldri spilt", m_ = "Avspillinger denne uken", $_ = "Avspillinger denne måneden", p_ = "Avspillinger i år", y_ = "Avspillinger totalt", h_ = "Mest spilte plater", f_ = "Mest spilte artister", u_ = "Mest spilte sjangere", g_ = "Konto", v_ = "—", b_ = "Noe gikk galt", __ = "Synkroniser", k_ = "Synkroniserer…", S_ = "Synkronisert. Lagt til: {added} · Fjernet: {removed}", w_ = "Kunne ikke synkronisere:", A_ = {
+  title: Sv,
+  tabCollection: wv,
+  tabPick: Av,
+  tabShelving: Pv,
+  tabStats: Rv,
+  search: xv,
+  genreNonMusic: Tv,
+  genres: Nv,
+  styles: Dv,
+  owners: Cv,
+  formats: zv,
+  decades: Ev,
+  noYear: jv,
+  clearFilters: Hv,
+  filtersButton: Fv,
+  removeFilter: Mv,
+  viewCovers: Uv,
+  viewList: Lv,
+  edit: Gv,
+  label: Ov,
+  settings: Yv,
+  close: qv,
+  clearSelection: Bv,
+  erase: Vv,
+  filterSearch: Wv,
+  noChoice: Kv,
+  playedAt: Iv,
+  notPlayedDays: Zv,
+  records: Jv,
+  noRecords: Qv,
+  previous: Xv,
+  next: eb,
+  owner: tb,
+  mediaCondition: sb,
+  sleeveCondition: ob,
+  notes: ib,
+  save: nb,
+  plays: ab,
+  lastPlayed: rb,
+  never: lb,
+  deletePlay: cb,
+  remove: db,
+  confirmRemove: mb,
+  back: $b,
+  pick: pb,
+  reroll: yb,
+  rediscover: hb,
+  rediscoverAgain: fb,
+  markPlayed: ub,
+  played: gb,
+  neverPlayed: vb,
+  openDetails: bb,
+  refine: _b,
+  shelfPosition: kb,
+  shelvingMode: Sb,
+  allAccounts: wb,
+  familiesTitle: Ab,
+  familiesHelp: Pb,
+  familiesToggle: Rb,
+  rayonsTitle: xb,
+  rayonsHelp: Tb,
+  resetShelves: Nb,
+  confirmReset: Db,
+  familyEnabled: Cb,
+  familyName: zb,
+  familyGenres: Eb,
+  familyStyles: jb,
+  familyPriority: Hb,
+  familyUp: Fb,
+  familyDown: Mb,
+  familyDelete: Ub,
+  familyAdd: Lb,
+  familyNew: Gb,
+  familyRecords: Ob,
+  familiesSave: Yb,
+  familiesSaved: qb,
+  familiesUnclassified: Bb,
+  familiesAddTo: Vb,
+  familyOverride: Wb,
+  sortedUnder: Kb,
+  sortName: Ib,
+  sortTrigram: Zb,
+  sortSave: Jb,
+  sortReset: Qb,
+  sortHelp: Xb,
+  sortSaved: e_,
+  artistsTitle: t_,
+  artistsHelp: s_,
+  artistRecords: o_,
+  familyAuto: i_,
+  modeArtist: n_,
+  modeGenre: a_,
+  modeStyle: r_,
+  modeYear: l_,
+  statsRecords: c_,
+  statsNever: d_,
+  statsWeek: m_,
+  statsMonth: $_,
+  statsYear: p_,
+  statsTotal: y_,
+  topRecords: h_,
+  topArtists: f_,
+  topGenres: u_,
+  account: g_,
+  none: v_,
+  error: b_,
+  sync: __,
+  syncing: k_,
+  synced: S_,
+  syncFailed: w_
+}, P_ = "Vinyl Library", R_ = "Collectie", x_ = "Keuze", T_ = "Indeling", N_ = "Statistieken", D_ = "Zoek op titel of artiest", C_ = "Overig", z_ = "Genres", E_ = "Stijlen", j_ = "Eigenaren", H_ = "Formaten", F_ = "Decennia", M_ = "Geen jaar", U_ = "Filters wissen", L_ = "Filters", G_ = "Verwijderen", O_ = "Hoezen", Y_ = "Lijst", q_ = "Bewerken", B_ = "Label", V_ = "Instellingen", W_ = "Sluiten", K_ = "Wissen", I_ = "Veld leegmaken", Z_ = "Zoeken…", J_ = "Niets te kiezen", Q_ = "Gedraaid op (optioneel)", X_ = "Niet gedraaid sinds (dagen)", ek = "{count, plural, one {# plaat} other {# platen}}", tk = "Geen platen gevonden.", sk = "Vorige", ok = "Volgende", ik = "Eigenaar", nk = "Conditie van de plaat", ak = "Conditie van de hoes", rk = "Notities", lk = "Opslaan", ck = "Draaibeurten", dk = "Laatst gedraaid:", mk = "Nooit", $k = "Verwijderen", pk = "Verwijderen uit Discogs", yk = "Deze plaat uit Discogs verwijderen? De draaibeurten blijven bewaard.", hk = "Terug", fk = "Draai iets", uk = "Draai iets anders", gk = "Herontdek iets", vk = "Herontdek iets anders", bk = "Markeer als gedraaid", _k = "Gedraaid ✓", kk = "Nooit gedraaid", Sk = "Toon de details", wk = "Keuze verfijnen", Ak = "Plank", Pk = "Indelingsmodus", Rk = "Alle accounts samen", xk = "Planken", Tk = "Een plank bundelt Discogs-stijlen en -genres. Een plaat komt op de eerste plank (laagste prioriteitsnummer) die een van haar stijlen bevat; is er geen, dan op de eerste plank die een van haar genres bevat.", Nk = "Geavanceerd: planken bewerken", Dk = "Optionele planken", Ck = "Zet de planken aan die je wilt. Een plaat verlaat dan haar genre voor de plank die beter bij haar past.", zk = "Terug naar de standaardplanken", Ek = "Je planken vervangen door de standaardplanken? Je keuzes per plaat blijven bewaard.", jk = "Ingeschakeld", Hk = "Naam", Fk = "Discogs-genres (gebruikt als geen stijl past)", Mk = "Stijlen (gescheiden door komma's, eerst gecontroleerd)", Uk = "Prioriteit", Lk = "Omhoog", Gk = "Omlaag", Ok = "Verwijderen", Yk = "Plank toevoegen", qk = "Nieuwe plank", Bk = "{count, plural, one {# plaat} other {# platen}}", Vk = "Planken opslaan", Wk = "Planken opgeslagen.", Kk = "Stijlen zonder plank", Ik = "Toevoegen aan…", Zk = "Op een andere plank zetten", Jk = "Gesorteerd onder", Qk = "Sorteernaam", Xk = "Lettercode", eS = "Opslaan", tS = "Terug naar automatisch", sS = "De eerste drie letters van de naam waaronder de plaat is gesorteerd. Pas de naam aan en de lettercode volgt vanzelf; of typ er zelf een.", oS = "Opgeslagen.", iS = "Artiesten", nS = "Alle artiesten in plankvolgorde, met de lettercode die op de plank staat. Corrigeer een lettercode om een artiest elders te sorteren.", aS = "{count, plural, one {# plaat} other {# platen}}", rS = "Automatisch", lS = "Artiest", cS = "Genre", dS = "Stijl", mS = "Jaar", $S = "Platen", pS = "Nooit gedraaid", yS = "Draaibeurten deze week", hS = "Draaibeurten deze maand", fS = "Draaibeurten dit jaar", uS = "Draaibeurten in totaal", gS = "Topplaten", vS = "Topartiesten", bS = "Topgenres", _S = "Account", kS = "—", SS = "Er ging iets mis", wS = "Synchroniseren", AS = "Bezig met synchroniseren…", PS = "Gesynchroniseerd. Toegevoegd: {added} · Verwijderd: {removed}", RS = "Synchroniseren mislukt:", xS = {
+  title: P_,
+  tabCollection: R_,
+  tabPick: x_,
+  tabShelving: T_,
+  tabStats: N_,
+  search: D_,
+  genreNonMusic: C_,
+  genres: z_,
+  styles: E_,
+  owners: j_,
+  formats: H_,
+  decades: F_,
+  noYear: M_,
+  clearFilters: U_,
+  filtersButton: L_,
+  removeFilter: G_,
+  viewCovers: O_,
+  viewList: Y_,
+  edit: q_,
+  label: B_,
+  settings: V_,
+  close: W_,
+  clearSelection: K_,
+  erase: I_,
+  filterSearch: Z_,
+  noChoice: J_,
+  playedAt: Q_,
+  notPlayedDays: X_,
+  records: ek,
+  noRecords: tk,
+  previous: sk,
+  next: ok,
+  owner: ik,
+  mediaCondition: nk,
+  sleeveCondition: ak,
+  notes: rk,
+  save: lk,
+  plays: ck,
+  lastPlayed: dk,
+  never: mk,
+  deletePlay: $k,
+  remove: pk,
+  confirmRemove: yk,
+  back: hk,
+  pick: fk,
+  reroll: uk,
+  rediscover: gk,
+  rediscoverAgain: vk,
+  markPlayed: bk,
+  played: _k,
+  neverPlayed: kk,
+  openDetails: Sk,
+  refine: wk,
+  shelfPosition: Ak,
+  shelvingMode: Pk,
+  allAccounts: Rk,
+  familiesTitle: xk,
+  familiesHelp: Tk,
+  familiesToggle: Nk,
+  rayonsTitle: Dk,
+  rayonsHelp: Ck,
+  resetShelves: zk,
+  confirmReset: Ek,
+  familyEnabled: jk,
+  familyName: Hk,
+  familyGenres: Fk,
+  familyStyles: Mk,
+  familyPriority: Uk,
+  familyUp: Lk,
+  familyDown: Gk,
+  familyDelete: Ok,
+  familyAdd: Yk,
+  familyNew: qk,
+  familyRecords: Bk,
+  familiesSave: Vk,
+  familiesSaved: Wk,
+  familiesUnclassified: Kk,
+  familiesAddTo: Ik,
+  familyOverride: Zk,
+  sortedUnder: Jk,
+  sortName: Qk,
+  sortTrigram: Xk,
+  sortSave: eS,
+  sortReset: tS,
+  sortHelp: sS,
+  sortSaved: oS,
+  artistsTitle: iS,
+  artistsHelp: nS,
+  artistRecords: aS,
+  familyAuto: rS,
+  modeArtist: lS,
+  modeGenre: cS,
+  modeStyle: dS,
+  modeYear: mS,
+  statsRecords: $S,
+  statsNever: pS,
+  statsWeek: yS,
+  statsMonth: hS,
+  statsYear: fS,
+  statsTotal: uS,
+  topRecords: gS,
+  topArtists: vS,
+  topGenres: bS,
+  account: _S,
+  none: kS,
+  error: SS,
+  sync: wS,
+  syncing: AS,
+  synced: PS,
+  syncFailed: RS
+}, TS = "Vinyl Library", NS = "Kolekcja", DS = "Losowanie", CS = "Ułożenie", zS = "Statystyki", ES = "Szukaj tytułu lub wykonawcy", jS = "Inne", HS = "Gatunki", FS = "Style", MS = "Właściciele", US = "Formaty", LS = "Dekady", GS = "Bez roku", OS = "Wyczyść filtry", YS = "Filtry", qS = "Usuń", BS = "Okładki", VS = "Lista", WS = "Edytuj", KS = "Wytwórnia", IS = "Ustawienia", ZS = "Zamknij", JS = "Wyczyść", QS = "Wyczyść pole", XS = "Szukaj…", ew = "Nic tu nie ma", tw = "Odtworzona dnia (opcjonalnie)", sw = "Nie odtwarzana od (dni)", ow = "{count, plural, one {# płyta} few {# płyty} many {# płyt} other {# płyty}}", iw = "Nie znaleziono żadnej płyty.", nw = "Poprzednia", aw = "Następna", rw = "Właściciel", lw = "Stan nośnika", cw = "Stan okładki", dw = "Notatki", mw = "Zapisz", $w = "Odtworzenia", pw = "Ostatnie odtworzenie:", yw = "Nigdy", hw = "Usuń", fw = "Usuń z Discogs", uw = "Usunąć tę płytę z Discogs? Jej odtworzenia zostaną zachowane.", gw = "Wstecz", vw = "Zagraj coś", bw = "Zagraj coś innego", _w = "Odkryj coś na nowo", kw = "Odkryj coś innego na nowo", Sw = "Oznacz jako odtworzoną", ww = "Odtworzona ✓", Aw = "Nigdy nie odtwarzana", Pw = "Pokaż szczegóły", Rw = "Doprecyzuj losowanie", xw = "Półka", Tw = "Tryb ułożenia", Nw = "Wszystkie konta razem", Dw = "Półki", Cw = "Półka zbiera style i gatunki Discogs. Płyta trafia na pierwszą półkę (o najniższym numerze priorytetu), która wymienia jeden z jej stylów; jeśli żadna nie wymienia, na pierwszą półkę, która wymienia jeden z jej gatunków.", zw = "Zaawansowane: edytuj półki", Ew = "Półki opcjonalne", jw = "Włącz półki, które chcesz mieć. Płyta opuści wtedy swój gatunek i trafi na półkę, która pasuje do niej lepiej.", Hw = "Wróć do domyślnych półek", Fw = "Zastąpić Twoje półki domyślnymi? Twoje wybory dla poszczególnych płyt zostaną zachowane.", Mw = "Włączona", Uw = "Nazwa", Lw = "Gatunki Discogs (gdy żaden styl nie pasuje)", Gw = "Style (oddzielone przecinkami, sprawdzane najpierw)", Ow = "Priorytet", Yw = "Przesuń w górę", qw = "Przesuń w dół", Bw = "Usuń", Vw = "Dodaj półkę", Ww = "Nowa półka", Kw = "{count, plural, one {# płyta} few {# płyty} many {# płyt} other {# płyty}}", Iw = "Zapisz półki", Zw = "Zapisano półki.", Jw = "Style bez półki", Qw = "Dodaj do…", Xw = "Przenieś na inną półkę", eA = "Ułożona pod", tA = "Nazwa do ułożenia", sA = "Trygram", oA = "Zapisz", iA = "Wróć do automatycznego", nA = "Pierwsze trzy litery nazwy, pod którą ułożona jest płyta. Zmień nazwę, a trygram zmieni się razem z nią; albo wpisz własny.", aA = "Zapisano.", rA = "Wykonawcy", lA = "Wszyscy wykonawcy w kolejności na półkach, z trygramem zapisanym na półce. Popraw trygram, aby ułożyć wykonawcę gdzie indziej.", cA = "{count, plural, one {# płyta} few {# płyty} many {# płyt} other {# płyty}}", dA = "Automatycznie", mA = "Wykonawca", $A = "Gatunek", pA = "Styl", yA = "Rok", hA = "Płyty", fA = "Nigdy nie odtwarzane", uA = "Odtworzenia w tym tygodniu", gA = "Odtworzenia w tym miesiącu", vA = "Odtworzenia w tym roku", bA = "Odtworzenia łącznie", _A = "Najczęściej odtwarzane płyty", kA = "Najczęstsi wykonawcy", SA = "Najczęstsze gatunki", wA = "Konto", AA = "—", PA = "Coś poszło nie tak", RA = "Synchronizuj", xA = "Synchronizowanie…", TA = "Zsynchronizowano. Dodane: {added} · Usunięte: {removed}", NA = "Nie udało się zsynchronizować:", DA = {
+  title: TS,
+  tabCollection: NS,
+  tabPick: DS,
+  tabShelving: CS,
+  tabStats: zS,
+  search: ES,
+  genreNonMusic: jS,
+  genres: HS,
+  styles: FS,
+  owners: MS,
+  formats: US,
+  decades: LS,
+  noYear: GS,
+  clearFilters: OS,
+  filtersButton: YS,
+  removeFilter: qS,
+  viewCovers: BS,
+  viewList: VS,
+  edit: WS,
+  label: KS,
+  settings: IS,
+  close: ZS,
+  clearSelection: JS,
+  erase: QS,
+  filterSearch: XS,
+  noChoice: ew,
+  playedAt: tw,
+  notPlayedDays: sw,
+  records: ow,
+  noRecords: iw,
+  previous: nw,
+  next: aw,
+  owner: rw,
+  mediaCondition: lw,
+  sleeveCondition: cw,
+  notes: dw,
+  save: mw,
+  plays: $w,
+  lastPlayed: pw,
+  never: yw,
+  deletePlay: hw,
+  remove: fw,
+  confirmRemove: uw,
+  back: gw,
+  pick: vw,
+  reroll: bw,
+  rediscover: _w,
+  rediscoverAgain: kw,
+  markPlayed: Sw,
+  played: ww,
+  neverPlayed: Aw,
+  openDetails: Pw,
+  refine: Rw,
+  shelfPosition: xw,
+  shelvingMode: Tw,
+  allAccounts: Nw,
+  familiesTitle: Dw,
+  familiesHelp: Cw,
+  familiesToggle: zw,
+  rayonsTitle: Ew,
+  rayonsHelp: jw,
+  resetShelves: Hw,
+  confirmReset: Fw,
+  familyEnabled: Mw,
+  familyName: Uw,
+  familyGenres: Lw,
+  familyStyles: Gw,
+  familyPriority: Ow,
+  familyUp: Yw,
+  familyDown: qw,
+  familyDelete: Bw,
+  familyAdd: Vw,
+  familyNew: Ww,
+  familyRecords: Kw,
+  familiesSave: Iw,
+  familiesSaved: Zw,
+  familiesUnclassified: Jw,
+  familiesAddTo: Qw,
+  familyOverride: Xw,
+  sortedUnder: eA,
+  sortName: tA,
+  sortTrigram: sA,
+  sortSave: oA,
+  sortReset: iA,
+  sortHelp: nA,
+  sortSaved: aA,
+  artistsTitle: rA,
+  artistsHelp: lA,
+  artistRecords: cA,
+  familyAuto: dA,
+  modeArtist: mA,
+  modeGenre: $A,
+  modeStyle: pA,
+  modeYear: yA,
+  statsRecords: hA,
+  statsNever: fA,
+  statsWeek: uA,
+  statsMonth: gA,
+  statsYear: vA,
+  statsTotal: bA,
+  topRecords: _A,
+  topArtists: kA,
+  topGenres: SA,
+  account: wA,
+  none: AA,
+  error: PA,
+  sync: RA,
+  syncing: xA,
+  synced: TA,
+  syncFailed: NA
+}, CA = "Vinyl Library", zA = "Coleção", EA = "Sorteio", jA = "Organização", HA = "Estatísticas", FA = "Pesquisar título ou artista", MA = "Outros", UA = "Gêneros", LA = "Estilos", GA = "Proprietários", OA = "Formatos", YA = "Décadas", qA = "Sem ano", BA = "Limpar filtros", VA = "Filtros", WA = "Remover", KA = "Capas", IA = "Lista", ZA = "Editar", JA = "Selo", QA = "Configurações", XA = "Fechar", eP = "Limpar", tP = "Limpar o campo", sP = "Pesquisar…", oP = "Nada para escolher", iP = "Ouvido em (opcional)", nP = "Não ouvido há (dias)", aP = "{count, plural, one {# disco} other {# discos}}", rP = "Nenhum disco encontrado.", lP = "Anterior", cP = "Próximo", dP = "Proprietário", mP = "Condição do disco", $P = "Condição da capa", pP = "Notas", yP = "Salvar", hP = "Audições", fP = "Última audição:", uP = "Nunca", gP = "Excluir", vP = "Remover do Discogs", bP = "Remover este disco do Discogs? As audições dele são mantidas.", _P = "Voltar", kP = "Ouvir algo", SP = "Ouvir outra coisa", wP = "Redescobrir algo", AP = "Redescobrir outra coisa", PP = "Marcar como ouvido", RP = "Ouvido ✓", xP = "Nunca ouvido", TP = "Ver detalhes", NP = "Refinar o sorteio", DP = "Prateleira", CP = "Modo de organização", zP = "Todas as contas juntas", EP = "Prateleiras", jP = "Uma prateleira reúne estilos e gêneros do Discogs. Um disco vai para a primeira prateleira (menor número de prioridade) que lista um dos seus estilos; se nenhuma listar, vai para a primeira que listar um dos seus gêneros.", HP = "Avançado: editar as prateleiras", FP = "Prateleiras opcionais", MP = "Ative as prateleiras que quiser. Um disco então sai do seu gênero e vai para a prateleira que combina melhor com ele.", UP = "Voltar às prateleiras padrão", LP = "Substituir suas prateleiras pelas padrão? Suas escolhas disco a disco são mantidas.", GP = "Ativada", OP = "Nome", YP = "Gêneros do Discogs (usados quando nenhum estilo corresponde)", qP = "Estilos (separados por vírgulas, verificados primeiro)", BP = "Prioridade", VP = "Subir", WP = "Descer", KP = "Excluir", IP = "Adicionar uma prateleira", ZP = "Nova prateleira", JP = "{count, plural, one {# disco} other {# discos}}", QP = "Salvar as prateleiras", XP = "Prateleiras salvas.", eR = "Estilos sem prateleira", tR = "Adicionar a…", sR = "Colocar em outra prateleira", oR = "Arquivado em", iR = "Nome para arquivar", nR = "Trigrama", aR = "Salvar", rR = "Voltar ao automático", lR = "As três primeiras letras do nome sob o qual o disco é arquivado. Mude o nome e o trigrama acompanha; ou digite o seu.", cR = "Salvo.", dR = "Artistas", mR = "Todos os artistas na ordem das prateleiras, com o trigrama escrito na prateleira. Corrija um trigrama para arquivar um artista em outro lugar.", $R = "{count, plural, one {# disco} other {# discos}}", pR = "Automática", yR = "Artista", hR = "Gênero", fR = "Estilo", uR = "Ano", gR = "Discos", vR = "Nunca ouvidos", bR = "Audições esta semana", _R = "Audições este mês", kR = "Audições este ano", SR = "Audições no total", wR = "Discos mais ouvidos", AR = "Artistas mais ouvidos", PR = "Gêneros mais ouvidos", RR = "Conta", xR = "—", TR = "Algo deu errado", NR = "Sincronizar", DR = "Sincronizando…", CR = "Sincronizado. Adicionados: {added} · Removidos: {removed}", zR = "Falha ao sincronizar:", ER = {
+  title: CA,
+  tabCollection: zA,
+  tabPick: EA,
+  tabShelving: jA,
+  tabStats: HA,
+  search: FA,
+  genreNonMusic: MA,
+  genres: UA,
+  styles: LA,
+  owners: GA,
+  formats: OA,
+  decades: YA,
+  noYear: qA,
+  clearFilters: BA,
+  filtersButton: VA,
+  removeFilter: WA,
+  viewCovers: KA,
+  viewList: IA,
+  edit: ZA,
+  label: JA,
+  settings: QA,
+  close: XA,
+  clearSelection: eP,
+  erase: tP,
+  filterSearch: sP,
+  noChoice: oP,
+  playedAt: iP,
+  notPlayedDays: nP,
+  records: aP,
+  noRecords: rP,
+  previous: lP,
+  next: cP,
+  owner: dP,
+  mediaCondition: mP,
+  sleeveCondition: $P,
+  notes: pP,
+  save: yP,
+  plays: hP,
+  lastPlayed: fP,
+  never: uP,
+  deletePlay: gP,
+  remove: vP,
+  confirmRemove: bP,
+  back: _P,
+  pick: kP,
+  reroll: SP,
+  rediscover: wP,
+  rediscoverAgain: AP,
+  markPlayed: PP,
+  played: RP,
+  neverPlayed: xP,
+  openDetails: TP,
+  refine: NP,
+  shelfPosition: DP,
+  shelvingMode: CP,
+  allAccounts: zP,
+  familiesTitle: EP,
+  familiesHelp: jP,
+  familiesToggle: HP,
+  rayonsTitle: FP,
+  rayonsHelp: MP,
+  resetShelves: UP,
+  confirmReset: LP,
+  familyEnabled: GP,
+  familyName: OP,
+  familyGenres: YP,
+  familyStyles: qP,
+  familyPriority: BP,
+  familyUp: VP,
+  familyDown: WP,
+  familyDelete: KP,
+  familyAdd: IP,
+  familyNew: ZP,
+  familyRecords: JP,
+  familiesSave: QP,
+  familiesSaved: XP,
+  familiesUnclassified: eR,
+  familiesAddTo: tR,
+  familyOverride: sR,
+  sortedUnder: oR,
+  sortName: iR,
+  sortTrigram: nR,
+  sortSave: aR,
+  sortReset: rR,
+  sortHelp: lR,
+  sortSaved: cR,
+  artistsTitle: dR,
+  artistsHelp: mR,
+  artistRecords: $R,
+  familyAuto: pR,
+  modeArtist: yR,
+  modeGenre: hR,
+  modeStyle: fR,
+  modeYear: uR,
+  statsRecords: gR,
+  statsNever: vR,
+  statsWeek: bR,
+  statsMonth: _R,
+  statsYear: kR,
+  statsTotal: SR,
+  topRecords: wR,
+  topArtists: AR,
+  topGenres: PR,
+  account: RR,
+  none: xR,
+  error: TR,
+  sync: NR,
+  syncing: DR,
+  synced: CR,
+  syncFailed: zR
+}, jR = "Vinyl Library", HR = "Коллекция", FR = "Выбор", MR = "Расстановка", UR = "Статистика", LR = "Поиск по названию или исполнителю", GR = "Другое", OR = "Жанры", YR = "Стили", qR = "Владельцы", BR = "Форматы", VR = "Десятилетия", WR = "Без года", KR = "Сбросить фильтры", IR = "Фильтры", ZR = "Убрать", JR = "Обложки", QR = "Список", XR = "Изменить", ex = "Лейбл", tx = "Настройки", sx = "Закрыть", ox = "Снять все", ix = "Очистить поле", nx = "Поиск…", ax = "Выбирать не из чего", rx = "Дата прослушивания (необязательно)", lx = "Не прослушана (дней)", cx = "{count, plural, one {# пластинка} few {# пластинки} many {# пластинок} other {# пластинки}}", dx = "Пластинки не найдены.", mx = "Назад", $x = "Далее", px = "Владелец", yx = "Состояние диска", hx = "Состояние конверта", fx = "Заметки", ux = "Сохранить", gx = "Прослушивания", vx = "Последнее прослушивание:", bx = "Никогда", _x = "Удалить", kx = "Удалить из Discogs", Sx = "Удалить эту пластинку из Discogs? Её прослушивания сохранятся.", wx = "Назад", Ax = "Поставить что-нибудь", Px = "Поставить что-то другое", Rx = "Переоткрыть что-нибудь", xx = "Переоткрыть что-то другое", Tx = "Отметить как прослушанную", Nx = "Прослушана ✓", Dx = "Не прослушивалась", Cx = "Показать подробности", zx = "Уточнить выбор", Ex = "Полка", jx = "Режим расстановки", Hx = "Все аккаунты вместе", Fx = "Полки", Mx = "Полка объединяет стили и жанры Discogs. Пластинка попадает на первую полку (с наименьшим номером приоритета), в которой указан один из её стилей; если такой нет, то на первую полку, в которой указан один из её жанров.", Ux = "Дополнительно: изменить полки", Lx = "Дополнительные полки", Gx = "Включите нужные вам полки. Тогда пластинка уйдёт из своего жанра на полку, которая подходит ей лучше.", Ox = "Вернуть стандартные полки", Yx = "Заменить ваши полки стандартными? Ваш выбор для отдельных пластинок сохранится.", qx = "Включена", Bx = "Название", Vx = "Жанры Discogs (если ни один стиль не подходит)", Wx = "Стили (через запятую, проверяются первыми)", Kx = "Приоритет", Ix = "Выше", Zx = "Ниже", Jx = "Удалить", Qx = "Добавить полку", Xx = "Новая полка", eT = "{count, plural, one {# пластинка} few {# пластинки} many {# пластинок} other {# пластинки}}", tT = "Сохранить полки", sT = "Полки сохранены.", oT = "Стили без полки", iT = "Добавить на…", nT = "Поставить на другую полку", aT = "Расставлено как", rT = "Имя для расстановки", lT = "Триграмма", cT = "Сохранить", dT = "Вернуть автоматически", mT = "Первые три буквы имени, под которым расставлена пластинка. Измените имя, и триграмма изменится вслед за ним, или введите свою.", $T = "Сохранено.", pT = "Исполнители", yT = "Все исполнители в порядке расстановки, с триграммой, указанной на полке. Измените триграмму, чтобы поставить исполнителя в другое место.", hT = "{count, plural, one {# пластинка} few {# пластинки} many {# пластинок} other {# пластинки}}", fT = "Автоматически", uT = "Исполнитель", gT = "Жанр", vT = "Стиль", bT = "Год", _T = "Пластинки", kT = "Не прослушаны", ST = "Прослушиваний за неделю", wT = "Прослушиваний за месяц", AT = "Прослушиваний за год", PT = "Прослушиваний всего", RT = "Лучшие пластинки", xT = "Лучшие исполнители", TT = "Лучшие жанры", NT = "Аккаунт", DT = "—", CT = "Что-то пошло не так", zT = "Синхронизировать", ET = "Синхронизация…", jT = "Синхронизировано. Добавлено: {added} · Удалено: {removed}", HT = "Не удалось синхронизировать:", FT = {
+  title: jR,
+  tabCollection: HR,
+  tabPick: FR,
+  tabShelving: MR,
+  tabStats: UR,
+  search: LR,
+  genreNonMusic: GR,
+  genres: OR,
+  styles: YR,
+  owners: qR,
+  formats: BR,
+  decades: VR,
+  noYear: WR,
+  clearFilters: KR,
+  filtersButton: IR,
+  removeFilter: ZR,
+  viewCovers: JR,
+  viewList: QR,
+  edit: XR,
+  label: ex,
+  settings: tx,
+  close: sx,
+  clearSelection: ox,
+  erase: ix,
+  filterSearch: nx,
+  noChoice: ax,
+  playedAt: rx,
+  notPlayedDays: lx,
+  records: cx,
+  noRecords: dx,
+  previous: mx,
+  next: $x,
+  owner: px,
+  mediaCondition: yx,
+  sleeveCondition: hx,
+  notes: fx,
+  save: ux,
+  plays: gx,
+  lastPlayed: vx,
+  never: bx,
+  deletePlay: _x,
+  remove: kx,
+  confirmRemove: Sx,
+  back: wx,
+  pick: Ax,
+  reroll: Px,
+  rediscover: Rx,
+  rediscoverAgain: xx,
+  markPlayed: Tx,
+  played: Nx,
+  neverPlayed: Dx,
+  openDetails: Cx,
+  refine: zx,
+  shelfPosition: Ex,
+  shelvingMode: jx,
+  allAccounts: Hx,
+  familiesTitle: Fx,
+  familiesHelp: Mx,
+  familiesToggle: Ux,
+  rayonsTitle: Lx,
+  rayonsHelp: Gx,
+  resetShelves: Ox,
+  confirmReset: Yx,
+  familyEnabled: qx,
+  familyName: Bx,
+  familyGenres: Vx,
+  familyStyles: Wx,
+  familyPriority: Kx,
+  familyUp: Ix,
+  familyDown: Zx,
+  familyDelete: Jx,
+  familyAdd: Qx,
+  familyNew: Xx,
+  familyRecords: eT,
+  familiesSave: tT,
+  familiesSaved: sT,
+  familiesUnclassified: oT,
   familiesAddTo: iT,
   familyOverride: nT,
-  sortedUnder: rT,
-  sortName: lT,
-  sortTrigram: cT,
-  sortSave: dT,
-  sortReset: mT,
-  sortHelp: $T,
-  sortSaved: pT,
-  artistsTitle: hT,
+  sortedUnder: aT,
+  sortName: rT,
+  sortTrigram: lT,
+  sortSave: cT,
+  sortReset: dT,
+  sortHelp: mT,
+  sortSaved: $T,
+  artistsTitle: pT,
   artistsHelp: yT,
-  artistRecords: fT,
-  familyAuto: uT,
-  modeArtist: gT,
-  modeGenre: vT,
-  modeStyle: bT,
-  modeYear: _T,
-  statsRecords: kT,
-  statsNever: ST,
-  statsWeek: wT,
-  statsMonth: AT,
-  statsYear: PT,
-  statsTotal: xT,
+  artistRecords: hT,
+  familyAuto: fT,
+  modeArtist: uT,
+  modeGenre: gT,
+  modeStyle: vT,
+  modeYear: bT,
+  statsRecords: _T,
+  statsNever: kT,
+  statsWeek: ST,
+  statsMonth: wT,
+  statsYear: AT,
+  statsTotal: PT,
   topRecords: RT,
-  topArtists: TT,
-  topGenres: NT,
-  account: DT,
-  none: CT,
-  error: ET
-}, jT = "Vinyl Library", HT = "Koleksiyon", MT = "Seçim", UT = "Raf düzeni", LT = "İstatistik", GT = "Başlık veya sanatçı ara", FT = "Diğer", OT = "Türler", YT = "Stiller", qT = "Sahipler", BT = "Formatlar", VT = "On yıllar", WT = "Yılsız", KT = "Filtreleri temizle", IT = "Filtreler", ZT = "Kaldır", JT = "Kapaklar", QT = "Liste", XT = "Düzenle", eN = "Plak şirketi", tN = "Ayarlar", sN = "Kapat", oN = "Temizle", aN = "Alanı temizle", iN = "Ara…", nN = "Burada hiçbir şey yok", rN = "Dinlenme tarihi (isteğe bağlı)", lN = "Kaç gündür dinlenmedi", cN = "{count, plural, one {# plak} other {# plak}}", dN = "Plak bulunamadı.", mN = "Önceki", $N = "Sonraki", pN = "Sahibi", hN = "Plak durumu", yN = "Kapak durumu", fN = "Notlar", uN = "Kaydet", gN = "Dinlemeler", vN = "Son dinleme:", bN = "Hiç", _N = "Sil", kN = "Discogs'tan kaldır", SN = "Bu plak Discogs'tan kaldırılsın mı? Dinlemeleri saklanır.", wN = "Geri", AN = "Bir şey dinle", PN = "Başka bir şey dinle", xN = "Bir şeyi yeniden keşfet", RN = "Başka birini yeniden keşfet", TN = "Dinlendi olarak işaretle", NN = "Dinlendi ✓", DN = "Hiç dinlenmedi", CN = "Ayrıntıları göster", EN = "Seçimi daralt", zN = "Raf", jN = "Raf düzeni modu", HN = "Tüm hesaplar birlikte", MN = "Raflar", UN = "Bir raf, Discogs stillerini ve türlerini bir araya getirir. Bir plak, stillerinden birini listeleyen ilk rafa (öncelik numarası en düşük olana) gider; hiçbiri yoksa türlerinden birini listeleyen ilk rafa gider.", LN = "Gelişmiş: rafları düzenle", GN = "İsteğe bağlı raflar", FN = "İstediğiniz rafları açın. Böylece plak, türünden ayrılıp kendisine daha uygun olan rafa geçer.", ON = "Varsayılan raflara dön", YN = "Raflarınız varsayılan raflarla değiştirilsin mi? Plak plak yaptığınız seçimler saklanır.", qN = "Açık", BN = "Ad", VN = "Discogs türleri (hiçbir stil uymazsa kullanılır)", WN = "Stiller (virgülle ayrılmış, önce bunlara bakılır)", KN = "Öncelik", IN = "Yukarı taşı", ZN = "Aşağı taşı", JN = "Sil", QN = "Raf ekle", XN = "Yeni raf", e1 = "{count, plural, one {# plak} other {# plak}}", t1 = "Rafları kaydet", s1 = "Raflar kaydedildi.", o1 = "Hiçbir rafta olmayan stiller", a1 = "Şuraya ekle…", i1 = "Başka bir rafa koy", n1 = "Şu adla dizili", r1 = "Dizilecek ad", l1 = "Üç harfli kod", c1 = "Kaydet", d1 = "Otomatiğe dön", m1 = "Plağın dizildiği adın ilk üç harfi. Adı değiştirirseniz üç harfli kod da değişir; ya da kendi kodunuzu yazın.", $1 = "Kaydedildi.", p1 = "Sanatçılar", h1 = "Tüm sanatçılar raf sırasıyla, rafta yazan üç harfli kodla birlikte. Bir sanatçıyı başka bir yere dizmek için kodu düzeltin.", y1 = "{count, plural, one {# plak} other {# plak}}", f1 = "Otomatik", u1 = "Sanatçı", g1 = "Tür", v1 = "Stil", b1 = "Yıl", _1 = "Plaklar", k1 = "Hiç dinlenmeyenler", S1 = "Bu haftaki dinlemeler", w1 = "Bu ayki dinlemeler", A1 = "Bu yılki dinlemeler", P1 = "Toplam dinleme", x1 = "En çok dinlenen plaklar", R1 = "En çok dinlenen sanatçılar", T1 = "En çok dinlenen türler", N1 = "Hesap", D1 = "—", C1 = "Bir şeyler ters gitti", E1 = {
-  title: jT,
-  tabCollection: HT,
-  tabPick: MT,
-  tabShelving: UT,
-  tabStats: LT,
-  search: GT,
-  genreNonMusic: FT,
-  genres: OT,
-  styles: YT,
-  owners: qT,
-  formats: BT,
-  decades: VT,
-  noYear: WT,
-  clearFilters: KT,
-  filtersButton: IT,
-  removeFilter: ZT,
-  viewCovers: JT,
-  viewList: QT,
-  edit: XT,
-  label: eN,
-  settings: tN,
-  close: sN,
-  clearSelection: oN,
-  erase: aN,
-  filterSearch: iN,
-  noChoice: nN,
-  playedAt: rN,
-  notPlayedDays: lN,
-  records: cN,
-  noRecords: dN,
-  previous: mN,
-  next: $N,
-  owner: pN,
-  mediaCondition: hN,
-  sleeveCondition: yN,
-  notes: fN,
-  save: uN,
-  plays: gN,
-  lastPlayed: vN,
-  never: bN,
-  deletePlay: _N,
-  remove: kN,
-  confirmRemove: SN,
-  back: wN,
-  pick: AN,
-  reroll: PN,
-  rediscover: xN,
-  rediscoverAgain: RN,
-  markPlayed: TN,
-  played: NN,
-  neverPlayed: DN,
-  openDetails: CN,
-  refine: EN,
-  shelfPosition: zN,
-  shelvingMode: jN,
-  allAccounts: HN,
-  familiesTitle: MN,
-  familiesHelp: UN,
-  familiesToggle: LN,
-  rayonsTitle: GN,
-  rayonsHelp: FN,
-  resetShelves: ON,
-  confirmReset: YN,
-  familyEnabled: qN,
-  familyName: BN,
-  familyGenres: VN,
-  familyStyles: WN,
-  familyPriority: KN,
-  familyUp: IN,
-  familyDown: ZN,
-  familyDelete: JN,
-  familyAdd: QN,
-  familyNew: XN,
-  familyRecords: e1,
-  familiesSave: t1,
-  familiesSaved: s1,
-  familiesUnclassified: o1,
-  familiesAddTo: a1,
-  familyOverride: i1,
-  sortedUnder: n1,
-  sortName: r1,
-  sortTrigram: l1,
-  sortSave: c1,
-  sortReset: d1,
-  sortHelp: m1,
-  sortSaved: $1,
-  artistsTitle: p1,
-  artistsHelp: h1,
-  artistRecords: y1,
-  familyAuto: f1,
-  modeArtist: u1,
-  modeGenre: g1,
-  modeStyle: v1,
-  modeYear: b1,
-  statsRecords: _1,
-  statsNever: k1,
-  statsWeek: S1,
-  statsMonth: w1,
-  statsYear: A1,
-  statsTotal: P1,
-  topRecords: x1,
-  topArtists: R1,
-  topGenres: T1,
-  account: N1,
-  none: D1,
-  error: C1
-}, z1 = "Vinyl Library", j1 = "收藏", H1 = "挑选", M1 = "排架", U1 = "统计", L1 = "搜索标题或艺术家", G1 = "其他", F1 = "流派", O1 = "风格", Y1 = "所有者", q1 = "格式", B1 = "年代", V1 = "无年份", W1 = "清除筛选", K1 = "筛选", I1 = "移除", Z1 = "封面", J1 = "列表", Q1 = "编辑", X1 = "厂牌", eD = "设置", tD = "关闭", sD = "清除", oD = "清空此栏", aD = "搜索…", iD = "这里没有内容", nD = "播放时间（可选）", rD = "未播放天数", lD = "{count, plural, other {#张唱片}}", cD = "没有找到唱片。", dD = "上一页", mD = "下一页", $D = "所有者", pD = "唱片成色", hD = "封套成色", yD = "备注", fD = "保存", uD = "播放", gD = "上次播放", vD = "从未", bD = "删除", _D = "从 Discogs 移除", kD = "要从 Discogs 移除这张唱片吗？其播放记录会保留。", SD = "返回", wD = "听点什么", AD = "换一张听听", PD = "重温点什么", xD = "再重温一张", RD = "标记为已播放", TD = "已播放 ✓", ND = "从未播放", DD = "查看详情", CD = "细化挑选", ED = "架位", zD = "排架模式", jD = "所有账户合并", HD = "架位", MD = "一个架位汇集若干 Discogs 风格和流派。唱片会放在第一个列出其某个风格的架位（优先级数字最小）；若没有，则放在第一个列出其某个流派的架位。", UD = "高级：编辑架位", LD = "可选架位", GD = "开启你想要的架位。之后，唱片会离开其所属流派，移到更适合它的架位。", FD = "恢复默认架位", OD = "要用默认架位替换你的架位吗？你为单张唱片所做的选择会保留。", YD = "启用", qD = "名称", BD = "Discogs 流派（没有风格匹配时使用）", VD = "风格（用逗号分隔，优先检查）", WD = "优先级", KD = "上移", ID = "下移", ZD = "删除", JD = "添加架位", QD = "新架位", XD = "{count, plural, other {#张唱片}}", eC = "保存架位", tC = "架位已保存。", sC = "未归入任何架位的风格", oC = "添加到…", aC = "放到其他架位", iC = "归档于", nC = "归档名称", rC = "三字码", lC = "保存", cC = "恢复自动", dC = "唱片归档名称的前三个字母。修改名称，三字码会随之改变；也可以自己输入。", mC = "已保存。", $C = "艺术家", pC = "所有艺术家按架位顺序排列，并附上写在架位上的三字码。修改三字码，即可把艺术家归到别处。", hC = "{count, plural, other {#张唱片}}", yC = "自动", fC = "艺术家", uC = "流派", gC = "风格", vC = "年份", bC = "唱片", _C = "从未播放", kC = "本周播放", SC = "本月播放", wC = "今年播放", AC = "累计播放", PC = "热门唱片", xC = "热门艺术家", RC = "热门流派", TC = "账户", NC = "—", DC = "出了点问题", CC = {
-  title: z1,
-  tabCollection: j1,
-  tabPick: H1,
-  tabShelving: M1,
-  tabStats: U1,
-  search: L1,
-  genreNonMusic: G1,
-  genres: F1,
-  styles: O1,
-  owners: Y1,
-  formats: q1,
-  decades: B1,
-  noYear: V1,
-  clearFilters: W1,
-  filtersButton: K1,
-  removeFilter: I1,
-  viewCovers: Z1,
-  viewList: J1,
-  edit: Q1,
-  label: X1,
-  settings: eD,
-  close: tD,
-  clearSelection: sD,
-  erase: oD,
-  filterSearch: aD,
-  noChoice: iD,
-  playedAt: nD,
-  notPlayedDays: rD,
-  records: lD,
-  noRecords: cD,
-  previous: dD,
-  next: mD,
-  owner: $D,
-  mediaCondition: pD,
-  sleeveCondition: hD,
-  notes: yD,
-  save: fD,
-  plays: uD,
-  lastPlayed: gD,
-  never: vD,
-  deletePlay: bD,
-  remove: _D,
-  confirmRemove: kD,
-  back: SD,
-  pick: wD,
-  reroll: AD,
-  rediscover: PD,
-  rediscoverAgain: xD,
-  markPlayed: RD,
-  played: TD,
-  neverPlayed: ND,
-  openDetails: DD,
-  refine: CD,
-  shelfPosition: ED,
-  shelvingMode: zD,
-  allAccounts: jD,
-  familiesTitle: HD,
-  familiesHelp: MD,
-  familiesToggle: UD,
-  rayonsTitle: LD,
-  rayonsHelp: GD,
-  resetShelves: FD,
-  confirmReset: OD,
-  familyEnabled: YD,
-  familyName: qD,
-  familyGenres: BD,
-  familyStyles: VD,
-  familyPriority: WD,
-  familyUp: KD,
-  familyDown: ID,
-  familyDelete: ZD,
-  familyAdd: JD,
-  familyNew: QD,
-  familyRecords: XD,
-  familiesSave: eC,
-  familiesSaved: tC,
-  familiesUnclassified: sC,
-  familiesAddTo: oC,
-  familyOverride: aC,
-  sortedUnder: iC,
-  sortName: nC,
-  sortTrigram: rC,
-  sortSave: lC,
-  sortReset: cC,
-  sortHelp: dC,
-  sortSaved: mC,
-  artistsTitle: $C,
-  artistsHelp: pC,
-  artistRecords: hC,
-  familyAuto: yC,
-  modeArtist: fC,
-  modeGenre: uC,
-  modeStyle: gC,
-  modeYear: vC,
-  statsRecords: bC,
-  statsNever: _C,
-  statsWeek: kC,
-  statsMonth: SC,
-  statsYear: wC,
-  statsTotal: AC,
-  topRecords: PC,
-  topArtists: xC,
-  topGenres: RC,
-  account: TC,
-  none: NC,
-  error: DC
-}, EC = /* @__PURE__ */ Object.assign({ "./cs.json": Vs, "./da.json": Va, "./de.json": Vn, "./en.json": we, "./es.json": Yd, "./fi.json": O$, "./fr.json": Fh, "./it.json": Ff, "./ja.json": Gg, "./nb.json": Lb, "./nl.json": Uk, "./pl.json": Mw, "./pt.json": HP, "./ru.json": jR, "./sv.json": zT, "./tr.json": E1, "./zh-Hans.json": CC }), M = { en: we };
-for (const [n, e] of Object.entries(EC).sort(([t], [s]) => t.localeCompare(s))) {
-  const t = n.replace(/^.*\/([^/]+)\.json$/, "$1");
-  t !== "en" && (M[t] = e);
+  topArtists: xT,
+  topGenres: TT,
+  account: NT,
+  none: DT,
+  error: CT,
+  sync: zT,
+  syncing: ET,
+  synced: jT,
+  syncFailed: HT
+}, MT = "Vinyl Library", UT = "Samling", LT = "Slumpa", GT = "Hyllordning", OT = "Statistik", YT = "Sök titel eller artist", qT = "Övrigt", BT = "Genrer", VT = "Stilar", WT = "Ägare", KT = "Format", IT = "Årtionden", ZT = "Inget år", JT = "Rensa filter", QT = "Filter", XT = "Ta bort", e0 = "Omslag", t0 = "Lista", s0 = "Redigera", o0 = "Skivbolag", i0 = "Inställningar", n0 = "Stäng", a0 = "Avmarkera allt", r0 = "Töm fältet", l0 = "Sök…", c0 = "Inget att välja", d0 = "Spelad den (valfritt)", m0 = "Inte spelad på (dagar)", $0 = "{count, plural, one {# skiva} other {# skivor}}", p0 = "Ingen skiva hittades.", y0 = "Föregående", h0 = "Nästa", f0 = "Ägare", u0 = "Skivans skick", g0 = "Omslagets skick", v0 = "Anteckningar", b0 = "Spara", _0 = "Lyssningar", k0 = "Senast spelad:", S0 = "Aldrig", w0 = "Ta bort", A0 = "Ta bort från Discogs", P0 = "Ta bort den här skivan från Discogs? Lyssningarna behålls.", R0 = "Tillbaka", x0 = "Spela något", T0 = "Spela något annat", N0 = "Återupptäck något", D0 = "Återupptäck något annat", C0 = "Markera som spelad", z0 = "Spelad ✓", E0 = "Aldrig spelad", j0 = "Visa detaljer", H0 = "Förfina slumpvalet", F0 = "Hylla", M0 = "Läge för hyllordning", U0 = "Alla konton tillsammans", L0 = "Hyllor", G0 = "En hylla samlar Discogs-stilar och -genrer. En skiva hamnar på den första hyllan (lägst prioritetsnummer) som listar någon av dess stilar. Om ingen gör det hamnar den på den första hyllan som listar någon av dess genrer.", O0 = "Avancerat: redigera hyllorna", Y0 = "Valfria hyllor", q0 = "Slå på de hyllor du vill ha. En skiva lämnar då sin genre för den hylla som passar den bättre.", B0 = "Tillbaka till standardhyllorna", V0 = "Ersätta dina hyllor med standardhyllorna? Dina val skiva för skiva behålls.", W0 = "Aktiv", K0 = "Namn", I0 = "Discogs-genrer (används när ingen stil matchar)", Z0 = "Stilar (kommaseparerade, kontrolleras först)", J0 = "Prioritet", Q0 = "Flytta upp", X0 = "Flytta ned", eN = "Ta bort", tN = "Lägg till en hylla", sN = "Ny hylla", oN = "{count, plural, one {# skiva} other {# skivor}}", iN = "Spara hyllorna", nN = "Hyllorna är sparade.", aN = "Stilar utan hylla", rN = "Lägg till i…", lN = "Ställ på en annan hylla", cN = "Sorterad under", dN = "Namn att sortera under", mN = "Trigram", $N = "Spara", pN = "Tillbaka till automatiskt", yN = "De tre första bokstäverna i namnet som skivan sorteras under. Ändra namnet så följer trigrammet med, eller skriv ett eget.", hN = "Sparat.", fN = "Artister", uN = "Alla artister i hyllordning, med trigrammet som står på hyllan. Rätta ett trigram för att sortera in en artist någon annanstans.", gN = "{count, plural, one {# skiva} other {# skivor}}", vN = "Automatisk", bN = "Artist", _N = "Genre", kN = "Stil", SN = "År", wN = "Skivor", AN = "Aldrig spelade", PN = "Lyssningar den här veckan", RN = "Lyssningar den här månaden", xN = "Lyssningar i år", TN = "Lyssningar totalt", NN = "Mest spelade skivor", DN = "Mest spelade artister", CN = "Mest spelade genrer", zN = "Konto", EN = "—", jN = "Något gick fel", HN = "Synkronisera", FN = "Synkroniserar…", MN = "Synkroniserat. Tillagda: {added} · Borttagna: {removed}", UN = "Kunde inte synkronisera:", LN = {
+  title: MT,
+  tabCollection: UT,
+  tabPick: LT,
+  tabShelving: GT,
+  tabStats: OT,
+  search: YT,
+  genreNonMusic: qT,
+  genres: BT,
+  styles: VT,
+  owners: WT,
+  formats: KT,
+  decades: IT,
+  noYear: ZT,
+  clearFilters: JT,
+  filtersButton: QT,
+  removeFilter: XT,
+  viewCovers: e0,
+  viewList: t0,
+  edit: s0,
+  label: o0,
+  settings: i0,
+  close: n0,
+  clearSelection: a0,
+  erase: r0,
+  filterSearch: l0,
+  noChoice: c0,
+  playedAt: d0,
+  notPlayedDays: m0,
+  records: $0,
+  noRecords: p0,
+  previous: y0,
+  next: h0,
+  owner: f0,
+  mediaCondition: u0,
+  sleeveCondition: g0,
+  notes: v0,
+  save: b0,
+  plays: _0,
+  lastPlayed: k0,
+  never: S0,
+  deletePlay: w0,
+  remove: A0,
+  confirmRemove: P0,
+  back: R0,
+  pick: x0,
+  reroll: T0,
+  rediscover: N0,
+  rediscoverAgain: D0,
+  markPlayed: C0,
+  played: z0,
+  neverPlayed: E0,
+  openDetails: j0,
+  refine: H0,
+  shelfPosition: F0,
+  shelvingMode: M0,
+  allAccounts: U0,
+  familiesTitle: L0,
+  familiesHelp: G0,
+  familiesToggle: O0,
+  rayonsTitle: Y0,
+  rayonsHelp: q0,
+  resetShelves: B0,
+  confirmReset: V0,
+  familyEnabled: W0,
+  familyName: K0,
+  familyGenres: I0,
+  familyStyles: Z0,
+  familyPriority: J0,
+  familyUp: Q0,
+  familyDown: X0,
+  familyDelete: eN,
+  familyAdd: tN,
+  familyNew: sN,
+  familyRecords: oN,
+  familiesSave: iN,
+  familiesSaved: nN,
+  familiesUnclassified: aN,
+  familiesAddTo: rN,
+  familyOverride: lN,
+  sortedUnder: cN,
+  sortName: dN,
+  sortTrigram: mN,
+  sortSave: $N,
+  sortReset: pN,
+  sortHelp: yN,
+  sortSaved: hN,
+  artistsTitle: fN,
+  artistsHelp: uN,
+  artistRecords: gN,
+  familyAuto: vN,
+  modeArtist: bN,
+  modeGenre: _N,
+  modeStyle: kN,
+  modeYear: SN,
+  statsRecords: wN,
+  statsNever: AN,
+  statsWeek: PN,
+  statsMonth: RN,
+  statsYear: xN,
+  statsTotal: TN,
+  topRecords: NN,
+  topArtists: DN,
+  topGenres: CN,
+  account: zN,
+  none: EN,
+  error: jN,
+  sync: HN,
+  syncing: FN,
+  synced: MN,
+  syncFailed: UN
+}, GN = "Vinyl Library", ON = "Koleksiyon", YN = "Seçim", qN = "Raf düzeni", BN = "İstatistik", VN = "Başlık veya sanatçı ara", WN = "Diğer", KN = "Türler", IN = "Stiller", ZN = "Sahipler", JN = "Formatlar", QN = "On yıllar", XN = "Yılsız", e1 = "Filtreleri temizle", t1 = "Filtreler", s1 = "Kaldır", o1 = "Kapaklar", i1 = "Liste", n1 = "Düzenle", a1 = "Plak şirketi", r1 = "Ayarlar", l1 = "Kapat", c1 = "Temizle", d1 = "Alanı temizle", m1 = "Ara…", $1 = "Burada hiçbir şey yok", p1 = "Dinlenme tarihi (isteğe bağlı)", y1 = "Kaç gündür dinlenmedi", h1 = "{count, plural, one {# plak} other {# plak}}", f1 = "Plak bulunamadı.", u1 = "Önceki", g1 = "Sonraki", v1 = "Sahibi", b1 = "Plak durumu", _1 = "Kapak durumu", k1 = "Notlar", S1 = "Kaydet", w1 = "Dinlemeler", A1 = "Son dinleme:", P1 = "Hiç", R1 = "Sil", x1 = "Discogs'tan kaldır", T1 = "Bu plak Discogs'tan kaldırılsın mı? Dinlemeleri saklanır.", N1 = "Geri", D1 = "Bir şey dinle", C1 = "Başka bir şey dinle", z1 = "Bir şeyi yeniden keşfet", E1 = "Başka birini yeniden keşfet", j1 = "Dinlendi olarak işaretle", H1 = "Dinlendi ✓", F1 = "Hiç dinlenmedi", M1 = "Ayrıntıları göster", U1 = "Seçimi daralt", L1 = "Raf", G1 = "Raf düzeni modu", O1 = "Tüm hesaplar birlikte", Y1 = "Raflar", q1 = "Bir raf, Discogs stillerini ve türlerini bir araya getirir. Bir plak, stillerinden birini listeleyen ilk rafa (öncelik numarası en düşük olana) gider; hiçbiri yoksa türlerinden birini listeleyen ilk rafa gider.", B1 = "Gelişmiş: rafları düzenle", V1 = "İsteğe bağlı raflar", W1 = "İstediğiniz rafları açın. Böylece plak, türünden ayrılıp kendisine daha uygun olan rafa geçer.", K1 = "Varsayılan raflara dön", I1 = "Raflarınız varsayılan raflarla değiştirilsin mi? Plak plak yaptığınız seçimler saklanır.", Z1 = "Açık", J1 = "Ad", Q1 = "Discogs türleri (hiçbir stil uymazsa kullanılır)", X1 = "Stiller (virgülle ayrılmış, önce bunlara bakılır)", eD = "Öncelik", tD = "Yukarı taşı", sD = "Aşağı taşı", oD = "Sil", iD = "Raf ekle", nD = "Yeni raf", aD = "{count, plural, one {# plak} other {# plak}}", rD = "Rafları kaydet", lD = "Raflar kaydedildi.", cD = "Hiçbir rafta olmayan stiller", dD = "Şuraya ekle…", mD = "Başka bir rafa koy", $D = "Şu adla dizili", pD = "Dizilecek ad", yD = "Üç harfli kod", hD = "Kaydet", fD = "Otomatiğe dön", uD = "Plağın dizildiği adın ilk üç harfi. Adı değiştirirseniz üç harfli kod da değişir; ya da kendi kodunuzu yazın.", gD = "Kaydedildi.", vD = "Sanatçılar", bD = "Tüm sanatçılar raf sırasıyla, rafta yazan üç harfli kodla birlikte. Bir sanatçıyı başka bir yere dizmek için kodu düzeltin.", _D = "{count, plural, one {# plak} other {# plak}}", kD = "Otomatik", SD = "Sanatçı", wD = "Tür", AD = "Stil", PD = "Yıl", RD = "Plaklar", xD = "Hiç dinlenmeyenler", TD = "Bu haftaki dinlemeler", ND = "Bu ayki dinlemeler", DD = "Bu yılki dinlemeler", CD = "Toplam dinleme", zD = "En çok dinlenen plaklar", ED = "En çok dinlenen sanatçılar", jD = "En çok dinlenen türler", HD = "Hesap", FD = "—", MD = "Bir şeyler ters gitti", UD = "Eşitle", LD = "Eşitleniyor…", GD = "Eşitlendi. Eklenen: {added} · Kaldırılan: {removed}", OD = "Eşitlenemedi:", YD = {
+  title: GN,
+  tabCollection: ON,
+  tabPick: YN,
+  tabShelving: qN,
+  tabStats: BN,
+  search: VN,
+  genreNonMusic: WN,
+  genres: KN,
+  styles: IN,
+  owners: ZN,
+  formats: JN,
+  decades: QN,
+  noYear: XN,
+  clearFilters: e1,
+  filtersButton: t1,
+  removeFilter: s1,
+  viewCovers: o1,
+  viewList: i1,
+  edit: n1,
+  label: a1,
+  settings: r1,
+  close: l1,
+  clearSelection: c1,
+  erase: d1,
+  filterSearch: m1,
+  noChoice: $1,
+  playedAt: p1,
+  notPlayedDays: y1,
+  records: h1,
+  noRecords: f1,
+  previous: u1,
+  next: g1,
+  owner: v1,
+  mediaCondition: b1,
+  sleeveCondition: _1,
+  notes: k1,
+  save: S1,
+  plays: w1,
+  lastPlayed: A1,
+  never: P1,
+  deletePlay: R1,
+  remove: x1,
+  confirmRemove: T1,
+  back: N1,
+  pick: D1,
+  reroll: C1,
+  rediscover: z1,
+  rediscoverAgain: E1,
+  markPlayed: j1,
+  played: H1,
+  neverPlayed: F1,
+  openDetails: M1,
+  refine: U1,
+  shelfPosition: L1,
+  shelvingMode: G1,
+  allAccounts: O1,
+  familiesTitle: Y1,
+  familiesHelp: q1,
+  familiesToggle: B1,
+  rayonsTitle: V1,
+  rayonsHelp: W1,
+  resetShelves: K1,
+  confirmReset: I1,
+  familyEnabled: Z1,
+  familyName: J1,
+  familyGenres: Q1,
+  familyStyles: X1,
+  familyPriority: eD,
+  familyUp: tD,
+  familyDown: sD,
+  familyDelete: oD,
+  familyAdd: iD,
+  familyNew: nD,
+  familyRecords: aD,
+  familiesSave: rD,
+  familiesSaved: lD,
+  familiesUnclassified: cD,
+  familiesAddTo: dD,
+  familyOverride: mD,
+  sortedUnder: $D,
+  sortName: pD,
+  sortTrigram: yD,
+  sortSave: hD,
+  sortReset: fD,
+  sortHelp: uD,
+  sortSaved: gD,
+  artistsTitle: vD,
+  artistsHelp: bD,
+  artistRecords: _D,
+  familyAuto: kD,
+  modeArtist: SD,
+  modeGenre: wD,
+  modeStyle: AD,
+  modeYear: PD,
+  statsRecords: RD,
+  statsNever: xD,
+  statsWeek: TD,
+  statsMonth: ND,
+  statsYear: DD,
+  statsTotal: CD,
+  topRecords: zD,
+  topArtists: ED,
+  topGenres: jD,
+  account: HD,
+  none: FD,
+  error: MD,
+  sync: UD,
+  syncing: LD,
+  synced: GD,
+  syncFailed: OD
+}, qD = "Vinyl Library", BD = "收藏", VD = "挑选", WD = "排架", KD = "统计", ID = "搜索标题或艺术家", ZD = "其他", JD = "流派", QD = "风格", XD = "所有者", eC = "格式", tC = "年代", sC = "无年份", oC = "清除筛选", iC = "筛选", nC = "移除", aC = "封面", rC = "列表", lC = "编辑", cC = "厂牌", dC = "设置", mC = "关闭", $C = "清除", pC = "清空此栏", yC = "搜索…", hC = "这里没有内容", fC = "播放时间（可选）", uC = "未播放天数", gC = "{count, plural, other {#张唱片}}", vC = "没有找到唱片。", bC = "上一页", _C = "下一页", kC = "所有者", SC = "唱片成色", wC = "封套成色", AC = "备注", PC = "保存", RC = "播放", xC = "上次播放", TC = "从未", NC = "删除", DC = "从 Discogs 移除", CC = "要从 Discogs 移除这张唱片吗？其播放记录会保留。", zC = "返回", EC = "听点什么", jC = "换一张听听", HC = "重温点什么", FC = "再重温一张", MC = "标记为已播放", UC = "已播放 ✓", LC = "从未播放", GC = "查看详情", OC = "细化挑选", YC = "架位", qC = "排架模式", BC = "所有账户合并", VC = "架位", WC = "一个架位汇集若干 Discogs 风格和流派。唱片会放在第一个列出其某个风格的架位（优先级数字最小）；若没有，则放在第一个列出其某个流派的架位。", KC = "高级：编辑架位", IC = "可选架位", ZC = "开启你想要的架位。之后，唱片会离开其所属流派，移到更适合它的架位。", JC = "恢复默认架位", QC = "要用默认架位替换你的架位吗？你为单张唱片所做的选择会保留。", XC = "启用", ez = "名称", tz = "Discogs 流派（没有风格匹配时使用）", sz = "风格（用逗号分隔，优先检查）", oz = "优先级", iz = "上移", nz = "下移", az = "删除", rz = "添加架位", lz = "新架位", cz = "{count, plural, other {#张唱片}}", dz = "保存架位", mz = "架位已保存。", $z = "未归入任何架位的风格", pz = "添加到…", yz = "放到其他架位", hz = "归档于", fz = "归档名称", uz = "三字码", gz = "保存", vz = "恢复自动", bz = "唱片归档名称的前三个字母。修改名称，三字码会随之改变；也可以自己输入。", _z = "已保存。", kz = "艺术家", Sz = "所有艺术家按架位顺序排列，并附上写在架位上的三字码。修改三字码，即可把艺术家归到别处。", wz = "{count, plural, other {#张唱片}}", Az = "自动", Pz = "艺术家", Rz = "流派", xz = "风格", Tz = "年份", Nz = "唱片", Dz = "从未播放", Cz = "本周播放", zz = "本月播放", Ez = "今年播放", jz = "累计播放", Hz = "热门唱片", Fz = "热门艺术家", Mz = "热门流派", Uz = "账户", Lz = "—", Gz = "出了点问题", Oz = "同步", Yz = "同步中…", qz = "已同步。新增：{added} · 移除：{removed}", Bz = "同步失败：", Vz = {
+  title: qD,
+  tabCollection: BD,
+  tabPick: VD,
+  tabShelving: WD,
+  tabStats: KD,
+  search: ID,
+  genreNonMusic: ZD,
+  genres: JD,
+  styles: QD,
+  owners: XD,
+  formats: eC,
+  decades: tC,
+  noYear: sC,
+  clearFilters: oC,
+  filtersButton: iC,
+  removeFilter: nC,
+  viewCovers: aC,
+  viewList: rC,
+  edit: lC,
+  label: cC,
+  settings: dC,
+  close: mC,
+  clearSelection: $C,
+  erase: pC,
+  filterSearch: yC,
+  noChoice: hC,
+  playedAt: fC,
+  notPlayedDays: uC,
+  records: gC,
+  noRecords: vC,
+  previous: bC,
+  next: _C,
+  owner: kC,
+  mediaCondition: SC,
+  sleeveCondition: wC,
+  notes: AC,
+  save: PC,
+  plays: RC,
+  lastPlayed: xC,
+  never: TC,
+  deletePlay: NC,
+  remove: DC,
+  confirmRemove: CC,
+  back: zC,
+  pick: EC,
+  reroll: jC,
+  rediscover: HC,
+  rediscoverAgain: FC,
+  markPlayed: MC,
+  played: UC,
+  neverPlayed: LC,
+  openDetails: GC,
+  refine: OC,
+  shelfPosition: YC,
+  shelvingMode: qC,
+  allAccounts: BC,
+  familiesTitle: VC,
+  familiesHelp: WC,
+  familiesToggle: KC,
+  rayonsTitle: IC,
+  rayonsHelp: ZC,
+  resetShelves: JC,
+  confirmReset: QC,
+  familyEnabled: XC,
+  familyName: ez,
+  familyGenres: tz,
+  familyStyles: sz,
+  familyPriority: oz,
+  familyUp: iz,
+  familyDown: nz,
+  familyDelete: az,
+  familyAdd: rz,
+  familyNew: lz,
+  familyRecords: cz,
+  familiesSave: dz,
+  familiesSaved: mz,
+  familiesUnclassified: $z,
+  familiesAddTo: pz,
+  familyOverride: yz,
+  sortedUnder: hz,
+  sortName: fz,
+  sortTrigram: uz,
+  sortSave: gz,
+  sortReset: vz,
+  sortHelp: bz,
+  sortSaved: _z,
+  artistsTitle: kz,
+  artistsHelp: Sz,
+  artistRecords: wz,
+  familyAuto: Az,
+  modeArtist: Pz,
+  modeGenre: Rz,
+  modeStyle: xz,
+  modeYear: Tz,
+  statsRecords: Nz,
+  statsNever: Dz,
+  statsWeek: Cz,
+  statsMonth: zz,
+  statsYear: Ez,
+  statsTotal: jz,
+  topRecords: Hz,
+  topArtists: Fz,
+  topGenres: Mz,
+  account: Uz,
+  none: Lz,
+  error: Gz,
+  sync: Oz,
+  syncing: Yz,
+  synced: qz,
+  syncFailed: Bz
+}, Wz = /* @__PURE__ */ Object.assign({ "./cs.json": Zs, "./da.json": en, "./de.json": ir, "./en.json": we, "./es.json": cm, "./fi.json": $p, "./fr.json": hh, "./it.json": vu, "./ja.json": kv, "./nb.json": A_, "./nl.json": xS, "./pl.json": DA, "./pt.json": ER, "./ru.json": FT, "./sv.json": LN, "./tr.json": YD, "./zh-Hans.json": Vz }), F = { en: we };
+for (const [a, e] of Object.entries(Wz).sort(([t], [s]) => t.localeCompare(s))) {
+  const t = a.replace(/^.*\/([^/]+)\.json$/, "$1");
+  t !== "en" && (F[t] = e);
 }
-function zC(n) {
-  const e = M[Se(n, Object.keys(M))];
-  return (t) => e[t] ?? M.en[t];
+function Kz(a) {
+  const e = F[Se(a, Object.keys(F))];
+  return (t) => e[t] ?? F.en[t];
 }
-const jC = /\{count, plural,((?:\s*(?:=\d+|\w+)\s*\{[^{}]*\})+)\s*\}/g, HC = /(=\d+|\w+)\s*\{([^{}]*)\}/g;
-function MC(n) {
+const Iz = /\{count, plural,((?:\s*(?:=\d+|\w+)\s*\{[^{}]*\})+)\s*\}/g, Zz = /(=\d+|\w+)\s*\{([^{}]*)\}/g;
+function Jz(a) {
   try {
-    return new Intl.PluralRules(n);
+    return new Intl.PluralRules(a);
   } catch {
     return new Intl.PluralRules("en");
   }
 }
-function z(n, e, t) {
-  return n.replace(jC, (s, o) => {
-    const i = /* @__PURE__ */ new Map();
-    for (const p of o.matchAll(HC)) i.set(p[1], p[2]);
-    const a = `=${e}`, d = i.has(a) ? a : MC(t).select(e), r = i.get(d) ?? i.get("other") ?? "";
+function E(a, e, t) {
+  return a.replace(Iz, (s, o) => {
+    const n = /* @__PURE__ */ new Map();
+    for (const p of o.matchAll(Zz)) n.set(p[1], p[2]);
+    const i = `=${e}`, d = n.has(i) ? i : Jz(t).select(e), r = n.get(d) ?? n.get("other") ?? "";
     let m;
     try {
       m = e.toLocaleString(t);
@@ -2431,7 +2499,7 @@ function z(n, e, t) {
     return r.replace(/#/g, m);
   });
 }
-const UC = 8, he = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), L = class L extends S {
+const Qz = 8, ye = (a) => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), U = class U extends S {
   constructor() {
     super(), this._outside = (e) => {
       this._open && !e.composedPath().includes(this) && this._close();
@@ -2465,17 +2533,17 @@ const UC = 8, he = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
   }
   /** Keep the list inside the space the panel has: shift it left near the right edge. */
   updated() {
-    var a, d;
-    const e = (a = this.shadowRoot) == null ? void 0 : a.querySelector(".ms-panel");
+    var i, d;
+    const e = (i = this.shadowRoot) == null ? void 0 : i.querySelector(".ms-panel");
     if (!e) return;
     e.style.left = "";
     const t = this.getRootNode(), s = (d = t instanceof ShadowRoot ? t.host : this.parentElement) == null ? void 0 : d.getBoundingClientRect();
     if (!s) return;
-    const o = e.getBoundingClientRect(), i = Math.min(0, s.right - 8 - o.right);
-    e.style.left = i ? `${Math.max(i, s.left - o.left)}px` : "";
+    const o = e.getBoundingClientRect(), n = Math.min(0, s.right - 8 - o.right);
+    e.style.left = n ? `${Math.max(n, s.left - o.left)}px` : "";
   }
   render() {
-    const e = this._all(), t = this._query ? e.filter((o) => he(o.label).includes(he(this._query))) : e, s = this.selected.length;
+    const e = this._all(), t = this._query ? e.filter((o) => ye(o.label).includes(ye(this._query))) : e, s = this.selected.length;
     return l`
       <button
         type="button"
@@ -2486,7 +2554,7 @@ const UC = 8, he = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
         ${this.label}${s ? l` (${s})` : c}
       </button>
       ${this._open ? l`<div class="ms-panel" @keydown=${(o) => o.key === "Escape" && this._close()}>
-            ${e.length >= UC ? l`<span class="ms-searchbox">
+            ${e.length >= Qz ? l`<span class="ms-searchbox">
                   <input
                     class="ms-search"
                     type="search"
@@ -2503,7 +2571,7 @@ const UC = 8, he = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
                     type="checkbox"
                     data-value=${o.value}
                     .checked=${this.selected.includes(o.value)}
-                    @change=${(i) => this._toggle(o.value, i.target.checked)}
+                    @change=${(n) => this._toggle(o.value, n.target.checked)}
                   />
                   <span>${o.label}</span>
                   ${o.count !== void 0 ? l`<small>${o.count}</small>` : c}
@@ -2516,7 +2584,7 @@ const UC = 8, he = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
     `;
   }
 };
-L.properties = {
+U.properties = {
   label: { type: String },
   options: { attribute: !1 },
   selected: { attribute: !1 },
@@ -2526,7 +2594,7 @@ L.properties = {
   eraseLabel: { type: String },
   _open: { state: !0 },
   _query: { state: !0 }
-}, L.styles = X`
+}, U.styles = X`
     :host { position: relative; display: inline-block; }
     button, input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: inherit; }
     button { cursor: pointer; }
@@ -2542,56 +2610,56 @@ L.properties = {
     .ms-option small, .ms-empty { color: var(--secondary-text-color); }
     .ms-option input { padding: 0; }
   `;
-let K = L;
+let K = U;
 customElements.get("vl-multiselect") || customElements.define("vl-multiselect", K);
-function LC(n, e, t = /* @__PURE__ */ new Date()) {
-  const s = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), o = Math.round((s(t) - s(new Date(n))) / 864e5), i = new Intl.RelativeTimeFormat(e, { numeric: "auto" });
-  if (o < 45) return i.format(-o, "day");
-  const a = Math.round(o / 30.44);
-  return a < 24 ? i.format(-a, "month") : i.format(-Math.round(o / 365.25), "year");
+function Xz(a, e, t = /* @__PURE__ */ new Date()) {
+  const s = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), o = Math.round((s(t) - s(new Date(a))) / 864e5), n = new Intl.RelativeTimeFormat(e, { numeric: "auto" });
+  if (o < 45) return n.format(-o, "day");
+  const i = Math.round(o / 30.44);
+  return i < 24 ? n.format(-i, "month") : n.format(-Math.round(o / 365.25), "year");
 }
-function GC(n, e = "Non-Music") {
-  const t = n.shelf;
+function eE(a, e = "Non-Music") {
+  const t = a.shelf;
   if (!t) return c;
   const s = t.section === "Non-Music" ? e : t.section;
-  return l`${t.format ? l`${t.format} · ` : c}<strong>${s}</strong> · ${t.rank} / ${t.of}${n.trigram ? l` · <span class="trigram">${n.trigram}</span>` : c}`;
+  return l`${t.format ? l`${t.format} · ` : c}<strong>${s}</strong> · ${t.rank} / ${t.of}${a.trigram ? l` · <span class="trigram">${a.trigram}</span>` : c}`;
 }
-function I(n, e, t) {
+function I(a, e, t) {
   const s = (o) => o === "Non-Music" ? t.genreNonMusic : o;
   return l`<div class="record-lines">
-    <p>${n.artist} · ${n.year || t.none}</p>
-    <p class="muted">${[...n.genres.map(s), ...n.styles].join(" · ")}</p>
-    ${n.shelf ? l`<p class="place">${GC(n, t.genreNonMusic)}</p>` : c}
+    <p>${a.artist} · ${a.year || t.none}</p>
+    <p class="muted">${[...a.genres.map(s), ...a.styles].join(" · ")}</p>
+    ${a.shelf ? l`<p class="place">${eE(a, t.genreNonMusic)}</p>` : c}
     <p
       class="last-played muted"
-      title=${n.last_played ? new Date(n.last_played).toLocaleDateString(e, { dateStyle: "long" }) : ""}
+      title=${a.last_played ? new Date(a.last_played).toLocaleDateString(e, { dateStyle: "long" }) : ""}
     >
-      ${n.last_played ? l`${t.lastPlayed} ${LC(n.last_played, e)}` : t.neverPlayed}
+      ${a.last_played ? l`${t.lastPlayed} ${Xz(a.last_played, e)}` : t.neverPlayed}
     </p>
   </div>`;
 }
-function FC(n) {
-  const { record: e, text: t } = n, s = (o) => {
-    o.key !== "Enter" && o.key !== " " || (o.preventDefault(), n.onOpen());
+function tE(a) {
+  const { record: e, text: t } = a, s = (o) => {
+    o.key !== "Enter" && o.key !== " " || (o.preventDefault(), a.onOpen());
   };
   return l`<div class="body">
     <div
-      class="cover-frame ${n.played ? "played" : ""}"
+      class="cover-frame ${a.played ? "played" : ""}"
       role="button"
       tabindex="0"
       aria-label=${t.openDetails}
-      @click=${n.onOpen}
+      @click=${a.onOpen}
       @keydown=${s}
     >
       ${e.cover_url ? l`<img class="cover" src=${e.cover_url} alt="" />` : l`<div class="cover-empty"></div>`}
     </div>
     <div class="info">
-      <h2 class="open" @click=${n.onOpen}>${e.title}</h2>
-      ${I(e, n.language, t)}
+      <h2 class="open" @click=${a.onOpen}>${e.title}</h2>
+      ${I(e, a.language, t)}
     </div>
   </div>`;
 }
-const OC = X`
+const sE = X`
   .body { display: flex; gap: 16px; align-items: flex-start; }
   .cover-frame { flex: 0 0 38%; max-width: 220px; aspect-ratio: 1; border-radius: 10px; border: 4px solid transparent; box-sizing: border-box; overflow: hidden; background: var(--secondary-background-color, #eee); transition: border-color 0.3s; cursor: pointer; }
   .cover-frame.played { border-color: var(--success-color, #43a047); }
@@ -2606,14 +2674,14 @@ const OC = X`
   .trigram { font-family: monospace; font-weight: 600; letter-spacing: 0.05em; }
   @media (max-width: 420px) { .body { flex-direction: column; } .cover-frame { flex-basis: auto; width: 70%; max-width: none; align-self: center; } }
 `, j = 50, V = "vinylSheet", Ae = "vinyl_library.view";
-function YC() {
+function oE() {
   try {
     return localStorage.getItem(Ae) === "list" ? "list" : "grid";
   } catch {
     return "grid";
   }
 }
-const G = class G extends S {
+const L = class L extends S {
   constructor() {
     super(), this._booted = !1, this._sheetPushed = !1, this._savedScroll = [], this._onPopState = (e) => {
       var s;
@@ -2625,16 +2693,21 @@ const G = class G extends S {
       this._scope = e.target.value, this._offset = 0, this._picked = null, this._filters = {}, this._dropSheet(), await this._run(async () => {
         await this._loadFacets(), await this._refreshCurrentTab();
       });
+    }, this._sync = async () => {
+      this._syncing = !0, this._message = "", await this._run(async () => {
+        const { added: e, removed: t, failed: s } = await this.api.sync();
+        await this._loadFacets(), await this._refreshCurrentTab(), s.length ? this._error = `${this.t("syncFailed")} ${s.join(", ")}` : this._message = this.t("synced").replace("{added}", `${e}`).replace("{removed}", `${t}`);
+      }), this._syncing = !1;
     }, this._openOnKey = (e) => (t) => {
       (t.key === "Enter" || t.key === " ") && (t.preventDefault(), this._openRecord(e));
-    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._selected = null, this._plays = [], this._picked = null, this._filters = {}, this._facets = { genres: [], styles: [], owners: [], decades: [], formats: [] }, this._notPlayedDays = "", this._lastRediscovery = !1, this._pickedPlayed = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._editing = !1, this._view = YC(), this._filtersOpen = !1, this._showRayons = !1, this._showArtists = !1, this._sortArtists = [], this._draft = [], this._stats = null, this._message = "", this._error = "";
+    }, this._scopes = [], this._scope = "", this._tab = "collection", this._records = [], this._total = 0, this._offset = 0, this._query = "", this._selected = null, this._plays = [], this._picked = null, this._filters = {}, this._facets = { genres: [], styles: [], owners: [], decades: [], formats: [] }, this._notPlayedDays = "", this._lastRediscovery = !1, this._pickedPlayed = !1, this._shelving = null, this._allTogether = !1, this._families = null, this._choices = [], this._editing = !1, this._view = oE(), this._filtersOpen = !1, this._showRayons = !1, this._showArtists = !1, this._sortArtists = [], this._draft = [], this._stats = null, this._message = "", this._error = "", this._syncing = !1;
   }
   get api() {
     return this._api ?? (this._api = new $e(this.hass)), this._api;
   }
   get t() {
     var e;
-    return zC((e = this.hass) == null ? void 0 : e.language);
+    return Kz((e = this.hass) == null ? void 0 : e.language);
   }
   get admin() {
     var e, t;
@@ -2773,10 +2846,10 @@ const G = class G extends S {
     t !== this._familyLabel(e) && this._patchFamily(e.id, { name: t, names: {} });
   }
   _moveFamily(e, t) {
-    const s = this._draft.findIndex((a) => a.id === e), o = s + t;
+    const s = this._draft.findIndex((i) => i.id === e), o = s + t;
     if (s < 0 || o < 0 || o >= this._draft.length) return;
-    const i = [...this._draft];
-    [i[s], i[o]] = [i[o], i[s]], this._draft = i;
+    const n = [...this._draft];
+    [n[s], n[o]] = [n[o], n[s]], this._draft = n;
   }
   _addFamily() {
     let e = this._draft.length + 1;
@@ -2796,10 +2869,10 @@ const G = class G extends S {
     ];
   }
   _toggleGenre(e, t, s) {
-    const o = this._draft.find((a) => a.id === e);
+    const o = this._draft.find((i) => i.id === e);
     if (!o) return;
-    const i = o.genres.filter((a) => a !== t);
-    this._patchFamily(e, { genres: s ? [...i, t].sort() : i });
+    const n = o.genres.filter((i) => i !== t);
+    this._patchFamily(e, { genres: s ? [...n, t].sort() : n });
   }
   _fileStyle(e, t) {
     if (!t) return;
@@ -2882,9 +2955,9 @@ const G = class G extends S {
   async _saveRecord(e) {
     e.preventDefault();
     const t = new FormData(e.target), s = {};
-    for (const i of ["media_condition", "sleeve_condition"]) {
-      const a = t.get(i);
-      typeof a == "string" && a !== "" && (s[i] = a);
+    for (const n of ["media_condition", "sleeve_condition"]) {
+      const i = t.get(n);
+      typeof i == "string" && i !== "" && (s[n] = i);
     }
     const o = t.get("notes");
     typeof o == "string" && o !== this._selected.notes && (s.notes = o), Object.keys(s).length !== 0 && await this._run(async () => {
@@ -2917,6 +2990,9 @@ const G = class G extends S {
       (t) => l`<option value=${t.key} ?selected=${t.key === this._scope}>${t.name}</option>`
     )}
               </select>` : c}
+          <button class="sync pill" ?disabled=${this._syncing} @click=${this._sync}>
+            ${e(this._syncing ? "syncing" : "sync")}
+          </button>
         </header>
         <nav>
           ${this._tabButton("collection", "tabCollection")}
@@ -3016,7 +3092,7 @@ const G = class G extends S {
               </button>`
     )}
           </div>` : c}
-      <p class="count">${z(e("records"), this._total, this.hass.language)}</p>
+      <p class="count">${E(e("records"), this._total, this.hass.language)}</p>
       ${this._records.length === 0 ? l`<p>${e("noRecords")}</p>` : l`<ul class="records ${s ? "grid" : "list"}">
             ${this._records.map((o) => s ? this._renderCell(o) : this._renderRow(o))}
           </ul>`}
@@ -3081,10 +3157,10 @@ const G = class G extends S {
     this._query = e, this._offset = 0, this._run(() => this._loadRecords());
   }
   /** A field with a button that empties it in one tap, shown only when there is something to empty. */
-  _clearable(e, t, s, o, i) {
-    const a = () => {
+  _clearable(e, t, s, o, n) {
+    const i = () => {
       var d;
-      return (d = this.renderRoot.querySelector(`#${i}`)) == null ? void 0 : d.focus();
+      return (d = this.renderRoot.querySelector(`#${n}`)) == null ? void 0 : d.focus();
     };
     return l`<span class="clearable">
       ${o}
@@ -3095,7 +3171,7 @@ const G = class G extends S {
             aria-label=${this.t("erase")}
             title=${this.t("erase")}
             @click=${() => {
-      s(), this.updateComplete.then(a);
+      s(), this.updateComplete.then(i);
     }}
           >
             ×
@@ -3105,7 +3181,7 @@ const G = class G extends S {
   /** The same filters on every tab: genres, styles, owners (when there are several), decades. */
   _renderFilters() {
     var d;
-    const e = this.t, t = this._filters, s = this._facets, o = { searchLabel: e("filterSearch"), clearLabel: e("clearSelection"), emptyLabel: e("noChoice") }, i = (r, m, p) => l`
+    const e = this.t, t = this._filters, s = this._facets, o = { searchLabel: e("filterSearch"), clearLabel: e("clearSelection"), emptyLabel: e("noChoice") }, n = (r, m, p) => l`
       <vl-multiselect
         data-filter=${r}
         .label=${e(m)}
@@ -3116,14 +3192,14 @@ const G = class G extends S {
         .clearLabel=${o.clearLabel}
         .emptyLabel=${o.emptyLabel}
         @change=${($) => this._setFilters({ [r]: $.detail })}
-      ></vl-multiselect>`, a = Object.values(t).some((r) => r && r.length > 0);
+      ></vl-multiselect>`, i = Object.values(t).some((r) => r && r.length > 0);
     return l`
       <div class="filters">
-        ${i("genres", "genres", s.genres.map((r) => ({ value: r.value, label: this._genreName(r.value), count: r.count })))}
-        ${i("styles", "styles", s.styles.map((r) => ({ value: r.value, label: r.value, count: r.count })))}
-        ${s.owners.length > 1 ? i("owners", "owners", s.owners) : c}
-        ${(((d = s.formats) == null ? void 0 : d.length) ?? 0) > 1 ? i("formats", "formats", s.formats.map((r) => ({ value: r.value, label: r.value, count: r.count }))) : c}
-        ${a ? l`<button type="button" id="clear-filters" @click=${this._clearFilters}>${e("clearFilters")}</button>` : c}
+        ${n("genres", "genres", s.genres.map((r) => ({ value: r.value, label: this._genreName(r.value), count: r.count })))}
+        ${n("styles", "styles", s.styles.map((r) => ({ value: r.value, label: r.value, count: r.count })))}
+        ${s.owners.length > 1 ? n("owners", "owners", s.owners) : c}
+        ${(((d = s.formats) == null ? void 0 : d.length) ?? 0) > 1 ? n("formats", "formats", s.formats.map((r) => ({ value: r.value, label: r.value, count: r.count }))) : c}
+        ${i ? l`<button type="button" id="clear-filters" @click=${this._clearFilters}>${e("clearFilters")}</button>` : c}
       </div>
       ${s.decades.length > 1 ? l`<div class="decades" role="group" aria-label=${e("decades")}>
             ${s.decades.map((r) => {
@@ -3252,12 +3328,12 @@ const G = class G extends S {
   }
   async _saveSort(e, t) {
     e.preventDefault();
-    const s = e.target, o = s.querySelector("#sort-name").value.trim(), i = s.querySelector("#sort-trigram").value.trim(), a = o !== (t.sort_name ?? ""), d = i.toUpperCase() !== (t.trigram ?? "");
+    const s = e.target, o = s.querySelector("#sort-name").value.trim(), n = s.querySelector("#sort-trigram").value.trim(), i = o !== (t.sort_name ?? ""), d = n.toUpperCase() !== (t.trigram ?? "");
     await this._correctSort(
       t,
       t.sort_key,
-      a ? o : null,
-      d ? i.toUpperCase() : null
+      i ? o : null,
+      d ? n.toUpperCase() : null
     );
   }
   async _correctSort(e, t, s, o) {
@@ -3286,7 +3362,7 @@ const G = class G extends S {
             @change=${(s) => this._correctSort(null, t.key, null, s.target.value.trim().toUpperCase() || null)}
           />
           <span class="artist-name">${t.artist}</span>
-          <small>${t.name !== t.artist ? `→ ${t.name} · ` : ""}${z(e("artistRecords"), t.records, this.hass.language)}</small>
+          <small>${t.name !== t.artist ? `→ ${t.name} · ` : ""}${E(e("artistRecords"), t.records, this.hass.language)}</small>
           ${this.admin && t.overridden ? l`<button class="artist-reset" @click=${() => this._correctSort(null, t.key, null, null)}>
                 ${e("sortReset")}
               </button>` : c}
@@ -3300,11 +3376,11 @@ const G = class G extends S {
     });
   }
   _renderPick() {
-    const e = this.t, t = this._picked, s = this._filters, o = Object.values(s).reduce((i, a) => i + ((a == null ? void 0 : a.length) ?? 0), 0) + (this._notPlayedDays ? 1 : 0);
+    const e = this.t, t = this._picked, s = this._filters, o = Object.values(s).reduce((n, i) => n + ((i == null ? void 0 : i.length) ?? 0), 0) + (this._notPlayedDays ? 1 : 0);
     return l`
       <div class="pickcard card">
         ${t ? l`<section class="picked">
-              ${FC({
+              ${tE({
       record: t,
       played: this._pickedPlayed,
       language: this.hass.language,
@@ -3345,8 +3421,8 @@ const G = class G extends S {
               min="0"
               placeholder=${e("notPlayedDays")}
               .value=${this._notPlayedDays}
-              @input=${(i) => this._notPlayedDays = i.target.value}
-              @change=${(i) => this._notPlayedDays = i.target.value}
+              @input=${(n) => this._notPlayedDays = n.target.value}
+              @change=${(n) => this._notPlayedDays = n.target.value}
             />`,
       "pick-days"
     )}
@@ -3355,8 +3431,8 @@ const G = class G extends S {
     `;
   }
   _renderShelving() {
-    var a, d;
-    const e = this.t, t = this._scopes.find((r) => r.key === this._scope), s = ((a = this._shelving) == null ? void 0 : a.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", o = (r) => e(`mode${r[0].toUpperCase()}${r.slice(1)}`), i = this.admin ? l`<details class="settings">
+    var i, d;
+    const e = this.t, t = this._scopes.find((r) => r.key === this._scope), s = ((i = this._shelving) == null ? void 0 : i.mode) ?? (t == null ? void 0 : t.shelving_mode) ?? "artist", o = (r) => e(`mode${r[0].toUpperCase()}${r.slice(1)}`), n = this.admin ? l`<details class="settings">
           <summary class="pill">${e("settings")}</summary>
           ${this._renderRayons(s)} ${this._renderFamilies()}
         </details>` : c;
@@ -3385,13 +3461,13 @@ const G = class G extends S {
           </button>
         </span>
       </div>
-      ${i} ${this._showArtists ? this._renderArtists() : c}
+      ${n} ${this._showArtists ? this._renderArtists() : c}
       ${this._showArtists ? c : (((d = this._shelving) == null ? void 0 : d.sections) ?? []).map(
       (r, m, p) => {
         var $;
         return l`${r.format && r.format !== (($ = p[m - 1]) == null ? void 0 : $.format) ? l`<h2 class="format-head">
                     ${r.format}
-                    (${p.filter((h) => h.format === r.format).reduce((h, y) => h + y.count, 0)})
+                    (${p.filter((y) => y.format === r.format).reduce((y, h) => y + h.count, 0)})
                   </h2>` : c}<details class="shelf" ?open=${m === 0}>
               <summary>
                 <h3>
@@ -3402,17 +3478,17 @@ const G = class G extends S {
               </summary>
               <ol start=${r.first_rank}>
                 ${r.records.map(
-          (h) => l`<li
+          (y) => l`<li
                     class="shelf-record"
-                    data-key=${h.key}
+                    data-key=${y.key}
                     role="button"
                     tabindex="0"
-                    @click=${() => this._openRecord(h.key)}
-                    @keydown=${this._openOnKey(h.key)}
+                    @click=${() => this._openRecord(y.key)}
+                    @keydown=${this._openOnKey(y.key)}
                   >
-                    <span class="trigram">${h.trigram ?? ""}</span>
-                    <span class="what">${h.title} — ${h.artist}${this._allTogether ? l` <small>(${this._accountName(h.account_id)})</small>` : c}</span>
-                    <span class="rank">${h.rank}</span>
+                    <span class="trigram">${y.trigram ?? ""}</span>
+                    <span class="what">${y.title} — ${y.artist}${this._allTogether ? l` <small>(${this._accountName(y.account_id)})</small>` : c}</span>
+                    <span class="rank">${y.rank}</span>
                   </li>`
         )}
               </ol>
@@ -3424,24 +3500,24 @@ const G = class G extends S {
   _renderRayons(e) {
     const t = this._families;
     if (!this.admin || e !== "genre" || !t || t.preset === "custom") return c;
-    const s = this.t, o = t.families.filter((a) => a.optional), i = o.filter((a) => a.enabled).length;
+    const s = this.t, o = t.families.filter((i) => i.optional), n = o.filter((i) => i.enabled).length;
     return l`
       <div class="actions">
         <button id="rayons-toggle" @click=${() => this._showRayons = !this._showRayons}>
-          ${s("rayonsTitle")} (${i}/${o.length})
+          ${s("rayonsTitle")} (${n}/${o.length})
         </button>
       </div>
       ${this._showRayons ? l`<section id="rayons" class="rayons">
             <p><small>${s("rayonsHelp")}</small></p>
             ${o.map(
-      (a) => l`<label class="rayon inline">
+      (i) => l`<label class="rayon inline">
                 <input
                   type="checkbox"
-                  data-rayon=${a.id}
-                  .checked=${a.enabled}
-                  @change=${(d) => this._setRayon(a.id, d.target.checked)}
+                  data-rayon=${i.id}
+                  .checked=${i.enabled}
+                  @change=${(d) => this._setRayon(i.id, d.target.checked)}
                 />
-                ${this._familyLabel(a)} <small>(${z(s("familyRecords"), a.count ?? 0, this.hass.language)})</small>
+                ${this._familyLabel(i)} <small>(${E(s("familyRecords"), i.count ?? 0, this.hass.language)})</small>
               </label>`
     )}
           </section>` : c}
@@ -3460,13 +3536,13 @@ const G = class G extends S {
           <button id="preset-reset" @click=${() => this._resetShelves()}>${e("resetShelves")}</button>
         </div>
         ${this._draft.map(
-      (o, i) => l`<div class="family" data-family=${o.id}>
+      (o, n) => l`<div class="family" data-family=${o.id}>
             <label class="inline">
               <input
                 class="f-enabled"
                 type="checkbox"
                 .checked=${o.enabled}
-                @change=${(a) => this._patchFamily(o.id, { enabled: a.target.checked })}
+                @change=${(i) => this._patchFamily(o.id, { enabled: i.target.checked })}
               />
               ${e("familyEnabled")}
             </label>
@@ -3474,7 +3550,7 @@ const G = class G extends S {
               <input
                 class="f-name"
                 .value=${this._familyLabel(o)}
-                @change=${(a) => this._renameFamily(o, a.target.value)}
+                @change=${(i) => this._renameFamily(o, i.target.value)}
               />
             </label>
             <label>${e("familyPriority")}
@@ -3482,21 +3558,21 @@ const G = class G extends S {
                 class="f-priority"
                 type="number"
                 .value=${String(o.priority)}
-                @change=${(a) => this._patchFamily(o.id, { priority: Number(a.target.value) })}
+                @change=${(i) => this._patchFamily(o.id, { priority: Number(i.target.value) })}
               />
             </label>
             <fieldset class="genres">
               <legend>${e("familyGenres")}</legend>
               ${t.discogs_genres.map(
-        (a) => l`<label class="inline">
+        (i) => l`<label class="inline">
                   <input
                     type="checkbox"
                     class="f-genre"
-                    data-genre=${a}
-                    .checked=${o.genres.includes(a)}
-                    @change=${(d) => this._toggleGenre(o.id, a, d.target.checked)}
+                    data-genre=${i}
+                    .checked=${o.genres.includes(i)}
+                    @change=${(d) => this._toggleGenre(o.id, i, d.target.checked)}
                   />
-                  ${this._genreName(a)}
+                  ${this._genreName(i)}
                 </label>`
       )}
             </fieldset>
@@ -3504,16 +3580,16 @@ const G = class G extends S {
               <textarea
                 class="f-styles"
                 .value=${o.styles.join(", ")}
-                @change=${(a) => this._patchFamily(o.id, {
-        styles: a.target.value.split(",").map((d) => d.trim()).filter(Boolean)
+                @change=${(i) => this._patchFamily(o.id, {
+        styles: i.target.value.split(",").map((d) => d.trim()).filter(Boolean)
       })}
               ></textarea>
             </label>
-            <small>${z(e("familyRecords"), o.count ?? 0, this.hass.language)}</small>
+            <small>${E(e("familyRecords"), o.count ?? 0, this.hass.language)}</small>
             <div class="actions">
-              <button class="f-up" ?disabled=${i === 0} @click=${() => this._moveFamily(o.id, -1)}>${e("familyUp")}</button>
-              <button class="f-down" ?disabled=${i === this._draft.length - 1} @click=${() => this._moveFamily(o.id, 1)}>${e("familyDown")}</button>
-              <button class="f-delete danger" @click=${() => this._draft = this._draft.filter((a) => a.id !== o.id)}>${e("familyDelete")}</button>
+              <button class="f-up" ?disabled=${n === 0} @click=${() => this._moveFamily(o.id, -1)}>${e("familyUp")}</button>
+              <button class="f-down" ?disabled=${n === this._draft.length - 1} @click=${() => this._moveFamily(o.id, 1)}>${e("familyDown")}</button>
+              <button class="f-delete danger" @click=${() => this._draft = this._draft.filter((i) => i.id !== o.id)}>${e("familyDelete")}</button>
             </div>
           </div>`
     )}
@@ -3526,9 +3602,9 @@ const G = class G extends S {
                 ${this._unclassified().map(
       (o) => l`<li data-style=${o.style}>
                     ${o.style} <small>(${o.count})</small>
-                    <select @change=${(i) => this._fileStyle(o.style, i.target.value)}>
+                    <select @change=${(n) => this._fileStyle(o.style, n.target.value)}>
                       <option value="">${e("familiesAddTo")}</option>
-                      ${this._draft.map((i) => l`<option value=${i.id}>${this._familyLabel(i)}</option>`)}
+                      ${this._draft.map((n) => l`<option value=${n.id}>${this._familyLabel(n)}</option>`)}
                     </select>
                   </li>`
     )}
@@ -3539,12 +3615,12 @@ const G = class G extends S {
   _renderStats() {
     const e = this.t, t = this._stats;
     if (!t) return c;
-    const s = (i, a) => l`
+    const s = (n, i) => l`
       <section>
-        <h3>${e(i)}</h3>
-        <ol>${a.map((d) => l`<li>${d.name} <small>(${d.plays})</small></li>`)}</ol>
+        <h3>${e(n)}</h3>
+        <ol>${i.map((d) => l`<li>${d.name} <small>(${d.plays})</small></li>`)}</ol>
       </section>
-    `, o = (i, a, d) => l`<div class="figure"><dd id=${d ?? c}>${a}</dd><dt>${e(i)}</dt></div>`;
+    `, o = (n, i, d) => l`<div class="figure"><dd id=${d ?? c}>${i}</dd><dt>${e(n)}</dt></div>`;
     return l`
       <dl class="figures">
         ${o("statsRecords", t.records, "stat-records")} ${o("statsNever", `${t.never_played_share} %`)}
@@ -3557,7 +3633,7 @@ const G = class G extends S {
     `;
   }
 };
-G.properties = {
+L.properties = {
   hass: { attribute: !1 },
   narrow: { type: Boolean },
   panel: { attribute: !1 },
@@ -3589,15 +3665,16 @@ G.properties = {
   _draft: { state: !0 },
   _stats: { state: !0 },
   _message: { state: !0 },
+  _syncing: { state: !0 },
   _error: { state: !0 }
-}, G.styles = X`
+}, L.styles = X`
     :host { display: block; padding: 16px; color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
     .page { max-width: 1100px; margin: 0 auto; }
     .muted { color: var(--secondary-text-color); }
 
     /* header and tabs: text and an underline, no filled buttons */
     header { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
-    header h1 { margin: 0 0 4px; font-size: 1.4em; font-weight: 500; }
+    header h1 { margin: 0 auto 4px 0; font-size: 1.4em; font-weight: 500; }
     nav { display: flex; gap: 22px; margin: 4px 0 16px; border-bottom: 1px solid var(--divider-color, #ddd); overflow-x: auto; scrollbar-width: none; }
     nav::-webkit-scrollbar { display: none; }
     button.tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 0 8px; color: var(--secondary-text-color); white-space: nowrap; flex: none; }
@@ -3712,7 +3789,7 @@ G.properties = {
     @media (prefers-reduced-motion: reduce) { details.shelf .chev { transition: none; } }
 
     /* the pick: the same card as on the dashboard */
-    ${OC}
+    ${sE}
     .pickcard.card { border: 1px solid var(--divider-color, #ddd); border-radius: 14px; padding: 16px; margin: 0 0 14px; background: var(--card-background-color, #fff); }
     .pick-actions { margin-top: 16px; }
     .pick-actions button { flex: 1 1 140px; padding: 10px 14px; border-radius: 10px; }
@@ -3745,5 +3822,5 @@ G.properties = {
     .tops li { padding: 2px 0; overflow-wrap: anywhere; }
     video { max-width: 100%; border-radius: 8px; }
   `;
-let Z = G;
+let Z = L;
 customElements.get("vinyl-library-panel") || customElements.define("vinyl-library-panel", Z);

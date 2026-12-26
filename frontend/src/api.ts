@@ -159,6 +159,7 @@ export class Api {
   }
 
   scopes = () => this.call<Scope[]>("scopes");
+  sync = () => this.call<{ added: number; removed: number; failed: string[] }>("sync");
   records = (data: Record<string, unknown>) =>
     this.call<{ total: number; records: VRecord[] }>("records", data);
   facets = (scope: string) => this.call<Facets>("facets", { scope });

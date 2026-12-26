@@ -2499,3 +2499,32 @@ describe("the tab bar", () => {
     expect(/button\.tab\s*\{[^}]*\}/.exec(css)![0]).toContain("white-space: nowrap");
   });
 });
+
+describe("sync button", () => {
+  it("pulls from Discogs, says what changed and reloads the list", async () => {
+    const { hass, calls } = makeHass({
+      handlers: { "vinyl_library/sync": () => ({ added: 2, removed: 1, failed: [] }) },
+    });
+    const panel = await mount(hass);
+    const before = calls.filter((c) => c.type === "vinyl_library/records").length;
+
+    $<HTMLButtonElement>(panel, "button.sync")!.click();
+    await settle(panel);
+
+    expect($(panel, ".message")!.textContent).toContain("Added: 2 · Removed: 1");
+    expect(calls.filter((c) => c.type === "vinyl_library/records").length).toBe(before + 1);
+    expect($<HTMLButtonElement>(panel, "button.sync")!.disabled).toBe(false);
+  });
+
+  it("names the accounts that failed", async () => {
+    const { hass } = makeHass({
+      handlers: { "vinyl_library/sync": () => ({ added: 0, removed: 0, failed: ["anna"] }) },
+    });
+    const panel = await mount(hass);
+
+    $<HTMLButtonElement>(panel, "button.sync")!.click();
+    await settle(panel);
+
+    expect($(panel, ".error")!.textContent).toContain("Could not sync: anna");
+  });
+});

@@ -6,6 +6,7 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
@@ -21,6 +22,7 @@ from .shelving import MODES
 @callback
 def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_scopes)
+    websocket_api.async_register_command(hass, ws_sync)
     websocket_api.async_register_command(hass, ws_records)
     websocket_api.async_register_command(hass, ws_record)
     websocket_api.async_register_command(hass, ws_facets)
@@ -66,6 +68,30 @@ def _scope_of_record(library: Library, record: Record) -> str:
         if record.account_id in library.account_ids(scope.key):
             return scope.key
     return library.default_scope_key() or ""
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/sync"})
+@websocket_api.async_response
+async def ws_sync(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """Pull every Collection from Discogs now, and say what changed."""
+    added = removed = 0
+    failed = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if entry.state is not ConfigEntryState.LOADED:
+            failed.append(entry.title)
+            continue
+        coordinator = entry.runtime_data
+        before = {record.key for record in coordinator.data}
+        await coordinator.async_refresh()
+        if not coordinator.last_update_success:
+            failed.append(entry.title)
+            continue
+        after = {record.key for record in coordinator.data}
+        added += len(after - before)
+        removed += len(before - after)
+    connection.send_result(msg["id"], {"added": added, "removed": removed, "failed": failed})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/scopes"})

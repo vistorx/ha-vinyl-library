@@ -104,5 +104,9 @@
   "topGenres": "Genres les plus écoutés",
   "account": "Compte",
   "none": "—",
-  "error": "Une erreur est survenue"
+  "error": "Une erreur est survenue",
+  "sync": "Synchroniser",
+  "syncing": "Synchronisation…",
+  "synced": "Collection synchronisée. Ajoutés : {added} · Retirés : {removed}",
+  "syncFailed": "Échec de la synchronisation :"
 }
